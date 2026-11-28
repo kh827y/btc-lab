@@ -22,6 +22,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_collect_h41_calendar.py -v
+      - name: Inspect public calendar markup
+        run: |
+          python - <<'PY'
+          from collect_treasury import fetch
+          import re
+          for url in ('https://www.federalreserve.gov/releases/h41/default.htm','https://www.federalreserve.gov/js/app.js'):
+              s=fetch(url).decode('utf-8')
+              print(url,len(s))
+              matches=list(re.finditer(r'(?i)ng-controller|ng-init|ng-repeat|releasedates|release.?calendar|\.json|\.xml|calendarCtrl|h41',s))
+              for m in matches[:100]:
+                  print(s[max(0,m.start()-75):m.end()+150].replace('\n',' '))
+          PY
       - run: python collect_h41_calendar.py --root /tmp/h41-calendar --index-only --years 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023
       - run: python collect_h41_calendar.py --root /tmp/h41-calendar --years 2023
       - uses: actions/upload-artifact@v4
