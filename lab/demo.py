@@ -6,7 +6,6 @@ frozen candidate, one budgeted look at protected rows by a separate evaluator, a
 rejection of invalid or leaking experiments. It uses no market data and no model API.
 """
 import copy
-import shutil
 from collections import Counter
 from pathlib import Path
 
@@ -63,8 +62,8 @@ def _search(explorer, evaluator, vault, ds_id, family, title):
 
 def run_demo(out, beta=0.15, seed=1000):
     out = Path(out)
-    if out.exists():
-        shutil.rmtree(out)
+    # A caller-supplied output path may contain valuable data. Never delete it.
+    out.mkdir(parents=True, exist_ok=False)
     explore_root, protected_root, vault = out / "explore", out / "protected", out / "vault"
     names = {}
     for kind, b in (("null_garch", 0.0), ("linear", beta)):         # trusted setup step
