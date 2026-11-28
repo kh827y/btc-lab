@@ -315,7 +315,13 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(explorer.measure(ds_id)["body"]["t_max"], EXPLORE - 1)
 
     def test_demo_runs_end_to_end(self):
-        report = run_demo(self.root / "demo")
+        target = self.root / "demo"
+        report = run_demo(target)
+        marker = target / "must-survive.txt"
+        marker.write_text("preserve", encoding="utf-8")
+        with self.assertRaises(FileExistsError):
+            run_demo(target)
+        self.assertEqual(marker.read_text(encoding="utf-8"), "preserve")
         self.assertEqual(report["null_world"]["promoted"], [])
         self.assertGreater(report["null_world"]["naive_p_below_0.05"], 5)
         promoted = report["planted_world"]["promoted"]
