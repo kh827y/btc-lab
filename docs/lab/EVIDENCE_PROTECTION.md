@@ -99,7 +99,7 @@ and nothing stronger. For human- or model-proposed candidates it supports only "
 (R0).
 
 **How informative one check is.** The benchmark measures this directly (`BENCHMARK.md`, Table
-4): on a 700-bar reserve, a false in-sample winner was called `replicated` in 5–7% of cases,
+4): on a 700-bar reserve, a false in-sample winner was called `replicated` in 4–7% of cases,
 the level of the test. A true winner was called `replicated` in about 25% of cases for the
 weaker planted effects and 47–63% for the stronger ones, and `inconclusive` otherwise. An
 effect that had ended before the reserve replicated at the 5% level. One answer therefore moves

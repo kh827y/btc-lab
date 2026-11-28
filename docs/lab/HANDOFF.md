@@ -38,7 +38,7 @@ No decision is needed to import the branch and run the tests or the demo.
   numbers written to a vault outside the exploration environment.
 - **Engine** (`lab/engine.py`): families declared before outcomes, fixed-universe enforcement,
   per-bar inference series, family screen, promotion rule with recorded reasons, freezing.
-- **Benchmark** (`lab/benchmark.py`, `lab/worlds.py`): 13 benchmark worlds plus two leak
+- **Benchmark** (`lab/benchmark.py`, `lab/worlds.py`): 14 benchmark worlds plus two leak
   worlds used by the tests, 11 procedures compared, reserve behaviour of winners,
   adaptive-search experiment. Measured results: `BENCHMARK.md`.
 - **Demo** (`python -m lab demo`): the whole path on two synthetic worlds; output quoted in
@@ -55,10 +55,34 @@ No decision is needed to import the branch and run the tests or the demo.
 - **Protected benchmark suite**: seeds derived from an owner key are implemented; no protected
   run exists because no key exists.
 - **The family test's level.** Measured at 5.8% for a nominal 5% and 11.1% for a nominal 10%
-  (`BENCHMARK.md` §3.1). At its level in the Gaussian world (5.3% over 14 000 searches); the
-  excess in the other null worlds is small, consistent and unexplained (task S4).
+  on the five worlds with unpredictable returns, and at 5.5% and 10.7% over 22 000 searches
+  once the Gaussian follow-up is included (`BENCHMARK.md` §3.1, Table 6). The excess of about
+  half a point is real and its source is not identified (task S4).
 - **Parallel exploration.** One ledger has one writer. Several workers need one ledger each
   and a merge step (task C3).
+
+### Validation not run
+
+The assignment ended under a quota limit. The benchmark was run at one configuration: 2 500
+exploration rows, 102 configurations, horizons of 7 and 28 bars, about 62 bars per batch.
+Policy §5.6 requires a measurement at the sample size and horizon actually used, so each item
+below needs a run before the engine is used on real data (null worlds first, 2 000 searches
+per world). Items 1–3 need `N_EXPLORE`, the horizons and the family size to become parameters
+of `lab.benchmark.run` (task C9).
+
+1. Horizons of 56 and 90 bars, the "months" end of the owner's range.
+2. Shorter samples: 700 and 1 200 exploration rows, where the screen has 17 to 30 batches.
+3. Larger families: about 1 000 configurations.
+4. Harder drift worlds: regimes of 300 bars or more, near-unit-root features combined with
+   drift, and features computed from the price itself (drawdown from the high, trailing
+   return, a valuation ratio). `null_drift` covers 100-bar regimes and exogenous features only.
+5. Error rates of `forward_min_return`, `linear_wf` and the controls baseline.
+6. One protected-suite run with an owner key.
+7. Benchmark worlds resampled from exploration-zone market data (task S8).
+
+Also not done: the documents other than `BENCHMARK.md` and the passages quoting measurements
+were not re-read line by line against the code after the late change to per-bar inference. A
+term scan found no stale statistical statement; a full read is a one-hour routine task.
 
 ### Proposals, not implemented
 
@@ -112,6 +136,13 @@ unless stated, adds tests, and reruns `python -m unittest discover -s tests`.
   model for contract JSON, validates it and runs it on benchmark worlds only. Report how many
   specs are invalid, duplicate or leaking, and compare discoveries with `search.grid`. Paid
   calls are started by the owner.
+- **C9. Benchmark parameters and the runs listed under "Validation not run".** Expose
+  `N_EXPLORE`, horizons and family size in `lab.benchmark.run` and the command line without
+  changing the default results (`benchmark_dev.json` must still reproduce). Run items 1–6,
+  commit one JSON per run and add its tables to `BENCHMARK.md`. New world kinds are appended
+  to the end of `lab.worlds._STREAM`; that tuple is never reordered, so existing worlds keep
+  their random streams. Report any null rate whose interval excludes the nominal level; do
+  not tune the method in response (that is task S4).
 
 ## 4. Tasks for a strong reasoning model
 
@@ -154,5 +185,6 @@ unless stated, adds tests, and reruns `python -m unittest discover -s tests`.
   Everything in `protected_paths` changes only with review, because it decides how evidence is
   graded.
 - Reports and ledgers produced locally belong under `data/lab/` (ignored by Git). Only
-  `benchmark_dev.json` and `adaptive_dev.json` are committed, as the source of the tables.
+  `benchmark_dev.json`, `adaptive_dev.json` and `centring_dev.json` are committed, as the
+  source of the tables.
 - Do not point the engine at real outcomes before D1 and D4 are settled and C1 and C2 are done.

@@ -65,10 +65,10 @@ Why this and not the better-known alternatives:
   slightly above it: 5.5–5.9% of null searches promoted something at a nominal 5% (pooled
   5.8%, interval 5.3–6.3, 10 000 searches) and 10.8–11.5% at the policy's 10% (pooled 11.1%,
   interval 10.5–11.8). The worlds with volatility clustering, near-unit-root features and
-  features that respond to returns do not differ from each other. In the Gaussian world a
-  follow-up to 14 000 searches gave 5.3% (5.0–5.7), so the rule is at its level there; the
-  excess of under one point elsewhere is not explained (§4, item 6). The policy quotes the
-  measured rate, not the nominal one.
+  features that respond to returns do not differ from each other. In the Gaussian world
+  12 000 further searches gave 5.2% (4.8–5.6) and 10.4% (Table 6); over all 22 000 searches
+  the rate is 5.5% and 10.7%, an excess of about half a point whose source is not identified
+  (§4, item 6). The policy quotes the measured rate, not the nominal one.
 - [M] It is less powerful than a per-bar sign change (`wild_per_bar`). That test was not
   adopted because it lost its level when returns were serially correlated (14.3% in
   `null_ar`) and promoted unrelated configurations more often once a real effect was present
@@ -231,6 +231,14 @@ benchmark can keep measuring it.
    cause and excluded (`BENCHMARK.md` §3.1). Until it is understood, E2 means "passed a screen
    that about one null family in nine passes", and Holm on batch-means t-tests is available
    as a conservative rule (task S4).
+7. **Predictable returns.** The inference assumes that returns are unpredictable under the
+   null. [M] With an expected return that switches between +0.35% and −0.25% a day in regimes
+   of about 100 bars, unrelated to the features (`null_drift`), the family test stayed at 4.8%
+   and 9.8%. [J] Not measured, and the more dangerous case for Bitcoin: features that are
+   functions of price (drawdown, trailing return, valuation) in a market with a few long
+   cycles, where a handful of episodes can carry a persistent association. The batch rule
+   treats 60-bar batches as independent and cannot see that the effective sample is the
+   number of cycles (`HANDOFF.md` §2, validation not run).
 
 ## 5. Alternatives rejected at the architecture level
 

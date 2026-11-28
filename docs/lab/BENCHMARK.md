@@ -32,7 +32,12 @@ observable two-state regime. Unless stated, returns have GARCH(1,1) volatility a
 - Null worlds, in which nothing predicts returns from the features: `null_iid` (Gaussian,
   constant volatility), `null_garch`, `null_ar` (returns autocorrelated at 0.1),
   `null_persistent` (all features at persistence 0.995), `null_feedback` (feature shocks
-  correlated ±0.8 with the same day's return shock).
+  correlated ±0.8 with the same day's return shock), `null_drift` (the expected return
+  switches with the regime between +0.35% and −0.25% a day, mean regime length 100 bars; no
+  feature is related to the regime). In the first five, returns are unpredictable given the
+  past, which is the null the lab's inference assumes. `null_drift` breaks that assumption on
+  purpose and is kept out of the pooled column. It was run on its own
+  (`--kinds null_drift --null-sims 2000`) and merged into `benchmark_dev.json`.
 - Planted worlds, in which one mechanism shifts the conditional mean of returns: `linear`,
   `threshold`, `ushape`, `interaction`, `regime` (effect in one regime only), `delayed` (ten
   bars late), `break` (effect disappears at mid-sample, before the reserve), `missing` (linear
@@ -55,26 +60,27 @@ per-decision series, a per-bar sign-change test, and Holm on batch-means t-tests
 
 ## 2. Tables
 
-**Table 1. Null worlds: share of searches that promote at least one configuration (nominal 5%; last row 10%).** null_ar n=2000, null_feedback n=2000, null_garch n=2000, null_iid n=2000, null_persistent n=2000
+**Table 1. Null worlds: share of searches that promote at least one configuration (nominal 5%; last row 10%).** null_ar n=2000, null_drift n=2000, null_feedback n=2000, null_garch n=2000, null_iid n=2000, null_persistent n=2000
 
-| procedure | null_ar | null_feedback | null_garch | null_iid | null_persistent | pooled |
-|---|---|---|---|---|---|---|
-| naive_iid | 100.0 [99.8, 100.0] | 100.0 [99.8, 100.0] | 100.0 [99.8, 100.0] | 100.0 [99.8, 100.0] | 100.0 [99.8, 100.0] | 100.0 [100.0, 100.0] |
-| naive_hac | 99.0 [98.5, 99.4] | 97.1 [96.3, 97.7] | 99.2 [98.7, 99.5] | 99.2 [98.8, 99.5] | 99.2 [98.8, 99.5] | 98.8 [98.5, 99.0] |
-| holm_hac | 7.1 [6.1, 8.3] | 7.1 [6.1, 8.3] | 7.4 [6.3, 8.6] | 8.7 [7.5, 10.0] | 9.6 [8.3, 10.9] | 8.0 [7.4, 8.5] |
-| bootstrap_max_t | 11.3 [10.0, 12.8] | 11.9 [10.6, 13.4] | 11.1 [9.7, 12.5] | 15.8 [14.3, 17.5] | 13.0 [11.6, 14.5] | 12.6 [12.0, 13.3] |
-| shift_null | 14.1 [12.6, 15.7] | 14.5 [13.0, 16.1] | 14.6 [13.1, 16.2] | 10.0 [8.8, 11.4] | 14.7 [13.2, 16.3] | 13.6 [12.9, 14.2] |
-| sign_flip_per_decision | 4.4 [3.6, 5.4] | 6.6 [5.6, 7.8] | 5.7 [4.8, 6.8] | 4.8 [3.9, 5.8] | 4.3 [3.5, 5.3] | 5.2 [4.7, 5.6] |
-| wild_per_bar | 14.3 [12.9, 16.0] | 5.4 [4.5, 6.5] | 4.9 [4.0, 5.9] | 5.3 [4.4, 6.4] | 4.0 [3.2, 5.0] | 6.8 [6.3, 7.3] |
-| holm_batch | 3.0 [2.3, 3.8] | 2.6 [2.0, 3.4] | 3.1 [2.5, 4.0] | 4.5 [3.7, 5.5] | 2.4 [1.8, 3.2] | 3.1 [2.8, 3.5] |
-| sign_flip | 5.5 [4.6, 6.6] | 5.9 [4.9, 7.0] | 5.9 [4.9, 7.0] | 5.9 [4.9, 7.0] | 5.7 [4.7, 6.7] | 5.8 [5.3, 6.3] |
-| sign_flip_at_0.10 | 10.8 [9.5, 12.2] | 11.1 [9.7, 12.5] | 11.5 [10.2, 13.0] | 11.2 [9.9, 12.7] | 11.0 [9.7, 12.4] | 11.1 [10.5, 11.8] |
+| procedure | null_ar | null_drift | null_feedback | null_garch | null_iid | null_persistent | pooled without null_drift |
+|---|---|---|---|---|---|---|---|
+| naive_iid | 100.0 [99.8, 100.0] | 100.0 [99.8, 100.0] | 100.0 [99.8, 100.0] | 100.0 [99.8, 100.0] | 100.0 [99.8, 100.0] | 100.0 [99.8, 100.0] | 100.0 [100.0, 100.0] |
+| naive_hac | 99.0 [98.5, 99.4] | 98.9 [98.3, 99.3] | 97.1 [96.3, 97.7] | 99.2 [98.7, 99.5] | 99.2 [98.8, 99.5] | 99.2 [98.8, 99.5] | 98.8 [98.5, 99.0] |
+| holm_hac | 7.1 [6.1, 8.3] | 7.1 [6.1, 8.3] | 7.1 [6.1, 8.3] | 7.4 [6.3, 8.6] | 8.7 [7.5, 10.0] | 9.6 [8.3, 10.9] | 8.0 [7.4, 8.5] |
+| bootstrap_max_t | 11.3 [10.0, 12.8] | 10.2 [9.0, 11.7] | 11.9 [10.6, 13.4] | 11.1 [9.7, 12.5] | 15.8 [14.3, 17.5] | 13.0 [11.6, 14.5] | 12.6 [12.0, 13.3] |
+| shift_null | 14.1 [12.6, 15.7] | 12.6 [11.2, 14.1] | 14.5 [13.0, 16.1] | 14.6 [13.1, 16.2] | 10.0 [8.8, 11.4] | 14.7 [13.2, 16.3] | 13.6 [12.9, 14.2] |
+| sign_flip_per_decision | 4.4 [3.6, 5.4] | 5.5 [4.5, 6.5] | 6.6 [5.6, 7.8] | 5.7 [4.8, 6.8] | 4.8 [3.9, 5.8] | 4.3 [3.5, 5.3] | 5.2 [4.7, 5.6] |
+| wild_per_bar | 14.3 [12.9, 16.0] | 10.4 [9.2, 11.9] | 5.4 [4.5, 6.5] | 4.9 [4.0, 5.9] | 5.3 [4.4, 6.4] | 4.0 [3.2, 5.0] | 6.8 [6.3, 7.3] |
+| holm_batch | 3.0 [2.3, 3.8] | 2.2 [1.7, 3.0] | 2.6 [2.0, 3.4] | 3.1 [2.5, 4.0] | 4.5 [3.7, 5.5] | 2.4 [1.8, 3.2] | 3.1 [2.8, 3.5] |
+| sign_flip | 5.5 [4.6, 6.6] | 4.8 [3.9, 5.8] | 5.9 [4.9, 7.0] | 5.9 [4.9, 7.0] | 5.9 [4.9, 7.0] | 5.7 [4.7, 6.7] | 5.8 [5.3, 6.3] |
+| sign_flip_at_0.10 | 10.8 [9.5, 12.2] | 9.8 [8.5, 11.1] | 11.1 [9.7, 12.5] | 11.5 [10.2, 13.0] | 11.2 [9.9, 12.7] | 11.0 [9.7, 12.4] | 11.1 [10.5, 11.8] |
 
 **Table 2. One prespecified test (persistent feature, 28-bar labels): rejection rate of a true null at nominal 5%.**
 
 | world | i.i.d. t-test on decisions | Newey–West, normal | batch-means t on per-bar series |
 |---|---|---|---|
 | null_ar | 62.6 [60.5, 64.7] | 10.4 [9.1, 11.8] | 5.5 [4.5, 6.5] |
+| null_drift | 62.2 [60.1, 64.3] | 10.8 [9.5, 12.2] | 5.2 [4.4, 6.3] |
 | null_feedback | 62.3 [60.2, 64.4] | 8.7 [7.5, 10.0] | 4.3 [3.5, 5.3] |
 | null_garch | 61.0 [58.8, 63.1] | 8.5 [7.4, 9.8] | 4.2 [3.4, 5.1] |
 | null_iid | 63.2 [61.1, 65.3] | 9.8 [8.6, 11.2] | 4.5 [3.7, 5.6] |
@@ -106,6 +112,7 @@ per-decision series, a per-bar sign-change test, and Holm on batch-means t-tests
 | world | winner is | n | replicated | contradicted | explore estimate | reserve estimate |
 |---|---|---|---|---|---|---|
 | null_ar@0 | false | 216 | 5.1 [2.9, 8.9] | 5.1 [2.9, 8.9] | 67.0 | -0.7 |
+| null_drift@0 | false | 195 | 4.1 [2.1, 7.9] | 4.6 [2.4, 8.5] | 70.7 | -1.4 |
 | null_feedback@0 | false | 221 | 5.0 [2.8, 8.7] | 4.5 [2.5, 8.1] | 63.4 | -0.1 |
 | null_garch@0 | false | 230 | 5.2 [3.0, 8.9] | 3.9 [2.1, 7.3] | 56.4 | 0.7 |
 | null_iid@0 | false | 225 | 6.7 [4.1, 10.7] | 3.6 [1.8, 6.9] | 60.7 | 2.0 |
@@ -169,7 +176,7 @@ per-decision series, a per-bar sign-change test, and Holm on batch-means t-tests
   stationary-bootstrap max-T: 12.6%. The circular-shift surrogate: 13.6%.
 - The lab's rule promoted something in 5.8% [5.3, 6.3] of null searches at a nominal 5% and in
   11.1% [10.5, 11.8] at the policy threshold of 10%. It is close to nominal, the five worlds
-  do not differ, and it is about one point too high.
+  do not differ, and it is somewhat too high (next item).
 - That excess is small and its source is not identified. In `null_iid` the test is exact in
   theory apart from the centring of returns by their sample mean. Table 6 repeats the family
   test on 12 000 further `null_iid` worlds: 5.2% [4.8, 5.6] at a nominal 5% and 10.4%
@@ -183,6 +190,13 @@ per-decision series, a per-bar sign-change test, and Holm on batch-means t-tests
   near nominal (5.2%); both find fewer true effects (§3.2).
 - The per-bar sign-change test held its level in four null worlds and failed in the fifth:
   14.3% when returns were autocorrelated.
+- `null_drift` tests the assumption the method leans on. With an expected return that
+  switches between +0.35% and −0.25% a day in regimes of about 100 bars, the rule promoted in
+  4.8% [3.9, 5.8] of 2 000 searches at a nominal 5% and 9.8% [8.5, 11.1] at 10%; the single
+  test rejected in 5.2%. The per-bar sign-change test rose to 10.4%. Regime-dependent drift
+  of this size, unrelated to the features, did not disturb the batch rule. Not measured:
+  longer regimes, near-unit-root features combined with drift, and features that are
+  themselves functions of price (drawdown, trailing return, valuation).
 
 ### 3.2 Finding planted effects (Table 3)
 
@@ -201,7 +215,7 @@ per-decision series, a per-bar sign-change test, and Holm on batch-means t-tests
 
 ### 3.3 What a reserve check says about a promoted winner (Table 4)
 
-- A false winner was called `replicated` in 5.0–6.7% of cases on the null worlds, which is
+- A false winner was called `replicated` in 4.1–6.7% of cases on the null worlds, which is
   the level of the one-sided test, and `contradicted` about as often. Its exploration estimate
   was 56–71 basis points; its reserve estimate was about zero (−5 to +2). The whole in-sample estimate of a
   false winner is selection.
@@ -236,7 +250,8 @@ They do not establish:
 - that any relationship exists in the Bitcoin market, or that a promoted candidate on real
   data is real;
 - error rates on real data. Market returns may depart from every world here: jumps, long
-  memory in volatility, regime changes in the mean, features with errors and revisions;
+  memory in volatility, drift regimes longer or stronger than in `null_drift`, features
+  computed from the price itself, features with errors and revisions;
 - behaviour at other sample sizes, horizons, frequencies or family sizes. A change in any of
   them needs its own run;
 - anything about targets and signal kinds not in the search (path-dependent targets,
