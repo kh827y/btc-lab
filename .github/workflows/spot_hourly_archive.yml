@@ -1,0 +1,30 @@
+name: Spot hourly archive pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'spot_hourly_archive.py'
+      - 'tests/test_spot_hourly_archive.py'
+      - '.github/workflows/spot_hourly_archive.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_spot_hourly_archive.py -v
+      - run: python spot_hourly_archive.py --start 2023-11-15 --end 2023-11-16 --root /tmp/spot-pilot
+      - run: python spot_hourly_archive.py --start 2023-11-15 --end 2023-11-16 --root /tmp/spot-pilot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spot-hourly-pilot-metadata
+          path: /tmp/spot-pilot/report-*.json
+          retention-days: 14
