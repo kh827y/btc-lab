@@ -89,7 +89,7 @@ def parse(raw, day):
     p.close()
     full = norm(" ".join(p.page))
     month = release.strftime("%B")
-    if not re.search(r"Release Date:\s*(?:[A-Za-z]+,\s*)?" + month
+    if not re.search(r"(?:Release Date:\s*(?:[A-Za-z]+,\s*)?|For Release at\s+[^\d]*\d{1,2}:\d{2}\s*P\.M\.\s*E\s*[DS]\s*T\s*)" + month
                      + r"\s+0?" + str(release.day) + r",\s*" + str(release.year), full, re.I):
         raise ValueError("Release date does not match archived URL")
     selected = {}
@@ -116,7 +116,7 @@ def parse(raw, day):
         for row in table:
             if len(row)!=5:
                 continue
-            label = re.sub(r"\s+\d+$", "", row[0])
+            label = re.sub(r"\s*\(?\d+\)?\.?\s*$", "", row[0]).strip()
             if label not in FIELDS:
                 continue
             key=FIELDS[label]
@@ -126,7 +126,7 @@ def parse(raw, day):
             selected[key]=int(val)
             observations.add(obs.isoformat())
     if set(selected)!=set(FIELDS.values()) or len(observations)!=1:
-        raise ValueError("Missing or ambiguous table-5 stocks; found " + ",".join(sorted(selected)) + "; candidate headers " + str([norm(" ".join(c for row in t[:2] for c in row))[:160] for t in p.tables if any("Eliminations" in c for row in t[:3] for c in row)][:4]))
+        raise ValueError("Missing or ambiguous table-5 stocks; found " + ",".join(sorted(selected)) + "; reverse repo labels " + str([(row[0],len(row)) for t in p.tables for row in t if row and "Reverse repurchase agreements" in row[0]][:8]))
     if abs(selected["total_assets"]-selected["total_liabilities"]-selected["total_capital"])>2:
         raise ValueError("Balance sheet identity failed")
     if not 0 < selected["total_assets"] < 100_000_000 or any(
