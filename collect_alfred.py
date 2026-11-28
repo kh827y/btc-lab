@@ -132,11 +132,11 @@ def collect_series(root, series, key, getter=fetch):
             if prev is not None and a<=prev:
                 raise ValueError("Duplicate or overlapping real-time intervals")
             prev=b
-        values={v for _,_,v in rows if v!="."}
+        values={Decimal(v) for _,_,v in rows if v!="."}
         revised += len(values)>1
         valid += bool(values)
         missing += not values
-    return {"status":"read","pages":pages,"version_rows":count0,
+    return {"status":"read" if valid else "no_numeric_observations","pages":pages,"version_rows":count0,
             "observation_dates":len(versions),"numeric_dates":valid,
             "missing_only_dates":missing,"dates_with_changed_numeric_value":revised,
             "first":min(versions) if versions else None,
