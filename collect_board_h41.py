@@ -17,6 +17,8 @@ from spot_hourly_archive import write_once, json_bytes
 ROOT = Path(__file__).resolve().parent / "data" / "board_h41_v1"
 BASE = "https://www.federalreserve.gov/releases/h41/"
 PILOT = ("2018-01-04", "2020-03-19", "2022-06-16", "2023-01-05", "2023-12-28")
+ARCHIVE_DATE_CORRECTIONS = {"2016-11-18": "2016-11-17", "2019-11-28": "2019-11-29"}
+HOLIDAY_OBSERVATIONS = {"2014-12-29": "2014-12-24", "2020-12-28": "2020-12-23"}
 FIELDS = {"Total assets": "total_assets",
           "U.S. Treasury, General Account": "treasury_general_account",
           "Reverse repurchase agreements": "reverse_repo_total",
@@ -83,7 +85,7 @@ def address(day):
 
 def parse(raw, day):
     address(day)
-    release = date.fromisoformat(day)
+    release = date.fromisoformat(ARCHIVE_DATE_CORRECTIONS.get(day, day))
     p = Tables()
     p.feed(raw.decode("utf-8", errors="strict"))
     p.close()
@@ -111,7 +113,8 @@ def parse(raw, day):
                 pass
         else:
             raise ValueError("Unknown observation date")
-        if obs.weekday()!=2 or not timedelta(0) <= release-obs <= timedelta(days=3):
+        known_holiday = HOLIDAY_OBSERVATIONS.get(day) == obs.isoformat()
+        if obs.weekday()!=2 or not (timedelta(0) <= release-obs <= timedelta(days=3) or known_holiday):
             raise ValueError("Unexpected Wednesday/release alignment")
         for row in table:
             if len(row)!=5:
@@ -132,7 +135,7 @@ def parse(raw, day):
     if not 0 < selected["total_assets"] < 100_000_000 or any(
             selected[k]>selected["total_assets"] for k in selected if k!="total_assets"):
         raise ValueError("Invalid magnitude or units")
-    return {"release_date":day,"observation_date":observations.pop(),
+    return {"release_date":release.isoformat(),**({"archive_date":day, "conservative_available_date":max(day,release.isoformat())} if day in ARCHIVE_DATE_CORRECTIONS else {}),"observation_date":observations.pop(),
             "unit":"million_USD","fields":selected,
             "availability":"dated archive; exact release clock and subsequent corrections not verified",
             "reverse_repo_scope":"total reverse repos, not daily ON RRP facility usage"}
@@ -164,7 +167,8 @@ def acquire(root, day, getter=fetch):
         write_once(receipt,json_bytes(meta))
     result=parse(raw,day)
     write_once(folder/"stocks.json",json_bytes({**result,"source":meta}))
-    return {"status":"read","source":meta,"release_date":day,
+    return {"status":"read","source":meta,"release_date":result["release_date"],
+            **({"archive_date":day,"conservative_available_date":result["conservative_available_date"]} if day in ARCHIVE_DATE_CORRECTIONS else {}),
             "observation_date":result["observation_date"],"fields":sorted(result["fields"]),
             "balance_identity":"within 2 million USD rounding tolerance"}
 

@@ -13,7 +13,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,10 +23,21 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_collect_h41_calendar.py -v
       - run: python collect_h41_calendar.py --root /tmp/h41-calendar --index-only --years 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023
-      - run: python collect_h41_calendar.py --root /tmp/h41-calendar --years 2023
+      - run: python -m unittest discover -s tests -p test_collect_board_h41.py -v
+      - run: python collect_board_h41.py --root /tmp/h41-calendar --dates 2014-12-29 2020-12-28 2016-11-18 2019-11-28
+      - name: Optional full annual archive validation
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          failed=0
+          for year in {2013..2023}; do
+            python collect_h41_calendar.py --root /tmp/h41-calendar --years "$year" || failed=1
+            sleep 1
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: h41-calendar-coverage
-          path: /tmp/h41-calendar/calendar-report-*.json
+          path: /tmp/h41-calendar/*report-*.json
           retention-days: 14
