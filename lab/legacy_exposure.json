@@ -1,0 +1,38 @@
+{
+  "format": "btc-lab/legacy-exposure/1",
+  "source": "RESEARCH_REGISTRY.json and ROADMAP.md at commit 498a2c48f9a5a5ec8a240f039d5ea100c15e9f42. Periods are quoted from those files, not reconstructed.",
+  "boundary": "2024-01-01",
+  "note": "What the laboratory is known to have looked at before the trial ledger existed. The number of configurations actually tried is unknown for every legacy entry: the registry says it is 'not a count of independent hypotheses' and that ad hoc attempts 'are not fully enumerated'. `enumerated` is only the number of named comparison families. Nothing here is a trial record.",
+  "late_block_codes": {
+    "outcomes_scored": "forward outcomes dated 2024-01-01 or later were computed and seen",
+    "data_seen_no_forward_outcomes": "data dated 2024 or later were examined, without forward returns",
+    "fitted_not_scored": "a model is trained on matured outcomes from 2024 onward but is not scored on them historically",
+    "none_recorded": "the registry states an end date before 2024-01-01",
+    "not_applicable": "synthetic data or text sources only"
+  },
+  "entries": [
+    {"id": "CPI-001", "kind": "legacy_family", "domain": "macro releases, minute prices", "outcome_period": "2018–2023 development; 2024–2026 historical final", "late_block": "outcomes_scored", "enumerated": 5},
+    {"id": "BUY-001", "kind": "legacy_family", "domain": "daily price, accumulation rules", "outcome_period": "2014–2023 price history/development; 2024–2026 historical final", "late_block": "outcomes_scored", "enumerated": 9},
+    {"id": "FLOW-001", "kind": "legacy_family", "domain": "spot taker flow", "outcome_period": "2019-01-07..2023", "late_block": "none_recorded", "enumerated": 7},
+    {"id": "VALUE-001", "kind": "legacy_family", "domain": "on-chain valuation", "outcome_period": "2019-01-07..2023", "late_block": "none_recorded", "enumerated": 9},
+    {"id": "FUND-001", "kind": "legacy_family", "domain": "funding", "outcome_period": "2021-07-05..2023", "late_block": "none_recorded", "enumerated": 7},
+    {"id": "OI-001", "kind": "legacy_family", "domain": "open interest", "outcome_period": "2022-04-04..2023", "late_block": "none_recorded", "enumerated": 7},
+    {"id": "MACRO-001", "kind": "legacy_family", "domain": "macro financial conditions", "outcome_period": "2020-07-06..2023", "late_block": "none_recorded", "enumerated": 8},
+    {"id": "COMB-001", "kind": "legacy_family", "domain": "valuation and derivatives combined", "outcome_period": "2022-04-04..2023", "late_block": "none_recorded", "enumerated": 12},
+    {"id": "DD-001", "kind": "study", "domain": "drawdown and recovery", "outcome_period": "2016-07-04..2023-12-25; observed high since 2015-07-20", "late_block": "none_recorded", "enumerated": null},
+    {"id": "GATE-001", "kind": "study", "domain": "synthetic", "outcome_period": "Synthetic only, exact matured outcomes", "late_block": "not_applicable", "enumerated": null},
+    {"id": "RISK-001", "kind": "study", "domain": "price risk calibration", "outcome_period": "2018-01-01..completed outcomes before 2024-01-01; common training origins from 2016-07-04", "late_block": "none_recorded", "enumerated": null},
+    {"id": "DVOL-001", "kind": "study", "domain": "implied volatility", "outcome_period": "2021-04-01..2023-12-31, weekly Sunday complete outcomes", "late_block": "none_recorded", "enumerated": null},
+    {"id": "OI-GATE-001", "kind": "study", "domain": "synthetic", "outcome_period": "Artificial warmup136 weeks then fixed 86/156/260 weekly origins", "late_block": "not_applicable", "enumerated": null},
+    {"id": "TREND-001", "kind": "study", "domain": "trend recovery", "outcome_period": "Common observed peak history 2015-07-20..2023-12-31", "late_block": "none_recorded", "enumerated": null},
+    {"id": "TREND-002", "kind": "study", "domain": "broken-trend schedules", "outcome_period": "Common history 2015-07-20..2023-12-31, separate Bitstamp sensitivity from 2012-01-01", "late_block": "none_recorded", "enumerated": null},
+    {"id": "EVENT-FACT-001", "kind": "study", "domain": "FOMC statement texts", "outcome_period": "All eight scheduled 2023 FOMC statements; next four actually released scheduled statements after registration, separately prospective", "late_block": "not_applicable", "enumerated": null},
+    {"id": "ABSORB-001", "kind": "study", "domain": "spot taker flow, minute bars", "outcome_period": "Binance BTCUSDT spot 1m archive 2017-08-17..2023-12-31; first classified weekly origin about 2018-10; no 2024+ bar is loaded", "late_block": "data_seen_no_forward_outcomes", "enumerated": null, "note": "Its recorded prior exposure includes a 2026-11-27 exploratory probe on Binance daily klines 2017-08-17..2026-11-26: same-day return and taker-imbalance correlation, by-year summaries, no forward returns."},
+    {"id": "DELEVER-001", "kind": "study", "domain": "open interest around price shocks", "outcome_period": "Binance BTCUSDT spot/perpetual 2020-09-01..2023-12-31 inclusive, no later data", "late_block": "none_recorded", "enumerated": null},
+    {"id": "BUY-001-journal-v1", "kind": "prospective", "domain": "frozen prospective forecasts", "outcome_period": "first origin 2026-11-30", "late_block": "fitted_not_scored", "enumerated": null},
+    {"id": "RISK-journal-v1", "kind": "prospective", "domain": "frozen prospective risk references", "outcome_period": "first eligible origin 2026-11-30; trains on all matured observations through each cutoff, including post-2023", "late_block": "fitted_not_scored", "enumerated": null},
+    {"id": "forecast-journal-v1", "kind": "prospective", "domain": "legacy Binance forecast journal", "outcome_period": "legacy", "late_block": "data_seen_no_forward_outcomes", "enumerated": null},
+    {"id": "panel-and-market-state", "kind": "non_registry", "domain": "dashboard history charts and weekly market-state packets", "outcome_period": "price, flow, derivative, on-chain and ETF history to November 2026 shown to the owner and to assistant models", "late_block": "data_seen_no_forward_outcomes", "enumerated": null, "note": "Visual and contextual exposure; no forward-return statistics recorded."},
+    {"id": "public-knowledge", "kind": "non_registry", "domain": "the BTC price path and commentary on it", "outcome_period": "all history up to the knowledge cutoff of each person or model involved", "late_block": "outcomes_scored", "enumerated": null, "note": "Cannot be undone by access control. Any human or language-model hypothesis is conditioned on it."}
+  ]
+}

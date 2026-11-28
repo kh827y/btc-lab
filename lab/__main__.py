@@ -1,0 +1,62 @@
+"""Command line: python -m lab {demo,benchmark,adaptive,tables,verify}. Offline; no paid calls."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="python -m lab", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    demo = sub.add_parser("demo", help="end-to-end prototype on synthetic data")
+    demo.add_argument("--out", default="data/lab/demo")
+    for name in ("benchmark", "adaptive"):
+        p = sub.add_parser(name, help="measure procedures on synthetic worlds")
+        p.add_argument("--suite", choices=("dev", "protected"), default="dev")
+        p.add_argument("--sims", type=int, default=200)
+        p.add_argument("--workers", type=int, default=1)
+        p.add_argument("--key-file", help="owner secret for the protected suite (never in Git)")
+        p.add_argument("--out", help="write the JSON report here")
+        if name == "benchmark":
+            p.add_argument("--null-sims", type=int)
+            p.add_argument("--kinds", nargs="*")
+    verify = sub.add_parser("verify", help="check a ledger's hash chain")
+    verify.add_argument("path")
+    tables = sub.add_parser("tables", help="markdown tables for saved benchmark reports")
+    tables.add_argument("reports", nargs="+")
+    args = parser.parse_args(argv)
+
+    if args.command == "tables":
+        from . import report as R
+        for path in args.reports:
+            saved = json.loads(Path(path).read_text(encoding="utf-8"))
+            text = R.tables(saved) if "cells" in saved else R.adaptive_table(saved)
+            sys.stdout.buffer.write((text + "\n").encode("utf-8"))
+        return 0
+
+    if args.command == "demo":
+        from .demo import run_demo
+        report = run_demo(args.out)
+    elif args.command == "verify":
+        from .ledger import Ledger
+        report = Ledger(args.path, writer=False).verify()
+    else:
+        from . import benchmark
+        key = Path(args.key_file).read_bytes().strip() if args.key_file else None
+        if args.command == "benchmark":
+            report = benchmark.run(args.suite, args.sims, args.null_sims, args.kinds, key=key,
+                                   workers=args.workers)
+        else:
+            report = benchmark.adaptive_experiment(args.sims, workers=args.workers,
+                                                   suite=args.suite, key=key)
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(json.dumps(report, indent=1, sort_keys=True) + "\n",
+                                      encoding="utf-8", newline="\n")
+    json.dump(report, sys.stdout, indent=1, sort_keys=True)
+    print()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

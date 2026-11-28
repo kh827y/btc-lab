@@ -153,3 +153,12 @@ research_absorb.py — ABSORB-001, descriptive price response to executed spot s
 - `live_macro_primary.py`: current primary-publisher route NY Fed EFFR business-day, Treasury XML 2y/10y nominal par constant maturity, Fed H.10 daily broad USD table; strict parsing, bounded raw bytes/hashes, same freshness and change logic, no inferred DFF. `live_macro.py` retains v4 source parser and shared summarize.
 
 - `spot_breadth.py` — отдельный детерминированный контекст market-state-v6 из существующего публичного hourly state.json. Проверяет точный endpoint, фиксированные корзины, источники/символы, часы, качество и суммы относительно brief. Сохраняет исходный архив и SHA; не изменяет upstream и не создаёт прогноз. Локальный unit_tests подтверждён 288/288; ручной cloud CI сохранён.
+
+## Научное ядро лаборатории (`lab/`, предложение, не активировано)
+
+Отдельный пакет, не связанный с панелью, журналами BUY/RISK и существующими протоколами. Подробности — `docs/lab/` (на английском).
+
+- Защищённое ядро: `spec.py` (контракт эксперимента и проверка), `features.py` (только причинные преобразования), `access.py` (снимки данных, зоны explore/reserve, роли), `ledger.py` (журнал попыток: дописывание, хеш-цепочка, возобновление после сбоя), `policy.py` и `policy_v7_proposed.json` (проверяемая часть предложенной политики), `evaluate.py` и `engine.py` (расчёт, проверка на заглядывание в будущее, оценка семейства, заморозка кандидата, один ограниченный запрос к резерву), `benchmark.py`, `comparators.py`.
+- Заменяемые части: `search.py` (генераторы гипотез), `worlds.py` (синтетические миры), `demo.py`, `report.py` (таблицы отчёта).
+- `legacy_exposure.json` — какие исторические периоды уже были просмотрены прежними исследованиями; число прежних попыток не восстановлено и не выдумано.
+- Ролевые проверки внутри одного процесса — страховка от случайной ошибки. Настоящая защита резерва появляется только тогда, когда исследовательский процесс физически не имеет доступа к файлам резерва (`docs/lab/EVIDENCE_PROTECTION.md`).
