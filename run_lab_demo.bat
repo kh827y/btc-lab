@@ -16,6 +16,6 @@ if errorlevel 1 (
     exit /b 1
   )
 )
-.venv\Scripts\python.exe -c "from datetime import datetime, timezone; from lab.demo import run_demo; import json; print(json.dumps(run_demo('data/lab/demo-' + datetime.now(timezone.utc).strftime('%%Y%%m%%dT%%H%%M%%S%%fZ')), indent=2))"
+.venv\Scripts\python.exe -m lab demo
 if errorlevel 1 echo The demo stopped with an error. Send the message above.
 pause
