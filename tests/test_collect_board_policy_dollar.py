@@ -19,7 +19,10 @@ class BoardPolicyDollarTests(unittest.TestCase):
         self.assertIsNone(r["series"]["broad_goods_only_1997"]["2018-01-01"])
         self.assertEqual(r["series"]["broad_goods_only_1997"]["2018-01-05"],"103")
     def test_bases_separate(self):
-        r=parse_h10(fx("January 6, 2020","JAN06=100",True),"2020-01-06")
+        raw=fx("January 13, 2020","JAN06=100",True)
+        for i in range(5,0,-1):
+            raw=raw.replace(f"Jan. {i}</td>".encode(),f"Jan. {i+5}</td>".encode())
+        r=parse_h10(raw,"2020-01-13")
         self.assertEqual(set(r["series"]),{"broad_goods_only_1997","broad_goods_services_2006"})
         self.assertEqual(r["regime"],"new_method_reindexed")
     def test_bad_date_or_base(self):
