@@ -17,9 +17,9 @@ This is a coordination record, not a scientific registration or authorization to
 | ID | Task | Status / gate |
 |---|---|---|
 | PREP-01 | Integrate scientific foundation as inactive synthetic prototype | Merged and full Linux CI passed (PR #3, 344 tests); no real outcome access |
-| PREP-02 | Multi-private-repository transport | Implementation in dev/multi-hoplite-bridge; review and CI required before main |
-| PREP-03 | Portable test and demo checks | Linux CI verified; Windows owner smoke and protected benchmark remain pending |
-| PLAN-01 | Scientific decomposition and prioritization | Strong-model assignment; starts from the reviewed baseline after PREP-02 |
+| PREP-02 | Multi-private-repository transport | Merged (PR #4); 13 transport tests passed on each of Linux and Windows; real account smoke pending |
+| PREP-03 | Portable test and demo checks | Linux CI verified; Windows CI expanded in readiness PR; owner-machine smoke and protected benchmark remain pending |
+| PLAN-01 | Scientific decomposition and prioritization | Strong-model assignment in PLAN_01.md; starts from the final reviewed preparation baseline |
 | C1–C9 | Routine follow-ups | Described individually in HANDOFF.md; schedule against PLAN-01, owner decisions and prerequisites |
 | S1–S8 | Strong-model follow-ups | Described individually in HANDOFF.md; not yet assigned |
 | D1–D6 | Owner policy and evidence decisions | Pending; no real-outcome studies or policy v7 activation |
@@ -41,3 +41,7 @@ remaining: []
 ```
 
 No actual private URLs or credentials in this public file. The workspace mapping is local in data/hoplite_review/targets.json. The eventual parallel execution plan should replace provisional scheduling, not erase prior checkpoints or scientific limitations.
+
+## Ledger preparation
+
+Read-only commands: `python -m lab ledger summary <ledger.jsonl>` and `python -m lab ledger head <ledger.jsonl>`. Close the writer first. They do not reveal trial outcomes or reserve verdicts, modify the ledger, or perform external anchoring. Family membership counts can include reused trials; actual recorded completed resources are counted once. Cross-worker merging remains open (C3) pending the scientific/accounting design; do not concatenate hash chains or duplicate reserve budgets.
