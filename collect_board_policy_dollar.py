@@ -21,7 +21,7 @@ POLICY = "https://www.federalreserve.gov/publications/2023-ar-accessible.htm"
 H10 = "https://www.federalreserve.gov/releases/h10/"
 START = date(2013,1,1)
 END = date(2024,1,1)
-PILOT = ("2018-01-08", "2019-02-04", "2019-06-10", "2019-06-24", "2023-12-26")
+PILOT = ("2018-01-08", "2019-02-05", "2019-06-10", "2019-06-24", "2023-12-26")
 HEADER = ["Period","Target federal funds rate","Lower target federal funds rate","Upper target federal funds rate"]
 
 
@@ -160,16 +160,24 @@ def parse_h10(raw, day):
 
 def acquire(root, filename, url, parser, getter=fetch):
     path=root/filename
+    receipt=path.with_suffix(".sha256")
     if path.exists():
-        product=json.loads(path.read_bytes())
+        encoded=path.read_bytes()
+        if not receipt.exists() or receipt.read_text().strip()!=hashlib.sha256(encoded).hexdigest():
+            raise ValueError("Cache digest missing or mismatched")
+        product=json.loads(encoded)
         if product["source"]["url"]!=url:
             raise ValueError("Cache source mismatch")
         return product
+    if receipt.exists():
+        raise ValueError("Orphan cache digest")
     raw=getter(url)
     product=parser(raw)
     product["source"]={"url":url,"raw_sha256":hashlib.sha256(raw).hexdigest(),
                        "bytes":len(raw),"retrieved_utc":datetime.now(timezone.utc).isoformat()}
-    write_once(path,json_bytes(product))
+    encoded=json_bytes(product)
+    write_once(path,encoded)
+    write_once(receipt,(hashlib.sha256(encoded).hexdigest()+"\n").encode())
     return product
 
 
