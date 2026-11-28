@@ -100,7 +100,12 @@ def parse_h10(raw, day):
     if not match:
         raise ValueError("No release date")
     actual=datetime.strptime(" ".join(match.groups()),"%B %d %Y").date()
-    known_archive_mismatch = (day, actual.isoformat()) == ("2019-02-25", "2019-02-27")
+    corrected_weeks = {"2020-01-06":"2019-12-30","2020-01-13":"2020-01-06","2020-01-20":"2020-01-13"}
+    corrected = day in corrected_weeks and actual.isoformat()=="2020-01-30"
+    if corrected and "were corrected" not in page:
+        raise ValueError("Expected explicit correction notice")
+    known_archive_mismatch = (day, actual.isoformat()) in {("2019-02-25", "2019-02-27"), ("2016-05-31", "2016-06-02")} or corrected
+    anchor=release if corrected else actual
     if (abs((actual-release).days)>1 and not known_archive_mismatch) or actual>=END:
         raise ValueError("Unexpected archive/release date")
     candidates=[]
@@ -116,19 +121,21 @@ def parse_h10(raw, day):
             if not m:
                 raise ValueError("Unexpected H10 date label: "+label)
             poss=[]
-            for year in (actual.year-1,actual.year):
+            for year in (anchor.year-1,anchor.year):
                 for fmt in ("%Y %b %d","%Y %B %d"):
                     try:
                         d=datetime.strptime(f"{year} {m[1]} {m[2]}",fmt).date()
                     except ValueError:
                         continue
-                    if 0<(actual-d).days<=10:
+                    if 0<(anchor-d).days<=10:
                         poss.append(d)
             if len(set(poss))!=1:
                 raise ValueError("Ambiguous observation year")
             days.append(poss[0])
         if len(set(days))!=5 or any(d.weekday()!=i for i,d in enumerate(days)) or any(b-a!=timedelta(days=1) for a,b in zip(days,days[1:])):
             raise ValueError("Unexpected H10 Monday-Friday columns")
+        if corrected and days[0].isoformat()!=corrected_weeks[day]:
+            raise ValueError("Unexpected corrected observation week")
         for row in table:
             if len(row)!=7:
                 continue
@@ -155,6 +162,7 @@ def parse_h10(raw, day):
             "new_method_pre_reindex" if actual<date(2019,6,24) else "new_method_reindexed")
     return {"archive_date":day,"release_date":actual.isoformat(),
             "conservative_available_date":max(day,actual.isoformat()),"regime":regime,
+            **({"source_correction":"explicit January 30, 2020 corrected release; original vintage unavailable"} if corrected else {}),
             "series":dict(candidates),
             "limitations":"Board-published index; do not splice levels across regimes; subsequent revisions not excluded"}
 
