@@ -1,0 +1,43 @@
+name: Data catalog checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data_catalog.py'
+      - 'tests/test_data_catalog.py'
+      - '.github/workflows/data_catalog.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_data_catalog.py -v
+      - run: python data_catalog.py --out /tmp/data-inventory.json
+      - name: Coverage-only summary
+        run: |
+          python - <<'PY'
+          import json
+          r=json.load(open('/tmp/data-inventory.json'))
+          print('upstream',r['public']['commit'])
+          for p, f in r['public']['files'].items():
+              print(p, f['status'], f.get('error',''), f.get('sha256',''))
+              for k,m in f.get('metrics',{}).items():
+                  print(k, m.get('observations'), m.get('null_or_missing_slots'), m.get('first_valid'),m.get('last_valid'),m.get('status',''))
+              for v,m in f.get('venue_structure',{}).items():
+                  print(v,m)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-inventory-metadata
+          path: /tmp/data-inventory.json
+          retention-days: 7
