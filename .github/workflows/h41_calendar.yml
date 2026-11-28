@@ -22,16 +22,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_collect_h41_calendar.py -v
-      - name: Inspect official JSON calendar format
-        run: |
-          python - <<'PY'
-          from collect_treasury import fetch
-          import json
-          raw=fetch('https://www.federalreserve.gov/releases/h41/releaseDates.json')
-          data=json.loads(raw)
-          print(type(data).__name__)
-          print(json.dumps(next(x for x in data if str(x.get('yearValue'))=='2023'))[:8000])
-          PY
       - run: python collect_h41_calendar.py --root /tmp/h41-calendar --index-only --years 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023
       - run: python collect_h41_calendar.py --root /tmp/h41-calendar --years 2023
       - uses: actions/upload-artifact@v4
