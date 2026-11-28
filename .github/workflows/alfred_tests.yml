@@ -1,0 +1,24 @@
+name: ALFRED archive tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_alfred.py'
+      - 'tests/test_collect_alfred.py'
+      - '.github/workflows/alfred_tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas
+      - run: python -m unittest discover -s tests -p test_collect_alfred.py -v
