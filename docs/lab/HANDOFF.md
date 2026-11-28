@@ -174,7 +174,7 @@ unless stated, adds tests, and reruns `python -m unittest discover -s tests`.
 ## 5. Notes for the integrator
 
 - Run: `pip install -r requirements-lab.txt`, then `python -m unittest discover -s tests` and
-  `python -m lab demo`. Without the three extra packages the statistical lab tests are skipped
+  `python -m lab demo --out data/lab/demo-unique`. The demo refuses an existing output directory; the Windows launcher uses a fresh timestamped directory. Without the three extra packages the statistical lab tests are skipped
   and the dashboard is unaffected.
 - A trial key is the hash of the computation, the dataset content and the code fingerprint of
   six files (`lab.policy.COMPUTE_PATH`). Changing any of them makes old and new results
