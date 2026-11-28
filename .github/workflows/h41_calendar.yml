@@ -24,7 +24,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_collect_h41_calendar.py -v
       - run: python collect_h41_calendar.py --root /tmp/h41-calendar --index-only --years 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023
       - run: python -m unittest discover -s tests -p test_collect_board_h41.py -v
-      - run: python collect_board_h41.py --root /tmp/h41-calendar --dates 2014-12-29 2020-12-28
+      - run: python collect_board_h41.py --root /tmp/h41-calendar --dates 2014-12-29 2020-12-28 2016-11-18 2019-11-28
       - name: Optional full annual archive validation
         if: github.event_name == 'workflow_dispatch'
         shell: bash
