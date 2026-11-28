@@ -101,6 +101,9 @@ def run(commit=None, capture=None, getter=fetch):
     for path in PATHS:
         entry = {"samples": [], "errors": []}
         report["paths"][path] = entry
+        if path == PATHS[0]:  # FRED/ALFRED is not approved for archival research use.
+            entry["status"] = "restricted_pending_permissions"
+            continue
         try:
             items, exhaustive = history(commit, path, getter)
         except (OSError, KeyError, TypeError, ValueError, OverflowError) as e:
