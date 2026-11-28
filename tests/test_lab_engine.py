@@ -42,9 +42,8 @@ class EngineTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-
-    def tearDown(self):
-        self.tmp.cleanup()
+        # unittest cleanups run LIFO: close every ledger before deleting its files.
+        self.addCleanup(self.tmp.cleanup)
 
     def world(self, kind, beta=0.0, seed=7):
         ds, _ = worlds.make_world(kind, seed, N, beta)
@@ -119,6 +118,7 @@ class EngineTest(unittest.TestCase):
         specs = self.family(clean, ds_id)
         clean.run_all(specs)
         crashed = Ledger(self.root / "crash.jsonl")
+        self.addCleanup(crashed.close)
         engine = G.Engine(crashed, Broker(self.root / "explore", "explore"))
         self.family(engine, ds_id)
         original, calls = G.trial_statistics, {"n": 0}
