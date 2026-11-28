@@ -1,6 +1,8 @@
 import unittest
+import tempfile
+from pathlib import Path
 from datetime import date,timedelta
-from collect_board_policy_dollar import parse_h10,parse_policy,HEADER,START,END
+from collect_board_policy_dollar import parse_h10,parse_policy,HEADER,START,END,acquire
 
 def table(rows):
     return ("<html><table>"+"".join("<tr>"+"".join(f"<td>{x}</td>" for x in r)+"</tr>" for r in rows)+"</table></html>").encode()
@@ -25,6 +27,16 @@ class BoardPolicyDollarTests(unittest.TestCase):
         r=parse_h10(raw,"2020-01-13")
         self.assertEqual(set(r["series"]),{"broad_goods_only_1997","broad_goods_services_2006"})
         self.assertEqual(r["regime"],"new_method_reindexed")
+    def test_cache_digest(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            a=acquire(root,"test.json","source",lambda raw:parse_h10(raw,"2018-01-08"),lambda _:fx())
+            def fail(_):
+                raise AssertionError("Unexpected download")
+            self.assertEqual(a,acquire(root,"test.json","source",fail,fail))
+            (root/"test.json").write_text("{}")
+            with self.assertRaises(ValueError):
+                acquire(root,"test.json","source",fail,fail)
     def test_bad_date_or_base(self):
         with self.assertRaises(ValueError):
             parse_h10(fx(base="UNKNOWN"),"2018-01-08")
