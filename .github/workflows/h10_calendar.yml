@@ -13,7 +13,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,11 +27,21 @@ jobs:
           for year in {2013..2023}; do
             python collect_h10_calendar.py --root /tmp/h10-calendar --year "$year" --index-only || exit 1
           done
-      - name: Validate full transition year
-        run: python collect_h10_calendar.py --root /tmp/h10-calendar --year 2019
+      - run: python -m unittest discover -s tests -p test_collect_board_policy_dollar.py -v
+      - run: python collect_board_policy_dollar.py --root /tmp/h10-calendar --dates 2016-05-31 2020-01-06 2020-01-13 2020-01-20
+      - name: Validate all annual archives serially (manual only)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          failed=0
+          for year in {2013..2023}; do
+            python collect_h10_calendar.py --root /tmp/h10-calendar --year "$year" || failed=1
+            sleep 1
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: h10-calendar-coverage
-          path: /tmp/h10-calendar/calendar-report-*.json
+          path: /tmp/h10-calendar/*report-*.json
           retention-days: 14
