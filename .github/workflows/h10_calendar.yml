@@ -1,0 +1,37 @@
+name: H10 calendar coverage
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_h10_calendar.py'
+      - 'collect_board_policy_dollar.py'
+      - 'tests/test_collect_h10_calendar.py'
+      - '.github/workflows/h10_calendar.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_collect_h10_calendar.py -v
+      - name: Check calendar years
+        run: |
+          for year in {2013..2023}; do
+            python collect_h10_calendar.py --root /tmp/h10-calendar --year "$year" --index-only || exit 1
+          done
+      - name: Validate full transition year
+        run: python collect_h10_calendar.py --root /tmp/h10-calendar --year 2019
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h10-calendar-coverage
+          path: /tmp/h10-calendar/calendar-report-*.json
+          retention-days: 14

@@ -27,6 +27,15 @@ class BoardPolicyDollarTests(unittest.TestCase):
         r=parse_h10(raw,"2020-01-13")
         self.assertEqual(set(r["series"]),{"broad_goods_only_1997","broad_goods_services_2006"})
         self.assertEqual(r["regime"],"new_method_reindexed")
+    def test_archive_date_exception(self):
+        raw=fx("February 27, 2019","JAN06=100",True)
+        for i in range(1,6):
+            raw=raw.replace(f"Jan. {i}</td>".encode(),f"Feb. {17+i}</td>".encode())
+        out=parse_h10(raw,"2019-02-25")
+        self.assertEqual(out["release_date"],"2019-02-27")
+        self.assertEqual(out["conservative_available_date"],"2019-02-27")
+        with self.assertRaises(ValueError):
+            parse_h10(raw,"2019-02-24")
     def test_cache_digest(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
