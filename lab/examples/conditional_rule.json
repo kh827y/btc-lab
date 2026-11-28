@@ -1,0 +1,27 @@
+{
+  "contract": "btc-lab/experiment/1",
+  "title": "Demand z-score above zero inside the risk-on regime, 28-bar horizon",
+  "question": "When the 90-bar z-score of a demand measure is positive and the regime indicator is on, is the 28-bar forward return higher than for an always-on position of the same average size?",
+  "hypothesis": {
+    "statement": "Positive demand in the risk-on regime precedes higher 28-bar returns.",
+    "mechanism": "Persistent spot demand is absorbed gradually.",
+    "expected_sign": "+",
+    "falsifier": "No difference, or a difference that vanishes once exposure is matched."
+  },
+  "family": "EXAMPLE-RULES",
+  "evidence_level": "exploratory",
+  "provenance": {"origin": "human", "generator": "docs example"},
+  "data": {"dataset": "example-daily", "zone": "explore", "step": 1},
+  "features": [
+    {"name": "demand", "source": "f2", "transforms": [{"op": "zscore", "w": 90}]},
+    {"name": "regime", "source": "regime", "transforms": []}
+  ],
+  "signal": {"kind": "feature", "feature": "demand"},
+  "position": {"kind": "threshold", "op": ">", "value": 0.0},
+  "condition": {"feature": "regime", "op": ">", "value": 0.0},
+  "target": {"source": "close", "kind": "forward_log_return", "horizon": 28, "execution_lag": 1},
+  "baseline": {"kind": "exposure_matched"},
+  "evaluation": {"min_obs": 200, "minimum_useful_effect": 0.01},
+  "missing": {"policy": "skip", "max_fraction": 0.3},
+  "costs": {"fee_bps_per_side": 10}
+}

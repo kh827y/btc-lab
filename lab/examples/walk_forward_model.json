@@ -1,0 +1,24 @@
+{
+  "contract": "btc-lab/experiment/1",
+  "title": "Walk-forward linear model with one interaction, 7-bar horizon, proposed by a language model",
+  "question": "Does a linear combination of two standardised features and their product, refitted only on matured labels, time 7-bar returns better than an always-on position of the same average size?",
+  "hypothesis": {"statement": "The two features carry joint information about 7-bar returns.", "expected_sign": "any"},
+  "family": "EXAMPLE-MODELS",
+  "evidence_level": "exploratory",
+  "provenance": {
+    "origin": "llm",
+    "generator": "hypothesis-batch",
+    "model": "deepseek-v4.1-flash-1017",
+    "prompt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "knowledge_cutoff": "unknown"
+  },
+  "data": {"dataset": "example-daily", "zone": "explore"},
+  "features": [
+    {"name": "a", "source": "f1", "transforms": [{"op": "zscore", "w": 90}]},
+    {"name": "b", "source": "f2", "transforms": [{"op": "zscore", "w": 90}, {"op": "lag", "k": 5}]}
+  ],
+  "signal": {"kind": "linear_wf", "features": ["a", "b"], "interactions": [["a", "b"]], "min_train": 500, "refit_every": 20, "ridge": 1.0},
+  "position": {"kind": "threshold", "op": ">", "value": 0.0},
+  "target": {"source": "close", "kind": "forward_log_return", "horizon": 7, "execution_lag": 1},
+  "extensions": {"note": "Free-form; ignored by the engine."}
+}

@@ -1,0 +1,64 @@
+{
+  "policy": "btc-lab/research-policy/7-proposed",
+  "status": "PROPOSED. Inactive until the owner approves it. RESEARCH_POLICY.md (v2-v6) stays in force.",
+  "levels": {
+    "measurement": {
+      "zones": ["explore", "reserve", "prospective"],
+      "claim": "A property of the data: coverage, units, timing, revisions, agreement between sources. No statement about returns."
+    },
+    "exploratory": {
+      "zones": ["explore"],
+      "claim": "An observation or candidate found by search on exploration data. Never a validated effect."
+    },
+    "descriptive": {
+      "zones": ["explore"],
+      "claim": "What happened in a stated historical sample under a definition fixed before the outcome was computed, with dependence-aware uncertainty and the number of distinct episodes."
+    },
+    "confirmatory": {
+      "zones": ["reserve", "prospective"],
+      "claim": "A preregistered test of a frozen candidate on observations that played no part in finding it. Strength depends on the independence class of those observations."
+    },
+    "prospective": {
+      "zones": ["prospective"],
+      "claim": "Performance of a frozen decision policy on observations that did not exist when it was frozen, against the owner's actual alternatives."
+    }
+  },
+  "grades": {
+    "E1": "Exploratory observation. One configuration among many tried; the statistic is not adjusted for selection. Not evidence of an effect.",
+    "E2": "Exploratory candidate. Survived a selection-adjusted screen inside one family enumerated before any outcome was computed. A reason to freeze and test, not a finding.",
+    "D1": "Descriptive result for a pre-fixed definition on exploration data.",
+    "R0": "Historical consistency check on the restricted reserve for a candidate of human, literature or language-model origin. The originator may have known the period, so this is not independent evidence.",
+    "R1": "Historical replication on the restricted reserve of a candidate from a pre-enumerated programmatic search. Independent of the selection among the enumerated candidates; not independent of how the search was designed or of public knowledge of the period.",
+    "C1": "Prospective confirmation: a preregistered test on observations created after the candidate was frozen.",
+    "V1": "Prospective investment validation of a decision policy."
+  },
+  "exploration": {
+    "promotion_method": "sign_flip_max_t_on_batch_means_of_per_bar_series",
+    "promotion_alpha": 0.10,
+    "sign_flips": 4999,
+    "suspect_abs_correlation": 0.3,
+    "min_on_episodes": 10,
+    "one_candidate_per_concept": true
+  },
+  "reserve": {
+    "queries_per_concept": 2,
+    "queries_per_generation": 30,
+    "one_sided_alpha": 0.05,
+    "min_nonoverlapping_windows": 8
+  },
+  "confirmation": {
+    "default_alpha": 0.05,
+    "max_alpha_per_test": 0.10,
+    "alpha_budget_per_year": 0.25
+  },
+  "admin_limits": {
+    "trials_per_family": 20000,
+    "rows_per_dataset": 5000000
+  },
+  "protected_paths": [
+    "lab/policy_v7_proposed.json", "lab/policy.py", "lab/canonical.py", "lab/spec.py",
+    "lab/features.py", "lab/access.py", "lab/ledger.py", "lab/evaluate.py", "lab/engine.py",
+    "lab/benchmark.py", "lab/comparators.py", "lab/legacy_exposure.json"
+  ],
+  "optimizable_paths": ["lab/search.py", "lab/worlds.py", "lab/demo.py"]
+}
