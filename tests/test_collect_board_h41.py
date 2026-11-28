@@ -29,6 +29,19 @@ class BoardH41Tests(unittest.TestCase):
             parse(sample().replace(b"950,000",b"900,000"),DAY)
         with self.assertRaises(ValueError):
             address("2024-01-04")
+    def test_verified_delayed_holiday(self):
+        for release, obs, heading in (
+            ("2014-12-29", "2014-12-24", b"Monday, December 29, 2014"),
+            ("2020-12-28", "2020-12-23", b"Monday, December 28, 2020"),
+        ):
+            day = obs[8:]
+            raw = sample().replace(b"Thursday, December 28, 2023", heading)
+            raw = raw.replace(b"Dec 27, 2023", f"Dec {day}, {obs[:4]}".encode())
+            self.assertEqual(parse(raw, release)["observation_date"], obs)
+        raw = sample().replace(b"Thursday, December 28, 2023", b"Monday, December 25, 2023")
+        raw = raw.replace(b"Dec 27, 2023", b"Dec 20, 2023")
+        with self.assertRaises(ValueError):
+            parse(raw, "2023-12-25")
     def test_missing_rejected(self):
         with self.assertRaises(ValueError):
             parse(sample().replace(b"Total capital",b"Other capital"),DAY)
