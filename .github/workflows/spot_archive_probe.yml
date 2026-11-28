@@ -1,0 +1,29 @@
+name: Spot archive source probe
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'spot_archive_probe.py'
+      - 'tests/test_spot_archive_probe.py'
+      - '.github/workflows/spot_archive_probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_spot_archive_probe.py -v
+      - run: python spot_archive_probe.py --out /tmp/spot-archive-probe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spot-archive-probe-metadata
+          path: /tmp/spot-archive-probe.json
+          retention-days: 14
