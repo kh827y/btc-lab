@@ -68,7 +68,7 @@ class SpotHourlyTest(unittest.TestCase):
                 cached(root,"bybit","2023-11-15",fail)
 
     def test_gap_and_protected_dates_rejected(self):
-        raw=sample().replace(b"2,",b"500,",1)
+        raw=sample().replace(b"\n2,",b"\n500,",1)
         with self.assertRaises(ValueError):
             aggregate("bybit","2023-11-15",raw)
         with self.assertRaises(ValueError):
