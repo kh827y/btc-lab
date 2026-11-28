@@ -163,6 +163,9 @@ def public_inventory(commit=None, capture=None, getter=fetch):
     report = {"upstream": UPSTREAM, "commit": commit, "as_of_utc": cutoff.isoformat(), "files": {}}
     for path in sorted(set(PUBLIC_PATHS + SNAPSHOT_PATHS)):
         entry = {"url": RAW + commit + "/" + path}
+        if path == "btc-macro/data/fred_history.json":
+            report["files"][path] = {**entry, "status": "restricted_pending_permissions"}
+            continue
         try:
             raw = getter(entry["url"])
             entry.update(bytes=len(raw), sha256=hash_bytes(raw), retrieved_utc=now_utc())
