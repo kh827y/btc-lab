@@ -3,13 +3,14 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from datetime import datetime, timezone
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m lab", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     demo = sub.add_parser("demo", help="end-to-end prototype on synthetic data")
-    demo.add_argument("--out", default="data/lab/demo")
+    demo.add_argument("--out", help="new output directory; defaults to a unique timestamped directory")
     for name in ("benchmark", "adaptive"):
         p = sub.add_parser(name, help="measure procedures on synthetic worlds")
         p.add_argument("--suite", choices=("dev", "protected"), default="dev")
@@ -43,7 +44,9 @@ def main(argv=None):
 
     if args.command == "demo":
         from .demo import run_demo
-        report = run_demo(args.out)
+        out = args.out or ('data/lab/demo-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
+        report = run_demo(out)
+        report['output_dir'] = str(Path(out))
     elif args.command == "verify":
         from .ledger import Ledger
         report = Ledger(args.path, writer=False).verify()
