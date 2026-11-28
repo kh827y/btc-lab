@@ -50,19 +50,8 @@ def params(series, offset):
 
 
 def fetch(query, key):
-    # Never print or save the credential-bearing URL.
-    url = BASE + "?" + urlencode({**query, "api_key": key})
-    try:
-        req = Request(url, headers={"User-Agent": "btc-lab-alfred/1"})
-        with build_opener(NoRedirect()).open(req, timeout=45) as res:
-            raw = res.read(MAX_BYTES + 1)
-    except HTTPError as e:
-        raise ValueError("FRED HTTP " + str(e.code)) from None
-    except OSError:
-        raise ValueError("FRED network error") from None
-    if len(raw) > MAX_BYTES or key.encode() in raw:
-        raise ValueError("Response too large or contains credential")
-    return raw
+    raise ValueError("ALFRED acquisition suspended: provider terms review required")
+
 
 
 def exact_date(s):
@@ -144,36 +133,9 @@ def collect_series(root, series, key, getter=fetch):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--series",choices=SERIES,nargs="+",default=list(SERIES))
-    args=p.parse_args()
-    if len(set(args.series))!=len(args.series):
-        raise SystemExit("Duplicate series")
-    key=os.environ.get("FRED_API_KEY") or getpass("FRED API key (local only): ").strip()
-    if not re.fullmatch(r"[a-z0-9]{32}",key):
-        raise SystemExit("Expected a 32-character lowercase alphanumeric FRED key")
-    report={"schema":"btc-lab/alfred-v1","range":[FIRST,LAST],"series":{},
-            "limitations":["Real-time intervals are ALFRED dates, not exact release timestamps.",
-                           "Intervals can be clipped to query boundaries; gaps are not filled.",
-                           "Revised and missing values are preserved. No outcome calculation.",
-                           "Not a guarantee of full publication-time accuracy or coverage."]}
-    for series in args.series:
-        try:
-            entry=collect_series(ROOT,series,key)
-        except (OSError,ValueError,KeyError,TypeError,OverflowError) as exc:
-            # Do not emit exception text: third-party errors can include URLs.
-            entry={"status":"unavailable","error":type(exc).__name__}
-            if str(exc).startswith("FRED HTTP ") and str(exc)[10:].isdigit():
-                entry["http_status"]=str(exc)[10:]
-        report["series"][series]=entry
-        print(series,entry["status"],entry.get("numeric_dates"),entry.get("http_status",""),flush=True)
-    ROOT.mkdir(parents=True,exist_ok=True)
-    path=ROOT/("report-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+".json")
-    with path.open("x",encoding="utf-8") as f:
-        json.dump(report,f,indent=2,ensure_ascii=False)
-        f.write("\n")
-    print("Report:",path)
-    return int(any(r["status"]!="read" for r in report["series"].values()))
+    print("ALFRED acquisition suspended: provider terms review required. See DATA.md.")
+    return 1
+
 
 
 if __name__=="__main__":
