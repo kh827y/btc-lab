@@ -21,8 +21,8 @@ STAGED = "refs/hoplite/staged/"
 
 
 def alias_name(value):
-    if not ALIAS.fullmatch(value):
-        raise ValueError("Alias: 1-40 lowercase ASCII letters, digits or hyphens.")
+    if not ALIAS.fullmatch(value) or value == "all":
+        raise ValueError("Alias: 1-40 lowercase ASCII letters, digits or hyphens; all is reserved.")
     return value
 
 
