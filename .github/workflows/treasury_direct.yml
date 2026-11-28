@@ -1,0 +1,30 @@
+name: Treasury direct archive
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_treasury.py'
+      - 'tests/test_collect_treasury.py'
+      - '.github/workflows/treasury_direct.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_collect_treasury.py -v
+      - run: python collect_treasury.py --root /tmp/treasury-direct
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: treasury-direct-coverage
+          path: /tmp/treasury-direct/report-*.json
+          retention-days: 14
