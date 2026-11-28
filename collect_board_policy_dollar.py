@@ -100,7 +100,8 @@ def parse_h10(raw, day):
     if not match:
         raise ValueError("No release date")
     actual=datetime.strptime(" ".join(match.groups()),"%B %d %Y").date()
-    if abs((actual-release).days)>1 or actual>=END:
+    known_archive_mismatch = (day, actual.isoformat()) == ("2019-02-25", "2019-02-27")
+    if (abs((actual-release).days)>1 and not known_archive_mismatch) or actual>=END:
         raise ValueError("Unexpected archive/release date")
     candidates=[]
     for table in p.tables:
@@ -126,7 +127,7 @@ def parse_h10(raw, day):
             if len(set(poss))!=1:
                 raise ValueError("Ambiguous observation year")
             days.append(poss[0])
-        if len(set(days))!=5 or any(d.weekday()!=i for i,d in enumerate(days)):
+        if len(set(days))!=5 or any(d.weekday()!=i for i,d in enumerate(days)) or any(b-a!=timedelta(days=1) for a,b in zip(days,days[1:])):
             raise ValueError("Unexpected H10 Monday-Friday columns")
         for row in table:
             if len(row)!=7:
