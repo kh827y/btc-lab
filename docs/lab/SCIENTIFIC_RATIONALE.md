@@ -239,6 +239,12 @@ benchmark can keep measuring it.
    cycles, where a handful of episodes can carry a persistent association. The batch rule
    treats 60-bar batches as independent and cannot see that the effective sample is the
    number of cycles (`HANDOFF.md` §2, validation not run).
+8. **Theoretical cover of the reserve test.** The conservativeness result behind the t-test on
+   group means holds only for small nominal levels (about 8% two-sided, as recalled from
+   Ibragimov and Müller; this detail was not re-checked against the paper). The reserve check
+   is one-sided at 5%, which corresponds to 10% two-sided and may lie outside that range.
+   [M] On the benchmark, false winners were called `replicated` in 4–7% of cases, so no excess
+   is visible. The claim should be verified against the paper before it is relied on (task S4).
 
 ## 5. Alternatives rejected at the architecture level
 
