@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from datetime import date,timedelta
@@ -8,10 +9,8 @@ def sample():
     start=date(2023,1,5)
     dates=[start+timedelta(days=7*i) for i in range(52)]
     dates[46]=dates[46]+timedelta(days=1)
-    text="".join(f'<a href="{d:%Y%m%d}/h41.htm">release</a><a href="{d:%Y%m%d}/h41.pdf">pdf</a>' for d in dates)
-    text+='<a href="https://example.org/releases/h41/20230103/h41.htm">untrusted</a>'
-    text+='<a href="20240104/h41.htm">outside</a>'
-    return text.encode()
+    months=[{"MonthValue":f"2023{m:02d}","Dates":[d.strftime("%Y%m%d") for d in dates if d.month==m]} for m in range(1,13)]
+    return json.dumps([{"yearValue":"2023","Months":months},{"yearValue":"2024","Months":[]}]).encode()
 
 class CalendarTests(unittest.TestCase):
     def test_index_bounds_and_holiday(self):
