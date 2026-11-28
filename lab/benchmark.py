@@ -22,7 +22,7 @@ from . import evaluate as E
 from . import policy as P
 from . import search, worlds
 from .access import Dataset
-from .canonical import canonical
+from .canonical import canonical, digest
 from .spec import lookback_rows, maturity_rows, normalize, overlap_rows
 
 N_TOTAL, N_EXPLORE = 3200, 2500
@@ -31,7 +31,7 @@ ALPHA = 0.05
 PROCEDURES = ("naive_iid", "naive_hac", "holm_hac", "by_hac", "bootstrap_max_t", "shift_null",
               "sign_flip_per_decision", "wild_per_bar", "holm_batch", "sign_flip",
               "sign_flip_at_0.10")
-NULLS = ("null_iid", "null_garch", "null_ar", "null_persistent", "null_feedback")
+NULLS = ("null_iid", "null_garch", "null_ar", "null_persistent", "null_feedback", "null_drift")
 EFFECTS = ("linear", "threshold", "ushape", "interaction", "regime", "delayed", "break", "missing")
 # Which grid variants carry a real effect in each world; anything else on the planted source is
 # false, except variants listed as ambiguous, which are left out of both counts.
@@ -297,3 +297,47 @@ def adaptive_experiment(sims=200, kind="null_garch", workers=1, suite="dev", key
             "false_rejection": {f"alpha_{a}": {name: _rate(int(rows[:, 3 * j + i].sum()), sims)
                                                for i, name in enumerate(names)}
                                 for j, a in enumerate(("0.05", "0.10"))}}
+
+
+# -- diagnostic: does centring returns by their sample mean distort the family test? --------------
+def centring_world(task):
+    """Family sign-flip p-value on one null world, computed twice: with returns centred by their
+    sample mean, as lab.engine.differential does, and by the true drift, which only a simulation
+    knows. Returns the two p-values. For null worlds without missing data or regime drift."""
+    kind, seed = task
+    specs = grid_specs()
+    ex = _head(worlds.make_world(kind, seed, N_TOTAL, 0.0)[0], N_EXPLORE)
+    cache = {}
+    own, true = (np.zeros((len(ex.t), len(specs))) for _ in range(2))
+    for k, n in enumerate(specs):
+        s = G.compute(n, ex, cache=cache)
+        rows = np.flatnonzero(s["valid"])
+        lo, hi = rows[0] + n["target"]["execution_lag"] + 1, rows[-1] + maturity_rows(n) + 1
+        r, w = s["r"][lo:hi], G.tranche_weights(n, s)[lo:hi]
+        own[lo:hi, k], true[lo:hi, k] = w * (r - r.mean()), w * (r - worlds.DRIFT)
+    rows = np.flatnonzero(np.abs(own).sum(axis=1) > 0)
+    a, b = rows[0], rows[-1] + 1
+    q = E.batches(b - a)
+    return [E.sign_flip_max_t(E.batch_matrix(m[a:b], q), 1999, seed)["p_global"]
+            for m in (own, true)]
+
+
+def centring_report(kind, seeds, pvalues):
+    """Rejection counts under the two centrings. The p-values are multiples of 1/2000 and are
+    hashed as integers, so a rerun can be compared with a saved report exactly."""
+    counts = np.rint(np.asarray(pvalues, dtype=float) * 2000).astype(int)
+    names = ("sample_mean", "true_drift")
+    return {"experiment": "centring/1", "world": kind, "sims": len(seeds),
+            "first_seed": int(seeds[0]), "last_seed": int(seeds[-1]), "rows_explore": N_EXPLORE,
+            "family_size": len(grid_specs()), "patterns": 2000,
+            "compute_fingerprint": P.compute_fingerprint(),
+            "pvalue_counts_sha256": digest(counts.tolist()),
+            "false_rejection": {f"alpha_{a}": {
+                name: _rate(int((counts[:, i] <= round(2000 * float(a))).sum()), len(seeds))
+                for i, name in enumerate(names)} for a in ("0.01", "0.05", "0.10")}}
+
+
+def centring_experiment(sims=2000, kind="null_iid", skip=0, workers=1):
+    seeds = worlds.seeds("dev", skip + sims)[skip:]
+    return centring_report(kind, seeds,
+                           _map(centring_world, [(kind, s) for s in seeds], workers, 8))

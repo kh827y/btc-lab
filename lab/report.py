@@ -32,14 +32,17 @@ def tables(report):
     out = []
     if nulls:
         rows = []
+        # Pooled over the worlds in which returns are unpredictable, the null the method assumes.
+        core = [c for c in nulls if not c.startswith("null_drift")]
         for name in ("naive_iid",) + SHOWN:
-            rates = [cells[c]["procedures"][name]["any_false"] for c in nulls]
-            rows.append([name] + [_cell(r) for r in rates]
-                        + [_pct(sum(r["k"] for r in rates), sum(r["n"] for r in rates))])
+            rates = {c: cells[c]["procedures"][name]["any_false"] for c in nulls}
+            rows.append([name] + [_cell(rates[c]) for c in nulls]
+                        + [_pct(sum(rates[c]["k"] for c in core), sum(rates[c]["n"] for c in core))])
         out += ["**Table 1. Null worlds: share of searches that promote at least one configuration "
                 f"(nominal {100 * report['alpha']:g}%; last row {report['alpha'] * 200:g}%).** "
                 + ", ".join(f"{c.split('@')[0]} n={cells[c]['sims']}" for c in nulls), "",
-                _table(["procedure"] + [c.split("@")[0] for c in nulls] + ["pooled"], rows), ""]
+                _table(["procedure"] + [c.split("@")[0] for c in nulls]
+                       + ["pooled" if core == nulls else "pooled without null_drift"], rows), ""]
         rows = [[c.split("@")[0]] + [_cell(cells[c]["single_test_size"][k])
                                      for k in ("iid", "hac_normal", "batch_means_t")] for c in nulls]
         out += ["**Table 2. One prespecified test (persistent feature, 28-bar labels): rejection "
@@ -75,6 +78,16 @@ def tables(report):
             _table(["world", "winner is", "n", "replicated", "contradicted", "explore estimate",
                     "reserve estimate"], rows), ""]
     return "\n".join(out)
+
+
+def centring_table(report):
+    rows = [[alpha.split("_")[1]] + [_cell(by[k]) for k in ("sample_mean", "true_drift")]
+            for alpha, by in sorted(report["false_rejection"].items())]
+    return "\n".join([
+        f"**Table 6. Family sign-flip test on {report['sims']} further `{report['world']}` worlds "
+        f"(seeds {report['first_seed']}–{report['last_seed']}): rejection of a true global null, "
+        "by how returns are centred.**", "",
+        _table(["nominal", "sample mean (the engine)", "true drift (simulation only)"], rows), ""])
 
 
 def adaptive_table(report):

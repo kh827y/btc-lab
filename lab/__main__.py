@@ -22,6 +22,12 @@ def main(argv=None):
             p.add_argument("--kinds", nargs="*")
     verify = sub.add_parser("verify", help="check a ledger's hash chain")
     verify.add_argument("path")
+    centring = sub.add_parser("centring", help="diagnostic: sample-mean versus true-drift centring")
+    centring.add_argument("--kind", default="null_iid")
+    centring.add_argument("--sims", type=int, default=2000)
+    centring.add_argument("--skip", type=int, default=0, help="development worlds to skip")
+    centring.add_argument("--workers", type=int, default=1)
+    centring.add_argument("--out", help="write the JSON report here")
     tables = sub.add_parser("tables", help="markdown tables for saved benchmark reports")
     tables.add_argument("reports", nargs="+")
     args = parser.parse_args(argv)
@@ -30,7 +36,8 @@ def main(argv=None):
         from . import report as R
         for path in args.reports:
             saved = json.loads(Path(path).read_text(encoding="utf-8"))
-            text = R.tables(saved) if "cells" in saved else R.adaptive_table(saved)
+            text = R.tables(saved) if "cells" in saved else R.centring_table(saved) \
+                if saved.get("experiment", "").startswith("centring") else R.adaptive_table(saved)
             sys.stdout.buffer.write((text + "\n").encode("utf-8"))
         return 0
 
@@ -42,8 +49,11 @@ def main(argv=None):
         report = Ledger(args.path, writer=False).verify()
     else:
         from . import benchmark
-        key = Path(args.key_file).read_bytes().strip() if args.key_file else None
-        if args.command == "benchmark":
+        key_file = getattr(args, "key_file", None)
+        key = Path(key_file).read_bytes().strip() if key_file else None
+        if args.command == "centring":
+            report = benchmark.centring_experiment(args.sims, args.kind, args.skip, args.workers)
+        elif args.command == "benchmark":
             report = benchmark.run(args.suite, args.sims, args.null_sims, args.kinds, key=key,
                                    workers=args.workers)
         else:

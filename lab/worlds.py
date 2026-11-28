@@ -19,7 +19,14 @@ VERSION = 1
 N_FEATURES = 6
 RHO = (0.8, 0.9, 0.9, 0.98, 0.9, 0.5)      # f5 is replaced by a volatility-linked series
 DAILY_VOL = 0.03
+DRIFT = 0.0005
 P_TAIL = 0.2118554                          # P(N(0,1) > 0.8)
+# Random stream of each kind. Frozen: a new kind takes the next free number, so adding one
+# never changes the worlds of the others.
+_STREAM = {k: i for i, k in enumerate((
+    "break", "delayed", "interaction", "leak_declared", "leak_undeclared", "linear", "missing",
+    "null_ar", "null_feedback", "null_garch", "null_iid", "null_persistent", "regime",
+    "threshold", "ushape", "null_drift"))}
 
 # kind -> settings. `sources` and `abs` describe which searched signals are truly predictive.
 KINDS = {
@@ -30,6 +37,11 @@ KINDS = {
     # Features that respond to returns (as valuation, drawdown, funding or flow measures do):
     # feature shocks are correlated with the same day's return shock. Returns stay unpredictable.
     "null_feedback": {"feedback": (0.8, -0.8, 0.8, 0.8, -0.8, 0.0)},
+    # Expected return follows the regime: +0.35% a day in one state, -0.25% in the other, mean
+    # regime length 100 bars. No feature is related to the regime or to returns, so every
+    # searched configuration is false, but returns are predictable, which the lab's inference
+    # assumes away.
+    "null_drift": {"drift": 0.003},
     "linear": {"effect": "linear", "sources": ["f2"]},
     "threshold": {"effect": "threshold", "sources": ["f1"]},
     "ushape": {"effect": "ushape", "sources": ["f0"]},
@@ -67,7 +79,7 @@ def _signal(effect, f, regime, n, break_at):
 def make_world(kind, seed, n=3200, beta=0.0, break_at=None):
     """Return (Dataset, truth). Deterministic in (VERSION, kind, seed, n, beta, break_at)."""
     cfg = KINDS[kind]
-    rng = np.random.default_rng([VERSION, sorted(KINDS).index(kind), int(seed)])
+    rng = np.random.default_rng([VERSION, _STREAM[kind], int(seed)])
     flips = rng.random(n) < 0.01
     regime = np.where(np.cumsum(flips) % 2 == 0, 1.0, -1.0)
     rho = np.array(cfg.get("rho", RHO))
@@ -94,7 +106,9 @@ def make_world(kind, seed, n=3200, beta=0.0, break_at=None):
     if effect and beta:
         g = _signal(effect, f, regime, n, break_at)
         mean[2:] = beta * DAILY_VOL * g[:-2]
-    r = 0.0005 + mean + noise
+    r = DRIFT + mean + noise
+    if cfg.get("drift"):
+        r = r + cfg["drift"] * regime
     if cfg.get("phi"):
         r = lfilter([1.0], [1.0, -cfg["phi"]], r)
     cols = {"close": 100.0 * np.exp(np.cumsum(r)), "regime": regime}

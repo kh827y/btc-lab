@@ -1,7 +1,8 @@
 # Benchmark: what the lab's statistics do when the truth is known
 
 This file reports measurements, not targets. Every number comes from
-`docs/lab/benchmark_dev.json` and `docs/lab/adaptive_dev.json`, produced on 28 November 2026
+`docs/lab/benchmark_dev.json`, `docs/lab/adaptive_dev.json` and `docs/lab/centring_dev.json`,
+produced on 28 November 2026
 with Python 3.12.3, numpy 2.5.5, scipy 1.18.1, statsmodels 0.15.0 and arch 9.0.0 (compute
 fingerprint `113ad4f591ea46b1…`, development seeds 1000 upward). Rates are followed by 95%
 Wilson intervals for the Monte Carlo error.
@@ -9,11 +10,17 @@ Wilson intervals for the Monte Carlo error.
 ```
 python -m lab benchmark --sims 500 --null-sims 2000 --workers 2 --out docs/lab/benchmark_dev.json
 python -m lab adaptive --sims 2000 --out docs/lab/adaptive_dev.json
-python -m lab tables docs/lab/benchmark_dev.json docs/lab/adaptive_dev.json
+python -m lab centring --skip 2000 --sims 12000 --workers 2 --out docs/lab/centring_dev.json
+python -m lab tables docs/lab/benchmark_dev.json docs/lab/adaptive_dev.json docs/lab/centring_dev.json
 ```
 
 The first command took about 90 minutes on two cores (it was run one world kind at a time and
-merged; seeds and results are the same as for a single run). The third prints the tables in §2.
+merged; seeds and results are the same as for a single run). The last prints the tables in §2.
+
+Provenance of `centring_dev.json`: its 12 000 p-values were computed by a diagnostic script
+before the `centring` command existed. The command is the same computation. It reproduced the
+saved p-values exactly on the 200 worlds that were re-run (seeds 3000–3099 and 7000–7099), and
+the report carries a hash of all the p-values so that a full rerun can be compared with it.
 
 ## 1. Design
 
@@ -143,6 +150,14 @@ per-decision series, a per-bar sign-change test, and Holm on batch-means t-tests
 | 0.05 | 14.0 [12.5, 15.6] | 5.2 [4.3, 6.2] | 4.8 [4.0, 5.9] |
 | 0.10 | 25.2 [23.3, 27.1] | 9.8 [8.6, 11.2] | 9.8 [8.6, 11.2] |
 
+**Table 6. Family sign-flip test on 12000 further `null_iid` worlds (seeds 3000–14999): rejection of a true global null, by how returns are centred.**
+
+| nominal | sample mean (the engine) | true drift (simulation only) |
+|---|---|---|
+| 0.01 | 1.1 [0.9, 1.3] | 1.1 [0.9, 1.3] |
+| 0.05 | 5.2 [4.8, 5.6] | 5.1 [4.7, 5.5] |
+| 0.10 | 10.4 [9.8, 10.9] | 10.2 [9.7, 10.8] |
+
 ## 3. Reading the tables
 
 ### 3.1 False promotions (Tables 1 and 2)
@@ -155,15 +170,15 @@ per-decision series, a per-bar sign-change test, and Holm on batch-means t-tests
 - The lab's rule promoted something in 5.8% [5.3, 6.3] of null searches at a nominal 5% and in
   11.1% [10.5, 11.8] at the policy threshold of 10%. It is close to nominal, the five worlds
   do not differ, and it is about one point too high.
-- That excess is not explained. In `null_iid` the test is exact in theory apart from the
-  centring of returns by their sample mean. A follow-up on 12 000 further `null_iid` worlds
-  (seeds 3000–14999, sign-flip rule only, not part of `benchmark_dev.json`) gave 5.2%; with the
-  2 000 benchmark worlds the total is 744 of 14 000, 5.3% [5.0, 5.7]. Replacing the sample
-  mean by the true drift changed the count by 14 searches in 14 000. So in the Gaussian world
-  the rule is at its level within Monte Carlo error and centring is not the cause. In the
-  other four null worlds together it is at 5.8% [5.3, 6.3] of 8 000. [J] The remaining excess
-  probably comes from heavy tails, serial dependence and feedback acting on a maximum over 102
-  statistics; this is open (task S4).
+- That excess is small and its source is not identified. In `null_iid` the test is exact in
+  theory apart from the centring of returns by their sample mean. Table 6 repeats the family
+  test on 12 000 further `null_iid` worlds: 5.2% [4.8, 5.6] at a nominal 5% and 10.4%
+  [9.8, 10.9] at 10%. With the true drift in place of the sample mean the figures are 5.1%
+  and 10.2%, a difference of 13 and 19 searches in 12 000. So centring is not the cause, and
+  the 5.9% of the first 2 000 Gaussian worlds was partly chance. In the other four worlds of
+  the pooled column the rate is 5.8% [5.3, 6.3] of 8 000 searches; over all 22 000 searches
+  in which returns are unpredictable it is 5.5% [5.2, 5.8] at 5% and 10.7% [10.3, 11.1] at
+  10%. That is a real excess of about half a point (task S4).
 - Holm on batch-means t-tests is conservative (3.1%) and the per-decision sign-flip test is
   near nominal (5.2%); both find fewer true effects (§3.2).
 - The per-bar sign-change test held its level in four null worlds and failed in the fifth:

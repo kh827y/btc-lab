@@ -193,6 +193,9 @@ class BenchmarkTest(unittest.TestCase):
         out = B.adaptive_world(("null_garch", 1000))
         self.assertEqual((len(out), out[6]), (7, 82))
         self.assertTrue(set(out[:6]) <= {0, 1})
+        check = B.centring_experiment(sims=2, skip=3)
+        self.assertEqual((check["sims"], check["first_seed"]), (2, 1003))
+        self.assertEqual(set(check["false_rejection"]["alpha_0.05"]), {"sample_mean", "true_drift"})
 
 
 if __name__ == "__main__":
