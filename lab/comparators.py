@@ -7,10 +7,10 @@ on the strength of their reputation. Measured behaviour is in docs/lab/BENCHMARK
 * The stationary-bootstrap max-T (studentised Reality Check) promoted something false in
   roughly one search in eight at a nominal 5% on the lab's null worlds.
 * The per-bar Rademacher (wild) max-T is the most powerful rule tested and holds its level
-  when nothing is predictable, but it over-promotes unrelated configurations once a real
-  effect is present, because other configurations' series are then serially correlated.
+  when returns are serially uncorrelated. It lost its level in the autocorrelated null world
+  and promoted unrelated configurations more often once a real effect was present.
 
-Not part of the protected core; tests cross-check the first two against statsmodels and arch.
+They decide nothing; tests cross-check the first two against statsmodels and arch.
 """
 import math
 

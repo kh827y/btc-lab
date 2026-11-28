@@ -90,10 +90,13 @@ affected results exist.
 2. **Family screen.** Selection-adjusted p-values come from joint sign changes of contiguous
    batch means with a max-statistic over all completed configurations of the family
    (`sign_flip_max_t`). Promotion threshold: adjusted p ≤ 0.10. On the development benchmark
-   this rule promoted something false in about the nominal share of null searches; methods
-   with better reputations did not (`BENCHMARK.md`). The guarantee is for one fixed family
-   under the null of no predictability and approximate symmetry of batch means. It does not
-   extend across families, across time, or to the choices made when the family was designed.
+   this rule promoted something in 11.1% of null searches at that threshold (interval
+   10.5–11.8; 5.8% at a nominal 5%), while the bootstrap Reality Check, Holm on Newey–West
+   p-values and a surrogate-shift test promoted in 8–14% at a nominal 5% (`BENCHMARK.md`).
+   The measured rate, not the nominal one, is what an E2 grade may be quoted with. It holds
+   for one fixed family under the null of no predictability on worlds like the benchmark's. It
+   does not extend across families, across time, or to the choices made when the family was
+   designed.
 3. **Adaptive families are not promoted automatically.** Adjusting over the configurations an
    adaptive search happened to visit understates the selection effect (measured in
    `BENCHMARK.md`). An adaptive family may be promoted only after (a) its whole search space is

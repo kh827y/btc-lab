@@ -55,7 +55,8 @@ No decision is needed to import the branch and run the tests or the demo.
 - **Protected benchmark suite**: seeds derived from an owner key are implemented; no protected
   run exists because no key exists.
 - **The family test's level.** Measured at 5.8% for a nominal 5% and 11.1% for a nominal 10%
-  (`BENCHMARK.md` §3.1). The excess is small, consistent across worlds and unexplained.
+  (`BENCHMARK.md` §3.1). At its level in the Gaussian world (5.3% over 14 000 searches); the
+  excess in the other null worlds is small, consistent and unexplained (task S4).
 - **Parallel exploration.** One ledger has one writer. Several workers need one ledger each
   and a merge step (task C3).
 

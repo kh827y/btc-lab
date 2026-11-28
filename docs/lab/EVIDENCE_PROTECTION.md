@@ -98,10 +98,11 @@ the lab's earlier price-path work there. So it supports "replicated on reserved 
 and nothing stronger. For human- or model-proposed candidates it supports only "consistent"
 (R0).
 
-**How informative one check is.** The benchmark measures this directly (`BENCHMARK.md`, reserve
-table): on a 700-bar reserve, a false in-sample winner is called `replicated` about as often as
-the test's level, and a true effect of the size that exploration can just detect is called
-`replicated` in well under half of cases, `inconclusive` otherwise. One answer therefore moves
+**How informative one check is.** The benchmark measures this directly (`BENCHMARK.md`, Table
+4): on a 700-bar reserve, a false in-sample winner was called `replicated` in 5–7% of cases,
+the level of the test. A true winner was called `replicated` in about 25% of cases for the
+weaker planted effects and 47–63% for the stronger ones, and `inconclusive` otherwise. An
+effect that had ended before the reserve replicated at the 5% level. One answer therefore moves
 belief modestly. The reserve earns its keep in aggregate: the replication rate across a batch
 of promoted candidates is an early signal of whether the search process is producing anything
 real, long before prospective data can say so.

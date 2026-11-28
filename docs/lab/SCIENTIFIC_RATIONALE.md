@@ -61,14 +61,24 @@ Why this and not the better-known alternatives:
   symmetric about zero under the null. They may have different variances, so volatility
   regimes are allowed. No long-run variance is estimated and no stationarity across the sample
   is assumed.
-- [M] It held its nominal family-wise level on every null world of the benchmark, including
-  worlds with volatility clustering, near-unit-root features and features that respond to
-  returns.
-- [M] It is less powerful than a per-bar sign change (`wild_per_bar`). That more powerful test
-  was not adopted because it over-promoted unrelated configurations whenever a real effect was
-  present: once anything predicts returns, the per-bar terms of *other* configurations are
-  serially correlated, and a per-bar resampling ignores that. Batches of 40 or more bars
-  absorb it. [J] Robustness to "something else is going on" was preferred to power.
+- [M] It was close to its nominal family-wise level on every null world of the benchmark and
+  slightly above it: 5.5–5.9% of null searches promoted something at a nominal 5% (pooled
+  5.8%, interval 5.3–6.3, 10 000 searches) and 10.8–11.5% at the policy's 10% (pooled 11.1%,
+  interval 10.5–11.8). The worlds with volatility clustering, near-unit-root features and
+  features that respond to returns do not differ from each other. In the Gaussian world a
+  follow-up to 14 000 searches gave 5.3% (5.0–5.7), so the rule is at its level there; the
+  excess of under one point elsewhere is not explained (§4, item 6). The policy quotes the
+  measured rate, not the nominal one.
+- [M] It is less powerful than a per-bar sign change (`wild_per_bar`). That test was not
+  adopted because it lost its level when returns were serially correlated (14.3% in
+  `null_ar`) and promoted unrelated configurations more often once a real effect was present
+  (up to 11.6% of searches at a nominal 5%, against at most 6.2% for the batch version). A
+  per-bar resampling needs every bar's term to be unpredictable from the past; batches of 40
+  or more bars absorb moderate violations. [J] Robustness to "something else is going on" was
+  preferred to power.
+- [M] Holm's correction on the batch-means t-tests is the conservative alternative (pooled
+  3.1%) and costs power (74% against 81% for the stronger linear effect). It is the fallback
+  if the unexplained excess of the sign-flip rule ever matters.
 - [J] Batches of at least 40 bars, at most 40 batches: more batches lighten the tails of the
   t-statistics, which matters for a maximum over a hundred hypotheses; longer batches absorb
   more leftover dependence. Both numbers are judgment and belong to the benchmark to tune.
@@ -103,8 +113,8 @@ set understates the selection effect.
 
 - [M] In a two-stage search that looked at 12 base rules and refined the best two (82 of 432
   possible configurations), adjusting over the 82 visited configurations rejected a true null
-  more often than nominal; re-running the whole adaptive procedure under each sign pattern, or
-  adjusting over all 432, did not. Numbers in `BENCHMARK.md`.
+  in 14.0% of 2 000 searches at a nominal 5%; re-running the whole adaptive procedure under
+  each sign pattern gave 5.2%, and adjusting over all 432 gave 4.8% (`BENCHMARK.md`, Table 5).
 - [J] Hence the family record declares the search mode before any outcome exists, a `fixed`
   family must list its whole universe, and an adaptive family is never promoted automatically.
 - Open: how to calibrate a search in which a language model chooses the next experiment. The
@@ -216,6 +226,11 @@ benchmark can keep measuring it.
    candidates. Nothing in exploration controls that; the grades say so and level 3 handles it.
 5. **Block boundaries and trends in volatility** are handled by allowing unequal batch
    variances, not by modelling them.
+6. **A small unexplained excess in the family test.** [M] 5.8% at a nominal 5% and 11.1% at a
+   nominal 10% over 10 000 null searches. Centring returns by the sample mean was tested as a
+   cause and excluded (`BENCHMARK.md` §3.1). Until it is understood, E2 means "passed a screen
+   that about one null family in nine passes", and Holm on batch-means t-tests is available
+   as a conservative rule (task S4).
 
 ## 5. Alternatives rejected at the architecture level
 
