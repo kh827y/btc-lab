@@ -1,0 +1,30 @@
+name: Board H41 vintage pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_board_h41.py'
+      - 'tests/test_collect_board_h41.py'
+      - '.github/workflows/board_h41.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_collect_board_h41.py -v
+      - run: python collect_board_h41.py --root /tmp/board-h41
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: board-h41-coverage
+          path: /tmp/board-h41/report-*.json
+          retention-days: 14

@@ -1,0 +1,47 @@
+import tempfile
+import unittest
+from pathlib import Path
+from collect_board_h41 import parse, acquire, address
+
+DAY="2023-12-28"
+
+def sample():
+    header="<tr><th>Assets, liabilities, and capital</th><th>Eliminations from consolidation</th><th>Wednesday<br>Dec 27, 2023</th><th colspan='2'>Change since</th></tr>"
+    def row(label,value):
+        return f"<tr><th>{label}</th><td>(0)</td><td>{value}</td><td>0</td><td>0</td></tr>"
+    return ("<html>Release Date: Thursday, December 28, 2023"
+            "<table>"+row("Total assets","999")+"</table>"
+            "<table>"+header+row("Total assets","1,000,000")+"</table>"
+            "<table>"+header+row("Reverse repurchase agreements<sup>12</sup>","100,000")
+            +row("U.S. Treasury, General Account","200,000")+row("Total liabilities","950,000")
+            +row("Total capital","50,000")+"</table></html>").encode()
+
+class BoardH41Tests(unittest.TestCase):
+    def test_scope_and_observation(self):
+        r=parse(sample(),DAY)
+        self.assertEqual(r["observation_date"],"2023-12-27")
+        self.assertEqual(r["fields"]["total_assets"],1000000)
+        self.assertEqual(r["fields"]["reverse_repo_total"],100000)
+    def test_date_and_accounting_rejection(self):
+        with self.assertRaises(ValueError):
+            parse(sample(),"2023-12-21")
+        with self.assertRaises(ValueError):
+            parse(sample().replace(b"950,000",b"900,000"),DAY)
+        with self.assertRaises(ValueError):
+            address("2024-01-04")
+    def test_missing_rejected(self):
+        with self.assertRaises(ValueError):
+            parse(sample().replace(b"Total capital",b"Other capital"),DAY)
+    def test_cache(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            a=acquire(root,DAY,lambda _:sample())
+            def fail(_):
+                raise AssertionError("Unexpected network")
+            self.assertEqual(a,acquire(root,DAY,fail))
+            next(root.rglob("*.html")).write_bytes(b"corrupt")
+            with self.assertRaises(ValueError):
+                acquire(root,DAY,fail)
+
+if __name__=="__main__":
+    unittest.main()
