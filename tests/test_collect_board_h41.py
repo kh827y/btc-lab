@@ -42,6 +42,18 @@ class BoardH41Tests(unittest.TestCase):
         raw = raw.replace(b"Dec 27, 2023", b"Dec 20, 2023")
         with self.assertRaises(ValueError):
             parse(raw, "2023-12-25")
+    def test_verified_archive_date_mismatches(self):
+        for archive, release, obs, heading in (
+            ("2016-11-18", "2016-11-17", "2016-11-16", b"Thursday, November 17, 2016"),
+            ("2019-11-28", "2019-11-29", "2019-11-27", b"Friday, November 29, 2019"),
+        ):
+            raw = sample().replace(b"Thursday, December 28, 2023", heading)
+            raw = raw.replace(b"Dec 27, 2023", f"Nov {obs[8:]}, {obs[:4]}".encode())
+            out = parse(raw, archive)
+            self.assertEqual(out["release_date"], release)
+            self.assertEqual(out["archive_date"], archive)
+            self.assertEqual(out["conservative_available_date"], max(archive, release))
+            self.assertEqual(out["observation_date"], obs)
     def test_missing_rejected(self):
         with self.assertRaises(ValueError):
             parse(sample().replace(b"Total capital",b"Other capital"),DAY)
