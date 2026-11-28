@@ -1,4 +1,4 @@
-"""Command line: python -m lab {demo,benchmark,adaptive,tables,verify}. Offline; no paid calls."""
+"""Command line: python -m lab {demo,benchmark,adaptive,tables,verify,ledger}. Offline; no paid calls."""
 import argparse
 import json
 import sys
@@ -23,6 +23,10 @@ def main(argv=None):
             p.add_argument("--kinds", nargs="*")
     verify = sub.add_parser("verify", help="check a ledger's hash chain")
     verify.add_argument("path")
+    ledger = sub.add_parser("ledger", help="read-only owner ledger tools")
+    ledger_sub = ledger.add_subparsers(dest="ledger_command", required=True)
+    ledger_sub.add_parser("summary").add_argument("path")
+    ledger_sub.add_parser("head").add_argument("path")
     centring = sub.add_parser("centring", help="diagnostic: sample-mean versus true-drift centring")
     centring.add_argument("--kind", default="null_iid")
     centring.add_argument("--sims", type=int, default=2000)
@@ -47,6 +51,9 @@ def main(argv=None):
         out = args.out or ('data/lab/demo-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
         report = run_demo(out)
         report['output_dir'] = str(Path(out))
+    elif args.command == "ledger":
+        from .ledger_tools import head_receipt, summary
+        report = summary(args.path) if args.ledger_command == "summary" else head_receipt(args.path)
     elif args.command == "verify":
         from .ledger import Ledger
         report = Ledger(args.path, writer=False).verify()
