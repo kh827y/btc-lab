@@ -50,20 +50,21 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(two["pit"], "unverified")
 
     def test_capture_pins_raw_bytes_and_handles_missing_snapshot(self):
-        raw = b'{"series":{"DGS2":{"2025-01-01":4.321}}}'
+        raw = b'{"2023-11-15T00:00:00+00:00":{"1M":{"atm_iv_pct":4.321}}}'
         def get(url):
             if url == API:
                 return json.dumps({"sha": A}).encode()
             if url.startswith(API_COMMITS + "?"):
                 return json.dumps([commit(B, "2026-01-01T00:00:00Z")]).encode()
-            if url == RAW + B + "/" + FRED:
+            if url == RAW + B + "/" + PATHS[3]:
                 return raw
             raise OSError("missing")
         with tempfile.TemporaryDirectory() as d:
             r = run(capture=d, getter=get)
             self.assertEqual(r["commit"], A)
-            self.assertEqual(r["paths"][FRED]["status"], "sampled")
-            self.assertTrue(all(r["paths"][p]["status"] == "partial" for p in PATHS[1:]))
+            self.assertEqual(r["paths"][FRED]["status"], "restricted_pending_permissions")
+            self.assertEqual(r["paths"][PATHS[3]]["status"], "sampled")
+            self.assertTrue(all(r["paths"][p]["status"] == "partial" for p in PATHS[1:3]))
             blobs = list(Path(d).rglob("*.json"))
             self.assertEqual(len(blobs), 1)
             self.assertEqual(blobs[0].read_bytes(), raw)
