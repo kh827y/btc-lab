@@ -1,56 +1,50 @@
 """Enumerate dated H41 archives from official release index; bounded acquisition."""
 import argparse
 from datetime import date, datetime, timezone
-from html.parser import HTMLParser
 import hashlib
 import json
 from pathlib import Path
 import re
-from urllib.parse import urljoin, urlsplit
 
 from collect_board_h41 import ROOT, BASE, acquire, fetch
 from spot_hourly_archive import write_once, json_bytes
 
-INDEX = BASE + "default.htm"
-
-
-class Links(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.links = []
-        self.scripts = []
-
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "a" and attrs.get("href"):
-            self.links.append(attrs["href"])
-        if tag == "script" and attrs.get("src"):
-            self.scripts.append(attrs["src"])
+INDEX = BASE + "releaseDates.json"
 
 
 def dates_from_index(raw):
-    text = raw.decode("utf-8")
-    parser = Links()
-    parser.feed(text)
-    days = set()
-    for link in parser.links:
-        u = urlsplit(urljoin(INDEX, link))
-        if u.scheme != "https" or u.netloc != "www.federalreserve.gov":
+    doc=json.loads(raw)
+    if not isinstance(doc,list):
+        raise ValueError("Unexpected calendar structure")
+    days=set()
+    years=set()
+    for year in doc:
+        y=int(year["yearValue"])
+        if not 2013<=y<=2023:
             continue
-        m = re.fullmatch(r"/releases/h41/(\d{8})/(?:h41\.(?:htm|pdf)|default\.htm)?",u.path,re.I)
-        if m:
-            days.add(datetime.strptime(m[1],"%Y%m%d").date())
-    # Diagnostic only: identify embedded calendar format if the direct links
-    # are not present. Do not synthesize Thursday dates or silently accept
-    # generic date strings from unrelated page content.
+        if y in years or not isinstance(year["Months"],list):
+            raise ValueError("Duplicate or invalid year")
+        years.add(y)
+        months=set()
+        for month in year["Months"]:
+            key=month["MonthValue"]
+            if not re.fullmatch(r"\d{6}",key) or int(key[:4])!=y or not 1<=int(key[4:])<=12 or key in months:
+                raise ValueError("Invalid or duplicate month")
+            months.add(key)
+            if not isinstance(month["Dates"],list):
+                raise ValueError("Invalid release date list")
+            for stamp in month["Dates"]:
+                if not isinstance(stamp,str) or not re.fullmatch(r"\d{8}",stamp) or stamp[:6]!=key:
+                    raise ValueError("Invalid release date")
+                d=datetime.strptime(stamp,"%Y%m%d").date()
+                if d in days:
+                    raise ValueError("Duplicate release date")
+                days.add(d)
+        if len(months)!=12:
+            raise ValueError("Incomplete release-year calendar")
     if not days:
-        markers = {}
-        for marker in ("20231228","2023-12-28","12/28/2023","2023"):
-            i = text.find(marker)
-            if i >= 0:
-                markers[marker] = text[max(0,i-100):i+140]
-        raise ValueError("No dated archive links; scripts="+str(parser.scripts)+" markers="+str(markers))
-    return sorted(d for d in days if 2013 <= d.year <= 2023)
+        raise ValueError("No development release dates")
+    return sorted(days)
 
 
 def checked_year(days, year):
@@ -69,7 +63,7 @@ def run(root, years, getter=fetch, collector=acquire, index_only=False):
     digest = hashlib.sha256(raw).hexdigest()
     days = dates_from_index(raw)
     selected = {str(y):checked_year(days,y) for y in years}
-    write_once(root/"indexes"/(digest+".html"), raw)
+    write_once(root/"indexes"/(digest+".json"), raw)
     report = {"schema":"btc-lab/h41-calendar-v1",
               "index":{"url":INDEX,"sha256":digest,"retrieved_utc":datetime.now(timezone.utc).isoformat()},
               "years":{y:{"listed":len(ds),"dates":[d.isoformat() for d in ds],
