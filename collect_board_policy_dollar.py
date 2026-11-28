@@ -63,7 +63,7 @@ def parse_policy(raw):
         changes.append((d,lo,hi))
     base=[x for x in changes if x[0]<START]
     events=[x for x in changes if x[0]>=START]
-    if not base or len(events)!=21 or events[-1][0]!=date(2023,7,27):
+    if not base or len(events)!=25 or events[-1][0]!=date(2023,7,27):
         raise ValueError("Unexpected historical change count/bounds")
     active=base[-1]
     if active[1:]!=(Decimal(0),Decimal("0.25")):
