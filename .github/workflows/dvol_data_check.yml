@@ -1,0 +1,23 @@
+name: DVOL acquisition check
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_dvol_data.py'
+      - '.github/workflows/dvol_data_check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python collect_dvol_data.py --root /tmp/dvol-data
