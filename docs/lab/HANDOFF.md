@@ -124,7 +124,7 @@ unless stated, adds tests, and reruns `python -m unittest discover -s tests`.
   maximum-drawdown and realised-volatility targets. Also make `Engine.decide` hold candidates
   whose inference path has no benchmark measurement.
 - **C5. Windows check.** Run the tests and `run_lab_demo.bat` on the owner's machine; confirm
-  that `python -m lab verify data\lab\demo\ledger.jsonl` passes and that the compute
+  that `python -m lab verify <output_dir>/ledger.jsonl` (use the reported directory) passes and that the compute
   fingerprint equals the Linux one recorded in `benchmark_dev.json`.
 - **C6. Generator context.** Build model prompts only from exploration-zone ledger records.
   Exclude reserve verdicts and any summary of dates after `explore_end`. Record the model
