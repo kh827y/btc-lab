@@ -1,0 +1,29 @@
+name: Hoplite transport tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'hoplite_bridge.py'
+      - 'hoplite_multi.py'
+      - 'hoplite_multi.bat'
+      - 'tests/test_hoplite_multi.py'
+      - '.github/workflows/hoplite_transport_tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_hoplite_multi.py -v
