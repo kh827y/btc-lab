@@ -13,3 +13,7 @@ Current data preservation is split:
 - First priorities for further coverage work: venue-separated spot trade flows; funding/OI across instruments; actual liquidation history, option IV/skew snapshots, and L2 with fixed source clocks; then macro release-vintage calendars and news/event archives. Do not download all tick-level history without a demonstrable need. Keep source licenses, exact timestamps and revision status distinct.
 
 Cloud CI runs only public coverage measurement and synthetic tests. It uploads metadata, not market values or raw files. A successful run does not guarantee all sources are available.
+
+## Recovering previous public revisions
+
+`data_history_recovery.py` enumerates path commits at a pinned upstream SHA, with at most 12 API pages per path. It samples the first and last commit of each UTC day for FRED, spot CVD, derivatives and options archives. Existing adapters measure the union of valid timestamps and conflicting sampled values. The manifest records commit times, URLs, raw hashes, retrieval times and errors. Sampling can miss within-day versions, the list may be truncated and Git dates are not verified publication times. Run `run_data_recovery.bat` to retain these original public snapshots locally; without `--capture`, only coverage/provenance metadata is saved. No automatic schedule or protected-data access.
