@@ -126,7 +126,7 @@ def parse(raw, day):
             selected[key]=int(val)
             observations.add(obs.isoformat())
     if set(selected)!=set(FIELDS.values()) or len(observations)!=1:
-        raise ValueError("Missing or ambiguous table-5 stocks")
+        raise ValueError("Missing or ambiguous table-5 stocks; found " + ",".join(sorted(selected)) + "; candidate headers " + str([norm(" ".join(c for row in t[:2] for c in row))[:160] for t in p.tables if any("Eliminations" in c for row in t[:3] for c in row)][:4]))
     if abs(selected["total_assets"]-selected["total_liabilities"]-selected["total_capital"])>2:
         raise ValueError("Balance sheet identity failed")
     if not 0 < selected["total_assets"] < 100_000_000 or any(
