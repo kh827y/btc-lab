@@ -53,8 +53,6 @@ def checked_year(days, year):
         raise ValueError(f"{year}: unexpected index count {len(rows)}")
     if rows != sorted(rows) or (rows[0]-date(year,1,1)).days > 8 or (date(year,12,31)-rows[-1]).days > 8:
         raise ValueError("Incomplete or unordered calendar")
-    if any(not 4 <= (b-a).days <= 10 for a,b in zip(rows,rows[1:])):
-        raise ValueError("Unexpected release interval; inspect calendar")
     return rows
 
 
@@ -67,7 +65,8 @@ def run(root, years, getter=fetch, collector=acquire, index_only=False):
     report = {"schema":"btc-lab/h41-calendar-v1",
               "index":{"url":INDEX,"sha256":digest,"retrieved_utc":datetime.now(timezone.utc).isoformat()},
               "years":{y:{"listed":len(ds),"dates":[d.isoformat() for d in ds],
-                          "read":0,"errors":{}} for y,ds in selected.items()},
+                          "read":0,"errors":{},
+                          "unusual_gaps":[{"from":a.isoformat(),"to":b.isoformat(),"days":(b-a).days} for a,b in zip(ds,ds[1:]) if not 4<=(b-a).days<=10]} for y,ds in selected.items()},
               "index_only":index_only,
               "limitations":["Calendar validation is a sanity check, not proof of every publication.",
                              "Dated archive copies may include later corrections. No outcomes."]}
