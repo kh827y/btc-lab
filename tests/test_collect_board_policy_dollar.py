@@ -36,6 +36,29 @@ class BoardPolicyDollarTests(unittest.TestCase):
         self.assertEqual(out["conservative_available_date"],"2019-02-27")
         with self.assertRaises(ValueError):
             parse_h10(raw,"2019-02-24")
+    def test_delayed_2016_release(self):
+        raw=fx("June 2, 2016")
+        for i in range(1,6):
+            raw=raw.replace(f"Jan. {i}</td>".encode(),f"May {22+i}</td>".encode())
+        result=parse_h10(raw,"2016-05-31")
+        self.assertEqual(result["conservative_available_date"],"2016-06-02")
+    def test_corrected_2020_weeks(self):
+        for archive, first, labels in (
+            ("2020-01-06","2019-12-30",["Dec. 30","Dec. 31","Jan. 1","Jan. 2","Jan. 3"]),
+            ("2020-01-13","2020-01-06",[f"Jan. {i}" for i in range(6,11)]),
+            ("2020-01-20","2020-01-13",[f"Jan. {i}" for i in range(13,18)]),
+        ):
+            raw=table([["COUNTRY","CURRENCY",*labels],
+                       ["1) BROAD","JAN06=100","100","101","102","103","104"]])
+            raw=raw.replace(b"<html>",b"<html>Data for the Broad index were corrected. Release Date: January 30, 2020")
+            out=parse_h10(raw,archive)
+            self.assertEqual(min(out["series"]["broad_goods_services_2006"]),first)
+            self.assertEqual(out["conservative_available_date"],"2020-01-30")
+            self.assertIn("source_correction",out)
+            with self.assertRaises(ValueError):
+                parse_h10(raw.replace(b"were corrected",b"were published"),archive)
+        with self.assertRaises(ValueError):
+            parse_h10(raw,"2020-01-06")
     def test_cache_digest(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
