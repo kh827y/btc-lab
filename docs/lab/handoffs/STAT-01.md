@@ -279,7 +279,22 @@ design, not a defect; it is a real loss of power in the demo.
 
 **Post-patch probes.**
 `python docs/lab/plan01/probes.py A B D --scale 1.5 --out docs/lab/results/stat01/probes_after.json`
-was started on the patched tree (probe A finished in 114 s). **Probe B was still running when this handoff was committed: no post-patch probe result is committed at this commit.**
+ran on the patched tree (A 114 s, B 593 s, D 0.1 s) and is committed (`7887e4c`). These are the
+seeds of PLAN-01 (2 836 worlds per probe-A cell, 900 searches per probe-B cell), used neither
+for tuning nor for reporting. Before (`probes_before.json`) → after:
+
+| Probe | B1 engine | core patch |
+|---|---|---|
+| A, 72 cells: mean t | −0.80 … +1.11 | −0.16 … +0.20 |
+| A: worst one-sided tail at 5% | 20.7% | 7.9% |
+| A: cells with abs mean t above 0.1 | 72 | 36 (these rules are not admitted: return-driven) |
+| B, grid family, any false at 0.05 (7 worlds) | 4.3–6.8% | 4.3–5.3% |
+| B, level family, any false at 0.05 (7 worlds) | 5.3–40.3% | 4.8–8.0% |
+| B, level family at 0.10 | 10.4–52.4% | 9.7–14.7% |
+| D, one missing close | all 3 109 terms NaN, t = 0, p = 1 | 0 NaN terms, rows 3 082 → 3 053, t 1.49 → 1.46 |
+
+The level family at 2 500 rows, regime 700, ρ 0.999 is still at 8.0% (900 searches), in line
+with the failed probe-B cells on reporting seeds. Probe D meets criterion (e) in the engine.
 
 ## Unresolved, stated plainly
 
@@ -298,16 +313,16 @@ was started on the patched tree (probe A finished in 114 s). **Probe B was still
 5. `evaluate_family` now reports `rows` in blocks when the family needed blocks.
 6. `benchmark_dev.json` and the numbers quoted from it are stale after the fingerprint change;
    `lab/benchmark.py` was not touched (not owned).
-7. `docs/lab/INFERENCE_VALIDITY.md` §8 still describes the patch in the future tense and does
-   not yet contain the demo comparison above or the post-patch probe numbers.
+7. `docs/lab/INFERENCE_VALIDITY.md` §8 points to this handoff for the M4 measurements (demo
+   comparison, post-patch probes); they are not repeated there.
 
 ## Resume
 
-1. If `docs/lab/results/stat01/probes_after.json` is missing: on the head of the branch run
-   `python docs/lab/plan01/probes.py A B D --scale 1.5 --out docs/lab/results/stat01/probes_after.json`
-   (about 15 minutes on two cores), compare with `probes_before.json`, commit both the file and
-   a short summary here.
-2. Bring §8 of `docs/lab/INFERENCE_VALIDITY.md` up to date with "M4" above.
+1. All commands of the assignment have been run and their outputs are committed. To reproduce:
+   `python -m unittest discover -s tests` (481 tests), `python -m lab demo`,
+   `python docs/lab/plan01/probes.py A B D --scale 1.5 --out <file>` (about 12 minutes on two
+   cores; compare with `docs/lab/results/stat01/probes_after.json`).
+2. Not run: Windows, the development benchmark on the patched core, any check on other seeds.
 3. Nothing else of the assignment is open as work; items 1–6 of "Unresolved" are decisions for
    the coordinator and gate G1. A redesign for the failed cells needs tuning seeds and **fresh**
    reporting seeds: the ranges 50000–52999 and 300000–302999 are spent.

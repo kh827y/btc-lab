@@ -664,7 +664,9 @@ price-derived feature makes the rule return-driven.
 
 ## 8. Core patch (M4) and what the coordinator has to do
 
-The core patch (a separate commit after the results commit) changes, in `lab/engine.py` only: `tranche_weights` (causal
+The core patch is commit `5765ee8`, applied and verified (lab tests 88, full suite 481, demo, probes A, B
+and D after the patch); the measurements, the changed demo output and the open items are in
+`docs/lab/handoffs/STAT-01.md`, section M4. It changes, in `lab/engine.py` only: `tranche_weights` (causal
 centring), `differential` (returns the block sums of §4.3, purge gap 0, so every caller of
 `differential` + `evaluate.batches` gets the corrected test without change), `trial_statistics`
 (estimate, interval and verdict from the corrected statistic; new keys `timing_cov_sample`,
