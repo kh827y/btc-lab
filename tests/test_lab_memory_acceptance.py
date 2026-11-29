@@ -31,6 +31,8 @@ if HAVE:
     from lab import memory as M
     from lab import policy as P
     from lab import search, worlds
+    from lab import engine as G, evaluate as E
+    from lab.markets import b1_reference as B1
     from lab.access import Broker, materialize, zone_manifest
     from lab.canonical import canonical, digest, sha256_hex
     from lab.engine import Engine
@@ -49,6 +51,7 @@ WHO = {"kind": "human", "id": "acceptance"}
 THRESHOLDS = (0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 0.99)
 CODE = ("lab/campaign.py", "lab/memory.py", "lab/ledger_merge.py", "lab/engine.py", "lab/spec.py",
         "lab/evaluate.py", "lab/ledger.py", "lab/search.py", "lab/worlds.py",
+        "lab/inference.py", "lab/markets/b1_reference.py", "lab/policy.py",
         "tests/test_lab_memory_acceptance.py")
 
 
@@ -63,9 +66,48 @@ def _engine(ledger, tmp, role="explore"):
 
 
 def _passes(ledger, ev, alpha=ALPHA):
-    """Rows the promotion rule of baseline B1 would have accepted in a complete fixed family."""
+    """Current numerical family screen at alpha, before campaign/redundancy rules."""
     return [r for r in ev["trials"] if r["p_sign_flip"] <= alpha
-            and not BLOCK & set(ledger.trials[r["trial_key"]]["result"]["result"]["flags"])]
+            and ledger.trials[r["trial_key"]]["result"]["result"].get("admitted") is True
+            and not (BLOCK | {"not_admitted"}) &
+            set(ledger.trials[r["trial_key"]]["result"]["result"]["flags"])]
+
+
+def _b1_passes(engine, family, alpha=ALPHA):
+    """Historical B1 numerical counterfactual on this exact declared synthetic family.
+
+    Recompute the old statistic and old eligibility, not current ledger p-values.
+    This is conditional on the supplied universe, not a replay of B1's search or
+    ledger. It must never authorize promotion or consume protected data.
+    """
+    ledger = engine.ledger
+    keys = sorted(k for k in ledger.families[family]["trials"]
+                  if ledger.trials[k]["state"] == "completed")
+    specs = [ledger.trials[k]["spec"] for k in keys]
+    if not specs or len({n["data"]["dataset"] for n in specs}) != 1:
+        raise ValueError("Expected one completed synthetic family")
+    ds, _ = engine.broker.dataset(specs[0]["data"]["dataset"])
+    if any(info.get("pit") != "synthetic" for info in ds.meta["columns"].values()):
+        raise ValueError("B1 reference requires synthetic columns")
+    keep, live, series, results = [], [], [], []
+    cache = {}
+    for k, n in zip(keys, specs):
+        s = G.compute(n, ds, cache=cache)
+        result = B1.trial_statistics(n, ds, s, engine.policy)
+        if result["verdict"] != "insufficient_data":
+            keep.append(k)
+            live.append(n)
+            series.append(s)
+            results.append(result)
+    if not keep:
+        return []
+    D, gap = B1.family_matrix(live, series)
+    sides = [{"+": 1, "-": -1, "any": 0}[n["hypothesis"]["expected_sign"]] for n in live]
+    sf = E.sign_flip_max_t(E.batch_matrix(D, E.batches(len(D), gap), gap),
+                           engine.policy["exploration"]["sign_flips"], 0, sides)
+    return [{"trial_key": k, "p_sign_flip": float(sf["p_adj"][i]),
+             "t_batch": float(sf["t"][i])} for i, k in enumerate(keep)
+            if sf["p_adj"][i] <= alpha and not BLOCK & set(results[i]["flags"])]
 
 
 def _b1_concept(n):
@@ -158,7 +200,8 @@ def guard_world(seed, threshold=C.DEFAULT_SIMILARITY):
                                            search.generator_descriptor(("f0",), (7,)), "fixed", picked)
                     for s in picked:
                         eng.run(s)
-                    b1 = bool(_passes(ledger, eng.evaluate_family(fam)))
+                    eng.evaluate_family(fam)
+                    b1 = bool(_b1_passes(eng, fam))
                     mine = [M.fingerprint(normalize(s), panel, cache) for s in picked]
                     twin = max((M.similarity(a, b) or 0.0) for a in mine if a for b in seen if b)
                     repeat = any(compute_id(normalize(s)) in looked for s in picked)
@@ -198,14 +241,15 @@ def campaign_world(seed):
             for i, specs in enumerate(families):
                 eng.open_family(f"U{i}", "universe", "q", WHO, "fixed", specs, campaign="CAMP",
                                 alpha=ALPHA / 3)
-            split = whole = False
+            split = whole = whole_b1 = False
             for i, specs in enumerate(families):
                 for s in specs:
                     eng.run(s)
                 whole |= bool(_passes(ledger, eng.evaluate_family(f"U{i}")))
+                whole_b1 |= bool(_b1_passes(eng, f"U{i}"))
                 split |= bool(eng.decide(f"U{i}")["promoted"])
             state = C.campaign_state(ledger, "CAMP")
-    return {"split": split, "each_at_policy_level": whole,
+    return {"split": split, "each_at_policy_level": whole, "b1_each_at_policy_level": whole_b1,
             "bound": round(state["false_promotion_bound"], 6), "quantified": state["quantified_families"]}
 
 
@@ -315,7 +359,7 @@ def wrap_world(seed, threshold=C.DEFAULT_SIMILARITY):
                 panel, cache = eng.broker.dataset(ds.id)[0], {}
                 prints = [M.fingerprint(n, panel, cache) for n in promoted]
                 b1, old = 0, set()             # baseline B1: one candidate per B1 concept key
-                for r in sorted(_passes(ledger, ev), key=lambda r: (r["p_sign_flip"], -abs(r["t_batch"]))):
+                for r in sorted(_b1_passes(eng, name), key=lambda r: (r["p_sign_flip"], -abs(r["t_batch"]))):
                     key = _b1_concept(ledger.trials[r["trial_key"]]["spec"])
                     b1 += key not in old
                     old.add(key)
@@ -503,7 +547,9 @@ def tune(sims, workers):
 def report(scale, workers):
     n = lambda x: max(4, int(x * scale))
     seeds = lambda stream, count: range(REPORT + stream * 10_000, REPORT + stream * 10_000 + count)
-    out = {"format": "btc-lab/mem01-acceptance/1", "code": _code(), "threshold": C.DEFAULT_SIMILARITY,
+    out = {"format": "btc-lab/mem01-integrated-diagnostic/2",
+           "reference": "B1 numerical counterfactual conditional on current declared families",
+           "scientific_acceptance": False, "code": _code(), "threshold": C.DEFAULT_SIMILARITY,
            "environment": {"python": platform.python_version(), "numpy": np.__version__},
            "seeds": {"report_base": REPORT, "tuning_base": TUNING, "namespace": NAMESPACE}}
     res = _map(guard_world, seeds(0, n(1000)), workers)
@@ -525,6 +571,8 @@ def report(scale, workers):
         "any_promotion_with_declared_split": _rate(sum(r["split"] for r in res), len(res)),
         "any_promotion_each_family_at_policy_level": _rate(
             sum(r["each_at_policy_level"] for r in res), len(res)),
+        "any_b1_numerical_hit_each_family_at_policy_level": _rate(
+            sum(r["b1_each_at_policy_level"] for r in res), len(res)),
         "bound_recorded": sorted({r["bound"] for r in res})}
     res = _map(wrap_world, seeds(3, n(500)), workers)
     more = lambda key, ref="candidates": sum(r["W"][key] > r["P"][ref] for r in res)
@@ -576,8 +624,14 @@ class AcceptanceWorldsTest(unittest.TestCase):
                           "halved1": (True, True, True)})
 
     def test_campaign_split_on_one_world(self):
-        self.assertEqual(campaign_world(TEST + 2), {"split": False, "each_at_policy_level": False,
-                                                    "bound": 0.1, "quantified": 3})
+        got = campaign_world(TEST + 2)
+        # Historical B1 had no hit. Preserve that check on the historical statistic.
+        self.assertFalse(got["b1_each_at_policy_level"])
+        # Current numerical hits may change. The campaign's declared level and actual
+        # split decision must not be confused with that unsplit counterfactual.
+        self.assertFalse(got["split"])
+        self.assertEqual((got["bound"], got["quantified"]), (0.1, 3))
+        self.assertFalse(got["split"] and not got["each_at_policy_level"])
 
     def test_wrappers_on_one_world(self):
         wrap = wrap_world(TEST + 3)
