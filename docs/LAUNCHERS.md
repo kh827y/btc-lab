@@ -16,6 +16,8 @@ All 67 original launchers are retained at their original paths to preserve compa
 
 ## Data-only tools (check current DATA.md and ROADMAP first)
 
+- `btc_lab.bat` option 8 — offline DATA-30 metadata report for the reviewed recent archive groups; verifies content-addressed report and linked snapshot/raw/product hashes where available, lists reported coverage counts and vintages separately, does not read or export market values, does not perform network requests, and does not establish historical publication time or recompute completeness. Writes `data/local_acquisition_coverage/report-*.json`.
+
 - `btc_lab.bat` option 7 — DATA-29 reviewed recent archive batch, shows the fixed plan before explicit confirmation. Downloads Coin Metrics pinned and gap pilot, Explore21, recent DVOL, Binance funding completed months through October 2026, plus limited Binance derivatives and OKX funding samples. Does not download complete OI or OKX spot history, run research, or change runner permissions. Fixed cutoff 28 Nov 2026. Stops later commands for a provider after command failure, continues independent providers. Local immutable checkpoints, logs and `summary.json` under `data/local_acquisition_batch/<UTC run>/`. Summary contains command status only, not proof of coverage; use source-specific audit reports for counts. Keep raw data and logs local. Macro archives and minute processing remain separate existing commands. No automatic dependency installation. CLI preview: `python collect_local_acquisition.py`; execute only with `--download`.
 
 - `run_macro_archives.bat` — offline local retention inventory or explicit download of the verified macro archive groups; preserves existing paths. RUC download requires openpyxl==3.1.5 (install manually in .venv if missing).
