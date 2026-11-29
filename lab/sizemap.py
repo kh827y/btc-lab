@@ -7,6 +7,7 @@ Suites (each writes one JSON file with the code hash, the seeds and a 95% interv
   present  the statistic of lab.engine at B1 over feature class x horizon x rows x null;
   tune     every candidate statistic and batch design, on tuning seeds only;
   report   the adopted design next to the B1 statistic, on reporting seeds only;
+  check    the report at small scale on TUNING seeds (a dry run that never touches reporting seeds);
   bound    worst-case size of the one-sided batch t-test under unequal variances (no simulation).
 
 Tuning and reporting seeds are disjoint ranges (`SEEDS`). This is a size-map runner, not a
@@ -243,11 +244,11 @@ def methods(mode):
             ("trend_residual", functools.partial(I.trend_residual, rule=RULES["kappa1"]))]
 
 
-FAMILY_DESIGNS = {"present": ("present",), "report": ("present", "causal_block"),
+FAMILY_DESIGNS = {"present": ("present",), "report": ("present", "true_drift", "causal_block"),
                   "tune": ("present", "true_drift", "kappa1/12", "kappa2/12", "stress0.05/12",
                            "stress0.10/12", "stress0.20/12", "stress0.10/8", "stress0.10/20")}
 # The family of the stress map mixes fast and slow rules; fewer designs are tuned on it.
-MAP_DESIGNS = {**FAMILY_DESIGNS, "tune": ("present", "kappa1/12", "stress0.05/12", "stress0.10/12",
+MAP_DESIGNS = {**FAMILY_DESIGNS, "report": ("present", "causal_block"), "tune": ("present", "kappa1/12", "stress0.05/12", "stress0.10/12",
                                           "stress0.10/20")}
 
 
@@ -313,9 +314,11 @@ def single_chunk(task):
                     out[a, i, j, 0] = (res["t"], res["q"], 1.0)
                     continue
                 tau[a, i, j] = (tr.tau(), tr.hi - tr.lo)
-                for m, (_, fn) in enumerate(meth):
+                for m, (label, fn) in enumerate(meth):
                     res = fn(tr)
-                    out[a, i, j, m] = (res["t"], res["q"], float(res["admitted"]))
+                    # Only the adopted method carries its admission; the others are diagnostics
+                    # and comparators, whose rates are wanted for every trial they can compute.
+                    out[a, i, j, m] = (res["t"], res["q"], float(res["admitted"] or label != "causal_block"))
                 if mode == "tune":
                     scan[a, i, j] = block_scan(tr)
                 if n["signal"]["kind"] == "feature":
@@ -345,11 +348,13 @@ def family_chunk(task):
     """One declared family on a chunk of worlds, under every family design of the suite.
 
     Returns fam[sim, design, (min p over false members, min p over true members, pooled p,
-    t of the named single test, its batches, members taking part)].
+    t of the named test inside the family, family batches, members taking part, and the named
+    test on its own: t, batches, admitted)]. `true_drift` centres returns by the drift of
+    `lab.worlds`, so it means something only in the null worlds that have exactly that drift.
     """
     source, kind, seeds, beta, mode, family, rows, n_total = task
     specs, designs = FAMILIES[family](), FAMILY_DESIGNS[mode]
-    out = np.full((len(seeds), len(designs), 6), np.nan, dtype=np.float32)
+    out = np.full((len(seeds), len(designs), 9), np.nan, dtype=np.float32)
     for a, seed in enumerate(seeds):
         ds, truth = dataset(source, kind, seed, beta, n_total)
         ex = _head(ds, rows)
@@ -368,9 +373,16 @@ def family_chunk(task):
             pooled = I.sign_flip_pooled(Bm, FLIPS, seed)["p_global"]
             used = (Bm ** 2).sum(axis=0) > 0
             t1 = np.nan if k is None or not used[k] else float(sf["t"][k])
+            own = (np.nan, np.nan, np.nan)
+            if k is not None:
+                if design in ("present", "true_drift"):
+                    res = I.fullsample_batch_t(trials[k])
+                else:
+                    res = I.causal_block(trials[k], None if design == "causal_block" else RULES[design.split("/")[0]])
+                own = (res["t"], res["q"], float(res["admitted"]))
             out[a, d] = (p[labels == "false"].min() if (labels == "false").any() else 1.0,
                          p[labels == "true"].min() if (labels == "true").any() else 1.0,
-                         pooled, t1, Bm.shape[0], count)
+                         pooled, t1, Bm.shape[0], count) + own
     return out
 
 
@@ -499,6 +511,7 @@ def summarise_family(out, designs):
             "named_test_upper_5": rate((t[has] > one[has]).sum(), n),
             "named_test_two_sided_5": rate((np.abs(t[has]) > two[has]).sum(), n),
             "named_test_mean_t": round(float(t[has].mean()), 4) if has.any() else None,
+            "named_test_alone": expand(test_counts(x[:, 6], np.nan_to_num(x[:, 7], nan=2.0), np.nan_to_num(x[:, 8]))),
             "median_batches": int(np.median(q)), "mean_members": round(float(x[:, 5].mean()), 2)}
     return res
 
@@ -762,7 +775,7 @@ def _chunks(first, count, size):
 class Runner:
     def __init__(self, suite, workers, scale, work):
         self.suite, self.workers, self.scale = suite, workers, scale
-        self.mode = suite
+        self.mode = "report" if suite == "check" else suite
         self.seed_set = "report" if suite == "report" else "tune"
         self.work = Path(work) / suite
         self.work.mkdir(parents=True, exist_ok=True)
@@ -824,15 +837,25 @@ PROBE_B = ((2500, 100, 0.003, 0.9), (2500, 400, 0.003, 0.98), (2500, 400, 0.003,
 # families, family on null worlds, family power, dense effects).
 PLAN = {"present": (1000, 0, 500, 0, 0, 0, 0),
         "tune": (600, 600, 300, 300, 600, 300, 300),
-        "report": (3000, 3000, 1000, 2000, 4000, 1000, 1000)}
+        "report": (3000, 2000, 1000, 2000, 3000, 600, 600),
+        "check": (300, 300, 200, 100, 300, 100, 100)}
+# The order of the report sections puts the acceptance cells first (stress map, probes A and B).
 
 
-def run(suite, workers=2, scale=1.0, work="data/stat01/work", sections=None):
+def run(suite, workers=2, scale=1.0, work="data/stat01/work", sections=None, partial=None):
+    """Run a suite. `partial`: path rewritten after every section, so that a long run leaves a
+    usable file behind if it is interrupted."""
     started = time.time()
+
+    def save():
+        if partial:
+            Path(partial).write_text(json.dumps(report, sort_keys=True, separators=(",", ":")) + "\n",
+                                     encoding="utf-8", newline="\n")
     report = {"sizemap": FORMAT, "suite": suite, "code_sha256": code_sha256(),
               "compute_fingerprint": P.compute_fingerprint(), "nominal": NOMINAL, "sign_flips": FLIPS,
               "seed_ranges": SEEDS, "seed_set": "report" if suite == "report" else "tune",
-              "design": {"RULE": list(I.RULE), "Q_MIN": I.Q_MIN, "Q_FAMILY": I.Q_FAMILY},
+              "design": {"RULE": list(I.RULE), "Q_MIN": I.Q_MIN, "Q_FAMILY": I.Q_FAMILY,
+                         "RESPONSE_LAGS": I.RESPONSE_LAGS, "RESPONSE_CORR": I.RESPONSE_CORR},
               "worlds": {"stress": f"lab.stress_worlds/{SW.VERSION}", "lab": f"lab.worlds/{worlds.VERSION}"}}
     report["t_test_one_sided_bound"] = {"analytic": t_test_worst_case(), "random_profiles": t_test_random_check()}
     if suite == "bound":
@@ -849,6 +872,7 @@ def run(suite, workers=2, scale=1.0, work="data/stat01/work", sections=None):
             sec["families"].update(fams)
             sec["seeds"] = seeds
         report["stress_map"] = sec
+        save()
     if want("probe_a") and n_a:
         sec = {"cells": {}, "seeds": None}
         for kind in ("null_iid", "null_garch"):
@@ -856,6 +880,7 @@ def run(suite, workers=2, scale=1.0, work="data/stat01/work", sections=None):
             sec["cells"].update(cells)
             sec["seeds"] = seeds
         report["probe_a"] = sec
+        save()
     if want("single_power") and n_pow:
         sec = {"cells": {}, "seeds": None}
         for beta in (0.06, 0.12):
@@ -870,14 +895,17 @@ def run(suite, workers=2, scale=1.0, work="data/stat01/work", sections=None):
             sec[key] = {fam: r.family("probe_b", "slow", (regime, drift, rho), 0.0, fam, rows, rows, n_b)
                         for fam in ("grid", "level")}
         report["probe_b"] = sec
+        save()
     if want("family_null") and n_fam:
         report["family_null"] = {kind: r.family("family_null", "lab", kind, 0.0, "grid", B.N_EXPLORE, B.N_TOTAL, n_fam)
                                  for kind in B.NULLS}
     if want("family_power") and n_fpow:
-        kinds = B.EFFECTS if suite == "report" else ("linear", "threshold", "regime")
+        kinds = B.EFFECTS if r.mode == "report" else ("linear", "threshold", "regime")
+        save()
         report["family_power"] = {f"{kind}@{beta:g}": r.family("family_power", "lab", kind, beta, "grid", B.N_EXPLORE,
                                                              B.N_TOTAL, n_fpow)
                                   for kind in kinds for beta in (0.06, 0.12)}
+        save()
     if want("dense") and n_dense:
         report["dense"] = {f"dense@{beta:g}": r.family("dense", "stress", "dense", beta, "grid", B.N_EXPLORE,
                                                       B.N_TOTAL, n_dense) for beta in (0.06, 0.12)}
@@ -893,7 +921,7 @@ def run(suite, workers=2, scale=1.0, work="data/stat01/work", sections=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m lab.sizemap", description=__doc__.split("\n")[0])
-    ap.add_argument("--suite", choices=("present", "tune", "report", "bound"))
+    ap.add_argument("--suite", choices=("present", "tune", "report", "check", "bound"))
     ap.add_argument("--out", help="write the JSON report here")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--scale", type=float, default=1.0, help="multiplies every simulation count (min 20)")
@@ -912,8 +940,8 @@ def main(argv=None):
         text = json.dumps(admissibility(json.loads(Path(a.admissibility).read_text(encoding="utf-8"))),
                           sort_keys=True, separators=(",", ":")) + "\n"
     elif a.suite:
-        text = json.dumps(run(a.suite, a.workers, a.scale, a.work, a.sections), sort_keys=True,
-                          separators=(",", ":")) + "\n"
+        text = json.dumps(run(a.suite, a.workers, a.scale, a.work, a.sections,
+                              a.out and a.out + ".partial"), sort_keys=True, separators=(",", ":")) + "\n"
     else:
         ap.error("one of --suite, --admissibility, --tables is required")
     if a.out:

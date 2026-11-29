@@ -166,6 +166,54 @@ class MethodTest(unittest.TestCase):
         self.assertIn("admitted", short)
         self.assertFalse(I.run("fullsample_batch_t", n, s)["admitted"])         # legacy: never admitted
 
+    def test_return_driven_rules_are_recognised_and_not_admitted(self):
+        specs = {n["extensions"]["rule"]: n for n in S.stress_specs() if n["target"]["horizon"] == 28}
+        ds, _ = SW.make("garch", 3, 2500)
+        seen = {rule: I.return_driven(n, G.compute(n, ds)) for rule, n in specs.items()}
+        for rule in ("trend_z200", "mom_ret90", "dip_rank365", "dip_ret30", "rvol_rank365"):
+            self.assertIn("target price", seen[rule], rule)                 # known from the spec
+        for rule in ("fb90_raw", "fb98_raw", "fb995_raw", "fb98_z90", "value_low"):
+            self.assertIn("changes of the signal", seen[rule], rule)        # found in the data
+        for rule in ("x50_raw", "x90_z90", "x999_raw", "vol_raw", "x90_z90_in_state"):
+            self.assertIsNone(seen[rule], rule)
+        res = I.run("causal_block", specs["trend_z200"], G.compute(specs["trend_z200"], ds))
+        self.assertFalse(res["admitted"])
+        self.assertEqual(res["block"], 1)                                   # no data-dependent batches
+        self.assertTrue(np.isfinite(res["t"]))
+        D, info = I.family_blocks([specs["trend_z200"], specs["x90_z90"]],
+                                  [G.compute(specs[r], ds) for r in ("trend_z200", "x90_z90")])
+        self.assertEqual(info["admitted"].tolist(), [False, True])
+        self.assertTrue((D[:, 0] == 0).all())
+
+    def test_return_driven_screen_computes_plain_correlations(self):
+        rng = np.random.default_rng(8)
+        r = 0.03 * rng.standard_normal(900)
+        n = self.specs[0]
+        for lag, strength in ((0, 0.5), (3, 0.3), (5, 0.2)):
+            shock = strength * np.concatenate([np.zeros(lag), r[:900 - lag]]) / 0.03 + rng.standard_normal(900)
+            sig = np.cumsum(shock)
+            sig[100:110] = np.nan
+            why = I.return_driven(n, {"signal": sig, "r": r})
+            change = np.concatenate([[np.nan], np.diff(sig)])
+            ok = np.isfinite(change)
+            ok[:I.RESPONSE_LAGS] = False
+            ref = np.corrcoef(change[ok], np.concatenate([np.zeros(lag), r[:900 - lag]])[ok])[0, 1]
+            self.assertIn(f"{lag} bars earlier (correlation {ref:+.2f})", why)
+        self.assertIsNone(I.return_driven(n, {"signal": np.cumsum(rng.standard_normal(900)), "r": r}))
+        self.assertIsNone(I.return_driven(n, {"signal": np.zeros(900), "r": r}))
+
+    def test_expanding_centre_uses_eligible_rows_before_the_first_valid_one(self):
+        n = self.specs[0]
+        s = dict(self.series[0])
+        s["valid"] = s["valid"] & (np.arange(len(s["valid"])) >= 2000)
+        tr = I.Trial(n, s)
+        first = int(np.flatnonzero(s["valid"])[0])
+        known = self.series[0]["eligible"][:first + 1] & np.isfinite(s["p"][:first + 1])
+        expect = float(s["p"][first] - s["p"][:first + 1][known].mean())
+        c = tr.weights()[0]                                                 # the first bar holds one decision
+        self.assertAlmostEqual(float(c), expect, places=12)
+        self.assertNotEqual(float(c), 0.0)
+
     def test_paths_that_are_not_admitted(self):
         specs = {n["extensions"]["rule"]: n for n in S.stress_specs() if n["target"]["horizon"] == 28}
         ds, _ = SW.make("garch", 3, 2500)
@@ -281,7 +329,7 @@ class SizeMapTest(unittest.TestCase):
         rank = next(i for i, n in enumerate(specs) if n["title"] == "dip_rank365 h90")
         self.assertTrue(np.isfinite(a[0][:, rank, 1, 0, 0]).all())
         cells, fams = S.summarise_single(specs, (700, 2500), [m[0] for m in S.methods("report")], "indep",
-                                         dict(zip(("stats", "tau", "fam", "scan"), a)), S.FAMILY_DESIGNS["report"])
+                                         dict(zip(("stats", "tau", "fam", "scan"), a)), S.MAP_DESIGNS["report"])
         cell = cells["indep|x90_z90|h28|rows2500"]
         self.assertTrue(cell["true_null"])
         self.assertEqual(len(cell["methods"]["causal_block"]), len(S.COMPACT))
@@ -321,11 +369,14 @@ class SizeMapTest(unittest.TestCase):
                 continue
             ref = I.causal_block(I.Trial(n, G.compute(n, ds)))
             t, q, adm = S.scan_stats(scan[:, i, 0], tau[:, i, 0], I.RULE, I.Q_MIN)
-            if ref["block"] <= S.BLOCK_MAX and ref["q"] >= 2:
+            driven = I.return_driven(n, G.compute(n, ds))       # such rules keep the batch rule of B1
+            if ref["block"] <= S.BLOCK_MAX and ref["q"] >= 2 and not driven:
                 self.assertAlmostEqual(float(t[0]), ref["t"], places=4, msg=n["title"])
                 self.assertEqual(int(q[0]), ref["q"])
                 path_ok = n["signal"]["kind"] == "feature"
                 self.assertEqual(bool(adm[0]) and path_ok, ref["admitted"], n["title"])
+            if driven:
+                self.assertEqual((ref["block"], ref["admitted"]), (1, False), n["title"])
 
     def test_rates_carry_counts_and_intervals(self):
         t = np.concatenate([np.full(90, 0.1), np.full(10, 5.0), [np.nan]])
@@ -348,10 +399,11 @@ class SizeMapTest(unittest.TestCase):
 
     def test_family_worker_shapes_and_labels(self):
         out = S.family_chunk(("lab", "linear", [1, 2], 0.12, "report", "grid", 2500, 3200))
-        self.assertEqual(out.shape, (2, len(S.FAMILY_DESIGNS["report"]), 6))
+        self.assertEqual(out.shape, (2, len(S.FAMILY_DESIGNS["report"]), 9))
         self.assertTrue(np.isfinite(out).all())
         res = S.summarise_family(out, S.FAMILY_DESIGNS["report"])
         self.assertEqual(res["present"]["any_true_at_0.10"]["n"], 2)
+        self.assertEqual(res["causal_block"]["named_test_alone"]["usable"], 2)
         np.testing.assert_array_equal(out, S.family_chunk(("lab", "linear", [1, 2], 0.12, "report", "grid", 2500, 3200)))
 
 

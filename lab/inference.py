@@ -27,6 +27,12 @@ The adopted statistic, `causal_block`, differs from the one in `lab.engine` at B
    but not admitted.
 3. Bars without a return are explicit. Decisions whose holding period contains such a bar are
    left out and counted; nothing is interpolated and nothing else changes.
+
+Rules driven by past returns (a feature computed from the target price, or a signal whose
+changes follow returns) get the same unbiased terms with the batch rule of B1, and are not
+admitted: with the few independent episodes such rules have in a few thousand bars the
+t-statistic stays skewed (one tail near 7%, the other near 3.5% at a nominal 5%), and a batch
+length chosen from their own weights would depend on the path that decides the outcome.
 """
 import math
 from dataclasses import dataclass
@@ -45,6 +51,8 @@ RULE = ("stress", STRESS, BATCH_CORR)
 Q_MIN = 6            # fewer robust batches than this: a single test is not admitted
 Q_FAMILY = 12        # fewer than this: the member takes no part in a family test
 TREND_WINDOW = 200   # bars of trailing return that define the causal trend state
+RESPONSE_LAGS = 6    # a signal is checked for response to the returns of this many latest bars
+RESPONSE_CORR = 0.1  # correlation of signal changes with returns that marks a return-driven rule
 
 
 def tranche(c, lag, h):
@@ -141,6 +149,47 @@ def aggregate(d, block):
     return d[:m * block].reshape((m, block) + d.shape[1:]).sum(axis=1)
 
 
+def return_driven(n, series):
+    """Why a rule counts as driven by past returns, or None.
+
+    Either a feature it uses is computed from the target price (known from the spec), or the
+    changes of its raw signal correlate with the return of the same or one of the five previous
+    bars by at least max(RESPONSE_CORR, 4 / sqrt(rows)). The second check uses inputs only, never
+    the returns that follow a decision. It cannot see a responsive column hidden inside a
+    product or a condition; those cases are not measured (docs/lab/INFERENCE_VALIDITY.md).
+    """
+    from .spec import used_features
+    used = used_features(n)
+    if any(f["source"] == n["target"]["source"] for f in n["features"] if f["name"] in used):
+        return "return-driven: a feature is computed from the target price"
+    sig, r = np.asarray(series["signal"], dtype=float), series["r"]
+    n_rows = len(r)
+    if n_rows <= RESPONSE_LAGS + 30:
+        return None
+    change = np.concatenate([[np.nan], np.diff(sig)])[RESPONSE_LAGS:]
+    ok = np.isfinite(change)
+    back = [r[RESPONSE_LAGS - lag:n_rows - lag] for lag in range(RESPONSE_LAGS)]
+    for b in back:
+        ok = ok & np.isfinite(b)
+    count = int(ok.sum())
+    if count < 30:
+        return None
+    use = ok.astype(float)
+    x = np.where(ok, change, 0.0)
+    x = (x - x.sum() / count) * use                       # centred on the rows used, zero elsewhere
+    best, at = 0.0, 0
+    for lag, b in enumerate(back):
+        b = np.where(ok, b, 0.0)
+        var = (b @ b - b.sum() ** 2 / count) * (x @ x)    # x sums to zero, so the mean of b drops out
+        corr = float(x @ b / math.sqrt(var)) if var > 0 else 0.0
+        if abs(corr) > abs(best):
+            best, at = corr, lag
+    if abs(best) >= max(RESPONSE_CORR, 4.0 / math.sqrt(count)):
+        return (f"return-driven: changes of the signal follow the return {at} bars earlier "
+                f"(correlation {best:+.2f})")
+    return None
+
+
 class Trial:
     """What inference needs from one trial; intermediate results are cached.
 
@@ -187,7 +236,9 @@ class Trial:
     def weights(self, centre="expanding"):
         """Tranche weights of the bars of the series, with positions centred as requested.
 
-        "expanding": by the mean of the positions decided so far (known in advance);
+        "expanding": by the mean of the eligible positions decided so far (known in advance).
+        Rows before the first valid decision count if the rule was already defined there, as in
+        a reserve check, where the exposure of the rule on exploration rows is known;
         "full": by the full-sample mean, as the engine did at B1;
         a number: by that fixed design exposure.
         """
@@ -195,7 +246,8 @@ class Trial:
             p, v = self.series["p"], self.valid
             pv = np.where(v, p, 0.0)
             if centre == "expanding":
-                mean = np.cumsum(pv) / np.maximum(np.cumsum(v), 1)
+                known = self.series["eligible"] & np.isfinite(p)
+                mean = np.cumsum(np.where(known, p, 0.0)) / np.maximum(np.cumsum(known), 1)
             elif centre == "full":
                 mean = float(p[v].mean())
             else:
@@ -209,6 +261,9 @@ class Trial:
 
     def tau(self):
         return self.get("tau", lambda: memory(self.weights()))
+
+    def driven(self):
+        return self.get("driven", lambda: return_driven(self.n, self.series))
 
 
 # -- per-bar series ---------------------------------------------------------------------------------
@@ -257,6 +312,8 @@ def _path_reasons(tr):
                    "not admitted")
     if n["signal"]["kind"] in ("linear_wf", "plugin"):
         out.append(f"signal: {n['signal']['kind']} signals are not admitted (size not established)")
+    elif tr.additive and tr.driven():
+        out.append(tr.driven() + "; its t-statistic is skewed with few independent episodes, not admitted")
     return out
 
 
@@ -273,19 +330,32 @@ def causal_batch_t(tr, centre="expanding"):
     return _result(tr, d, _test(d), tau=tr.tau())
 
 
-def causal_block(tr, rule=None, q_min=None):
-    """Adopted statistic: zero-sum causal weights, batches as long as the weights require."""
-    q_min = Q_MIN if q_min is None else q_min
+def corrected_series(tr, rule=None):
+    """(block sums of the corrected per-bar terms, design).
+
+    This is what lab.engine.differential returns after the core patch: `lab.evaluate.batches`
+    applied to it gives batches of the length the weights require. A return-driven rule keeps
+    one bar per block, because a block chosen from its own weights would depend on the path
+    that decides its outcome.
+    """
     e, tau = causal_bars(tr), tr.tau()
-    need = batch_need(tau, rule)
-    block, q, _ = block_design(len(e), need)
-    d = aggregate(e, block)
+    need = 0.0 if tr.driven() else batch_need(tau, rule)
+    block, q, length = block_design(len(e), need)
+    return aggregate(e, block), {"block": block, "q": q, "batch_bars": length, "tau": tau, "need": need,
+                                 "sum": float(e.sum())}
+
+
+def causal_block(tr, rule=None, q_min=None):
+    """Adopted statistic: causal weights, forward-demeaned returns, batches as long as needed."""
+    q_min = Q_MIN if q_min is None else q_min
+    d, design = corrected_series(tr, rule)
+    block, q, tau, need = design["block"], design["q"], design["tau"], design["need"]
     if q < 2:
         return {"t": 0.0, "q": q, "p_two": 1.0, "block": block, "batch_bars": 0, "tau": tau,
-                "sum": float(e.sum()), "admitted": False,
+                "sum": design["sum"], "admitted": False,
                 "reasons": _path_reasons(tr) + [f"effective sample: the weights remember about {tau:.0f} "
                                                 "bars; not even two batches of the required length fit"]}
-    return _result(tr, d, _test(d, q), block, tau, need, q_min, _path_reasons(tr))
+    return {**_result(tr, d, _test(d, q), block, tau, need, q_min, _path_reasons(tr)), "sum": design["sum"]}
 
 
 def causal_purged(tr, kappa=1.0):
@@ -511,12 +581,15 @@ register("per_decision", per_decision, ("series.p", "series.valid", "series.y"),
          _never("path: per-decision statistic, not admitted"), "legacy",
          "B1 statistic for forward_min_return and the controls baseline")
 for _name, _fn, _why in (
-        ("causal_batch_t", causal_batch_t, "no protection against dependence longer than a batch"),
-        ("causal_purged", causal_purged, "discards a third of the bars where the purge binds"),
-        ("causal_ladder", causal_ladder, "oversized for slow weights; the ladder stops at 4x"),
-        ("expanding_back", expanding_back, "biased for return-driven rules"),
-        ("bias_corrected", bias_corrected, "plug-in correction leaves a bias in short samples"),
-        ("trend_residual", trend_residual, "a causal trend state removes too little of a hidden regime")):
+        ("causal_batch_t", causal_batch_t, "oversized under drift regimes for slow weights and long horizons "
+                                           "(it is what return-driven rules are computed with)"),
+        ("causal_purged", causal_purged, "holds its level but finds a planted effect about a fifth less often "
+                                         "than blocks"),
+        ("causal_ladder", causal_ladder, "rejects half as often as nominal and loses a quarter of the power"),
+        ("expanding_back", expanding_back, "biased for return-driven rules, as much as the B1 statistic"),
+        ("bias_corrected", bias_corrected, "plug-in correction leaves most of the bias in short samples"),
+        ("trend_residual", trend_residual, "no better than blocks alone: a causal trend state sees too little "
+                                           "of a hidden regime")):
     register(_name, _fn, _BARS, _never("rejected alternative: " + _why), "rejected", _why)
 
 
