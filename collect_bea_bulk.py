@@ -16,6 +16,7 @@ from acquisition_dates import DEVELOPMENT_END,last_completed_utc_date
 from collect_bea_release_index import run as index_run,parse_page
 from collect_bea_release_pilot import parse,MONTHS,ORDINALS
 from collect_treasury import fetch,MAX_BYTES
+from collect_bea_revision import is_revision,acquire_revision
 from spot_hourly_archive import write_once,json_bytes
 
 ROOT=Path(__file__).resolve().parent/"data"
@@ -137,6 +138,7 @@ def run(root,years,through,getter=fetch):
         raise ValueError("Invalid acquisition years/cutoff")
     report={"schema":"btc-lab/bea-bulk-coverage-v1","through":through.isoformat(),"research_eligible":False,
             "years":{},"limitations":["Indexed release coverage, not proof of full calendar or unchanged vintage.",
+                                        "Revisions captured as raw workbooks are separate from numeric release coverage.",
                                         "Separate storage is not physical isolation; no research access authorized."]}
     for kind in ("gdp","pce"):
         records=[]
@@ -148,10 +150,13 @@ def run(root,years,through,getter=fetch):
             selected=[r for r in records if eligible(r,year,through)]
             if len(selected)>30:
                 raise ValueError("Annual release cap exceeded")
-            entry={"listed":len(selected),"read":0,"errors":{},"coverage":{},"releases":[]}
+            entry={"listed":len(selected),"read":0,"errors":{},"coverage":{},"releases":[],"revisions":[]}
             counts=Counter()
             for record in selected:
                 try:
+                    if is_revision(kind,record):
+                        entry["revisions"].append(acquire_revision(root,record,through,getter))
+                        continue
                     r=acquire(root,kind,record,getter,through=through)
                     for period in r["periods"]:
                         counts[period+("/"+r["stage"] if r["stage"] else "")]+=1
@@ -161,7 +166,9 @@ def run(root,years,through,getter=fetch):
                     entry["errors"][record["url"]]={"date":record["release_date"],"title":record["title"],
                                                        "error":type(exc).__name__,"detail":str(exc)[:160]}
             entry["coverage"]=dict(sorted(counts.items()))
-            entry["status"]="read" if selected and not entry["errors"] else "partial"
+            entry["status"]="partial"
+            if selected and not entry["errors"] and entry["read"]+len(entry["revisions"])==len(selected):
+                entry["status"]="read_with_revision_raw" if entry["revisions"] else "read"
             report["years"][f"{kind}/{year}"]=entry
             print(kind,year,json.dumps({k:v for k,v in entry.items() if k!="releases"}),flush=True)
     write_once(root/("bea-bulk-report-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+".json"),json_bytes(report))
