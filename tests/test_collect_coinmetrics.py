@@ -424,3 +424,74 @@ class SpotTradeInventoryTest(unittest.TestCase):
             self.assertNotIn("raw diagnostic",json.dumps(got))
             path.write_bytes(raw+b" ")
             self.assertEqual(scan(root)["groups"]["spot_trades/post2023/batch"]["reports"][0]["status"],"invalid_or_unreadable")
+
+
+class SupplementalHistoryTest(unittest.TestCase):
+    def test_fixed_plan(self):
+        from collect_supplemental_history import plan
+        stages=plan()
+        self.assertEqual(len(stages),12)
+        self.assertEqual(sum(s["max_requests"] for s in stages),516)
+        self.assertEqual([s["kind"] for s in stages],["oi"]*6+["okx_funding"]*5+["okx_spot"])
+        funding=sorted((s for s in stages if s["kind"]=="okx_funding"),key=lambda s:s["start"])
+        self.assertEqual(funding[0]["start"],"2022-03-01")
+        self.assertEqual(funding[-1]["end_exclusive"],"2026-11-01")
+        self.assertTrue(all(a["end_exclusive"]==b["start"] for a,b in zip(funding,funding[1:])))
+
+    def test_provider_failure_is_independent(self):
+        from collect_supplemental_history import run
+        from unittest.mock import Mock,patch
+        from pathlib import Path
+        import tempfile,json
+        oi=Mock(return_value={"months":[{"status":"failed","error":{"http_status":429}}],
+                              "requests":1,"charged_bytes":4096})
+        funding=Mock(return_value={"entries":[{"status":"failed","http_status":403}],
+                                   "requests":1,"charged_bytes":1024})
+        spot=Mock()
+        inv=Mock(return_value={"groups":{},"research_eligible":False})
+        with tempfile.TemporaryDirectory() as tmp,patch("builtins.print"):
+            root=Path(tmp)
+            q=run(root=root,oi=oi,funding=funding,spot=spot,inventory=inv,wait=lambda _:None)
+            self.assertEqual([s["status"] for s in q["stages"]],
+                             (["source_failed"]+["not_attempted_after_provider_failure"]*5)*2)
+            oi.assert_called_once()
+            funding.assert_called_once()
+            spot.assert_not_called()
+            inv.assert_called_once_with(root)
+            folder=next((root/"supplemental_history_batch").iterdir())
+            self.assertEqual(len(list(folder.glob("checkpoint-*.json"))),13)
+            self.assertEqual(json.loads((folder/"summary.json").read_bytes()),q)
+
+    def test_spot_skipped_only_with_verified_days(self):
+        from collect_supplemental_history import spot_already_verified,run,SPOT_START
+        from collect_okx_funding import batch_plan
+        from datetime import timedelta
+        from unittest.mock import Mock,patch
+        from pathlib import Path
+        import tempfile
+        entries=[{"venue":"okx","status":"aggregated","hours":24,"candle_matched":24,
+                  "file_day":(SPOT_START+timedelta(days=i)).isoformat(),"source_verified":True,
+                  "product_verified":True,"candle_source_verified":True} for i in range(7)]
+        inv={"groups":{"spot_trades/post2023/batch":{"reports":[{"entries":entries}]}}}
+        self.assertTrue(spot_already_verified(inv))
+        entries[0]["product_verified"]=False
+        self.assertFalse(spot_already_verified(inv))
+        entries[0]["product_verified"]=True
+        oi=Mock(return_value={"months":[{"status":"partial_grid","metric_days_acquired":30}],
+                              "requests":2,"charged_bytes":100})
+        def funding(root,a,b):
+            return {"entries":[{"status":"source_rates_validated","rows":90} for _ in batch_plan(a,b)],
+                    "requests":0,"charged_bytes":0}
+        spot=Mock()
+        with tempfile.TemporaryDirectory() as tmp,patch("builtins.print"):
+            q=run(root=Path(tmp),oi=oi,funding=funding,spot=spot,inventory=lambda _:inv,wait=lambda _:None)
+            self.assertEqual(q["stages"][-1]["status"],"already_verified")
+            self.assertEqual(oi.call_count,6)
+            spot.assert_not_called()
+        entries[0]["product_verified"]=False
+        spot=Mock(return_value={"entries":[{"candle_reconciliation":{"status":"matched"}}]*7,
+                               "stop_reason":None,"new_archive_requests":7,"archive_bytes_charged":100})
+        with tempfile.TemporaryDirectory() as tmp,patch("builtins.print"):
+            q=run(root=Path(tmp),oi=oi,funding=funding,spot=spot,inventory=lambda _:inv,wait=lambda _:None)
+            self.assertEqual(q["stages"][-1]["status"],"file_days_matched")
+            self.assertEqual(spot.call_args.kwargs["budget_mib"],256)
