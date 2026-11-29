@@ -27,6 +27,8 @@ STAGES="advance|second|third|initial|updated"
 RELEASE_DATE_CORRECTIONS={
     ("https://www.bea.gov/news/2018/gross-domestic-product-3rd-quarter-2018-advance-estimate",
      "2018-10-25"):"2018-10-26",
+    ("https://www.bea.gov/news/2019/personal-income-and-outlays-december-2018-personal-income-january-2019",
+     "2019-02-19"):"2019-03-01",
 }
 
 def actual_release_date(record):
@@ -65,7 +67,7 @@ def describe(kind,record):
     if kind!="pce":
         raise ValueError("Unknown release family")
     mpat="|".join(MONTHS)
-    m=re.search(r"^Personal Income and Outlays,\s*("+mpat+r")(?:\s+and\s+("+mpat+r"))?\s+(20\d{2})\b",title,re.I)
+    m=re.search(r"^Personal Income and Outlays[:,]\s*("+mpat+r")(?:\s+and\s+("+mpat+r"))?\s+(20\d{2})\b",title,re.I)
     if not m:
         raise ValueError("Ambiguous PCE reference period")
     nums=[MONTHS.index(n.title())+1 for n in m.groups()[:2] if n]

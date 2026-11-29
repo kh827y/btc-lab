@@ -60,13 +60,71 @@ def signed(direction,number,qualifier=None):
         return {"value":None,"interval_open":[str(min(value,Decimal(0))),str(max(value,Decimal(0)))],"precision":"source reports less than"}
     return {"value":str(value)}
 
+def monthly_summary(body,period):
+    """Strict five-month summary with explicit monthly and annual boundaries.
+
+    The source sometimes uses colspan or preformatted text rather than a
+    rectangular table. Require the whole header and both exact price rows.
+    The last column normally names the reference month; special shutdown
+    releases may publish a blank final column and are handled separately.
+    """
+    year,month=map(int,period.split("-"))
+    months=[]
+    for offset in range(4,-1,-1):
+        y,m=divmod(year*12+month-1-offset,12)
+        name=MONTHS[m]
+        months.append((y,r"(?:"+name+"|"+name[:3]+r"\.?)"))
+    header=r"\s+".join(x[1] for x in months)
+    year_header=r"\s+".join(str(y) for y in dict.fromkeys(x[0] for x in months))
+    number=r"-?\d+(?:\.\d+)?"
+    five=r"("+r"\s+".join([number]*5)+r")"
+    pattern=(r"\b"+year_header+r"\s+"+header+
+             r"\s+\(?Percent change from preceding month\)?\s+"
+             r"Personal income:?.{0,1800}?Price indexes:\s+PCE\s+"+five+
+             r"\s+PCE,\s*excluding food and energy\s+"+five+
+             r"\s+(?:Price indexes:\s+)?Percent change from month one year ago\b")
+    matches=list(re.finditer(pattern,body,re.I))
+    if len(matches)>1:
+        raise ValueError("Ambiguous five-month PCE summary")
+    if not matches:
+        return None
+    values=[Decimal(matches[0][i].split()[-1]) for i in (1,2)]
+    if any(abs(x)>=100 for x in values):
+        raise ValueError("Invalid monthly PCE magnitude")
+    return dict(zip(("pce_price_mom_percent","core_pce_price_mom_percent"),
+                    ({"value":str(x),"precision":"published rounded monthly table"} for x in values)))
+
+def adjacent_price_prose(body,period):
+    # Use only a pair adjacent to an explicitly named month, or a pair
+    # following the named real-income/spending sentence. No YoY inference.
+    name=MONTHS[int(period[5:])-1]
+    rate=r"(increased|decreased)\s+(less than\s+)?"+NUM+r"\s*percent"
+    pair=(r"The PCE price index\s+"+rate+r"\s+in\s+"+name+
+          r"(?:\s*\(table \d+\))?\s*\.\s*Excluding food and energy,\s*the PCE price index\s+(?:also\s+)?"+rate+
+          r"(?=\s*(?:\.|\(table \d+\)))")
+    adjacent=(r"\bReal DPI\s+"+rate+r"\s+in\s+"+name+r",?\s+and\s+real PCE\s+"+rate+
+              r"(?:;\s*[^.]{0,180}?)?(?:\s*\(tables? [\d and,]+\))?\s*\.\s*"
+              r"The PCE price index\s+"+rate+r"\s*\.\s*Excluding food and energy,\s*the PCE price index\s+(?:also\s+)?"+rate+
+              r"(?=\s*(?:\.|\(table \d+\)))")
+    pairs=[]
+    for pattern,indices in ((pair,(1,2,3,4,5,6)),(adjacent,(7,8,9,10,11,12))):
+        for m in re.finditer(pattern,body,re.I):
+            a,b,c,d,e,f=(m[i] for i in indices)
+            pairs.append({"pce_price_mom_percent":signed(a,c,b),
+                          "core_pce_price_mom_percent":signed(d,f,e)})
+    if not pairs:
+        return None
+    if any(x!=pairs[0] for x in pairs):
+        raise ValueError("Conflicting monthly PCE prose")
+    return pairs[0]
+
 def parse(raw,release_date,periods,stage):
     p=ReleaseHTML()
     p.feed(raw.decode("utf-8-sig"))
     p.close()
     text=norm(" ".join(p.page))
     d=date.fromisoformat(release_date)
-    stamp=re.search(r"EMBARGOED UNTIL RELEASE AT\s+(\d{1,2}:\d{2})\s*([AP])\.?M\.?\s+(EST|EDT),\s*[A-Za-z]+,?\s+([A-Za-z]+ \d{1,2}, \d{4})",text,re.I)
+    stamp=re.search(r"EMBARGOED (?:UNTIL RELEASE AT|FOR RELEASE:)\s+(\d{1,2}:\d{2})\s*([AP])\.?M\.?\s*,?\s+(EST|EDT),\s*[A-Za-z]+,?\s+([A-Za-z]+ \d{1,2}, \d{4})",text,re.I)
     if not stamp or datetime.strptime(stamp[4],"%B %d, %Y").date()!=d:
         raise ValueError("Embargo date mismatch")
     hour=datetime.strptime(stamp[1]+" "+stamp[2].upper()+"M","%I:%M %p").strftime("%H:%M")
@@ -213,21 +271,31 @@ def parse(raw,release_date,periods,stage):
                 rows[periods[0]]={"pce_price_mom_percent":signed(m[7],m[9],m[8]),
                                   "core_pce_price_mom_percent":signed(m[10],m[12],m[11])}
         if not rows and len(periods)==1:
+            vals=adjacent_price_prose(body,periods[0])
+            if vals:
+                rows[periods[0]]=vals
+        if not rows and len(periods)==1:
             # Older prose: headline explicitly names reference month.
             # Core immediately follows the headline comparison and is either
             # explicitly dated to that month or has no different month attached.
             rate=r"(increased|decreased)\s+(less than\s+)?"+NUM+r"\s*percent"
             headline=r"(?:The price index for PCE|The PCE price index)(?!\s*,?\s*excluding)"
             matches=list(re.finditer(headline+r"\s+"+rate+r"\s+in\s+"+names[0]+r"\b",body,re.I))
-            if len(matches)!=1:
-                raise ValueError("Missing or ambiguous historical PCE headline pce_price_mom_percent")
-            m=matches[0]
-            tail=body[m.end():m.end()+320]
-            core=re.match(r"(?:[^.]|\.(?=\d))*?\.\s*(?:The )?PCE price index,?\s*excluding food and energy,?\s+"+rate+r"(?=\s*(?:,|\.|in\s+"+names[0]+r"\b))",tail,re.I)
-            if not core:
-                raise ValueError("Missing or ambiguous historical PCE headline core_pce_price_mom_percent")
-            rows[periods[0]]={"pce_price_mom_percent":signed(m[1],m[3],m[2]),
-                              "core_pce_price_mom_percent":signed(core[1],core[3],core[2])}
+            candidates=[]
+            for m in matches:
+                tail=body[m.end():m.end()+320]
+                core=re.match(r"(?:[^.]|\.(?=\d))*?\.\s*(?:The )?PCE price index,?\s*excluding food and energy,?\s+"+rate+r"(?=\s*(?:,|\.|in\s+"+names[0]+r"\b))",tail,re.I)
+                if core:
+                    candidates.append({"pce_price_mom_percent":signed(m[1],m[3],m[2]),
+                                       "core_pce_price_mom_percent":signed(core[1],core[3],core[2])})
+            if candidates:
+                if any(x!=candidates[0] for x in candidates):
+                    raise ValueError("Conflicting historical PCE price pairs")
+                rows[periods[0]]=candidates[0]
+        if not rows and len(periods)==1:
+            vals=monthly_summary(body,periods[0])
+            if vals:
+                rows[periods[0]]=vals
         if set(rows)!=set(periods):
             raise ValueError("PCE reference coverage mismatch")
         # Combined October/November release uses BEA's imputed October CPI inputs.
