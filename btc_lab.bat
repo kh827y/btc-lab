@@ -10,10 +10,12 @@ echo 3. Manage private workspace copies
 echo 4. Run synthetic lab demo ^(may install dependencies^)
 echo 5. Local data inventory ^(writes local catalog^)
 echo 6. Show launcher index
+echo 7. Download reviewed recent archives ^(explicit confirmation^)
 echo 0. Exit
-choice /c 1234560 /n /m "Choose: "
+choice /c 12345670 /n /m "Choose: "
 if errorlevel 255 exit /b 1
-if errorlevel 7 exit /b 0
+if errorlevel 8 exit /b 0
+if errorlevel 7 goto acquire
 if errorlevel 6 goto index
 if errorlevel 5 goto inventory
 if errorlevel 4 goto demo
@@ -39,4 +41,20 @@ goto menu
 :index
 type docs\LAUNCHERS.md
 pause
+goto menu
+:acquire
+if not exist .venv\Scripts\python.exe (
+  echo Run start_windows.bat first.
+  pause
+  goto menu
+)
+.venv\Scripts\python.exe -B collect_local_acquisition.py
+echo This downloads only the listed archives into local data folders.
+echo Some sources may fail or return incomplete data.
+choice /c YN /n /m "Start download? [Y/N] "
+if errorlevel 2 goto menu
+if errorlevel 1 (
+  .venv\Scripts\python.exe -B collect_local_acquisition.py --download
+  pause
+)
 goto menu
