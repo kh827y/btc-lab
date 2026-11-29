@@ -38,7 +38,26 @@ class BLSIndexTests(unittest.TestCase):
                 return sample(kind,"Consumer Price Index" if kind=="cpi" else "Employment Situation")
             r=run(root,get)
             self.assertEqual(r["families"]["cpi"]["count"],2)
+            self.assertEqual(r["families"]["cpi"]["status"],"partial")
             self.assertEqual(len(r["families"]["cpi"]["missing_reference_months"]),129)
             self.assertEqual(len(list(root.glob("*/"+"*.json"))),2)
+    def test_offline_import_no_network_and_preserve_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            input_dir=root/"input"
+            input_dir.mkdir()
+            for kind,title in (("cpi","Consumer Price Index"),("empsit","Employment Situation")):
+                (input_dir/(kind+".htm")).write_bytes(sample(kind,title))
+            def fail(_):
+                raise AssertionError("Unexpected network")
+            output=root/"output"
+            report=run(output,fail,offline_dir=input_dir)
+            self.assertEqual(report["families"]["cpi"]["source"]["mode"],"owner_supplied_html_unverified_origin")
+            self.assertEqual(report["families"]["cpi"]["status"],"partial")
+            self.assertEqual(len(list(output.glob("cpi/*.html"))),1)
+            # A repeated import does not replace existing files.
+            run(output,fail,offline_dir=input_dir)
+            self.assertEqual(len(list(output.glob("cpi/*.html"))),1)
+
 if __name__=="__main__":
     unittest.main()
