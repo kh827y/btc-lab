@@ -45,3 +45,22 @@ No actual private URLs or credentials in this public file. The workspace mapping
 ## Ledger preparation
 
 Read-only commands: `python -m lab ledger summary <ledger.jsonl>` and `python -m lab ledger head <ledger.jsonl>`. Close the writer first. They do not reveal trial outcomes or reserve verdicts, modify the ledger, or perform external anchoring. Family membership counts can include reused trials; actual recorded completed resources are counted once. Cross-worker merging remains open (C3) pending the scientific/accounting design; do not concatenate hash chains or duplicate reserve budgets.
+
+
+## I1 integration checkpoint — candidate, not accepted (2026-11-29 UTC)
+
+All seven owner-reviewed imports verified identical to their declared final heads, common base B1 `a818d4bf8a99e5ffc3c3da8649e2413171f32c94`. Their final tree changes and handoffs were checked; independent full code-history review and reproduction remain pending. Original review refs and report bytes retained. No worker report is treated as scientific acceptance of the integrated core.
+
+| Task | Exact input SHA | Status / remaining |
+|---|---|---|
+| DATA-01 | `08f8903162298c0b3373319258cc8b940c434274` | Staged new files; independent property checks and real adapter readiness pending |
+| BENCH-01 | `6f632beea389a144dc9aca7ad7a6ad60da19dcea` | Staged; benchmark/tournament must be rerun on candidate; protected suite not run |
+| DEC-01 | `06e55698b3eb51f59ff0116d4b42e1265127ef40` | Staged; identities and claim ceilings need integrated checks |
+| SEARCH-01 | `2df9d4756fbb86a25b772a5013eebda8037ba38a` | Staged; prior report stale after statistical patch, resampling/admission compatibility pending |
+| STAT-01 | `8573a7fa1365df22586fd0d9db8b7f72be32fbaf` | Staged and M4 applied on candidate; 7 failed/290 incomplete map cells, 4/14 failed Probe B families, power loss, admission enforcement missing; G1 blocked |
+| MEM-01 | `84a1fd09d68f8346526a4ae36a74b42a8b57454a` | Staged and core patch applied after STAT; cross-core guards, probe C and calibration pending |
+| VAL-01 | `32f394d033f57b5727e39fec4df3a16920d873b4` | Staged independent B1 audit; failure worlds not yet rerun against candidate |
+
+Integration branch `integration/i1`: new-file staging `bab5ea0b202217caf07aa813391456169a95f0c0` (95 exact source blobs; no existing main file changed); STAT core `7c7c279ef5821805283dcd1807531664a725c931` (includes the disclosed changed legacy identity test for synthetic review); MEM core `2f3f52cbaa3ed41c7af02d2d2a7cc68254942cad` (verified MEM context hunks reproduce its source, retained both overlapping import additions); protection `f2694b16080d7c856d108ec7f6ff7d6f9f02bfb5` (compute identity now includes inference.py, inactive proposed v7 protected paths include inference, campaign, memory and ledger_merge; no parameters changed).
+
+[Draft PR #62](https://github.com/kh827y/btc-lab/pull/62), CI run 46314049750 pending at checkpoint. **Do not merge or label B2.** Reconcile test incompatibilities without weakening assertions, ensure not_admitted and failed/incomplete/unvalidated combinations cannot produce accepted evidence, adapt dependent interfaces, preserve historical reports, and calibrate on fresh independent seeds and VAL/BENCH worlds. No real outcomes, policy activation or wave 2 launch. A narrower validated domain or a fresh scientific redesign must be justified after checks, not chosen by relaxing acceptance criteria.
