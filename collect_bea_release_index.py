@@ -47,11 +47,11 @@ class Rows(HTMLParser):
             self.cell=None
 
 
-def address(kind,page):
+def address(kind,page,*,recent=False,supplemental=False):
     if kind not in ("pce","gdp") or type(page) is not int or not 0<=page<MAX_PAGES:
         raise ValueError("Invalid archive request")
-    return BASE+"?"+urlencode({"created_1":"All","field_related_product_target_id":"476" if kind=="pce" else "All",
-                               "title":"" if kind=="pce" else "Gross Domestic Product","page":page})
+    return BASE+"?"+urlencode({"created_1":"All","field_related_product_target_id":"476" if kind=="pce" else ("451" if recent and not supplemental else "All"),
+                               "title":"" if kind=="pce" or (recent and not supplemental) else ("GDP" if supplemental else "Gross Domestic Product"),"page":page})
 
 
 def parse_page(raw,kind,*,through=None):
@@ -80,7 +80,11 @@ def parse_page(raw,kind,*,through=None):
             if not low.startswith("personal income and outlays"):
                 continue
         elif kind=="gdp":
-            if not low.startswith("gross domestic product") or not re.search(r"\b(?:advance|second|third)\s+estimate\b",low):
+            if through is None:
+                valid=low.startswith("gross domestic product") and re.search(r"\b(?:advance|second|third)\s+estimate\b",low)
+            else:
+                valid=(low.startswith("gross domestic product") or low.startswith("gdp (")) and re.search(r"\b(?:advance|second|third|initial|updated)\s+estimate\b",low)
+            if not valid:
                 continue
             if re.search(r"\b(?:by state|by county|by metropolitan|by industry|by territory)\b",low.split(",")[0]):
                 continue
@@ -90,7 +94,7 @@ def parse_page(raw,kind,*,through=None):
         for link in row["links"]:
             u=urlsplit(urljoin(BASE,link))
             if u.scheme=="https" and u.netloc in ("bea.gov","www.bea.gov") and re.match(r"/(?:index\.php/)?news/\d{4}/[^/]+/?$",u.path) and not u.query and not u.fragment:
-                links.add("https://www.bea.gov"+u.path)
+                links.add("https://www.bea.gov"+u.path.replace("/index.php/news/","/news/").rstrip("/"))
         if len(links)!=1:
             raise ValueError("Missing or ambiguous BEA release link: "+title[:100])
         records.append({"title":title,"release_date":d.isoformat(),"url":links.pop()})
@@ -107,27 +111,31 @@ def run(root,kind,getter=fetch,*,through=None):
     lower=START if through is None else END
     rows={}
     sources=[]
-    previous=None
-    for page in range(MAX_PAGES):
-        url=address(kind,page)
-        raw=getter(url)
-        dates,records=parse_page(raw,kind,through=through)
-        if previous is not None and dates[0]>previous:
-            raise ValueError("Nonmonotone pagination")
-        previous=dates[-1]
-        digest=hashlib.sha256(raw).hexdigest()
-        # Persist only metadata in the explicitly selected release window.
-        sources.append({"url":url,"sha256":digest,"bytes":len(raw),
-                        "retrieved_utc":datetime.now(timezone.utc).isoformat()})
-        for record in records:
-            key=record["url"]
-            if key in rows:
-                raise ValueError("Duplicate release across pages")
-            rows[key]=record
-        if dates[-1]<lower:
-            break
-    else:
-        raise ValueError("Pagination cap reached before development start")
+    for supplemental in ([False,True] if through is not None and kind=="gdp" else [False]):
+        previous=None
+        seen=set()
+        for page in range(MAX_PAGES):
+            url=address(kind,page,recent=through is not None,supplemental=supplemental)
+            raw=getter(url)
+            dates,records=parse_page(raw,kind,through=through)
+            if previous is not None and dates[0]>previous:
+                raise ValueError("Nonmonotone pagination")
+            previous=dates[-1]
+            digest=hashlib.sha256(raw).hexdigest()
+            sources.append({"url":url,"sha256":digest,"bytes":len(raw),
+                            "retrieved_utc":datetime.now(timezone.utc).isoformat()})
+            for record in records:
+                key=record["url"]
+                if key in seen:
+                    raise ValueError("Duplicate release across pages")
+                seen.add(key)
+                if key in rows and rows[key]!=record:
+                    raise ValueError("Conflicting release metadata across index filters")
+                rows[key]=record
+            if dates[-1]<lower:
+                break
+        else:
+            raise ValueError("Pagination cap reached before acquisition start")
     if not rows:
         raise ValueError("No eligible releases")
     ordered=sorted(rows.values(),key=lambda r:(r["release_date"],r["url"]))
