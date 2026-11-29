@@ -838,6 +838,7 @@ def requirements(n, vocab=None):
 
 
 _GRADES = ("unknown", "assumed", "verified", "synthetic")      # lab.pit.store.GRADES
+_USE = {"explore": "explore", "reserve": "evaluate", "prospective": "evaluate"}   # lab.pit USES
 
 
 def eligible(n, catalog, vocab=None):
@@ -859,8 +860,8 @@ def eligible(n, catalog, vocab=None):
         if need["min_grade"] and _GRADES.index(c.get("grade", "unknown")) < _GRADES.index(need["min_grade"]):
             out.append(f"{concept}: knowledge-time grade {c.get('grade', 'unknown')} below "
                        f"{need['min_grade']}")
-        if need["zone"] not in c.get("uses", ()):
-            out.append(f"{concept}: not permitted for use '{need['zone']}'")
+        if _USE[need["zone"]] not in c.get("uses", ()):
+            out.append(f"{concept}: not permitted for use '{_USE[need['zone']]}'")
         if need["max_staleness_bars"] is not None \
                 and c.get("staleness_bars", 0) > need["max_staleness_bars"]:
             out.append(f"{concept}: stale by {c['staleness_bars']} bars")

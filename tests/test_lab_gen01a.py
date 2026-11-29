@@ -393,6 +393,10 @@ class GrammarTest(unittest.TestCase):
         self.assertEqual(G.eligible(n, {"close": good}), ["funding_rate: not available"])
         weak = {"history_bars": 60, "grade": "assumed", "uses": ["measure"], "staleness_bars": 0}
         self.assertEqual(len(G.eligible(n, {"close": good, "funding_rate": weak})), 3)
+        held = N([("x", "funding_rate", Z(90))], GT("x", 1.0), data={"zone": "reserve"})
+        self.assertEqual(G.eligible(held, {"close": good, "funding_rate": good}),
+                         ["close: not permitted for use 'evaluate'",
+                          "funding_rate: not permitted for use 'evaluate'"])     # a registry use
         vol = N([("x", "realized_vol", Z(90))], GT("x", 1.0))
         self.assertEqual(G.requirements(vol)["concepts"], ["close"])        # derived from price
 

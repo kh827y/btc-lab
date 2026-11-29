@@ -266,7 +266,7 @@ approximates nothing: a hypothesis that v1 cannot state yields no spec [T].
 |---|---|
 | one threshold atom, a `product`, or a `score`; optionally one threshold atom in `given`; `rest` | `v1`: one spec (signal, position, condition) |
 | `versus: "controls"` | `v1`: baseline `controls` |
-| `versus: "outside"` | `partial`: two specs (inside, outside); the claim is a contrast → `contrast_inference` |
+| `versus: "outside"` | `partial`: two specs (inside, and outside with the comparison of the regime flipped, so rows exactly at its threshold are in neither); the claim is a contrast → `contrast_inference` |
 | `all`, `any`, `not` in `when` | `needs_core02`: `boolean_state` |
 | a relative atom that no rule reduces | `needs_core02`: `feature_arithmetic` |
 | a composite `given` | `needs_core02`: `boolean_condition` |
