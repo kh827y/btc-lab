@@ -10,8 +10,8 @@
 
 | Milestone | State |
 |---|---|
-| M1 schema and as-of join with property tests | Done |
-| M2 builder, zones, permissions | Not started |
+| M1 schema and as-of join with property tests | Done (`d21b111`) |
+| M2 builder, zones, permissions | Done |
 | M3 measurement report and adapter specification | Not started |
 
 ## Completed
@@ -20,7 +20,14 @@
 - `lab/pit/store.py`: bitemporal store on plain files (append-only canonical JSON lines). Enforced on append and again on every read: `known_at >= obs_time`; one record per `(obs_time, known_at)`; a revision is a new record; finite float or null values; grade rules tied to the capture's retrieval time; exact keys; canonical bytes; no CR.
 - `lab/pit/asof.py`: value-blind as-of selection (`latest_known`, `asof_index`).
 - `lab/pit/fixtures.py`: random adversarial series (stream `[105, 1, seed]`) and the latest-value negative control.
-- `tests/test_lab_pit_store.py` (19 tests), `tests/test_lab_pit_asof.py` (12 tests).
+- `tests/test_lab_pit_store.py`, `tests/test_lab_pit_asof.py`.
+
+### M2
+- `lab/pit/registry.py`: source permission registry (`measure`, `explore`, `evaluate`, `model_context`), fail closed; the licence flag bounds what `uses` may grant (`hold`: nothing, `unverified`: measurement only).
+- `lab/pit/build.py`: panel spec, `zone_plan` (one ordinary `lab.access.zone_manifest` per data domain; the dataset's manifest takes the earliest boundary), `build` and `write`. Order of operations: permissions, then the calendar of the view, then the store cut at the last bar of the view, then the value-blind join. Emission through the unchanged `lab.access.materialize`.
+- `lab/pit/store.py`: a series declared `revisions: "none"` now refuses a second vintage of an observation (added at M2; the declaration is what makes an `assumed` grade admissible, so it must not be silently wrong).
+- `lab/pit/fixtures.py`: market-like store (outage, withdrawn value, correction, irregular release calendar, revisions, rebasing, late start, hole, sources on hold and with unchecked terms), adversarial random stores, hand-written literal store, synthetic registry.
+- `tests/test_lab_pit_build.py` (32 tests): acceptance (a) to (e) through the builder, zones, permissions, strict specs, grades, portability anchors, and a round trip of a `lab.worlds` panel through store and builder into `engine.compute`.
 
 ## Commands and results
 
@@ -48,6 +55,30 @@ reported rates, which come from the selfcheck on stream 2 at M3):
 - latest-value control: differs from the as-of panel in 595 of 600, fails the same check in 253 of 600;
 - latest-value control with the most favourable constant lag (longest first-release delay, chosen with hindsight): fails in 49 of 600.
 
+M2:
+
+```
+python -m unittest tests.test_lab_pit_store tests.test_lab_pit_asof tests.test_lab_pit_build     # Ran 64 tests, OK (5.5 s)
+python -m unittest discover -s tests -p 'test_lab_*.py'                                          # Ran 114 tests, OK
+python -c "from lab import policy as P; print(P.compute_fingerprint())"                          # unchanged: 113ad4f5...464d0
+```
+
+Snapshot hash anchors recorded in `tests/test_lab_pit_build.py` (produced on Linux):
+
+- literal store, explore view: `18ce912757bcb0a1e868690825fdd2c6b1ecc5b89a3af5ff9538ec3291955740`
+- literal store, evaluate view: `fd9a7aa828c51a7b1bb955fbc99f83d26337fed28a61c4ebe54128b56aa244ee`
+- market store seed 0, 240 days, evaluate view: `db56d906b299126dfdade82f3433e35efa7a5d4dc1a8bc8e6f494c5e3670539f` (also depends on numpy's integer stream)
+
+Check that the tests can fail (not committed; leaks patched into `lab.pit.build.asof_index` / `Store.truncated` at run time, 18 builder tests run each time):
+
+| Planted fault | Tests failing |
+|---|---|
+| none | 0 |
+| bars see what becomes knowable one time unit later | 4, including the truncation property and the hand-derived panel |
+| latest-value panel instead of the as-of join | 10 |
+| values carried forward without limit | 8 |
+| builder does not cut the store at the last bar | 5, including "the explore snapshot cannot be changed by anything knowable later" |
+
 ## Assumptions
 
 See `docs/lab/PIT_DATA_MODEL.md` (written at M3).
@@ -55,11 +86,12 @@ See `docs/lab/PIT_DATA_MODEL.md` (written at M3).
 ## Deviations and notes
 
 - The first draft of the control test asserted guessed thresholds (`> n/2`, `> n/4`, `> n/10`) before any count had been seen; the constant-lag control produced 49 of 600, below the guessed 60. The thresholds were not acceptance criteria and were replaced by what the logic needs: at least one counterexample on random cases, plus a hand-written planted case with exact expected panels. No property of the as-of join was relaxed.
+- One builder test first expected an empty run of at least 28 bars for a four-week hole. The exact value is 27 (validity 10 days, next value 35 days younger and known 2.25 days after its week); the per-bar check in the same test was already exact and passed. The assertion now states 27 with the arithmetic.
 
 ## Remaining
 
-M2, M3, the data model document, the selfcheck.
+M3 (level 0 measurement report, adapter interface and specification), the data model document, the selfcheck.
 
 ## Next step
 
-Implement `lab/pit/build.py` (panel spec, zone plan with per-domain manifests, permission check before any record is read, emission through `lab.access.materialize`) and its tests, then commit M2.
+Implement `lab/pit/measure.py` (value-blind level 0 report on a panel spec, bounded by an explicit `as_of`), `lab/pit/adapter.py` (adapter interface and ingestion), `lab/pit/selfcheck.py`, their tests and `docs/lab/PIT_DATA_MODEL.md`, then commit M3.

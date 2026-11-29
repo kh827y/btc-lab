@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+from lab.canonical import canonical
 from lab.pit.fixtures import STREAM_TEST, random_records, rng
 from lab.pit.store import Rows, Store, StoreError, capture_id
 
@@ -134,6 +135,19 @@ class AppendOnlyTest(StoreCase):
         with self.assertRaises(StoreError):
             self.store.append("macro.index", [record(10, 12, 1.0), record(10, 12, 2.0)])
         self.assertFalse(self.file.exists())
+
+    def test_a_series_declared_as_never_revised_refuses_a_second_vintage(self):
+        self.store.add_series(entry(id="flow.net", revisions="none"))
+        self.store.append("flow.net", [record(10, 12, 1.0)])
+        with self.assertRaisesRegex(StoreError, "never revised"):
+            self.store.append("flow.net", [record(10, 30, 1.5)])
+        with self.assertRaisesRegex(StoreError, "never revised"):
+            self.store.append("flow.net", [record(20, 22, 1.0), record(20, 23, 1.0)])
+        self.assertEqual(self.store.append("flow.net", [record(10, 12, 1.0), record(20, 22, 2.0)]), 1)
+        path = self.root / "store" / "records" / "s-flow.net.jsonl"
+        path.write_bytes(path.read_bytes() + canonical(record(10, 30, 1.5)) + b"\n")
+        with self.assertRaisesRegex(StoreError, "never revised"):
+            Store(self.root / "store").rows("flow.net")
 
     def test_the_interface_has_no_way_to_change_or_remove_a_record(self):
         public = {name for name in dir(Store) if not name.startswith("_")}

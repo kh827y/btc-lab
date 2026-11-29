@@ -381,11 +381,19 @@ class Store:
         records = read_lines(self._path(series_id))
         for r in records:
             check_record(entry, self._captures, r)
-            key = (r["obs_time"], r["known_at"])
-            if key in seen:
-                raise StoreError(f"series {series_id}: two records for obs_time, known_at {key}")
-            seen.add(key)
+            self._unique(entry, seen, r)
         return records
+
+    @staticmethod
+    def _unique(entry, seen, r):
+        """One record per (obs_time, known_at); one per obs_time if the source never revises."""
+        key = (r["obs_time"], r["known_at"])
+        if key in seen:
+            raise StoreError(f"series {entry['id']}: two records for obs_time, known_at {key}")
+        if entry["revisions"] == "none" and r["obs_time"] in seen:
+            raise StoreError(f"series {entry['id']} is declared as never revised and has a second "
+                             f"vintage of obs_time {r['obs_time']}")
+        seen.update((key, r["obs_time"]))
 
     def append(self, series_id, records):
         """Append records. All are validated before any is written. A record identical to a
@@ -394,6 +402,7 @@ class Store:
         self._writable()
         entry = self.series(series_id)
         have = {(r["obs_time"], r["known_at"]): r for r in self._load(series_id)}
+        seen = set(have) | {r["obs_time"] for r in have.values()}
         new = []
         for r in records:
             r = check_record(entry, self._captures, dict(r))
@@ -405,6 +414,7 @@ class Store:
                     raise StoreError(f"series {series_id}: a different record exists for "
                                      f"obs_time, known_at {key}; a revision needs a later known_at")
                 continue
+            self._unique(entry, seen, r)
             have[key] = r
             new.append(r)
         _append_lines(self._path(series_id), new)
