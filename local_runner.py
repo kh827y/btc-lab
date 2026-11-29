@@ -459,7 +459,17 @@ def handle(job,cfg,token,relay=None,*,public_reader=public_fetch):
                 folder.mkdir(parents=True,exist_ok=False)
                 result=oi_archive_result(job,public_reader=public_reader)
         else:
-            result=ci_result(job,public_reader) if job["task"]=="ci_wait" else cloud_result(job,public_reader)
+            if job["task"]=="ci_wait":
+                try:
+                    result=ci_result(job,public_reader)
+                except (OSError,ValueError,KeyError,TypeError) as exc:
+                    # A refused or mismatched run is a terminal observation, not a retry loop.
+                    result={"version":"ci-wait-result-v1",**job,"status":"error",
+                            "finished_utc":utc(),"error_type":type(exc).__name__}
+                    if isinstance(exc,HTTPError):
+                        result["http_status"]=exc.code
+            else:
+                result=cloud_result(job,public_reader)
             if result is None:
                 return
         new_bytes(local,encoded(result))
