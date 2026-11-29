@@ -27,7 +27,7 @@ class BEAPilotTests(unittest.TestCase):
         self.assertEqual(r["pce_price_mom_percent"]["interval_open"],["0","0.1"])
         self.assertEqual(r["core_pce_price_mom_percent"]["value"],"0.1")
     def test_combined_months_and_imputation(self):
-        raw=doc("Personal Income and Outlays, October and November 2025","<table><tr><th></th><th>October</th><th>November</th></tr><tr><td>PCE price index</td><td>0.2</td><td>0.3</td></tr><tr><td>PCE price index, excluding food and energy</td><td>-0.1</td><td>0.2</td></tr></table><p>imputed using geometric mean</p>","10:00 a.m. EST, Thursday, January 22, 2026")
+        raw=doc("Personal Income and Outlays, October and November 2025","<p>Percent Change From Preceding Month</p><table><tr><th></th><th>October</th><th>November</th></tr><tr><td>PCE price index</td><td>0.2</td><td>0.3</td></tr><tr><td>PCE price index, excluding food and energy</td><td>-0.1</td><td>0.2</td></tr></table><p>imputed using geometric mean</p>","10:00 a.m. EST, Thursday, January 22, 2026")
         r=parse(raw,"2026-01-22",["2025-10","2025-11"],None)
         self.assertEqual(r["rows"]["2025-11"]["pce_price_mom_percent"]["value"],"0.3")
         self.assertIn("source_imputation",r["rows"]["2025-10"])
