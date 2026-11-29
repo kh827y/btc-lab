@@ -161,7 +161,21 @@ class TournamentRunTest(unittest.TestCase):
     def test_scores_are_deterministic_and_carry_intervals(self):
         only = ["trap/A/price@700", "control/B/grid"]
         a = T.run("tune", "baseline", workers=1, only=only, scale=0.03)
-        b = T.run("tune", "baseline", workers=2, only=only, scale=0.03)
+        # The CI test launcher is a Python stdin script; multiprocessing spawn
+        # cannot import <stdin>. Exercise the actual file-backed CLI instead.
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "parallel.json"
+            proc = subprocess.run([sys.executable, "-m", "lab.tournament",
+                                   "--suite", "tune", "--pipeline", "baseline",
+                                   "--workers", "2", "--scale", "0.03",
+                                   "--out", str(out), "--cells", *only],
+                                  capture_output=True, text=True, timeout=180)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            b = json.loads(out.read_text("utf-8"))
         self.assertEqual(a["scores_sha256"], b["scores_sha256"])
         self.assertEqual(a["code_sha256"], T.code_sha256())
         self.assertEqual(sorted(a["cells"]), ["control/B/grid@rows2500_regime700_drift0.003_rho0.995",

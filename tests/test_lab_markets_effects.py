@@ -313,7 +313,17 @@ class GovernanceTest(unittest.TestCase):
         """How the coordinator registers another task's worlds and how blind families are run."""
         suite, fam = "tests.test_lab_markets_effects:outside_cells", \
             "tests.test_lab_markets_effects:outside_family"
-        a = T.run(suite, "baseline", workers=2)
+        import json
+        import subprocess
+        import sys
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "parallel.json"
+            proc = subprocess.run([sys.executable, "-m", "lab.tournament",
+                                   "--suite", suite, "--pipeline", "baseline",
+                                   "--workers", "2", "--out", str(out)],
+                                  capture_output=True, text=True, timeout=180)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            a = json.loads(out.read_text("utf-8"))
         self.assertEqual(sorted(a["cells"]), ["outside/level", "outside/own_family"])
         self.assertEqual(a["cost"]["worlds"], 24)
         self.assertEqual(len(F.family(fam)), 2)
