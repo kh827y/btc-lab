@@ -195,3 +195,67 @@ class LocalAcquisitionBatchTest(unittest.TestCase):
             self.assertEqual(runner.call_count,1)
             self.assertEqual(report["entries"][0]["error"],"TimeoutExpired")
             self.assertEqual(report["entries"][1]["status"],"not_attempted_after_provider_failure")
+
+class LocalCoverageAuditTest(unittest.TestCase):
+    def test_snapshot_metadata_and_hash(self):
+        import hashlib,json,tempfile
+        from pathlib import Path
+        from audit_local_acquisition import scan
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            folder=root/"acquisition_post2023"/"coinmetrics_btc_v1"
+            folder.mkdir(parents=True)
+            payload=b'{"series":{"secret_values":[123456789]}}'
+            h=hashlib.sha256(payload).hexdigest()
+            snap=folder/("snapshot-"+h+".json")
+            snap.write_bytes(payload)
+            report={"research_eligible":False,"snapshot_sha256":h,
+                    "coverage":{"CapMVRVCur":{"expected":3,"valid":2,"first":"2024-01-01",
+                                            "last":"2024-01-02","values":[123456789]}}}
+            raw=json.dumps(report).encode()
+            audit=folder/("audit-"+hashlib.sha256(raw).hexdigest()+".json")
+            audit.write_bytes(raw)
+            got=scan(root)
+            row=got["groups"]["coinmetrics/post2023"]["reports"][0]
+            self.assertTrue(row["snapshot_verified"])
+            self.assertEqual(row["coverage"]["CapMVRVCur"]["missing"],1)
+            self.assertNotIn("123456789",json.dumps(got))
+            snap.write_bytes(b"changed")
+            self.assertFalse(scan(root)["groups"]["coinmetrics/post2023"]["reports"][0]["snapshot_verified"])
+            snap.unlink()
+            self.assertFalse(scan(root)["groups"]["coinmetrics/post2023"]["reports"][0]["snapshot_verified"])
+            audit.write_bytes(b"{}")
+            self.assertEqual(scan(root)["groups"]["coinmetrics/post2023"]["reports"][0]["status"],"invalid_or_unreadable")
+
+    def test_funding_metadata_linkage(self):
+        import hashlib,json,tempfile
+        from pathlib import Path
+        from audit_local_acquisition import scan
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            folder=root/"acquisition_post2023"/"binance_funding_v1"
+            month=folder/"2024-01"
+            month.mkdir(parents=True)
+            raw=b"source"
+            h=hashlib.sha256(raw).hexdigest()
+            (month/(h+".zip")).write_bytes(raw)
+            product=b"product"
+            (month/"funding.json").write_bytes(product)
+            doc={"research_eligible":False,"entries":[
+                {"month":"2024-01","status":"acquired","records":93,
+                 "eight_hour_grid_expected":93,"eight_hour_grid_covered":93,
+                 "off_grid_or_other_interval":0,"source_sha256":h,
+                 "product_sha256":hashlib.sha256(product).hexdigest()}]}
+            data=json.dumps(doc).encode()
+            (folder/("report-"+hashlib.sha256(data).hexdigest()+".json")).write_bytes(data)
+            row=scan(root)["groups"]["binance_funding"]["reports"][0]["entries"][0]
+            self.assertTrue(row["source_verified"])
+            self.assertTrue(row["product_verified"])
+            self.assertEqual(row["records"],93)
+            self.assertEqual(scan(root)["groups"]["dvol"]["status"],"not_seen")
+
+    def test_invalid_coverage_rejected(self):
+        from audit_local_acquisition import coverage
+        for v in ({"expected":2,"valid":3},{"expected":2,"valid":True},{"expected":2,"valid":1,"first":"bad"}):
+            with self.assertRaises(ValueError):
+                coverage({"metric":v})
