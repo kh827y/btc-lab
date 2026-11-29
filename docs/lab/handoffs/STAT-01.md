@@ -9,8 +9,8 @@ synthetic data only. Policy v6 stays active; nothing here authorises real-outcom
 |---|---|---|
 | M1 diagnosis reproduced, present-core map committed | **done** | `4abada5` |
 | M2 candidates measured on tuning seeds | **done** | code `2a90f62`, results `d9755ab` |
-| M3 design chosen, reporting-seed results and matrix | **done as a deliverable; acceptance met only in part** (below) | code `4420dec`, results: this commit |
-| M4 core patch and tests | reviewed draft, **not applied at this commit**; applied in the next commit of the branch | — |
+| M3 design chosen, reporting-seed results and matrix | **done as a deliverable; acceptance met only in part** (below) | code `4420dec`, results `e359fb7bf9d532160308d510a10ce0b86bea8e34` |
+| M4 core patch and tests | **applied and verified by tests and demo; post-patch probes A/B/D: see "M4" below** | `5765ee846f758ff1a5aa3b5f26cd0ca61cbc58c2` |
 
 **Acceptance on reporting seeds is partial.** The adopted statistic is admitted in 1 018 map
 cells, **fails criterion (b) in 7 cells its predicate admits, is incomplete in 290, and its
@@ -240,17 +240,74 @@ docs/lab/results/stat01/report.json`), `summarise_report.py`; `docs/lab/INFERENC
 (§1, §5, §6, §7); `lab/sizemap.py`, `tests/test_lab_inference.py`; the core-patch draft is
 removed because the next commit applies it.
 
-## Remaining
+## M4 (core patch, commit `5765ee846f758ff1a5aa3b5f26cd0ca61cbc58c2`)
 
-1. M4, next commit: core patch (`lab/engine.py`: `tranche_weights`, `differential`,
-   `trial_statistics`, `family_matrix`, statistical lines of `reserve_check`; one existing engine
-   test that asserts the B1 identities; new `tests/test_lab_inference_core.py`). Then the lab
-   tests, `python -m unittest discover -s tests`, `python -m lab demo`, and
-   `python docs/lab/plan01/probes.py A B D --scale 1.5 --out docs/lab/results/stat01/probes_after.json`.
-2. Not part of this assignment, for the coordinator: the failed and incomplete cells need either a
-   decision of gate G1 or a new design iteration on tuning seeds with fresh reporting seeds (the
-   ranges used here are spent for these cells).
+**Scope.** `lab/engine.py`: the import of `lab.inference`, `tranche_weights`, `differential`,
+`trial_statistics`, `family_matrix`, and the statistical lines of `reserve_check`; nothing else.
+`tests/test_lab_inference_core.py` is new (7 tests: probes A, B, D on small fixed seed sets, the
+engine/registry contract, promotion guards, reserve check). **Ownership exception to review:**
+`tests/test_lab_engine.py` is not a STAT-01 file; one test in it
+(`test_per_bar_series_equals_the_overlapping_sum_and_is_uncorrelated`) asserted the B1 identities
+the patch replaces (full-sample sum identity, family purge gap 27) and was updated in the patch
+commit, otherwise the suite cannot pass.
 
-## Next step
+**Verified on the patched tree (before committing):**
 
-Apply and verify the core patch (M4).
+- `python -m unittest discover -s tests -p 'test_lab_*.py'`: 88 tests, all pass.
+- `python -m unittest discover -s tests`: 481 tests, all pass, no skips reported.
+  At `e359fb7` (before the patch): 474 tests, all pass; compute fingerprint `113ad4f591ea46b1…`,
+  equal to B1 (no file of `COMPUTE_PATH` differs from B1).
+- Compute fingerprint after the patch: `ca42536f99019ae4…` (only `lab/engine.py` changed).
+- `python -m lab demo`: runs, replay matches. **Its output changes** (reviewed, see below).
+- Sample cells of `report.json` regenerated on the patched tree with the same seeds: identical
+  (the size map does not go through the patched engine functions).
+
+**Demo before and after** (same seeds):
+
+| | `e359fb7` (B1 engine) | core patch |
+|---|---|---|
+| null world: promoted | 0 (best adjusted p 0.778) | 0 (best adjusted p 0.9636) |
+| planted world: promoted | 2: `f2 z90>0 h7`, `f2 z90>0 in regime h7` (best adjusted p 0.0004) | 1: `f2 z30>0 h7` (0.0188); 2 held as redundant |
+| family batches | 40 of 61 bars | 20 of 123 bars (blocks of 3 bars, 822 block rows) |
+| ledger records | 434 | 432 |
+| trials admitted | field absent | 204 of 204; all 102 members take part in each family |
+
+Cause, from the ledger: two members need blocks of 3 bars, and the family shares the longest
+block an admitted member needs, so every member is tested on 20 batches instead of 40. The
+promoted rule is on the planted feature in both runs. This is the documented cost of the family
+design, not a defect; it is a real loss of power in the demo.
+
+**Post-patch probes.**
+`python docs/lab/plan01/probes.py A B D --scale 1.5 --out docs/lab/results/stat01/probes_after.json`
+was started on the patched tree (probe A finished in 114 s). **Probe B was still running when this handoff was committed: no post-patch probe result is committed at this commit.**
+
+## Unresolved, stated plainly
+
+1. Criterion (b): 7 failed map cells and 290 incomplete ones; criterion (c): 4 failed probe-B
+   family cells; criterion (d): power below 90% of B1 in 30 of 64 single-test and 14 of 18 family
+   cells. Lists above and in `docs/lab/INFERENCE_VALIDITY.md` §5. Not retuned, not relaxed.
+2. The engine has no lookup into the matrix: a trial in a failed or incomplete cell is still
+   reported `admitted: true` when the predicate holds.
+3. `lab/inference.py` now determines trial numbers and is **not** in `COMPUTE_PATH`
+   (`lab/policy.py`) nor in `protected_paths`; both files are coordinator-owned. Until it is
+   added, a change of `lab/inference.py` changes results without changing the fingerprint.
+4. `Engine.decide` (not a STAT-01 function) does not hold the flag `not_admitted`. Members on a
+   path without an admitted statistic are zero columns and cannot be promoted, but a member that
+   covers less than about half of the family calendar can take part in the family while its own
+   single test is not admitted.
+5. `evaluate_family` now reports `rows` in blocks when the family needed blocks.
+6. `benchmark_dev.json` and the numbers quoted from it are stale after the fingerprint change;
+   `lab/benchmark.py` was not touched (not owned).
+7. `docs/lab/INFERENCE_VALIDITY.md` §8 still describes the patch in the future tense and does
+   not yet contain the demo comparison above or the post-patch probe numbers.
+
+## Resume
+
+1. If `docs/lab/results/stat01/probes_after.json` is missing: on the head of the branch run
+   `python docs/lab/plan01/probes.py A B D --scale 1.5 --out docs/lab/results/stat01/probes_after.json`
+   (about 15 minutes on two cores), compare with `probes_before.json`, commit both the file and
+   a short summary here.
+2. Bring §8 of `docs/lab/INFERENCE_VALIDITY.md` up to date with "M4" above.
+3. Nothing else of the assignment is open as work; items 1–6 of "Unresolved" are decisions for
+   the coordinator and gate G1. A redesign for the failed cells needs tuning seeds and **fresh**
+   reporting seeds: the ranges 50000–52999 and 300000–302999 are spent.
