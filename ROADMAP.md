@@ -412,3 +412,6 @@ DATA-24d retry unit-macro-archives-002 exact 918cf8f0ecd729caf16b631fb0232fab145
 
 
 Owner explicitly reports the local connection issue fixed and resumes development. Exact prior HTTP status/root cause remains unreported; do not claim independently verified remediation. Clear attention and run one new local integration test against current main. If preflight fails again, return to owner diagnostic rather than repeating blindly. DATA-25 remains next after successful integration.
+
+
+DATA-24d owner-resumed unit-macro-archives-003 exact fdf7ffd9c6486a715a845b80a5f710fc366e1ae4 again finished with preflight HTTPError, image pin read, before container creation, no tests run. The owner-reported remediation did not resolve the observed failure. Three total attempts (URLError, HTTPError, HTTPError); no more blind retries. Pause queue; need exact sanitized console line `Docker: preflight HTTPError ...` including numeric status, and if present public failing host (api.github.com or codeload.github.com); no credentials. If unavailable, owner may inspect public endpoint connectivity manually. Resume only after owner reply with actionable diagnosis or confirmed endpoint checks, not merely repeated generic fix. DATA-25 remains next after verification. No runner permission, network, monitor, policy or scientific-core changes.
