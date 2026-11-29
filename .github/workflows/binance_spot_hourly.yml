@@ -1,0 +1,25 @@
+name: Binance spot hourly archive pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'binance_spot_hourly.py'
+      - 'tests/test_binance_spot_hourly.py'
+      - '.github/workflows/binance_spot_hourly.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_binance_spot_hourly.py -v
+      - run: python binance_spot_hourly.py --start 2023-11-15 --end 2023-11-16 --pilot --root /tmp/binance-legacy
+      - run: python binance_spot_hourly.py --start 2025-01-15 --end 2025-01-16 --pilot --root /tmp/binance-recent
+      - run: python binance_spot_hourly.py --start 2023-11-01 --end 2023-12-01 --root /tmp/binance-legacy
