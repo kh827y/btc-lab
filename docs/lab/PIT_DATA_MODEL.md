@@ -411,7 +411,7 @@ Wilson intervals. Environment: Linux x86-64, Python 3.12.3, numpy 2.5.5.
 | (b) latest-value control, random stores | same 500 trials: differs from the as-of panel in 498 (99.6%, [98.6%, 99.9%]); fails (a) in 367 (73.4%, [69.4%, 77.1%]); with the most favourable constant lag fails (a) in 124 (24.8%, [21.2%, 28.8%]) | control fails |
 | (b) fixture with planted revisions and rebasing | 12 fixtures, every bar tried as the cut (2,160 cuts): as-of 0 violations; control differs in 12 of 12 and fails in 12 of 12 fixtures ([75.8%, 100%]); 1,779 of 2,160 cuts violated (cuts within a fixture are not independent) | pass |
 | (c) restricted source | 6 of 6 attempts refused (source on hold, source with unchecked terms, unknown source; both views); nothing written; a permitted snapshot is written | pass |
-| (d) hashes | the three recorded snapshot hashes are reproduced; the unit tests also reproduce them under other hash seeds, time zones, directories and file write orders | pass on Linux; no other system was run |
+| (d) hashes | the three recorded snapshot hashes are reproduced; the unit tests also reproduce them under other hash seeds, time zones, directories and file write orders | pass on Linux and on Windows (CI run 46290560140); macOS not run |
 | (e) gaps and late starts | 12 fixtures, 8,640 cells: 0 disagreements with the written-out rule; 2,254 late-start bars, none filled; 2,866 empty cells; 0 cells that are not copies of stored values | pass |
 | (f) measurement | 12 fixtures: replacing every value changed 0 reports; removing everything knowable after `as_of` changed 0 reports; 0 times after `as_of`; no outcome-like field | pass |
 
