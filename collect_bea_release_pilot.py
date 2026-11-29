@@ -73,7 +73,7 @@ def monthly_summary(body,period):
     for offset in range(4,-1,-1):
         y,m=divmod(year*12+month-1-offset,12)
         name=MONTHS[m]
-        months.append((y,r"(?:"+name+"|"+name[:3]+r"\.?)"))
+        months.append((y,r"(?:"+name+"|"+("Sept?" if name=="September" else name[:3])+r"\.?)"))
     header=r"\s+".join(x[1] for x in months)
     year_header=r"\s+".join(str(y) for y in dict.fromkeys(x[0] for x in months))
     number=r"-?\d+(?:\.\d+)?"
