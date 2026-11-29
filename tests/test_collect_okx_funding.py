@@ -5,7 +5,7 @@ from collect_okx_funding import select,query,obtain
 
 D=date(2024,1,1)
 NAME="BTC-USDT-SWAP-funding-rate-2024-01.zip"
-URL="https://static.okx.com/cdn/okex/funding/"+NAME
+URL="https://static.okx.com/cdn/okex/traderecords/swaprates/monthly/202401/"+NAME+"?fixture=1"
 def fixture(url=URL):
     return json.dumps({"code":"0","data":[{"dateAggrType":"monthly","details":[
         {"instType":"SWAP","instFamily":"BTC-USDT","instId":"","groupDetails":[

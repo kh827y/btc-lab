@@ -61,8 +61,12 @@ def select(raw,month):
                 raise ValueError("Unexpected archive filename")
             url=f["url"]
             p=urlsplit(url)
-            if p.scheme!="https" or p.netloc!="static.okx.com" or not p.path.startswith("/cdn/okex/") or p.path.split("/")[-1]!=name or p.query or p.fragment or ".." in p.path:
-                raise ValueError("Unexpected archive destination: "+json.dumps({"scheme":p.scheme,"host":p.hostname,"path":p.path[:220],"filename":name,"has_query":bool(p.query),"has_fragment":bool(p.fragment)}))
+            expected="/cdn/okex/traderecords/swaprates/monthly/"+month.strftime("%Y%m")+"/"+name
+            if (p.scheme!="https" or p.netloc!="static.okx.com" or p.path!=expected
+                    or p.fragment or len(p.query)>4096):
+                raise ValueError("Unexpected archive destination")
+            # Preserve the exact official returned URL including its query.
+            # Do not remove parameters, invent URLs or expose query values in logs.
             if not 0<=Decimal(f["sizeMB"])<=1:
                 raise ValueError("Archive exceeds declared cap")
             matches.append((name,url))
@@ -133,7 +137,7 @@ def obtain(root,month,getter=fetch):
         write_once(folder/(meta["listing_sha256"]+".listing.json"),listing)
         write_once(folder/(meta["archive_sha256"]+".zip"),raw)
         write_once(receipt,json_bytes(meta))
-    result={"month":month.isoformat()[:7],"source":meta,"bytes":len(raw),
+    result={"month":month.isoformat()[:7],"source":{**meta,"archive_url":archive_url.split("?",1)[0]},"bytes":len(raw),
             "reused":reused,**q,"research_eligible":False}
     print(json.dumps(result),flush=True)
     return result
