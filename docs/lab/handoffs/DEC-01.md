@@ -8,9 +8,22 @@ No dependency on another wave-1 branch.
 
 | Milestone | State |
 |---|---|
-| M1 definitions and identities with tests | **Done** |
-| M2 evaluation on synthetic worlds | Not started |
-| M3 claim ceilings and contract proposal | Not started |
+| M1 definitions and identities with tests | **Done** (`ea7abc9`) |
+| M2 evaluation on synthetic worlds | **Done** (this checkpoint); document sections 4 and 6 follow with M3 |
+| M3 claim ceilings and contract proposal | Code present (`ceilings`, `tables`); tables, document and proposal not yet committed |
+
+## Completed (M2)
+
+- `lab/decision.py`: proper scoring rules, causal reference forecasts, the regime worlds
+  (random namespace 104), closed-form truths, the Monte Carlo evaluation (`report`),
+  `selfcheck` and the command line.
+- `tests/test_lab_decision_worlds.py`: 17 tests. `tests/test_lab_decision.py`: 20 tests.
+- `docs/lab/results/dec01/evaluation_report.json`: reporting seeds from 104500000, 2000 worlds
+  per D1 cell, 400 per D2/D3 cell; 47 exact comparisons, all within Monte Carlo error
+  (largest |z| 1.41, limit 3.70); code hash `193c2f77bda91290…`.
+- Commands: `python -m lab.decision --selfcheck` (exit 0, 9 checks pass);
+  `python -m lab.decision --report --suite report --sims 2000 --risk-sims 400 --workers 2
+  --out docs/lab/results/dec01/evaluation_report.json`.
 
 ## Completed (M1)
 

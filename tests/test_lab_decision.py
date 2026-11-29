@@ -70,6 +70,16 @@ class ProblemTest(unittest.TestCase):
         self.assertTrue(D.path_risk(prob, D.weights(prob, "now"), M)["illustrative"])
         self.assertEqual(list(D.deployment(prob, M)), [f"{f:g}" for f in D.ILLUSTRATIVE["fractions"]])
 
+    def test_proposed_graded_position_is_a_budget_share(self):
+        s = np.array([-2.0, 0.0, 0.5, 1.0, 3.0, np.nan])
+        np.testing.assert_array_equal(D.share(s, 0.0, 1.0), [0.0, 0.0, 0.5, 1.0, 1.0, np.nan])
+        np.testing.assert_array_equal(D.share(s, 1.0, 0.0), [1.0, 1.0, 0.5, 0.0, 0.0, np.nan])
+        with self.assertRaises(ValueError):
+            D.share(s, 1.0, 1.0)
+        # the drift cost of always waiting 7 bars at 0.05% a bar, net of a 0.01% cash yield
+        self.assertAlmostEqual(D.hurdle(0.0, 7, 0.0005, 0.0001), 0.0028, delta=1e-15)
+        self.assertEqual(D.hurdle(1.0, 7, 0.0005), 0.0)                  # never waits: no hurdle
+
 
 @unittest.skipUnless(HAVE, "lab statistics need: pip install -r requirements-lab.txt")
 class PilotTest(unittest.TestCase):
