@@ -1,0 +1,588 @@
+{
+ "block_use": {
+  "report": "the reporting suite only",
+  "test": "development of the code and permanent tests; never reported",
+  "tune": "the tuning suite and the dry run `check`"
+ },
+ "code_sha256": "988756cdd081dd54148eda90d5ed479d40a7959e73b1ca5c468273616e498795",
+ "format": "btc-lab/conf01a-declaration/1",
+ "grids": {
+  "betas": [
+   0.0,
+   0.02,
+   0.03,
+   0.06,
+   0.12
+  ],
+  "comparators": {
+   "betas": [
+    0.0,
+    0.03,
+    0.06
+   ],
+   "horizons": [
+    7,
+    28,
+    90
+   ],
+   "rhos": [
+    0.9,
+    0.98
+   ],
+   "rows": [
+    1065,
+    2500,
+    3652
+   ],
+   "worlds": [
+    "garch",
+    "regime"
+   ]
+  },
+  "horizons": [
+   1,
+   7,
+   14,
+   28,
+   56,
+   90,
+   180
+  ],
+  "rhos": [
+   0.5,
+   0.9,
+   0.98,
+   0.995
+  ],
+  "risk": {
+   "accuracy": [
+    1.0,
+    0.75
+   ],
+   "horizons": [
+    1,
+    7,
+    28,
+    90
+   ],
+   "ratios": [
+    1.0,
+    1.25,
+    1.5,
+    2.0
+   ],
+   "rows": [
+    180,
+    365,
+    730,
+    1825,
+    3652
+   ]
+  },
+  "rows": [
+   365,
+   730,
+   1065,
+   1461,
+   2500,
+   3652,
+   4717
+  ],
+  "search": {
+   "K": 1000,
+   "alpha_reserve": 0.05,
+   "betas": [
+    0.06,
+    0.12,
+    0.18
+   ],
+   "family_corr": 0.8,
+   "family_size": 20,
+   "flips": 999,
+   "fwer": 0.1,
+   "h": 28,
+   "priors": [
+    0.0,
+    0.01,
+    0.05,
+    0.2
+   ],
+   "rho": 0.9,
+   "rows": 4717,
+   "rules": [
+    "bonferroni",
+    "unadjusted",
+    "top1",
+    "sign_flip_max"
+   ],
+   "splits": [
+    0.1,
+    0.22577909688361247,
+    0.35,
+    0.5
+   ],
+   "worlds": [
+    "garch",
+    "regime"
+   ]
+  },
+  "sequential": {
+   "alpha": 0.05,
+   "alternatives": [
+    [
+     "garch",
+     "stable"
+    ],
+    [
+     "garch",
+     "regime"
+    ]
+   ],
+   "bars": 1825,
+   "candidates": {
+    "fixed": [
+     [
+      "fixed",
+      14,
+      "pooled"
+     ],
+     [
+      "fixed",
+      28,
+      "pooled"
+     ],
+     [
+      "fixed",
+      56,
+      "pooled"
+     ],
+     [
+      "fixed",
+      91,
+      "pooled"
+     ],
+     [
+      "fixed",
+      182,
+      "pooled"
+     ],
+     [
+      "fixed",
+      14,
+      "prospective"
+     ],
+     [
+      "fixed",
+      28,
+      "prospective"
+     ],
+     [
+      "fixed",
+      56,
+      "prospective"
+     ],
+     [
+      "fixed",
+      91,
+      "prospective"
+     ],
+     [
+      "fixed",
+      182,
+      "prospective"
+     ]
+    ],
+    "gs_obf": [
+     [
+      "gs_obf",
+      14,
+      "pooled"
+     ],
+     [
+      "gs_obf",
+      28,
+      "pooled"
+     ],
+     [
+      "gs_obf",
+      56,
+      "pooled"
+     ],
+     [
+      "gs_obf",
+      91,
+      "pooled"
+     ],
+     [
+      "gs_obf",
+      182,
+      "pooled"
+     ],
+     [
+      "gs_obf",
+      14,
+      "prospective"
+     ],
+     [
+      "gs_obf",
+      28,
+      "prospective"
+     ],
+     [
+      "gs_obf",
+      56,
+      "prospective"
+     ],
+     [
+      "gs_obf",
+      91,
+      "prospective"
+     ],
+     [
+      "gs_obf",
+      182,
+      "prospective"
+     ]
+    ],
+    "gs_pocock": [
+     [
+      "gs_pocock",
+      14,
+      "pooled"
+     ],
+     [
+      "gs_pocock",
+      28,
+      "pooled"
+     ],
+     [
+      "gs_pocock",
+      56,
+      "pooled"
+     ],
+     [
+      "gs_pocock",
+      91,
+      "pooled"
+     ],
+     [
+      "gs_pocock",
+      182,
+      "pooled"
+     ],
+     [
+      "gs_pocock",
+      14,
+      "prospective"
+     ],
+     [
+      "gs_pocock",
+      28,
+      "prospective"
+     ],
+     [
+      "gs_pocock",
+      56,
+      "prospective"
+     ],
+     [
+      "gs_pocock",
+      91,
+      "prospective"
+     ],
+     [
+      "gs_pocock",
+      182,
+      "prospective"
+     ]
+    ],
+    "mix_plugin": [
+     [
+      "mix_plugin",
+      14,
+      0.02
+     ],
+     [
+      "mix_plugin",
+      14,
+      0.08
+     ],
+     [
+      "mix_plugin",
+      14,
+      0.3
+     ],
+     [
+      "mix_plugin",
+      28,
+      0.02
+     ],
+     [
+      "mix_plugin",
+      28,
+      0.08
+     ],
+     [
+      "mix_plugin",
+      28,
+      0.3
+     ],
+     [
+      "mix_plugin",
+      56,
+      0.02
+     ],
+     [
+      "mix_plugin",
+      56,
+      0.08
+     ],
+     [
+      "mix_plugin",
+      56,
+      0.3
+     ],
+     [
+      "mix_plugin",
+      91,
+      0.02
+     ],
+     [
+      "mix_plugin",
+      91,
+      0.08
+     ],
+     [
+      "mix_plugin",
+      91,
+      0.3
+     ]
+    ],
+    "mix_selfnorm": [
+     [
+      "mix_selfnorm",
+      14,
+      0.02
+     ],
+     [
+      "mix_selfnorm",
+      14,
+      0.08
+     ],
+     [
+      "mix_selfnorm",
+      14,
+      0.3
+     ],
+     [
+      "mix_selfnorm",
+      28,
+      0.02
+     ],
+     [
+      "mix_selfnorm",
+      28,
+      0.08
+     ],
+     [
+      "mix_selfnorm",
+      28,
+      0.3
+     ],
+     [
+      "mix_selfnorm",
+      56,
+      0.02
+     ],
+     [
+      "mix_selfnorm",
+      56,
+      0.08
+     ],
+     [
+      "mix_selfnorm",
+      56,
+      0.3
+     ],
+     [
+      "mix_selfnorm",
+      91,
+      0.02
+     ],
+     [
+      "mix_selfnorm",
+      91,
+      0.08
+     ],
+     [
+      "mix_selfnorm",
+      91,
+      0.3
+     ]
+    ],
+    "naive": [
+     [
+      "naive",
+      28,
+      "prospective"
+     ]
+    ]
+   },
+   "h": 28,
+   "look": 91,
+   "nulls": [
+    [
+     "iid",
+     0.9
+    ],
+    [
+     "heavy",
+     0.9
+    ],
+    [
+     "heavy3",
+     0.9
+    ],
+    [
+     "garch",
+     0.9
+    ],
+    [
+     "regime",
+     0.9
+    ],
+    [
+     "regime",
+     0.98
+    ]
+   ],
+   "pre": 1460,
+   "sharpes": [
+    0.5,
+    1.0,
+    1.5
+   ]
+  },
+  "worlds": [
+   [
+    "iid",
+    "stable"
+   ],
+   [
+    "heavy",
+    "stable"
+   ],
+   [
+    "garch",
+    "stable"
+   ],
+   [
+    "regime",
+    "stable"
+   ],
+   [
+    "garch",
+    "regime"
+   ]
+  ]
+ },
+ "namespace": 123,
+ "nominal": 0.05,
+ "offsets": {
+  "report": {
+   "comparators": 0,
+   "risk": 30000,
+   "search": 10000,
+   "sequential": 20000,
+   "size_power": 0
+  },
+  "test": {
+   "comparators": 0,
+   "risk": 900,
+   "search": 400,
+   "sequential": 500,
+   "size_power": 0
+  },
+  "tune": {
+   "comparators": 0,
+   "risk": 9000,
+   "search": 4000,
+   "sequential": 5000,
+   "size_power": 0
+  }
+ },
+ "seed_blocks": {
+  "report": {
+   "first": 50000,
+   "last": 99999
+  },
+  "test": {
+   "first": 0,
+   "last": 999
+  },
+  "tune": {
+   "first": 10000,
+   "last": 19999
+  }
+ },
+ "simulations_per_cell": {
+  "check": {
+   "comparators": 40,
+   "risk": 200,
+   "search": 20,
+   "sequential_alt": 200,
+   "sequential_null": 400,
+   "size_power": 200
+  },
+  "report": {
+   "comparators": 500,
+   "risk": 2000,
+   "search": 300,
+   "sequential_alt": 2000,
+   "sequential_null": 4000,
+   "size_power": 2000
+  },
+  "smoke": {
+   "comparators": 6,
+   "risk": 60,
+   "search": 4,
+   "sequential_alt": 60,
+   "sequential_null": 100,
+   "size_power": 40
+  },
+  "tune": {
+   "comparators": 0,
+   "risk": 0,
+   "search": 0,
+   "sequential_alt": 1000,
+   "sequential_null": 3000,
+   "size_power": 0
+  }
+ },
+ "streams": {
+  "effect_state": 6,
+  "family": 8,
+  "flips": 10,
+  "returns/garch": 2,
+  "returns/heavy": 1,
+  "returns/heavy3": 4,
+  "returns/iid": 0,
+  "returns/regime": 3,
+  "signals": 5,
+  "truth": 9,
+  "volstate": 7
+ },
+ "task": "CONF-01A",
+ "tuning_rule": "Per design family of SEQ_CANDIDATES: among the candidate settings whose rejection rate is at most nominal + 2 * sqrt(nominal * (1 - nominal) / simulations) in every null world of SEQ_NULLS, take the one with the highest mean rejection rate over the alternatives SEQ_ALTS x SEQ_SHARPES; ties go to the earlier candidate. If no candidate qualifies, take the one with the smallest worst null rate and record that the family did not hold its level. Nothing else is tuned. World parameters and effect sizes are assumptions fixed in the code before any run; no result of the reporting suite changes any setting.",
+ "world_parameters": {
+  "daily_vol": 0.03,
+  "drift": 0.0005,
+  "effect_lag": 2,
+  "garch": [
+   0.08,
+   0.9
+  ],
+  "regime_drift": 0.003,
+  "regime_length": 400
+ }
+}
