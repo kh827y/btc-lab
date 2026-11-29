@@ -80,7 +80,64 @@ def snapshot(folder,h):
     if not isinstance(h,str) or not HEX.fullmatch(h): raise ValueError("Invalid snapshot hash")
     return verify(folder/("snapshot-"+h+".json"),h)
 
+def inspect_trade_report(path,kind):
+    # Legacy reports are timestamped, not content-addressed.
+    if kind=="trade_batch":
+        m=re.fullmatch(r"batch-report-([0-9a-f]{64})\.json",path.name)
+        if not m or not verify(path,m.group(1),MAX_REPORT):
+            raise ValueError("Trade batch report hash mismatch")
+        schema="okx-local-batch-v1"
+    else:
+        if not re.fullmatch(r"report-[0-9]{8}T[0-9]{12}Z\.json",path.name):
+            raise ValueError("Unexpected legacy report name")
+        schema="spot-hourly-v1"
+    d=json.loads(path.read_bytes())
+    if d.get("schema")!=schema or d.get("research_eligible") is not False:
+        raise ValueError("Unexpected trade archive report")
+    entries=[]
+    for e in d["entries"]:
+        venue=e.get("venue","okx" if kind=="trade_batch" else None)
+        if venue not in ("okx","bybit") or (kind=="trade_batch" and venue!="okx"):
+            raise ValueError("Unknown venue")
+        label=day(e["day"])
+        status=e["status"]
+        if status not in ("aggregated","unavailable","not_attempted"):
+            raise ValueError("Unknown status")
+        row={"venue":venue,"file_day":label,"status":status,
+             "file_day_utc_offset_hours":8 if venue=="okx" else 0}
+        if status=="aggregated":
+            folder=path.parent/venue/label
+            h=e["source"]["sha256"]
+            if not isinstance(h,str) or not HEX.fullmatch(h):
+                raise ValueError("Invalid archive hash")
+            rows=count(e,"rows")
+            if rows!=24:
+                raise ValueError("Unexpected hour count")
+            row.update(hours=rows,trades=count(e,"trades"),
+                       source_verified=verify(folder/(h+".archive"),h,64*1024*1024),
+                       product_verified=verify(folder/"hourly.json",e["hourly_sha256"]))
+            q=e["candle_reconciliation"]
+            qstatus=q["status"]
+            if qstatus not in ("matched","mismatch","unavailable"):
+                raise ValueError("Unknown candle status")
+            row["candle_status"]=qstatus
+            if qstatus!="unavailable":
+                covered,matched=count(q,"covered"),count(q,"matched")
+                if not 0<=matched<=covered<=rows or (qstatus=="matched")!=(matched==rows):
+                    raise ValueError("Invalid reconciliation counts")
+                ch=q["source"]["sha256"]
+                if not isinstance(ch,str) or not HEX.fullmatch(ch):
+                    raise ValueError("Invalid candle hash")
+                row.update(candle_covered=covered,candle_matched=matched,
+                           candle_source_verified=verify(folder/(ch+".candles.json"),ch,1024*1024))
+        entries.append(row)
+    return {"filename_hash_verified":kind=="trade_batch","entries":entries,
+            "direction_independently_verified":False,
+            "limitations":"File-day coverage only; no cross-file continuity or venue independence."}
+
 def inspect(path,kind):
+    if kind in ("trade_batch","trade_legacy"):
+        return inspect_trade_report(path,kind)
     d=report_doc(path,r"(?:audit|report|batch)-([0-9a-f]{64})\.json" if kind!="okx" else r"([0-9a-f]{64})\.report\.json")
     if kind in ("coinmetrics","gap","explore"):
         return {"snapshot_sha256":d["snapshot_sha256"],
@@ -159,6 +216,9 @@ def scan(root=DATA):
         targets.append(("coinmetrics/"+zone,base/"coinmetrics_btc_v1","audit-*.json","coinmetrics"))
         for m in EXPLORE:
             targets.append(("explore21/"+zone+"/"+m,base/"explore21_v1"/m,"audit-*.json","explore"))
+    for zone,base in (("pre2024",root),("post2023",post)):
+        targets.extend([("spot_trades/"+zone+"/batch",base/"spot_hourly_v1","batch-report-*.json","trade_batch"),
+                        ("spot_trades/"+zone+"/legacy",base/"spot_hourly_v1","report-*.json","trade_legacy")])
     targets.extend([("binance_spot/pre2024",root/"binance_spot_hourly_v1","batch-*.json","spot_batch"),
                     ("binance_spot/post2023",post/"binance_spot_hourly_v1","batch-*.json","spot_batch"),
                     ("coinmetrics/gap",post/"coinmetrics_community_gap_v1","audit-*.json","gap"),
