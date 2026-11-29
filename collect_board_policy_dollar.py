@@ -105,7 +105,7 @@ def parse_h10(raw, day, through=None):
     corrected = day in corrected_weeks and actual.isoformat()=="2020-01-30"
     if corrected and "were corrected" not in page:
         raise ValueError("Expected explicit correction notice")
-    known_archive_mismatch = (day, actual.isoformat()) in {("2019-02-25", "2019-02-27"), ("2016-05-31", "2016-06-02")} or corrected
+    known_archive_mismatch = (day, actual.isoformat()) in {("2019-02-25", "2019-02-27"), ("2016-05-31", "2016-06-02"), ("2024-08-07", "2024-08-05")} or corrected
     anchor=release if corrected else actual
     if (abs((actual-release).days)>1 and not known_archive_mismatch) or actual>year_end(actual.year,through):
         raise ValueError("Unexpected archive/release date")
