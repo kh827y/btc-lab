@@ -70,3 +70,6 @@ class MinuteHourlyTest(unittest.TestCase):
         c=compare(rows,ref)
         self.assertEqual((c["common_hours"],c["exact_matches"],c["minute_only"]),(23,22,1))
         self.assertEqual(len(c["mismatch_hour_ms"]),1)
+        self.assertEqual(c["field_mismatch_counts"]["buy_usdt"],1)
+        self.assertEqual(c["field_mismatch_counts"]["trades"],0)
+        self.assertGreater(float(c["max_scaled_volume_difference"]["buy_usdt"]),0)

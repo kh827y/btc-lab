@@ -73,14 +73,34 @@ def compare(rows,reference):
     rhs={r["hour_ms"]:r for r in reference}
     common=lhs.keys()&rhs.keys()
     mismatched=[]
-    for h in sorted(common):
-        a,b=lhs[h],rhs[h]
-        if a["trades"]!=b["trades"] or any(Decimal(a[k])!=Decimal(b[k])
-            for k in ("buy_btc","sell_btc","buy_usdt","sell_usdt")):
-            mismatched.append(h)
+    keys=("buy_btc","sell_btc","buy_usdt","sell_usdt")
+    count_mismatch={k:0 for k in (*keys,"trades")}
+    max_scaled={k:Decimal(0) for k in keys}
+    max_trade_count_difference=0
+    with localcontext() as ctx:
+        ctx.prec=40
+        for h in sorted(common):
+            a,b=lhs[h],rhs[h]
+            different=False
+            for k in keys:
+                av,bv=Decimal(a[k]),Decimal(b[k])
+                if av!=bv:
+                    count_mismatch[k]+=1
+                    different=True
+                max_scaled[k]=max(max_scaled[k],abs(av-bv)/max(abs(av),abs(bv),Decimal(1)))
+            diff=abs(a["trades"]-b["trades"])
+            if diff:
+                count_mismatch["trades"]+=1
+                different=True
+                max_trade_count_difference=max(max_trade_count_difference,diff)
+            if different:
+                mismatched.append(h)
     return {"common_hours":len(common),"exact_matches":len(common)-len(mismatched),
-            "mismatch_hour_ms":mismatched,"minute_only":len(lhs.keys()-rhs.keys()),
-            "compact_only":len(rhs.keys()-lhs.keys())}
+            "mismatch_hour_ms":mismatched,"field_mismatch_counts":count_mismatch,
+            "max_scaled_volume_difference":{k:str(v) for k,v in max_scaled.items()},
+            "max_trade_count_difference":max_trade_count_difference,
+            "minute_only":len(lhs.keys()-rhs.keys()),"compact_only":len(rhs.keys()-lhs.keys()),
+            "compact_only_hour_ms":sorted(rhs.keys()-lhs.keys())}
 
 def plan(root,start,end):
     """Monthly receipt preferred when present (even for a clipped request).
