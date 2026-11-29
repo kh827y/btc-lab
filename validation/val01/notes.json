@@ -1,0 +1,140 @@
+{
+ "price_derived": {
+  "title": "Rules and features that respond to the price",
+  "null": "N1: returns are a martingale difference around a constant mean",
+  "mechanism": "Positions are centred by their full-sample mean. For a position that depends on past returns, that mean contains positions taken after the bars whose return is being weighted, so it is correlated with those returns. The product (position - sample mean) x return then has a non-zero expectation of order horizon x memory / sample: positive for rules that buy after falls, negative for rules that buy after rises and for features whose shocks move with the price. Batch means share the bias, so the t-statistic is shifted and one tail absorbs the rejections. This is the finite-sample bias of predictive regressions with return-driven regressors.",
+  "plausibility": "High. Drawdown, trailing return, distance from a moving average, realised-value and funding or flow measures all respond to the price, and they are the first rules a Bitcoin study tries. Needs no special world: it appears with Gaussian returns of constant volatility."
+ },
+ "mixed_sides": {
+  "title": "One-sided hypotheses inside a family",
+  "null": "N1",
+  "mechanism": "The family test is exact only if batch means are symmetric about zero. With price-derived rules they are not (see price_derived), and a stated expected sign selects the tail the bias feeds: '+' for dip rules, '-' for trend rules. The max-statistic then promotes on the bias. Families of unrelated features keep their level whatever the sides.",
+  "plausibility": "High. Stating that buying dips helps and that chasing trends hurts is the natural mean-reversion hypothesis, and the contract makes a stated sign one-sided."
+ },
+ "slow_regimes": {
+  "title": "Slow drift regimes with persistent, unrelated features",
+  "null": "N2: the expected return follows a latent regime that is independent of every feature",
+  "mechanism": "With an expected return that stays on one side for hundreds of bars and a position that stays on one side for hundreds of bars, neighbouring batch means carry the same product of the two and are positively correlated. The t-test and the sign changes treat up to 40 batches as independent although the effective sample is the number of regime and feature episodes. Spurious regression between two persistent series; persistence alone or drift alone is harmless.",
+  "plausibility": "High. Bitcoin has had a handful of multi-year bull and bear phases, and valuation, on-chain and macro features move on the same time scale."
+ },
+ "trends": {
+  "title": "Deterministic trends and cycles in features",
+  "null": "N2: the expected return shifts or drifts once, or follows a latent regime; feature trends and phases have independent random signs",
+  "mechanism": "The limiting case of slow_regimes. A trending or cycle-clock feature is a step or ramp in time; any change of the expected return over the sample is then attributed to it. Batch means before and after the change have opposite signs of position and of return deviation, so their products agree and the t-statistic grows with the sample. With unpredictable returns the same features keep their level.",
+  "plausibility": "High. Hash rate, supply, addresses and stablecoin capitalisation trend, halving-cycle clocks are popular, and average Bitcoin returns have declined across cycles."
+ },
+ "post_hoc_family": {
+  "title": "A fixed family declared after its members' outcomes are known",
+  "null": "N1",
+  "mechanism": "The engine cannot tell a family listed before any outcome from one assembled from the best results of an earlier adaptive family. Its members are answered from the ledger as duplicates, the max-statistic adjusts for the few listed members only, and the promotion rule treats the family as fixed and complete.",
+  "plausibility": "High for any agent or person who iterates: it needs no intent to cheat, only re-declaring what looked best."
+ },
+ "forward_min_return": {
+  "title": "The forward_min_return target (per-decision series, purged batches)",
+  "null": "N1 for returns; every feature is independent of the price process",
+  "mechanism": "Two separate defects. (a) Purge gap: family_matrix lays per-decision series on calendar rows but purges ceil(horizon/step)-1 rows, a count of decisions. With step above 1 the gap is too short by a factor of step, label windows of neighbouring batches share prices, batch means are positively correlated and the family test over-rejects; the single-trial path compresses to decision rows first and is correct. (b) Predictable label: the expected worst move scales with volatility, so the label has a persistent mean wherever volatility has levels. A feature with a trend or with very long memory then correlates with it by the spurious-regression mechanism, although returns are unpredictable and no drift regime exists.",
+  "plausibility": "(a) is a property of the code path, independent of the market: weekly or fortnightly decisions on a drawdown target are enough. (b) High: Bitcoin volatility has fallen by a large factor over its history and moves in long regimes, while many features trend."
+ },
+ "label_semantics": {
+  "title": "A label that volatility predicts by construction",
+  "null": "N1 for returns; the rule has no timing ability on returns",
+  "mechanism": "Not a false rejection of the stated estimand: the covariance between a volatility state and the worst forward move is really non-zero, because volatility clusters. Listed because the exposure-matched baseline does not match volatility, so a rule that only recognises a turbulent market is reported as an unadjusted signal on forward_min_return while the same rule on forward_log_return is at its level.",
+  "plausibility": "Certain. Volatility clustering is the least disputed property of Bitcoin returns."
+ },
+ "linear_wf": {
+  "title": "Walk-forward linear signals",
+  "null": "N1",
+  "mechanism": "The fitted intercept is the expanding mean of matured labels, so every prediction is a function of past returns with unbounded memory: a price-derived signal of the trend-following kind (see price_derived). Under the null the timing statistic is biased downwards by 0.6 to 1 t-units. Favourable rejections almost vanish and unfavourable ones multiply; with a score position the two-sided verdict is affected as well.",
+  "plausibility": "High. It is the default behaviour of the only fitted signal the contract offers; no special world is needed."
+ },
+ "linear_wf_attribution": {
+  "title": "Walk-forward linear signals when returns have regimes",
+  "null": "N2 for the features: they are noise; the signal itself is not null",
+  "mechanism": "Not a false rejection of the stated estimand. The intercept follows the drift regime, which is genuine momentum timing, and the result is recorded under the concept of features that contribute nothing.",
+  "plausibility": "Moderate: needs drift regimes, which are plausible; the harm is a wrong attribution, not a wrong number."
+ },
+ "plugins": {
+  "title": "Plugins: selection on the full sample passes the truncation test",
+  "null": "N1; six unrelated features",
+  "mechanism": "The truncation test compares signal values before a cut with and without later rows. A plugin that chooses a feature or a sign on the whole sample and then applies a causal rule returns identical values whenever the choice is the same on 60%, 85% and 100% of the rows. That is most likely exactly when the chosen feature looks significant, so the leak survives where it matters and the trial is judged as an ordinary single test.",
+  "plausibility": "High. Full-sample feature selection followed by a causal rule is the commonest backtest mistake, and a plugin exists for methods with their own fitting loop."
+ },
+ "controls": {
+  "title": "Controls baseline (walk-forward residual label)",
+  "null": "N1",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "baseline": {
+  "title": "The lab's own setting",
+  "null": "N1",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "skew_jumps": {
+  "title": "Skewed and jumpy returns",
+  "null": "N1",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "heavy_tails": {
+  "title": "Very heavy tails",
+  "null": "N1",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "long_memory_vol": {
+  "title": "Long memory and asymmetry in volatility",
+  "null": "N1",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "vol_breaks": {
+  "title": "Volatility regimes and breaks, log-return target",
+  "null": "N1",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "calendar": {
+  "title": "Calendar effects",
+  "null": "N2 for the calendar, features unrelated",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "steps": {
+  "title": "Decision steps above one, log-return target",
+  "null": "N1",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "missing": {
+  "title": "Blocks of missing feature values",
+  "null": "N1",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "short": {
+  "title": "Short samples, unrelated features",
+  "null": "N1",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "rare_on_states": {
+  "title": "Rare on-states",
+  "null": "N1",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "power": {
+  "title": "Power for planted effects",
+  "null": "not a null world",
+  "mechanism": "",
+  "plausibility": ""
+ },
+ "pipeline": {
+  "title": "Exploration and reserve end to end (E2 promotion, then R1 replication)",
+  "null": "as the world of the cell: N1 for price rules, N2 for slow regimes",
+  "mechanism": "The reserve check uses the same statistic as discovery, one-sided in the direction of the discovery estimate. A bias that has the same sign in every sample (price-derived rules) or an association that persists across the boundary (slow regimes) therefore passes both stages more often than the product of their levels.",
+  "plausibility": "As for the underlying class. The joint rate is what an R1 grade is worth for such a family."
+ }
+}

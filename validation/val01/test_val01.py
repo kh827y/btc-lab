@@ -174,5 +174,43 @@ class AgreementTest(unittest.TestCase):
         del C.REG["test.cell"]
 
 
+class AdapterTest(unittest.TestCase):
+    def test_reserve_adapter_matches_the_labs_own_reserve_emulation(self):
+        from lab import benchmark as B
+        for seed in range(5):
+            ds, _ = W.make("mds", W.FIXED_SEED0 + 200 + seed, 3200)
+            for name, direction in (("dip_rank365", 1.0), ("mom_ret90", -1.0), ("f3_z90", 1.0)):
+                n = H.rule(name, 28)
+                mine, _ = H.Lab.reserve(n, ds, B.N_EXPLORE, direction)
+                self.assertEqual(mine, B.reserve_outcome(n, ds, direction, 0.05)[0])
+
+    def test_single_adapter_is_the_engines_trial_verdict(self):
+        ds, _ = W.make("mds", W.FIXED_SEED0 + 210, 2500)
+        n = H.rule("f3_z90", 28)
+        t, q, verdict = H.Lab.single(n, ds)
+        st = H.G.trial_statistics(n, ds, H.G.compute(n, ds), H.POLICY)
+        self.assertEqual((t, q, verdict), (st["t"], st["batches"], st["verdict"]))
+
+
+class DigestTest(unittest.TestCase):
+    def test_failure_records_need_2000_simulations_and_an_interval_above_the_threshold(self):
+        import digest
+        def r(k, n, nominal=0.05):
+            return H.rate(k, n, nominal)
+        cell = lambda single: {"stage": "report", "class": "price_derived", "world": "mds",   # noqa: E731
+                               "rows": 100, "params": {}, "seeds": [1, 2], "single": single}
+        result = {"cells": {
+            "a": cell({"x": {"two_sided_5": r(200, 2000)}}),          # 10%: fails
+            "b": cell({"x": {"two_sided_5": r(160, 2000)}}),          # 8%: straddles 7.5%
+            "c": cell({"x": {"two_sided_5": r(100, 2000)}}),          # 5%: clear
+            "d": cell({"x": {"two_sided_5": r(150, 1000)}})}}         # 15% but too few sims
+        tab = digest.tabulate(result)
+        self.assertEqual([f["id"] for f in tab["failures"]], ["a/x/two_sided_5"])
+        cov = tab["coverage"]["price_derived"]
+        self.assertEqual((cov["FAIL"], cov["FAIL_below_2000_sims"], cov["inconclusive"],
+                          cov["clear"]), (1, 1, 1, 1))
+        self.assertEqual(tab["failures"][0]["reproduce"], "python validation/val01/run.py --cells a")
+
+
 if __name__ == "__main__":
     unittest.main()

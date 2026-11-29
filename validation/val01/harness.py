@@ -150,6 +150,11 @@ def price_family(sign_dips="any", sign_trends="any"):
     return _RULES[key]
 
 
+def blocked(st):
+    """Flags for which Engine.decide holds a candidate instead of promoting it."""
+    return bool({"suspect_leak", "few_episodes", "pit_unverified"} & set(st["flags"]))
+
+
 # -- the lab, as the engine would call it ---------------------------------------------------------
 class Lab:
     """The lab's own code path for one trial and for one family."""
@@ -175,8 +180,8 @@ class Lab:
         """Engine.evaluate_family's statistics: adjusted p-values over the judged members."""
         cache = {}
         series = pre or [G.compute(n, ds, cache=cache) for n in specs]
-        live = [i for i, (n, s) in enumerate(zip(specs, series))
-                if G.trial_statistics(n, ds, s, POLICY)["verdict"] != "insufficient_data"]
+        st = [G.trial_statistics(n, ds, s, POLICY) for n, s in zip(specs, series)]
+        live = [i for i, x in enumerate(st) if x["verdict"] != "insufficient_data"]
         if not live:
             return None
         sp, se = [specs[i] for i in live], [series[i] for i in live]
@@ -184,8 +189,12 @@ class Lab:
         q = E.batches(len(D), gap)
         sides = [{"+": 1, "-": -1, "any": 0}[n["hypothesis"]["expected_sign"]] for n in sp]
         sf = E.sign_flip_max_t(E.batch_matrix(D, q, gap), reps, seed, sides)
+        # Engine.decide: adjusted p at or below the promotion threshold and no blocking flag.
+        winners = [(p, -abs(t), i) for p, t, i in zip(sf["p_adj"], sf["t"], live)
+                   if p <= POLICY["exploration"]["promotion_alpha"] and not blocked(st[i])]
         return {"p_global": float(sf["p_global"]), "q": int(q), "live": live, "gap": int(gap),
-                "p_adj": sf["p_adj"], "t": sf["t"], "rows": len(D)}
+                "p_adj": sf["p_adj"], "t": sf["t"], "rows": len(D), "promoted": bool(winners),
+                "winner": min(winners)[2] if winners else None, "stats": st}
 
     @staticmethod
     def reserve(n, ds, explore_end, direction, alpha=POLICY["reserve"]["one_sided_alpha"]):
@@ -241,10 +250,15 @@ def single_summary(results):
     return out
 
 
-def family_summary(pvalues):
-    got = np.array([p for p in pvalues if p is not None], dtype=float)
-    out = {"sims": len(pvalues), "usable": int(len(got))}
+def family_summary(results):
+    """results: list of (p_global, promoted) or None. `promoted_e2` applies Engine.decide's
+    flags; the two `any_at` rates are the bare family test."""
+    ok = [r for r in results if r is not None]
+    got = np.array([r[0] for r in ok], dtype=float)
+    out = {"sims": len(results), "usable": int(len(got))}
     if len(got):
         out.update(any_at_0_05=rate((got <= 0.05).sum(), len(got), 0.05),
-                   any_at_0_10=rate((got <= 0.10).sum(), len(got), 0.10))
+                   any_at_0_10=rate((got <= 0.10).sum(), len(got), 0.10),
+                   promoted_e2=rate(sum(r[1] for r in ok), len(got),
+                                    POLICY["exploration"]["promotion_alpha"]))
     return out

@@ -24,17 +24,25 @@ sys.path.insert(0, str(HERE))
 
 import agree  # noqa: E402
 import cells as C  # noqa: E402
+import checks  # noqa: E402
+import digest  # noqa: E402
 import harness as H  # noqa: E402
 import worlds as W  # noqa: E402
 
 BASE_SHA = "a818d4bf8a99e5ffc3c3da8649e2413171f32c94"
 
 
-def code_sha256():
-    """Hash of every Python file of this package: the code that produced a result file."""
+SIMULATION_CODE = ("agree.py", "cells.py", "checks.py", "harness.py", "indep.py", "run.py",
+                   "worlds.py")
+
+
+def code_sha256(names=SIMULATION_CODE):
+    """Hash of the code that produces the numbers. digest.py only tabulates them and has its
+    own hash, so a change of wording there does not pretend to be a change of method."""
     h = hashlib.sha256()
-    for path in sorted(HERE.glob("*.py")):
-        h.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    for name in sorted(names):
+        h.update(name.encode() + b"\0" + (HERE / name).read_bytes().replace(b"\r\n", b"\n")
+                 + b"\0")
     return h.hexdigest()
 
 
@@ -60,10 +68,19 @@ def provenance():
             "failure_threshold": f"lower 95% Wilson bound above {H.THRESHOLD} x nominal"}
 
 
-def run_cells(ids, workers, scale=1.0, sims=None):
-    out = {}
+def run_cells(ids, workers, scale=1.0, sims=None, partial=None):
+    """Run cells in order. With `partial`, finished cells are saved after each one and a
+    restarted run with the same code reuses them, so an interrupted session loses one cell."""
+    out, sha = {}, code_sha256()
+    if partial and Path(partial).is_file():
+        saved = json.loads(Path(partial).read_text(encoding="utf-8"))
+        if saved.get("code_sha256") == sha and saved.get("scale") == [scale, sims]:
+            out = {k: v for k, v in saved["cells"].items() if k in ids}
     with multiprocessing.get_context("fork").Pool(workers) as pool:
         for cid in ids:
+            if cid in out:
+                print(f"{cid}: reused from {partial}", file=sys.stderr, flush=True)
+                continue
             c = C.REG[cid]
             n = sims or max(20, int(round(c["sims"] * scale)))
             c["seed0"] = W.TUNING_SEED0 if c["stage"] == "tuning" else W.REPORT_SEED0
@@ -72,7 +89,11 @@ def run_cells(ids, workers, scale=1.0, sims=None):
             out[cid] = C.summarise(c, res)
             out[cid]["seconds"] = round(time.time() - t0, 1)
             print(f"{cid}: {n} sims in {out[cid]['seconds']} s", file=sys.stderr, flush=True)
-    return out
+            if partial:
+                Path(partial).write_text(json.dumps(
+                    {"code_sha256": sha, "scale": [scale, sims], "cells": out}, default=float),
+                    encoding="utf-8")
+    return {k: out[k] for k in ids}
 
 
 def main():
@@ -89,8 +110,7 @@ def main():
 
     if a.tuning:
         C.tuning()
-    if hasattr(C, "report"):
-        C.report()
+    C.report()
     stage = "tuning" if a.tuning else "report"
     ids = [k for k, c in C.REG.items() if c["stage"] == stage]
     if a.cells:
@@ -102,15 +122,17 @@ def main():
     out = {"val01": "btc-lab/val01-result/1", "stage": stage, **provenance()}
     if a.all:
         out["agreement"] = agree.run()
-        if hasattr(C, "checks"):
-            out["checks"] = C.checks()
-    out["cells"] = run_cells(ids, a.workers, a.scale, a.sims)
-    if a.all and hasattr(C, "digest"):
-        out.update(C.digest(out))
+        out["checks"] = checks.run()
+    out["cells"] = run_cells(ids, a.workers, a.scale, a.sims,
+                             a.out + ".partial" if a.out else None)
+    if stage == "report":
+        out.update(digest.tabulate(out))
+        out["digest_sha256"] = code_sha256(("digest.py", "notes.json"))
     out["seconds"] = round(time.time() - t0, 1)
     text = json.dumps(out, indent=1, sort_keys=True, default=float)
     if a.out:
         Path(a.out).write_text(text + "\n", encoding="utf-8", newline="\n")
+        Path(a.out + ".partial").unlink(missing_ok=True)
     else:
         print(text)
 
