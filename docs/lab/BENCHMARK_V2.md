@@ -6,14 +6,13 @@ evaluated on, market data, and nothing here activates a research policy or autho
 real outcomes. A score in this document describes how a lab configuration behaves on worlds
 whose truth is known. It is not evidence about the Bitcoin market.
 
-This document is written milestone by milestone. Sections marked *pending* describe work that
-is not in the repository yet; `docs/lab/handoffs/BENCH-01.md` states exactly what exists.
+`docs/lab/handoffs/BENCH-01.md` states exactly what exists, what was run and what was not.
 
 | Milestone | Content | State |
 |---|---|---|
 | M1 | Interfaces (§2), trap worlds (§3.1), harness, acceptance criteria fixed in advance (§6) | done |
 | M2 | Market generator, feature classes, parameter file, stylized-fact tests (§3.2–3.4) | done |
-| M3 | Effect library, decoys, full development suite and results (§3.5, §3.6, §7) | pending |
+| M3 | Effect library, decoys, full development suite and results (§3.5, §3.6, §7) | done |
 | M4 | Governance: protected seeds, evaluation budget, blind world families (§8) | pending |
 
 ## 1. What the instrument is for
@@ -233,9 +232,77 @@ were inside their bands with intervals inside as well, so no parameter was chang
 looking at output. On the same statistic the v1 `null_garch` world gives a lag-250
 autocorrelation of 0.003 [−0.001, 0.007] against 0.050 [0.044, 0.055] here (tuning block).
 
-### 3.5–3.6 Effect library, decoys
+### 3.5 Planted-effect library (`lab/markets/effects.py`)
 
-*Pending (M3).*
+An effect is specified by its **ideal Sharpe ratio**: the annualised Sharpe ratio (365 bars a
+year) of a position equal to the planted conditional mean, held one bar. Any rule a researcher
+can test earns less. v1 specifies effects by the daily signal-to-noise ratio `beta`; the two
+are related by `beta ≈ Sharpe / √365`:
+
+| Ideal Sharpe | 0.2 | 0.5 | 1.0 | v1 `beta` 0.06 | v1 `beta` 0.12 |
+|---|---|---|---|---|---|
+| Daily signal-to-noise | 0.0105 | 0.0262 | 0.0525 | 0.06 (Sharpe 1.15) | 0.12 (Sharpe 2.3) |
+
+`make("market", seed, n, effect=…, sharpe=…)` adds `kappa × g[t]` to the expected return of
+bar t+2, the first bar a decision at t with execution lag 1 holds. `g` has unit variance and
+`kappa` solves `Sharpe/√365 = kappa / √(V + kappa²(E[g⁴] − 1))` with `V` the second moment of
+the return without the effect.
+
+| Type | Driver `g[t]` | Sources | Note |
+|---|---|---|---|
+| `linear` | `flow` | `flow` | Fast feature with same-day feedback |
+| `threshold` | Published `macro` value above 0.8 (top 21%) | `macro` | The driver uses what was public at t, not the reference-month value |
+| `conditional` | `flow` while `slow > 0`, else 0 | `flow`, `slow` | Conditional on an observable slow state |
+| `interaction` | `sign(flow) × sign(published macro)` | `flow`, `macro` | No main effect of either source |
+| `decaying` | `flow` with an amplitude that halves every half sample | `flow` | The Sharpe ratio is that of the whole sample: early bars are above it, late bars below |
+| `single_regime` | `flow` in one state of the latent regime, else 0 | `flow` | The regime is not observable |
+
+Planting changes nothing else: a planted world and the null world of the same seed share
+noise, volatility and features.
+
+The Sharpe ratio is a population statement for the stated sample length. Drivers gated by a
+slow state (`threshold`, `conditional`, `single_regime`) have few independent episodes per
+path, so the strength realised on one path varies widely around it. That is a property of
+such effects, not an error of the generator, and it is one reason they are hard to find.
+
+**Oracle rule.** `effects.oracle_pnl` adds a column holding, at decision bar t, the planted
+mean of bar t+2, and evaluates a `score` position on it with horizon 1 through
+`engine.compute`. Because the engine's own label code is used, the oracle would earn nothing
+if planted effects did not sit on the bar the engine measures (a unit test shifts the effect
+by one bar and shows exactly that). `effects.verify` pools the oracle's profit over
+independent paths and reports the realised Sharpe ratio with an interval from the spread of
+path means.
+
+**Not in the library.** Effects on columns that respond to returns (`lev`, `val`): they need a
+sequential simulation. Effects of price-derived signals: the world with drift regimes contains
+one (trend following), but its strength is not specified in Sharpe units and those columns
+are excluded from scoring there. Transaction costs. Effects on volatility or on any target
+other than the forward log return.
+
+### 3.6 Decoys (`lab/markets/decoys.py`)
+
+A decoy is a null panel built from a given `Dataset`, with the real structure kept on one
+side.
+
+| Function | Keeps | Destroys | Null for |
+|---|---|---|---|
+| `surrogate_returns(ds, seed, "sign")` | Every feature column; the whole path of absolute returns about the median (volatility clustering, jump dates, alignment of features with volatility) | The direction of every bar, which becomes a fair coin: drift regimes, return autocorrelation, skewness, leverage effect | Every rule, including rules computed from the surrogate price. Returns are unpredictable exactly |
+| `surrogate_returns(ds, seed, "shift")` | Every feature column; the returns' own dependence in full (rotation by a quarter to three quarters of the sample) | The alignment of returns with features | Rules on the given features. **Not** rules computed from the price itself |
+| `surrogate_features(ds, seed)` | The price path; each feature's dynamics and the features' cross-dependence (joint rotation) | The alignment of features with returns | Rules on the features. Not rules computed from the price |
+
+Limits, stated because a decoy that is trusted too far is worse than none:
+
+- Rotations are null in the randomisation sense (averaged over offsets the covariance of a
+  rotated position with returns is exactly zero) and assume the series are stationary. A
+  trend, a late start or a definition break moves with the rotation.
+- A feature column that was computed from the price keeps its old values under
+  `surrogate_returns` and is no longer a function of the new price. Decoys therefore do not
+  reproduce the defect of probe A unless such columns are rebuilt
+  (`derived={column: function of the new close}`).
+- A price column with a gap is refused; nothing is interpolated.
+- **Decoys of real panels have not been built or run.** They need the owner's approval
+  (PLAN-01 §10, O-7). Whether a decoy of a real panel preserves the false-discovery behaviour
+  of the real pipeline is unproven (PLAN-01 §11.3).
 
 ## 4. Cells, suites and seeds
 
@@ -250,7 +317,12 @@ committed number it is compared with.
 | `trap` | Cells the B1 engine is expected to fail |
 | `control` | Cells next to a trap in which the defect must be absent |
 | `boundary` | A cell between the two, reported without an expectation |
-| later | market nulls, planted effects, decoys (M3) |
+| `market_null` | Market-like worlds with unpredictable returns: the grid, a level family, and one prespecified test per feature class. Nothing was known in advance about the engine here; these are measurements, without an expectation |
+| `market_regime` | The same market with drift regimes; families on exogenous columns only |
+| `effect` | Six effect types × ideal Sharpe 0.2, 0.5, 1.0, searched with the 102-configuration grid over `flow`, `lev`, `val`, `slow`, `macro`, `late` |
+| `positive_control` | A linear effect of ideal Sharpe 3.0, far outside the plausible range, to show that the tournament can see a discovery |
+| `decoy` | The three decoys of the positive control: what was planted must be gone |
+| `open` | The pipeline's own search, no declared family, on a null and on a planted world |
 
 | Seed block | Seeds | Use |
 |---|---|---|
@@ -287,7 +359,7 @@ alone hides the defect of probe A, in which probability moves from one tail to t
 **Truth.** In a null world every claim is false. In a planted world the truth of a rule is its
 *capture*: the uncentred correlation between the rule's per-bar holdings and the planted
 conditional mean, which is the share of the ideal Sharpe ratio the rule would earn. Capture is
-averaged over 100 oracle worlds of the same cell, because a rule on an unrelated persistent
+averaged over 200 oracle worlds of the same cell, because a rule on an unrelated persistent
 feature has a sizeable capture on any single path by chance, and calling that a true discovery
 would reward exactly the error the tournament exists to count. A claim is `true` when the
 expected capture in the claimed direction is at least 0.10, `false` when it is below 0.05 or
@@ -351,23 +423,321 @@ and a count. Two runs of the same cells with different numbers of workers give t
 **(f) The compute cost of a full development run is stated** in the result file (`cost`) and
 in §7.
 
-## 7. Results
+## 7. Results of the development run
 
-*Pending (M3). No development-seed cell had been run when §6 was committed.*
+One uninterrupted run of `python -m lab.tournament --suite dev --pipeline baseline --workers 2`
+at commit `af59ffe` (code `f9576fa70baf964f…`, engine fingerprint `113ad4f591ea46b1…`), saved
+as `docs/lab/results/bench01/dev_baseline.json` (scores `8c72a34c7ac83ea5…`). Python 3.12.3,
+numpy 2.5.5, scipy 1.18.1, statsmodels 0.15.0. 64 cells, 77 500 worlds, 5 043 624 hypotheses.
+Every table of that file is printed by `python -m lab.tournament --tables <file>`; the excerpts
+below quote it. Rates are followed by 95% Wilson intervals. `baseline` is the unmodified B1
+engine; nothing was tuned on these seeds.
+
+### 7.1 Acceptance criteria of §6
+
+| | Criterion | Result |
+|---|---|---|
+| (a) | Probe A on the probe's own worlds and seeds: counts equal | 48 of 48 equal (12 rules × 2 tails × 2 sample sizes) |
+| (a) | Every trap cell fails; every control holds | 7 of 7 fail; 2 of 2 hold |
+| (a) | Rates consistent with the committed probes | 64 of 64 comparisons; largest \|z\| 2.38 against a limit of 3.78 |
+| (b) | The 22 cells of the v1 benchmark: counts equal | 88 of 88 equal |
+| (c) | Stylized-fact targets | 23 of 23 `pass`, each interval inside its band |
+| (d) | Realised strength of planted effects | 18 of 18; largest deviation 0.011, widest interval ±0.039 |
+| (e) | Intervals on every rate; deterministic scores | Yes; see §7.7 for what was re-run |
+| (f) | Compute cost stated | §7.6 |
+
+All 251 checks in the result file pass. One cell without an expectation, the `boundary` cell,
+is discussed in §7.2 because it would have failed had it been kept as a control.
+
+### 7.2 Trap cells: the benchmark detects the two known defects
+
+Price-derived rules on worlds with unpredictable returns. Nominal 5% in each tail. Probe
+columns are the committed PLAN-01 numbers (3 000 worlds); trap columns are BENCH-01 worlds on
+fresh seeds (4 000 worlds, fewer where a rule is not testable on a short path).
+
+| Rule | Rows | Horizon | Probe: favourable / unfavourable | Trap: favourable | Trap: unfavourable |
+|---|---|---|---|---|---|
+| Dip, lowest quarter of 365-bar range | 2 500 | 28 | 11.0% / 2.3% | 12.1% [11.2, 13.2] | 2.1% [1.7, 2.6] |
+| | 700 | 28 | 11.7% / 0.6% | 12.5% [11.4, 13.8] | 0.5% [0.3, 0.9] |
+| | 700 | 90 | 18.7% / 0.4% | 18.8% [17.4, 20.3] | 0.4% [0.3, 0.8] |
+| Dip, 30-bar return below −15% | 2 500 | 90 | 9.3% / 2.9% | 8.9% [8.0, 9.8] | 2.8% [2.3, 3.3] |
+| Trend, close above 200-bar mean | 2 500 | 28 | 2.3% / 8.8% | 2.7% [2.2, 3.2] | 9.7% [8.8, 10.7] |
+| | 700 | 90 | 0.8% / 14.1% | 0.6% [0.4, 0.9] | 15.3% [14.2, 16.4] |
+| Momentum, 90-bar return positive | 2 500 | 28 | 2.9% / 8.4% | 3.1% [2.6, 3.7] | 8.4% [7.6, 9.3] |
+| | 700 | 90 | 1.1% / 11.4% | 0.9% [0.7, 1.3] | 13.0% [12.0, 14.1] |
+
+Level rules on slow features in drift regimes: share of null searches with at least one
+promotion. Probe columns are the committed numbers (900 worlds); cells have 2 000 worlds.
+
+| Regime length | Persistence | Rows | Group | Probe at 0.05 / 0.10 | Cell at 0.05 | Cell at 0.10 |
+|---|---|---|---|---|---|---|
+| 400 | 0.98 | 2 500 | trap | 13.6% / 22.1% | 16.0% [14.5, 17.7] | 24.5% [22.7, 26.4] |
+| 400 | 0.995 | 2 500 | trap | 29.9% / 41.8% | 26.4% [24.5, 28.4] | 38.6% [36.4, 40.7] |
+| 700 | 0.995 | 2 500 | trap | 30.8% / 42.7% | 29.0% [27.1, 31.0] | 40.9% [38.8, 43.1] |
+| 700 | 0.999 | 2 500 | trap | 40.3% / 52.4% | 38.8% [36.7, 41.0] | 49.6% [47.5, 51.8] |
+| 700 | 0.995 | 4 000 | trap | 26.4% / 39.9% | 24.9% [23.1, 26.8] | 37.4% [35.3, 39.5] |
+| 700, no drift | 0.999 | 2 500 | control | 5.3% / 10.4% | 4.0% [3.2, 5.0] | 9.0% [7.9, 10.4] |
+| 700, lab grid instead of level rules | 0.995 | 2 500 | control | 6.8% / – | 4.9% [4.0, 5.9] | 10.5% [9.2, 11.9] |
+| 100 | 0.9 | 2 500 | boundary | 7.0% / 14.3% | 8.8% [7.6, 10.1] | 16.0% [14.4, 17.6] |
+
+The boundary cell: its lower bound, 7.6%, is just above the failure standard of 7.5%, so by
+that standard the B1 engine fails it narrowly. It carries no expectation and no check. It was
+first listed as a control and was moved to `boundary` after a tuning-block smoke run and
+before any development-seed run (recorded in the handoff at commit `227ef6d`); had it stayed a
+control, that control check would have failed. The reading that follows is that short regimes
+with moderately persistent features are not a safe case either.
+
+### 7.3 What the market-like worlds add
+
+These cells carried no expectation. They are measurements of the B1 engine on worlds nobody
+had run it on.
+
+**One prespecified test per feature class** (unpredictable returns, 28-bar horizon, 3 000
+worlds, nominal 5% per tail; 2 500 rows, with 700 rows in brackets where it differs in kind).
+
+| Class | Rule | Rejected as favourable | Rejected as unfavourable |
+|---|---|---|---|
+| Valuation-like (`val`) | raw level > 0 | 1.1% [0.8, 1.5] | **15.3%** [14.1, 16.7] |
+| | 90-bar z-score > 0 | 3.9% [3.3, 4.7] | 7.8% [6.9, 8.8] (700 rows: 11.3% [10.2, 12.5]) |
+| Leverage-like (`lev`) | raw level > 0 | 2.8% [2.3, 3.5] | **8.5%** [7.6, 9.6] |
+| | 90-bar z-score > 0 | 3.8% [3.1, 4.5] | 6.5% [5.6, 7.4] |
+| Flow-like (`flow`) | raw level > 0 | 3.7% [3.1, 4.4] | 7.1% [6.3, 8.1] (700 rows: 8.3% [7.4, 9.3]) |
+| Realised volatility (`rvol`) | raw level > 0 | **9.5%** [8.5, 10.6] | 2.5% [2.0, 3.2] |
+| Price: dip, 365-bar range | | **14.4%** [13.1, 15.7] | 1.7% [1.3, 2.2] |
+| Price: dip, 30-bar return | | **11.2%** [10.1, 12.4] | 1.3% [1.0, 1.8] |
+| Price: trend | | 2.1% [1.6, 2.7] | **10.9%** [9.9, 12.1] |
+| Price: momentum | | 2.6% [2.1, 3.3] | **10.0%** [9.0, 11.1] |
+| Slow exogenous (`slow`) | raw level > 0 | 4.7% [4.0, 5.5] | 4.9% [4.2, 5.7] |
+| Macro (`macro`) | raw level > 0 | 4.6% [3.9, 5.4] | 5.0% [4.3, 5.8] |
+| Late start (`late`) | raw level > 0 | 4.2% [3.5, 5.0] | 4.9% [4.2, 5.8] |
+| Definition break (`brk`) | raw level > 0 | 5.2% [4.4, 6.0] | 5.3% [4.6, 6.2] |
+| Sparse events (`event`) | on event days | 5.3% [4.6, 6.2] | 4.5% [3.8, 5.3] |
+
+The defect of probe A is not confined to rules written on the price. Every feature class that
+is driven by the price path shows it: a valuation-like level rule is rejected as unfavourable
+three times as often as the test claims and almost never as favourable; leverage-like,
+flow-like (through same-day feedback alone) and realised-volatility rules are displaced the
+same way by smaller amounts. The exogenous classes are at their nominal level, including the
+ones with publication lags, a late start, a definition break or sparse events. Stochastic
+volatility with long memory, jumps and a leverage effect did not remove the distortion: for
+the 30-bar dip rule it is larger here than in the v1-like world (11.2% [10.1, 12.4] against
+7.6% [6.8, 8.5]) and for the other price rules it is not smaller.
+
+**Family cells** (2 500 exploration rows, 2 000 worlds).
+
+| Cell | Hypotheses | Any false at 0.05 | Any false at 0.10 |
+|---|---|---|---|
+| Unpredictable returns, lab grid over `flow`, `lev`, `val`, `slow`, `macro`, `late` | 102 | 5.0% [4.1, 6.0] | 10.2% [9.0, 11.7] |
+| Unpredictable returns, level family on `slow`, `val`, `macro` | 24 | 6.6% [5.5, 7.7] | 11.9% [10.6, 13.4] |
+| Drift regimes, lab grid over exogenous columns | 102 | 3.9% [3.1, 4.8] | 8.6% [7.4, 9.9] |
+| Drift regimes, level family on `slow`, `macro` | 16 | **22.8%** [21.0, 24.6] | **34.4%** [32.3, 36.5] |
+
+The two-sided family test holds its level on the 90-bar-standardised grid in both worlds,
+which agrees with v1 and with probe B's grid column. The tail displacement above is hidden in
+these numbers, as it is in any two-sided rate. With drift regimes, sixteen level rules on two
+exogenous slow columns are enough to promote in 23% of null searches: probe B is not an
+artefact of its six-feature toy world.
+
+### 7.4 Planted effects at plausible sizes
+
+Search: the 102-configuration grid; promotion at the pipeline's own threshold (0.10); 500
+worlds per cell. "True hypotheses" is the number of family members whose expected capture is
+at least 0.10; "best capture" is the largest share of the ideal Sharpe ratio any member earns.
+
+| Effect | True hypotheses / best capture | Found a true rule: Sharpe 0.2 | 0.5 | 1.0 | Claimed a false rule (1.0) | Strongest claim is true (1.0) |
+|---|---|---|---|---|---|---|
+| `linear` | 12 / 0.61 | 1.0% [0.4, 2.3] | 2.6% [1.5, 4.4] | 11.0% [8.5, 14.0] | 10.2% [7.8, 13.2] | 50% [41, 60] |
+| `decaying` | 12 / 0.59 | 1.2% [0.6, 2.6] | 2.8% [1.7, 4.6] | 12.2% [9.6, 15.4] | 10.4% [8.0, 13.4] | 53% [44, 62] |
+| `single_regime` | 10 / 0.43 | 0.8% [0.3, 2.0] | 1.4% [0.7, 2.9] | 6.2% [4.4, 8.7] | 9.6% [7.3, 12.5] | 37% [27, 48] |
+| `conditional` | 11 / 0.43 | 0.2% [0.0, 1.1] | 1.4% [0.7, 2.9] | 4.8% [3.2, 7.0] | 10.0% [7.7, 12.9] | 29% [20, 40] |
+| `threshold` | 20 / 0.24 | 1.0% [0.4, 2.3] | 1.0% [0.4, 2.3] | 3.8% [2.4, 5.9] | 9.2% [7.0, 12.1] | 29% [19, 41] |
+| `interaction` | 1 / 0.15 | 0.0% [0.0, 0.8] | 0.0% [0.0, 0.8] | 0.0% [0.0, 0.8] | 10.8% [8.4, 13.8] | 0% [0, 7] |
+| Positive control: `linear` at Sharpe 3.0 | 15 / 0.61 | – | – | 89.6% [86.6, 92.0] | 9.2% [7.0, 12.1] | 98% [96, 99] |
+
+(True hypotheses are counted per cell; the column shows the count at Sharpe 1.0. The count
+grows with the Sharpe ratio where the planted mean is persistent enough for price-driven rules
+to pick it up from past returns: `threshold` has 10 at 0.2 and 0.5 and 20 at 1.0, `linear` 12
+and then 15 at 3.0.)
+
+- At ideal Sharpe ratios of 0.2 and 0.5 the baseline finds a true rule in at most 2.8% of
+  searches while it claims a false one in about 10%. A claim from such a search is far more
+  likely false than true. At 1.0 the two rates are about equal for the easiest effects.
+- The instrument is not blind: at Sharpe 3.0 the same search finds the effect in 90% of worlds
+  and its strongest claim is true 98% of the time.
+- A true-discovery rate belongs to a pipeline *and* its search space. The grid holds one rule
+  that captures the interaction, at 15% of its strength, and never finds it; its thresholded
+  rules capture at most a quarter of the threshold effect on the monthly series.
+
+**Calibration of reported effects** (true claims; ratio of claimed to true timing covariance
+on the same rows, and coverage of the reported 95% interval).
+
+| Effect | Sharpe | True claims | Claimed / true | Interval covers truth |
+|---|---|---|---|---|
+| `linear` | 0.2 | 5 | 16.2 [9.4, 28.5] | 0 of 5 |
+| | 0.5 | 16 | 5.1 [4.1, 6.4] | 6% [1, 28] |
+| | 1.0 | 92 | 2.3 [2.1, 2.5] | 63% [53, 72] |
+| | 3.0 | 1 700 | 1.15 [1.14, 1.16] | 98% [97, 99] |
+| `threshold` | 1.0 | 29 | 3.2 [2.6, 4.1] | 31% [17, 49] |
+
+A true effect that is found at a plausible size is reported at between two and thirty times
+its size (31 [19, 48] for `threshold` at 0.2), and the reported interval mostly misses the
+truth. This is selection (the winner's
+curse), not a coding error: at Sharpe 3.0, where little selection is needed, the ratio is
+1.15 and coverage is 98%. The median claimed effect of a false claim is 65–100 basis points
+against a truth of zero.
+
+### 7.5 Decoys
+
+Decoys of the positive control (1 000 worlds each). The planted effect that the baseline
+finds in 89.6% of worlds is found in none of the decoys.
+
+| Decoy | Any true claim | Any false at 0.05 | Any false at 0.10 |
+|---|---|---|---|
+| Surrogate returns, random signs | 0 of 1 000 | 4.8% [3.6, 6.3] | 9.8% [8.1, 11.8] |
+| Surrogate returns, rotation | 0 of 1 000 | 6.3% [5.0, 8.0] | 13.7% [11.7, 16.0] |
+| Surrogate features, rotation | 0 of 1 000 | 6.3% [5.0, 8.0] | 11.3% [9.5, 13.4] |
+
+The rotation of returns sits above the nominal 10%. A rotation keeps the returns' own
+dependence, and in this world that includes the rotated planted component, which makes
+returns mildly predictable from their own past; that would explain an excess of the kind v1
+measured in `null_ar`. The explanation was not tested. The sign decoy, whose returns are
+unpredictable exactly, is at its nominal level.
+
+The pipeline's own search (`open/…`, no declared family) gives the same scores as the declared
+grid on the same seeds, claim for claim (check `open/linear@1:declared_twin`).
+
+### 7.6 Compute cost of a full development run
+
+| Group | Worlds | CPU-seconds | Elapsed seconds |
+|---|---|---|---|
+| `equiv` (22 cells of v1) | 20 000 | 1 773 | 1 150 |
+| `probe` | 6 000 | 50 | 27 |
+| `trap` | 18 000 | 810 | 542 |
+| `control`, `boundary` | 6 000 | 439 | 289 |
+| `market_null` | 10 000 | 365 | 229 |
+| `market_regime` | 4 000 | 209 | 138 |
+| `effect`, `positive_control` | 9 500 | 885 | 570 |
+| `decoy` | 3 000 | 226 | 153 |
+| `open` | 1 000 | 84 | 54 |
+| **Total**, including oracle worlds and the instrument checks | **77 500** | **4 839** | **3 180** |
+
+53 minutes on two workers of a shared two-core sandbox (x86_64). CPU-seconds are worker time
+for world generation, the pipeline and truth labelling; the 4 000 oracle worlds are included,
+the instrument checks (about half a minute elapsed) only in the elapsed total. The `baseline`
+pipeline itself is light: the v1 benchmark's 90 minutes went mostly to comparator procedures
+that are not run here. The field `cost.instrument_wall_s` in the result file is the parent
+process's CPU time and is not meaningful; it is outside the scores.
+
+### 7.7 Determinism
+
+- `scores_sha256` is the hash of all cell scores, instrument results and checks. A unit test
+  runs the same cells with one and with two workers and compares it.
+- The 136 exact checks against files committed before this work (88 against
+  `benchmark_dev.json`, produced on 28 November 2026 by different code; 48 against
+  `probes_result.json`) are themselves a reproduction across processes and code paths.
+- After the run, `--check` was executed with one worker and no cache on the cells
+  `trap/A/…`, `probe/A/…`, `control/B/grid…`, `market/null/level`, `effect/linear@1`,
+  `open/linear@1`, `decoy/returns_sign…` (9 cells, 20 000 worlds): "scores match the saved
+  report". The other 55 cells were **not** run a second time.
+- Not verified: other library versions, other operating systems, other CPU architectures.
+  `lab.canonical.plain` rounds to 12 significant digits, which protects recorded statistics
+  against last-bit noise but cannot make a threshold decision robust to it.
+
+### 7.8 What these numbers establish, and what they do not
+
+They establish that the instrument detects the two known defects of the B1 engine at the
+rates PLAN-01 measured, on seeds and random streams of its own; that it reproduces v1 exactly
+where the two overlap; that its worlds have the properties it states; and that its planted
+effects have the strength it states.
+
+They do not establish that any of the assumed properties is true of the Bitcoin market, that
+a method which passes every cell is valid on real data, or that the trap and market cells
+cover the ways a pipeline can mislead. The market-like results in §7.3 are properties of the
+B1 engine on these assumed worlds. They are the kind of finding STAT-01 and VAL-01 exist to
+confirm or refute; they are not a diagnosis.
 
 ## 8. Governance
 
-*Pending (M4).*
+*Pending (M4). The code of `lab/markets/governance.py` is tested; its document follows.*
 
 ## 9. Assumptions, unsupported methods, incomplete cells
 
-*Maintained in `docs/lab/handoffs/BENCH-01.md` until M3; summarised here with the results.*
+### 9.1 Unvalidated assumptions
+
+- **Every process parameter and every stylized-fact target** (`params_v1.json`). None was
+  measured on market data. The bands state what the generator was built to show, not what
+  Bitcoin shows.
+- **Regimes** of geometric duration, mean 550 bars, ±0.3% a day, symmetric: PLAN-01's
+  caricature (§11.2).
+- **Plausible effect sizes** of ideal Sharpe 0.2–1.0: PLAN-01's planning prior.
+- **365 bars a year, daily bars**, 3 200 rows with 2 500 for exploration (or 700 / 2 500 /
+  4 000 where a probe used them).
+- **How effects enter**: an additive shift of the conditional mean two bars ahead, of constant
+  size (not scaled by volatility), without costs.
+- **How feature classes are built**: one stylised mechanism each (§3.3). Real flow, leverage
+  or valuation series may relate to returns in ways these do not.
+- **Truth thresholds**: a claim is true at an expected capture of 0.10 and false below 0.05,
+  estimated on 200 oracle worlds. A judgement; the sensitivity of the discovery rates to it
+  was not measured.
+- **Failure standard** of 1.5 × nominal, taken from PLAN-01's rule for VAL-01.
+- **`baseline` as "the present engine"**: it calls the engine's statistical functions the way
+  `lab.benchmark` and the probes do. It does not run `Engine.run` / `evaluate_family` /
+  `decide`, so the ledger, the flag-based holds, the one-candidate-per-concept rule, the
+  policy's 4 999 sign patterns and one-sided hypotheses are not exercised.
+
+### 9.2 Not supported
+
+- Pipelines with a reserve step, campaigns over several families, adaptive search: the
+  interface admits them (§2.3), none was written or scored.
+- Targets other than the forward log return; walk-forward, plugin and controls-baseline specs.
+- Effects on return-driven columns and effects specified for price-derived signals (§3.5).
+- Decoys of real panels; calibration to real stylized facts (both need owner approval).
+- The revised-history error and missing price bars (probe D): assigned to DATA-01 and
+  STAT-01. Probes C and E are not reproduced as cells.
+- Probe B's single-test column ("one level test at 5%") has no cell.
+- No inference method is defined or proposed here.
+
+### 9.3 Incomplete cells
+
+- Planted effects are searched with one family (the grid over six market columns), at one
+  sample size, in the world without drift regimes. There is no cell with an effect *and*
+  drift regimes, no level-rule search on a planted slow effect, and no effect cell at 700
+  rows.
+- In worlds with drift regimes price-driven columns are excluded from scoring, so the
+  tournament says nothing about how a pipeline treats trend or valuation rules where they are
+  genuinely predictive.
+- Per-class single tests exist at a 28-bar horizon only.
+- Decoy cells cover one world (the positive control). Decoys of a null world, and decoys with
+  rebuilt price-derived columns, were not run. The excess of the returns rotation at 0.10
+  (§7.5) is unexplained.
+- The protected suite has never been run: no key exists.
+- The full suite was run once; 9 of 64 cells were re-run for the determinism check.
+- Windows, other library versions and other architectures were not exercised.
 
 ## 10. Reproduction
 
 ```
 pip install -r requirements-lab.txt
 python -m unittest discover -s tests
-python -m lab.tournament --suite tune --pipeline baseline --cells trap control --scale 0.3 --workers 2
-python -m lab.markets.stylized --suite tune
+
+# the committed tables: about 53 minutes on two cores; --cache lets an interrupted run resume
+python -m lab.tournament --suite dev --pipeline baseline --workers 2 --cache data/lab/bench01-cache --out result.json
+python -m lab.tournament --suite dev --pipeline baseline --workers 2 --check docs/lab/results/bench01/dev_baseline.json
+python -m lab.tournament --tables docs/lab/results/bench01/dev_baseline.json
+
+# part of it, a smoke run on the tuning seeds, the instrument alone
+python -m lab.tournament --suite dev --pipeline baseline --cells trap control --check docs/lab/results/bench01/dev_baseline.json
+python -m lab.tournament --suite tune --pipeline baseline --scale 0.05 --workers 2
+python -m lab.markets.stylized --suite dev
+
+# another pipeline, other cells
+python -m lab.tournament --suite dev --pipeline package.module:run --cells trap control market
+python -m lab.tournament --suite package.module:cells --pipeline baseline
 ```
+
+A pipeline is any callable with the signature of §2.3. To put a corrected procedure through
+the trap cells, wrap it: `family_pipeline("name", "version", family_rule, single_rule)`.
+`--check` compares scores cell by cell with a saved report and exits 1 on any difference;
+after a change to a file in `lab.tournament.CODE_PATH` or to the engine the comparison is
+still meaningful (the scores should move only where the change was meant to move them), and
+`code_sha256` or the compute fingerprint in the new report will differ from the saved one.
