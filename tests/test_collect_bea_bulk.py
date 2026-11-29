@@ -36,6 +36,22 @@ class BulkBEATests(unittest.TestCase):
             r=catalog(Path(d),"pce",date(2026,11,28),lambda _:current)
             self.assertEqual(len(r),2)
             self.assertEqual(r[-1]["release_date"],"2026-11-25")
+    def test_annual_and_profit_title(self):
+        self.assertEqual(describe("gdp",record("Gross Domestic Product, 4th Quarter and Annual 2025 (Third Estimate); Corporate Profits, 4th Quarter and Annual 2025",day="2026-04-09")), (["2025-Q4"],"third"))
+    def test_pce_formats(self):
+        from collect_bea_release_pilot import parse
+        title="Personal Income and Outlays, January 2025"
+        stamp="8:30 a.m. EST, Friday February 28, 2025"
+        cases=[
+            ("<p>From the preceding month, the PCE price index for January increased 0.3 percent. Excluding food and energy, the PCE price index increased 0.4 percent. From the same month one year ago, the PCE price index for January increased 3.1 percent.</p>","0.3","0.4"),
+            ("<table><tr><th></th><th>Dec.</th><th>Jan.</th></tr><tr><td></td><td>Percent change from preceding month</td></tr><tr><td>Price indexes:</td></tr><tr><td>PCE</td><td>1.0</td><td>0.4</td></tr><tr><td>PCE, excluding food and energy</td><td>0.2</td><td>0.3</td></tr><tr><td>Price indexes:</td><td>Percent change from month one year ago</td></tr><tr><td>PCE</td><td>3.0</td><td>3.1</td></tr></table>","0.4","0.3"),
+            ("<p>The price index for PCE decreased 0.3 percent in January, compared with a decrease of 0.1 percent in December. The PCE price index, excluding food and energy, increased 0.1 percent, compared with an increase of 0.2 percent.</p>","-0.3","0.1"),
+        ]
+        for body,headline,core in cases:
+            with self.subTest(body=body):
+                row=parse(doc(title,body,stamp),"2025-02-28",["2025-01"],None)["rows"]["2025-01"]
+                self.assertEqual(row["pce_price_mom_percent"]["value"],headline)
+                self.assertEqual(row["core_pce_price_mom_percent"]["value"],core)
     def test_q1_rollover(self):
         from collect_bea_release_pilot import parse
         raw=doc("GDP (Second Estimate), First Quarter 2026","<p>Percent change (SAAR) from 2025:Q4 to 2026:Q1</p><table><tr><th></th><th>Second Estimate</th></tr><tr><td>Real GDP</td><td>1.5</td></tr></table>","8:30 a.m. EDT, Thursday, May 28, 2026")
