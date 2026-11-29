@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from datetime import date
-from collect_bea_bulk import describe,acquire,catalog
+from collect_bea_bulk import describe,acquire,catalog,eligible,actual_release_date
 from test_collect_bea_release_pilot import doc
 from test_collect_bea_release_index import page
 from unittest.mock import patch
@@ -52,6 +52,37 @@ class BulkBEATests(unittest.TestCase):
                 row=parse(doc(title,body,stamp),"2025-02-28",["2025-01"],None)["rows"]["2025-01"]
                 self.assertEqual(row["pce_price_mom_percent"]["value"],headline)
                 self.assertEqual(row["core_pce_price_mom_percent"]["value"],core)
+    def test_historical_adjacent_monthly_prose(self):
+        from collect_bea_release_pilot import parse
+        # Source-backed expected values from four dated official BEA releases.
+        cases=[
+            ("December 2017","December","2017-12","2018-01-29","8:30 A.M. EST, Monday, January 29, 2018","0.2","0.3","0.1","0.2"),
+            ("September 2018","September","2018-09","2018-10-29","8:30 A.M. EDT, Monday, October 29, 2018","0.1","0.3","0.1","0.2"),
+            ("October 2018","October","2018-10","2018-11-29","8:30 A.M. EST, Thursday, November 29, 2018","0.3","0.4","0.2","0.1"),
+            ("November 2018","November","2018-11","2018-12-21","10:00 A.M. EST, Friday, December 21, 2018","0.2","0.3","0.1","0.1"),
+        ]
+        for title,month,period,day,stamp,dpi,pce,headline,core in cases:
+            with self.subTest(period=period):
+                body=f"<p>Real DPI increased {dpi} percent in {month} and Real PCE increased {pce} percent. The PCE price index increased {headline} percent. Excluding food and energy, the PCE price index increased {core} percent.</p>"
+                raw=doc("Personal Income and Outlays, "+title,body,stamp)
+                product=parse(raw,day,[period],None)
+                row=product["rows"][period]
+                self.assertEqual(row["pce_price_mom_percent"]["value"],headline)
+                self.assertEqual(row["core_pce_price_mom_percent"]["value"],core)
+                self.assertEqual(product["source_stated_release_time"][11:16],"10:00" if day=="2018-12-21" else "08:30")
+                wrong=body.replace("in "+month,"in another month")
+                with self.assertRaises(ValueError):
+                    parse(doc("Personal Income and Outlays, "+title,wrong,stamp),day,[period],None)
+    def test_corrected_release_cutoff(self):
+        r=record("Gross Domestic Product, 3rd Quarter 2018 (Advance Estimate)",
+                 day="2018-10-25",
+                 url="https://www.bea.gov/news/2018/gross-domestic-product-3rd-quarter-2018-advance-estimate")
+        self.assertEqual(actual_release_date(r),"2018-10-26")
+        self.assertFalse(eligible(r,2018,date(2018,10,25)))
+        self.assertTrue(eligible(r,2018,date(2018,10,26)))
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(ValueError,"after acquisition cutoff"):
+                acquire(Path(d),"gdp",r,lambda _:self.fail("Unexpected network"),through=date(2018,10,25))
     def test_q1_rollover(self):
         from collect_bea_release_pilot import parse
         raw=doc("GDP (Second Estimate), First Quarter 2026","<p>Percent change (SAAR) from 2025:Q4 to 2026:Q1</p><table><tr><th></th><th>Second Estimate</th></tr><tr><td>Real GDP</td><td>1.5</td></tr></table>","8:30 a.m. EDT, Thursday, May 28, 2026")

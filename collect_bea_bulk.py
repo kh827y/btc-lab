@@ -22,6 +22,20 @@ ROOT=Path(__file__).resolve().parent/"data"
 CURRENT="https://www.bea.gov/news/current-releases"
 STAGES="advance|second|third|initial|updated"
 
+# The archive index dates this release one day earlier than its embargo.
+RELEASE_DATE_CORRECTIONS={
+    ("https://www.bea.gov/news/2018/gross-domestic-product-3rd-quarter-2018-advance-estimate",
+     "2018-10-25"):"2018-10-26",
+}
+
+def actual_release_date(record):
+    day=record["release_date"]
+    return RELEASE_DATE_CORRECTIONS.get((record["url"],day),day)
+
+def eligible(record,year,through):
+    day=max(record["release_date"],actual_release_date(record))
+    return day.startswith(str(year)+"-") and day<=through.isoformat()
+
 def describe(kind,record):
     title=record["title"]
     day=date.fromisoformat(record["release_date"])
@@ -78,10 +92,12 @@ def catalog(root,kind,through,getter=fetch):
         write_once(root/"acquisition_post2023"/"bea_indexes"/("current-"+hashlib.sha256(raw).hexdigest()+".html"),raw)
     return sorted(records.values(),key=lambda r:(r["release_date"],r["url"]))
 
-def acquire(root,kind,record,getter=fetch):
+def acquire(root,kind,record,getter=fetch,*,through=None):
     periods,stage=describe(kind,record)
     day=record["release_date"]
     url=record["url"]
+    if date.fromisoformat(max(day,actual_release_date(record)))>(through or last_completed_utc_date()):
+        raise ValueError("Actual release date after acquisition cutoff")
     partition="acquisition_post2023" if date.fromisoformat(day)>DEVELOPMENT_END else "bea_bulk_v1"
     folder=root/partition/"bea_content_bulk"/kind/day/hashlib.sha256(url.encode()).hexdigest()
     receipt=folder/"source.json"
@@ -104,7 +120,7 @@ def acquire(root,kind,record,getter=fetch):
         source={"url":url,"sha256":digest,"bytes":len(raw),"retrieved_utc":datetime.now(timezone.utc).isoformat()}
         write_once(folder/(digest+".html"),raw)
         write_once(receipt,json_bytes(source))
-    actual_day="2018-10-26" if (url,day)==("https://www.bea.gov/news/2018/gross-domestic-product-3rd-quarter-2018-advance-estimate","2018-10-25") else day
+    actual_day=actual_release_date(record)
     product=parse(raw,actual_day,periods,stage)
     product["archive_date"]=day
     product["conservative_available_date"]=max(day,actual_day)
@@ -129,14 +145,14 @@ def run(root,years,through,getter=fetch):
         if any(y>=2024 for y in years):
             records.extend(catalog(root,kind,through,getter))
         for year in sorted(years):
-            selected=[r for r in records if r["release_date"].startswith(str(year)+"-") and r["release_date"]<=through.isoformat()]
+            selected=[r for r in records if eligible(r,year,through)]
             if len(selected)>30:
                 raise ValueError("Annual release cap exceeded")
             entry={"listed":len(selected),"read":0,"errors":{},"coverage":{},"releases":[]}
             counts=Counter()
             for record in selected:
                 try:
-                    r=acquire(root,kind,record,getter)
+                    r=acquire(root,kind,record,getter,through=through)
                     for period in r["periods"]:
                         counts[period+("/"+r["stage"] if r["stage"] else "")]+=1
                     entry["releases"].append({"url":record["url"],**r})
