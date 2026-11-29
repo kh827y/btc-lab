@@ -1,0 +1,57 @@
+name: BEA numerical release pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_bea_release_pilot.py'
+      - 'tests/test_collect_bea_release_pilot.py'
+      - '.github/workflows/bea_release_pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_collect_bea_release_pilot.py -v
+      - run: python collect_bea_release_pilot.py --root /tmp/bea-pilot
+      - name: Compare extracted fields to independently inspected official releases
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from decimal import Decimal
+          import json
+          root=Path('/tmp/bea-pilot')
+          products={p.parent.name:json.loads(p.read_bytes()) for p in root.rglob('release.json')}
+          expected={
+              'gdp-2013q3-advance':('2013-Q3','2.8'),
+              'gdp-2018q3-advance':('2018-Q3','3.5'),
+              'gdp-2025q3-initial':('2025-Q3','4.3'),
+              'gdp-2025q3-updated':('2025-Q3','4.4'),
+              'gdp-2026q3-second':('2026-Q3','4.3'),
+          }
+          for key,(period,value) in expected.items():
+              assert Decimal(products[key]['rows'][period]['real_gdp_qoq_saar_percent']['value'])==Decimal(value),key
+          old=products['pce-2013m11']['rows']['2013-11']
+          assert old['pce_price_mom_percent']['value'] is None
+          assert list(map(Decimal,old['pce_price_mom_percent']['interval_open']))==[Decimal('0'),Decimal('0.1')]
+          assert Decimal(old['core_pce_price_mom_percent']['value'])==Decimal('0.1')
+          for key,period,value in [('pce-2025m10m11','2025-10','0.2'),('pce-2025m10m11','2025-11','0.2'),('pce-2026m10','2026-10','0.3')]:
+              row=products[key]['rows'][period]
+              for field in ('pce_price_mom_percent','core_pce_price_mom_percent'):
+                  assert Decimal(row[field]['value'])==Decimal(value),(key,period,field)
+          print('All 13 selected observations match independently inspected official release text/tables (including one interval).')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bea-pilot-coverage
+          path: /tmp/bea-pilot/bea-pilot-report-*.json
+          retention-days: 14
