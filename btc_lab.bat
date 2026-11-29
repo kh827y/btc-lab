@@ -13,10 +13,12 @@ echo 6. Show launcher index
 echo 7. Download reviewed recent archives ^(explicit confirmation^)
 echo 8. Offline reviewed archive coverage report
 echo 9. Download staged Binance market history and audit coverage
+echo S. Download supplemental OI and OKX archives
 echo 0. Exit
-choice /c 1234567890 /n /m "Choose: "
+choice /c 123456789S0 /n /m "Choose: "
 if errorlevel 255 exit /b 1
-if errorlevel 10 exit /b 0
+if errorlevel 11 exit /b 0
+if errorlevel 10 goto supplemental
 if errorlevel 9 goto market_history
 if errorlevel 8 goto coverage
 if errorlevel 7 goto acquire
@@ -88,6 +90,26 @@ choice /c YN /n /m "Start download? [Y/N] "
 if errorlevel 2 goto menu
 if errorlevel 1 (
   .venv\Scripts\python.exe -B collect_market_history.py --download --compare-minutes
+  pause
+)
+goto menu
+:supplemental
+if not exist .venv\Scripts\python.exe (
+  echo Run start_windows.bat first.
+  pause
+  goto menu
+)
+.venv\Scripts\python.exe -B collect_supplemental_history.py
+if errorlevel 1 (
+  pause
+  goto menu
+)
+echo Supplemental archives only. Existing caches reused. No automatic retries.
+echo Read the fixed plan and limits before confirming.
+choice /c YN /n /m "Start download? [Y/N] "
+if errorlevel 2 goto menu
+if errorlevel 1 (
+  .venv\Scripts\python.exe -B collect_supplemental_history.py --download
   pause
 )
 goto menu
