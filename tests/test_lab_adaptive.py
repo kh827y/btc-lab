@@ -362,5 +362,113 @@ class ProcedureLevelTest(unittest.TestCase):
         canonical(c)
 
 
+@unittest.skipUnless(HAVE, SKIP)
+class ValidationSplitTest(unittest.TestCase):
+    def setUp(self):
+        self.toy = AD.universe("toy432")
+        self.specs = S.members(self.toy)
+        self.ds = AD.head(worlds.make_world("linear", 1000, 3200, 0.12)[0], 2500)
+
+    def changed(self, rows, rng):
+        """The dataset with every column redrawn on the given rows."""
+        cols = {k: v.copy() for k, v in self.ds.columns.items()}
+        for k in cols:
+            cols[k][rows] = np.exp(rng.standard_normal(len(cols[k][rows])))
+        return AD.Dataset(self.ds.id, self.ds.t, cols, self.ds.meta)
+
+    def test_discovery_and_validation_read_disjoint_rows(self):
+        rng = np.random.default_rng([AD.NAMESPACE, 98, 3])
+        cut, t = AD.discover(self.specs, self.ds, 0.5)
+        self.assertEqual(cut, 1250)
+        later = self.changed(slice(cut, None), rng)
+        self.assertTrue(np.array_equal(AD.discover(self.specs, later, 0.5)[1], t))
+        picks, sides = AD.shortlist(t, 3, S.labels(self.specs, ("sources",))[0])
+        v = AD.validate(self.specs, self.ds, cut, picks, sides, 499, 7)
+        # Rows more than the longest lookback before the cut cannot matter to the later test.
+        earlier = self.changed(slice(0, cut - 200), rng)
+        again = AD.validate(self.specs, earlier, cut, picks, sides, 499, 7)
+        self.assertTrue(np.array_equal(again["p_adj"], v["p_adj"]))
+        self.assertTrue(np.array_equal(again["t"], v["t"]))
+        self.assertFalse(np.array_equal(AD.discover(self.specs, earlier, 0.5)[1], t))
+        self.assertLess(v["rows"], 2500 - cut)
+        self.assertEqual(v["inference"], "per_bar_tranche_series")
+
+    def test_the_shortlist_takes_one_member_per_concept_with_its_direction(self):
+        t = np.array([0.5, -3.0, 2.9, 0.0, -2.0, 1.0])
+        self.assertEqual(AD.shortlist(t, 3), ([1, 2, 4], [-1, 1, -1]))
+        self.assertEqual(AD.shortlist(t, 3, np.array([0, 1, 1, 2, 2, 3])), ([1, 4, 5], [-1, -1, 1]))
+        self.assertEqual(AD.shortlist(t, 9)[0], [1, 2, 4, 5, 0])       # members without data never
+        cut, d = AD.discover(self.specs, self.ds, 0.5)
+        picks, sides = AD.shortlist(d, 3, S.labels(self.specs, ("sources",))[0])
+        self.assertEqual(len({self.specs[i]["extensions"][S.TASK]["signal"][0] for i in picks}), 3)
+        self.assertEqual(sides, [int(np.sign(d[i])) for i in picks])
+
+    def test_validation_is_the_fixed_family_test_of_the_core_and_is_one_sided(self):
+        cut, t = AD.discover(self.specs, self.ds, 0.5)
+        picks, sides = AD.shortlist(t, 3, S.labels(self.specs, ("sources",))[0])
+        v = AD.validate(self.specs, self.ds, cut, picks, sides, 499, 7)
+        core = E.sign_flip_max_t(v["Bm"], 499, 7, sides)
+        self.assertTrue(np.array_equal(v["p_adj"], core["p_adj"]))
+        self.assertIn("f2", self.specs[picks[0]]["title"])              # the planted column
+        self.assertLessEqual(v["p_adj"][0], 0.05)
+        wrong = AD.validate(self.specs, self.ds, cut, picks, [-s for s in sides], 499, 7)
+        self.assertGreater(wrong["p_adj"][0], 0.9)
+        two_sided = AD.validate(self.specs, self.ds, cut, picks, [0, 0, 0], 499, 7)
+        self.assertGreaterEqual(two_sided["p_adj"][0], v["p_adj"][0])
+
+    def test_a_frozen_list_is_calibrated_into_a_record(self):
+        d = AD.declaration(self.toy, "validation_split", 0.10, split=AD.SPLIT)
+        self.assertEqual((d["split"], d["procedure"]), (AD.SPLIT, None))
+        cut, t = AD.discover(self.specs, self.ds, AD.SPLIT["fraction"])
+        picks, sides = AD.shortlist(t, AD.SPLIT["list"], S.labels(self.specs, ("sources",))[0])
+        c = AD.calibrate(d, self.toy, self.ds, 7, frozen=list(zip(picks, sides)))
+        v = AD.validate(self.specs, self.ds, cut, picks, sides, 1999, 7)
+        self.assertEqual((c["computed"], c["p_global"], c["rows"]),
+                         (len(picks), float(v["p_adj"].min()), v["rows"]))
+        self.assertLessEqual({r["index"] for r in c["rejected"]}, set(picks))
+        self.assertTrue(c["rejected"])
+        canonical(c)
+        too_long = [(i, 0) for i in range(AD.SPLIT["list"] + 1)]
+        for frozen in (None, [], too_long, [(picks[0], 1), (picks[0], 1)]):
+            with self.assertRaisesRegex(ValueError, "frozen list"):
+                AD.calibrate(d, self.toy, self.ds, 7, frozen=frozen)
+
+
+@unittest.skipUnless(HAVE, SKIP)
+class PooledTest(unittest.TestCase):
+    def test_pooled_statistics_and_their_combination(self):
+        rng = np.random.default_rng([AD.NAMESPACE, 98, 4])
+        T = rng.standard_normal((500, 12))
+        groups = np.array([2, 0, 1, 1, 0, 2, 2, 0, 1, 0, 2, 1])        # not sorted on purpose
+        self.assertTrue(np.allclose(AD.pooled(T)[:, 0], (T ** 2).sum(axis=1)))
+        self.assertEqual(AD.pooled(T, groups).shape, (500, 3))
+        for g in range(3):
+            self.assertTrue(np.allclose(AD.pooled(T, groups)[:, g], (T[:, groups == g] ** 2).sum(axis=1)))
+            self.assertTrue(np.allclose(AD.pooled(T, groups, signed=True)[:, g],
+                                        np.abs(T[:, groups == g].sum(axis=1))))
+        stat = AD.pooled(T, groups)
+        raw = np.array([AD.tail(stat[:, g], stat[0, g]) for g in range(3)])
+        adjusted = AD.min_p(stat)
+        self.assertTrue((adjusted >= raw).all() and (adjusted <= np.minimum(1.0, 3 * raw + 1e-12)).all())
+        self.assertTrue(np.array_equal(AD.min_p(stat[:, :1]), raw[:1]))  # one statistic: unchanged
+
+    def test_pooled_tests_hold_their_level_on_symmetric_noise_and_find_dense_effects(self):
+        rng = np.random.default_rng([AD.NAMESPACE, 96, 0])
+        groups, n = np.repeat(np.arange(4), 10), 600
+        null = np.zeros(3, dtype=int)
+        dense = np.zeros(3, dtype=int)
+        for i in range(n):
+            Bm = rng.standard_t(4, (16, 40))
+            for hits, shift in ((null, 0.0), (dense, 0.45)):
+                X = Bm.copy()
+                X[:, :10] += shift                                     # ten weak effects in group 0
+                T = E.sign_flip_t(X, 199, i)
+                hits += np.array([AD.min_p(AD.pooled(T, groups)).min() <= 0.10,
+                                  AD.min_p(AD.pooled(T, groups, signed=True)).min() <= 0.10,
+                                  AD.full_space(np.abs(T)).min() <= 0.10])
+        self.assertTrue((null < 0.14 * n).all() and (null > 0.06 * n).all(), null)
+        self.assertTrue(dense[0] > dense[2] and dense[1] > dense[0], dense)   # sums beat the maximum
+
+
 if __name__ == "__main__":
     unittest.main()

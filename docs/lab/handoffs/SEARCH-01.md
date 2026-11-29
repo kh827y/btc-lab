@@ -1,6 +1,6 @@
 # SEARCH-01 handoff — search over declared spaces with valid selection accounting
 
-Status: **in progress** (checkpoint M2 of 4). Synthetic data only. Nothing here is market evidence.
+Status: **in progress** (checkpoint M3 of 4). Synthetic data only. Nothing here is market evidence.
 
 | | |
 |---|---|
@@ -66,9 +66,39 @@ Checks:
   80%. With independent members the shortcut does no harm: the damage comes from choosing
   arms whose members move together, which is the normal case for variants of one feature.
 
+Commit: `030cb149ecb9de18a32f7d03c90b34a5a8555c8a`.
+
+### M3 — validation split and pooled statistics
+
+- `discover` (statistics on a truncated dataset), `shortlist` (the most selective search: the
+  largest |t|, one per source set, with their signs), `validate` (the frozen list as a
+  one-sided fixed family on later rows, through `evaluate.sign_flip_max_t`); `calibrate`
+  accepts a frozen list for a declared split.
+- `pooled` (sum of squared t, or |sum of t| for members oriented alike) and `min_p` (single-step
+  min-p across mechanism groups or feature concepts).
+- New world kind `panel_dense_mixed` (six weak effects of alternating sign), so the cost of
+  the oriented sum when directions disagree is measured, not asserted.
+- The measurement adds, on the same worlds: the validation split, three lists submitted one
+  after another at the same level and at a shared level, and four pooled statistics.
+- Split fraction and list length were tuned on **tuning** seeds only
+  (`docs/lab/results/search01/tuning.json`, 300 worlds per power cell, code at commit
+  `b94e0fb9886e22ab3f46f4ec6f39e9ed25bc2994`). Rule fixed in advance: highest mean rate of
+  promoting a true member at 10%. Selected: fraction 0.5, list of 3 (mean 22.6%). The surface
+  is flat: fraction 0.4–0.5 with 3–10 members gives 21.9–22.6%; a long discovery part with a
+  long list is worse (fraction 0.7, list 10: 16.3%).
+- 6 more tests (22 in total).
+
+Checks:
+
+- Discovery statistics do not change when every later row is redrawn; validation p-values do
+  not change when every row more than 200 bars before the cut is redrawn.
+- `validate` equals `evaluate.sign_flip_max_t` on the same batch means with the frozen sides;
+  a list frozen with the wrong direction gets p near 1.
+- Pooled tests reject at about 10% on symmetric noise and beat the maximum when ten members of
+  one group carry a small common shift.
+
 ## Remaining
 
-- M3 validation split and pooled statistics.
 - M4 guidance: universe size against minimum detectable effect, compute cost model, the
   reporting run, `docs/lab/ADAPTIVE_SEARCH.md`, committed results.
 
@@ -76,10 +106,12 @@ Checks:
 
 | Command | Result |
 |---|---|
-| `python -m unittest tests.test_lab_adaptive` | 16 tests pass (7 s) |
-| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 66 tests pass (50 at B1 + 16) |
+| `python -m unittest tests.test_lab_adaptive` | 22 tests pass (7 s) |
+| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 72 tests pass (50 at B1 + 22) |
 | `python -m lab.adaptive --report --suite tune --scale 0.1 --workers 2 --out <tmp>` (at M1) | development preview on **tuning** seeds, 173 s; full-space false rejection at 5% / 10% over 200 null searches per cell: toy432 `null_iid` 11 / 22, `null_garch` 13 / 22, panel4 9 / 18, pairs12 11 / 26. Too few searches to judge the level; not a reported result. |
 | `python -m lab.adaptive --report --suite tune --scale 0.15 --workers 2 --only size --out <tmp>` (at M2) | development preview on **tuning** seeds, 136 s, 300 null searches per cell. False rejection at 5% across the four cells: procedure-level 4.0–6.0%, visited-only 11.3–22.0%, post-hoc top-5 74–98%, full space 4.3–5.0%. Calibrating with 100 or more sign patterns reached nearly every member of every universe. Not a reported result. |
+| `python -m lab.adaptive --tune --workers 2 --out docs/lab/results/search01/tuning.json` (code at `b94e0fb`) | 13 min; selected fraction 0.5, list 3; committed |
+| `python -m lab.adaptive --report --suite tune --scale 0.15 --workers 2 --only size --out <tmp>` (at M3) | development preview on **tuning** seeds, 181 s, 300 null searches per cell. At 5% / 10%: validation split 4.0–5.0% / 9.0–11.0%; three lists at the same level 8.3–14.0% / 16.7–24.7%; three lists at a shared level 3.0–4.3% / 5.0–8.7%; pooled statistics on panel4 3.7–6.7% / 10.0–14.0%. Not a reported result. |
 
 No reporting-seed simulation has been run yet. Reporting seeds start at 106 500 000 and are
 used only by the final report after every method and parameter is frozen.
@@ -108,7 +140,7 @@ used only by the final report after every method and parameter is frozen.
 
 ## Next step
 
-Implement M3 in `lab/adaptive.py`: `shortlist` and `validate` for the validation split
-(discovery on a truncated dataset, frozen list tested one-sided on later rows), the effect of
-resubmitting lists, and pooled sum-type statistics with a min-p combination across mechanism
-groups; tune the split fraction and list length on tuning seeds only and freeze them; commit.
+Implement M4 in `lab/adaptive.py`: the `mde_null` and `mde_power` sections (nested
+sub-universes of a 9 216-member universe: critical values, size and power against effect
+size), the `cost` section (trials per second), the acceptance summary and `--tables`; then run
+the report once on reporting seeds, write `docs/lab/ADAPTIVE_SEARCH.md` from it, commit.
