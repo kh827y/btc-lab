@@ -12,10 +12,12 @@ echo 5. Local data inventory ^(writes local catalog^)
 echo 6. Show launcher index
 echo 7. Download reviewed recent archives ^(explicit confirmation^)
 echo 8. Offline reviewed archive coverage report
+echo 9. Download staged Binance market history and audit coverage
 echo 0. Exit
-choice /c 123456780 /n /m "Choose: "
+choice /c 1234567890 /n /m "Choose: "
 if errorlevel 255 exit /b 1
-if errorlevel 9 exit /b 0
+if errorlevel 10 exit /b 0
+if errorlevel 9 goto market_history
 if errorlevel 8 goto coverage
 if errorlevel 7 goto acquire
 if errorlevel 6 goto index
@@ -68,4 +70,24 @@ if not exist .venv\Scripts\python.exe (
 )
 .venv\Scripts\python.exe -B audit_local_acquisition.py
 pause
+goto menu
+:market_history
+if not exist .venv\Scripts\python.exe (
+  echo Run start_windows.bat first.
+  pause
+  goto menu
+)
+.venv\Scripts\python.exe -B collect_market_history.py --compare-minutes
+if errorlevel 1 (
+  pause
+  goto menu
+)
+echo This acquires the listed compact archives and compares two local minute months.
+echo No minute downloads. No automatic retries. Read the plan before confirming.
+choice /c YN /n /m "Start download? [Y/N] "
+if errorlevel 2 goto menu
+if errorlevel 1 (
+  .venv\Scripts\python.exe -B collect_market_history.py --download --compare-minutes
+  pause
+)
 goto menu
