@@ -51,6 +51,7 @@ the compute fingerprint is still `113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47
 | `python -m lab.markets.stylized --suite tune` (before any development seed) | 23 of 23 targets `pass` on the first measurement; no parameter changed afterwards |
 | `python -m lab.tournament --suite dev --pipeline baseline --workers 2 --cache data/lab/bench01-cache --out docs/lab/results/bench01/dev_baseline.json` at `af59ffe` | 64 cells, 77 500 worlds, 5 043 624 hypotheses, 4 839 CPU-s, 3 180 s elapsed; 251 checks, 0 failed; scores `8c72a34c7ac83ea5b26dcff1763c91cff77bdb5d8ac04f250e1875a9a42c57b6`; code `f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775` |
 | `python -m lab.tournament --suite dev --pipeline baseline --workers 1 --cells trap/A probe/A control/B/grid market/null/level effect/linear@1 open/linear@1 decoy/returns_sign --check docs/lab/results/bench01/dev_baseline.json` | 9 cells, 20 000 worlds, 385 s: "scores match the saved report" |
+| `python -m lab.tournament --suite dev --pipeline baseline --workers 2 --check docs/lab/results/bench01/dev_baseline.json` (complete second run, no cache) | 64 cells, 77 500 worlds, 3 104 s elapsed, 4 717 CPU-s; scores `8c72a34c…` again: "scores match the saved report" |
 | `python -m lab.tournament --tables docs/lab/results/bench01/dev_baseline.json` | The tables quoted in BENCHMARK_V2.md §7 |
 
 ## Scientific acceptance
@@ -61,7 +62,7 @@ the compute fingerprint is still `113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47
 | (b) | Cells equivalent to the committed benchmark reproduce its rates | 88 of 88 counts equal `benchmark_dev.json` (22 cells, false and true promotions at 0.05 and 0.10) |
 | (c) | Stylized-fact targets within tolerance | 23 of 23 `pass` on development seeds, every interval inside its band |
 | (d) | Realised strength of every planted effect verified by an oracle rule | 18 of 18 (6 types × Sharpe 0.2, 0.5, 1.0): largest deviation 0.011, widest interval ±0.039 |
-| (e) | Scores carry intervals and are deterministic in the seed | Every rate has a Wilson interval and a count; unit test with 1 and 2 workers; 9 of 64 cells re-run and identical. 55 cells were run once |
+| (e) | Scores carry intervals and are deterministic in the seed | Every rate has a Wilson interval and a count; unit test with 1 and 2 workers; the whole suite run twice with identical scores. Same machine and library versions only |
 | (f) | Compute cost of a full development run stated | 53 minutes on two cores; table in §7.6 |
 
 ## Tuning and reporting kept apart

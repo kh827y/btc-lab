@@ -443,7 +443,7 @@ engine; nothing was tuned on these seeds.
 | (b) | The 22 cells of the v1 benchmark: counts equal | 88 of 88 equal |
 | (c) | Stylized-fact targets | 23 of 23 `pass`, each interval inside its band |
 | (d) | Realised strength of planted effects | 18 of 18; largest deviation 0.011, widest interval ±0.039 |
-| (e) | Intervals on every rate; deterministic scores | Yes; see §7.7 for what was re-run |
+| (e) | Intervals on every rate; deterministic scores | Yes; a complete second run reproduced the file (§7.7) |
 | (f) | Compute cost stated | §7.6 |
 
 All 251 checks in the result file pass. One cell without an expectation, the `boundary` cell,
@@ -517,8 +517,10 @@ The defect of probe A is not confined to rules written on the price. Every featu
 is driven by the price path shows it: a valuation-like level rule is rejected as unfavourable
 three times as often as the test claims and almost never as favourable; leverage-like,
 flow-like (through same-day feedback alone) and realised-volatility rules are displaced the
-same way by smaller amounts. The exogenous classes are at their nominal level, including the
-ones with publication lags, a late start, a definition break or sparse events. Stochastic
+same way by smaller amounts. The exogenous classes are close to nominal, including the ones
+with publication lags, a late start, a definition break or sparse events: over their 18
+rule-and-tail rates at 2 500 rows the range is 4.2% to 6.0%, the largest being the 90-bar
+z-score of `macro` as favourable, 6.0% [5.2, 6.9]. Stochastic
 volatility with long memory, jumps and a leverage effect did not remove the distortion: for
 the 30-bar dip rule it is larger here than in the v1-like world (11.2% [10.1, 12.4] against
 7.6% [6.8, 8.5]) and for the other price rules it is not smaller.
@@ -635,10 +637,11 @@ process's CPU time and is not meaningful; it is outside the scores.
 - The 136 exact checks against files committed before this work (88 against
   `benchmark_dev.json`, produced on 28 November 2026 by different code; 48 against
   `probes_result.json`) are themselves a reproduction across processes and code paths.
-- After the run, `--check` was executed with one worker and no cache on the cells
-  `trap/A/…`, `probe/A/…`, `control/B/grid…`, `market/null/level`, `effect/linear@1`,
-  `open/linear@1`, `decoy/returns_sign…` (9 cells, 20 000 worlds): "scores match the saved
-  report". The other 55 cells were **not** run a second time.
+- After the run the whole suite was run a second time, without a cache, with
+  `--workers 2 --check docs/lab/results/bench01/dev_baseline.json`: all 64 cells and the
+  instrument checks, `scores_sha256` `8c72a34c7ac83ea5…` again, "scores match the saved
+  report" (3 104 s elapsed, 4 717 CPU-seconds). Before that, nine cells (20 000 worlds) had
+  been re-run with one worker and matched.
 - Not verified: other library versions, other operating systems, other CPU architectures.
   `lab.canonical.plain` rounds to 12 significant digits, which protects recorded statistics
   against last-bit noise but cannot make a threshold decision robust to it.
@@ -816,7 +819,7 @@ cells that name `lab.stress_worlds` in `world["module"]`. BENCH-01 does not impo
   rebuilt price-derived columns, were not run. The excess of the returns rotation at 0.10
   (§7.5) is unexplained.
 - The protected suite has never been run: no key exists.
-- The full suite was run once; 9 of 64 cells were re-run for the determinism check.
+- The full suite was run twice, on one machine and one set of library versions.
 - Windows, other library versions and other architectures were not exercised.
 
 ## 10. Reproduction
