@@ -76,5 +76,35 @@ class CatalogTest(unittest.TestCase):
             self.assertFalse((root / "data" / "history.sqlite3").exists())
 
 
+    def test_local_cli_survives_public_rate_limit(self):
+        from data_catalog import main
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/"inventory.json"
+            err=HTTPError(API,403,"rate limit exceeded",{},None)
+            with patch("data_catalog.public_inventory",side_effect=err) as public, \
+                 patch("data_catalog.local_inventory",return_value={"files":{"local/test":{"status":"read"}}}), \
+                 patch("builtins.print"):
+                main(["--local","--capture","--out",str(out)])
+                public.assert_called_once()
+            doc=json.loads(out.read_bytes())
+            self.assertEqual(doc["local"]["files"]["local/test"]["status"],"read")
+            self.assertEqual(doc["public"]["http_status"],403)
+            self.assertEqual(doc["public"]["status"],"unavailable")
+            self.assertIsNone(doc["public"]["commit"])
+            self.assertEqual(doc["public"]["files"],{})
+
+    def test_public_only_still_fails_on_unavailable_commit(self):
+        from data_catalog import main
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            out=Path(d)/"inventory.json"
+            with patch("data_catalog.public_inventory",side_effect=OSError("offline")):
+                with self.assertRaises(OSError):
+                    main(["--out",str(out)])
+            self.assertFalse(out.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

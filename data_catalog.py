@@ -13,6 +13,7 @@ import re
 import sqlite3
 import tempfile
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 import pandas as pd
 from history_logic import METRICS, CVD, series_for
@@ -230,10 +231,23 @@ def main(argv=None):
     p.add_argument("--out")
     args = p.parse_args(argv)
     base = ROOT / "data" / "data_catalog"
-    report = {"schema": "btc-lab/data-catalog/1",
-              "public": public_inventory(args.commit, base if args.capture else None)}
+    report = {"schema": "btc-lab/data-catalog/1"}
     if args.local:
         report["local"] = local_inventory()
+    try:
+        report["public"] = public_inventory(args.commit, base if args.capture else None)
+    except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+        if not args.local:
+            raise
+        public = {"upstream": UPSTREAM, "commit": None, "as_of_utc": now_utc(),
+                  "status": "unavailable", "error": type(exc).__name__, "files": {}}
+        if isinstance(exc, HTTPError):
+            public["http_status"] = exc.code
+        report["public"] = public
+        print("Public inventory unavailable; retaining local inventory only.", flush=True)
+        if isinstance(exc, HTTPError):
+            print("HTTP status:", exc.code, flush=True)
+        print("No retry or unpinned source fallback.", flush=True)
     report["limitations"] = ["Coverage is not historical publication-time proof.",
         "No market outcomes evaluated; no missing values filled.",
         "Current snapshot dates do not establish initial availability or continuous collection.",
