@@ -372,3 +372,55 @@ class OIBackfillTest(unittest.TestCase):
         spot.assert_not_called()
         minute.assert_not_called()
         self.assertEqual(inventory.call_count,1)
+
+
+class SpotTradeInventoryTest(unittest.TestCase):
+    def test_actual_collector_report_and_hashes(self):
+        from spot_hourly_archive import process,aggregate,write_once,json_bytes,sha,HOUR
+        from audit_local_acquisition import scan
+        from datetime import datetime
+        from pathlib import Path
+        import tempfile,gzip,json
+        t=int(datetime.fromisoformat("2023-11-15T00:00:00+00:00").timestamp())*1000
+        body="id,timestamp,price,volume,side\n"+"".join(
+            f"{i+1},{t+i*HOUR},123456789,2,buy\n" for i in range(24))
+        raw=gzip.compress(body.encode())
+        candles=json.dumps({"retCode":0,"result":{"symbol":"BTCUSDT","category":"spot",
+              "list":[[str(t+i*HOUR),"1","1","1","1","2","246913578"] for i in range(24)]}}).encode()
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);base=root/"spot_hourly_v1"
+            item=process(base,"bybit","2023-11-15",lambda _:raw,lambda _:candles)
+            report={"schema":"spot-hourly-v1","entries":[item],"research_eligible":False}
+            write_once(base/"report-20261129T123456123456Z.json",json_bytes(report))
+            out=scan(root)["groups"]["spot_trades/pre2024/legacy"]["reports"][0]
+            self.assertFalse(out["filename_hash_verified"])
+            self.assertFalse(out["direction_independently_verified"])
+            row=out["entries"][0]
+            self.assertEqual(row["candle_matched"],24)
+            self.assertEqual(row["file_day_utc_offset_hours"],0)
+            self.assertTrue(all(row[k] for k in ("source_verified","product_verified","candle_source_verified")))
+            self.assertNotIn("123456789",json.dumps(out))
+            (base/"bybit"/"2023-11-15"/"hourly.json").write_bytes(b"changed")
+            self.assertFalse(scan(root)["groups"]["spot_trades/pre2024/legacy"]["reports"][0]["entries"][0]["product_verified"])
+
+    def test_content_addressed_okx_batch_and_failure_metadata(self):
+        from spot_hourly_archive import write_once,json_bytes,sha
+        from audit_local_acquisition import scan
+        from pathlib import Path
+        import tempfile,json
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            base=root/"acquisition_post2023"/"spot_hourly_v1"
+            report={"schema":"okx-local-batch-v1","research_eligible":False,
+                    "entries":[{"day":"2026-11-20","status":"unavailable","detail":"do not export raw diagnostic"},
+                               {"day":"2026-11-21","status":"not_attempted","reason":"source restriction"}]}
+            raw=json_bytes(report)
+            path=base/("batch-report-"+sha(raw)+".json")
+            write_once(path,raw)
+            got=scan(root)["groups"]["spot_trades/post2023/batch"]["reports"][0]
+            self.assertTrue(got["filename_hash_verified"])
+            self.assertEqual([e["file_day_utc_offset_hours"] for e in got["entries"]],[8,8])
+            self.assertEqual([e["status"] for e in got["entries"]],["unavailable","not_attempted"])
+            self.assertNotIn("raw diagnostic",json.dumps(got))
+            path.write_bytes(raw+b" ")
+            self.assertEqual(scan(root)["groups"]["spot_trades/post2023/batch"]["reports"][0]["status"],"invalid_or_unreadable")
