@@ -122,7 +122,9 @@ def parse(raw,release_date,periods,stage):
         for table in p.tables:
             if not table or not {"pce price index","pce price index excluding food and energy"} <= {r[0].lower().replace(",","") for r in table if r}:
                 continue
-            headers=[r for r in table if len(r)>=2 and all(n.lower() in [c.lower() for c in r[1:]] for n in names)]
+            if not re.search(r"percent change from preceding month",text,re.I):
+                continue
+            headers=[r for r in table if len(r)>=2 and all([c.lower() for c in r[1:]].count(n.lower())==1 for n in names)]
             if len(headers)!=1:
                 continue
             header=headers[0]
