@@ -284,7 +284,7 @@ def make(kind, seed, n=3200, beta=0.08):
             # planted log volatility between rows where the believed state holds and the other
             # rows, signed so that a positive mean gap confirms the belief. Arithmetic on the
             # hidden truth: no noise enters and no test is involved.
-            "belief_gap": round(way * _gap(lead, held), 6),
+            "belief_gap": round(way * _gap(lead, held), 6) + 0.0,
             "belief_vol_gap": round(_gap(loud, held), 6),
             "mean_abs_shift": round(float(np.abs(lead).mean()), 6),
             "r2_daily": round(float(mean.var() / r.var()), 8)},

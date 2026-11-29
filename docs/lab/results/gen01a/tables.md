@@ -134,7 +134,7 @@ Gaps are differences of the planted conditional mean (daily volatilities) and of
 
 | Kind | Belief | Planted | Direction | Belief gap | Vol gap |
 | --- | --- | --- | --- | --- | --- |
-| null | mvrv:high - | nothing |  | -0.0 | 0.0 |
+| null | mvrv:high - | nothing |  | 0.0 | 0.0 |
 | concordant | mvrv:high - | concordant: mvrv:high | - | 0.194555 | 0.0 |
 | inverted | mvrv:high - | inverted: mvrv:high | + | -0.194555 | 0.0 |
 | displaced | mvrv:high - | displaced: spot_volume:burst | + | 0.008528 | 0.0 |
@@ -142,7 +142,7 @@ Gaps are differences of the planted conditional mean (daily volatilities) and of
 | unstable | mvrv:high - | unstable: mvrv:high | + | -0.000185 | 0.0 |
 | delayed | mvrv:high - | delayed: mvrv:high | - | 0.045746 | 0.0 |
 | interaction | mvrv:high - | interaction: book_imbalance x real_yield | + | 0.001036 | 0.0 |
-| other_target | mvrv:high - | other_target: mvrv:high | + | -0.0 | 0.607983 |
+| other_target | mvrv:high - | other_target: mvrv:high | + | 0.0 | 0.607983 |
 
 ## 7. Tokens per thousand proposed hypotheses
 

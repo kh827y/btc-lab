@@ -1029,9 +1029,14 @@ def lower(n, binding, dataset, family, vocab=None):
     pr = {k: v for k, v in n["provenance"].items() if v is not None and k in (
         "origin", "generator", "generator_version", "model", "prompt_sha256", "knowledge_cutoff",
         "context_sha256")}
+    read = [vocab[core["features"][a]["concept"]] for a in sorted(_aliases(when, set()))]
     here = {"hypothesis": hypothesis_id(n), "structure": digest(core), "bet": bet_id(n, vocab),
             "mechanism": n["mechanism"]["ref"], "class": n["target"]["class"],
             "level": complexity(n, vocab)["level"], "groups": requirements(n, vocab)["groups"],
+            # What an admissibility matrix is indexed by: the kind of series the signal reads,
+            # and whether it is computed from the price it is tested against.
+            "kinds": sorted({c["kind"] for c in read}),
+            "price_derived": any(c["domain"] == "price" for c in read),
             "refuted_by": n["falsifier"]["refuted_by"],
             "minimum_effect": n["expected"]["minimum_effect"]}
 

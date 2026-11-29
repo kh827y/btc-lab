@@ -289,7 +289,7 @@
     "dataset": "sem-null-0",
     "kind": "null",
     "oracle": {
-     "belief_gap": -0.0,
+     "belief_gap": 0.0,
      "belief_vol_gap": 0.0,
      "mean_abs_shift": 0.0,
      "r2_daily": 0.0
@@ -1169,7 +1169,7 @@
     "dataset": "sem-other_target-0",
     "kind": "other_target",
     "oracle": {
-     "belief_gap": -0.0,
+     "belief_gap": 0.0,
      "belief_vol_gap": 0.607983,
      "mean_abs_shift": 0.0,
      "r2_daily": 0.0

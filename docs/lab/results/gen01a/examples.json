@@ -297,9 +297,13 @@
       "price_vol"
      ],
      "hypothesis": "931c287fad5f7a1295757ec592339de4061c1016e8740317154ea7f24053e095",
+     "kinds": [
+      "rate"
+     ],
      "level": 1,
      "mechanism": "OVH-1",
      "minimum_effect": null,
+     "price_derived": false,
      "refuted_by": [
       "explained_by_controls",
       "no_effect_at_power",
