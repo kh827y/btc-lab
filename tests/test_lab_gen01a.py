@@ -47,7 +47,7 @@ def N(*args, **kw):
 
 
 def columns(n=900, seed=1):
-    g = np.random.default_rng([122, 99, seed])
+    g = W.rng("latent", 50 + seed)                  # a fixture seed of namespace 122
     x, y = g.standard_normal(n), g.standard_normal(n)
     return {"funding_rate": x, "iv_skew": y, "close": 100.0 * np.exp(np.cumsum(0.02 * y))}
 

@@ -193,7 +193,7 @@ def examples():
 
 # -- tables -----------------------------------------------------------------------------------
 def _table(head, rows):
-    line = lambda cells: "| " + " | ".join(str(c) for c in cells) + " |"
+    line = lambda cells: "| " + " | ".join(str(c).replace("|", "\\|") for c in cells) + " |"
     return "\n".join([line(head), line(["---"] * len(head))] + [line(r) for r in rows]) + "\n"
 
 

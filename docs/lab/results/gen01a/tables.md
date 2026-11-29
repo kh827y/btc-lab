@@ -138,7 +138,7 @@ Gaps are differences of the planted conditional mean (daily volatilities) and of
 | concordant | mvrv:high - | concordant: mvrv:high | - | 0.194555 | 0.0 |
 | inverted | mvrv:high - | inverted: mvrv:high | + | -0.194555 | 0.0 |
 | displaced | mvrv:high - | displaced: spot_volume:burst | + | 0.008528 | 0.0 |
-| conditional | mvrv:high - | conditional: mvrv:high | post_event | - | 0.043832 | 0.0 |
+| conditional | mvrv:high - | conditional: mvrv:high \| post_event | - | 0.043832 | 0.0 |
 | unstable | mvrv:high - | unstable: mvrv:high | + | -0.000185 | 0.0 |
 | delayed | mvrv:high - | delayed: mvrv:high | - | 0.045746 | 0.0 |
 | interaction | mvrv:high - | interaction: book_imbalance x real_yield | + | 0.001036 | 0.0 |
