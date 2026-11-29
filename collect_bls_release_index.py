@@ -20,6 +20,7 @@ BASE="https://www.bls.gov/bls/news-release/"
 KINDS={"cpi":"Consumer Price Index","empsit":"Employment Situation"}
 START=date(2013,1,1)
 END=date(2024,1,1)
+MAX_INDEX_BYTES=4*1024*1024
 MONTHS="January February March April May June July August September October November December".split()
 
 
@@ -55,8 +56,10 @@ def index_url(kind):
 
 def parse_index(raw,kind):
     url=index_url(kind)
+    if len(raw)>MAX_INDEX_BYTES:
+        raise ValueError("Index exceeds size cap")
     p=Items()
-    p.feed(raw.decode("utf-8"))
+    p.feed(raw.decode("utf-8-sig"))
     p.close()
     rows={}
     for label,links in p.items:
@@ -79,7 +82,7 @@ def parse_index(raw,kind):
             if not mat:
                 continue
             release=datetime.strptime(mat[1],"%m%d%Y").date()
-            if release<=obs or (release-obs).days>100:
+            if (release.year,release.month)<=(obs.year,obs.month) or (release-obs).days>100:
                 raise ValueError("Unexpected archive release/reference alignment")
             if release>=END:
                 continue
@@ -102,7 +105,7 @@ def parse_index(raw,kind):
     return dict(sorted(rows.items()))
 
 
-def run(root,getter=fetch):
+def run(root,getter=fetch,offline_dir=None):
     report={"schema":"btc-lab/bls-release-index-v1","families":{},
             "limitations":["Only index links, not verified document contents or embargo times.",
                            "Cutoff is release date before 2024, not reference month alone.",
@@ -110,15 +113,25 @@ def run(root,getter=fetch):
     for kind in KINDS:
         url=index_url(kind)
         try:
-            raw=getter(url)
+            if offline_dir is None:
+                raw=getter(url)
+                mode="direct_http"
+            else:
+                p=Path(offline_dir)/(kind+".htm")
+                if p.stat().st_size>MAX_INDEX_BYTES:
+                    raise ValueError("Index exceeds size cap")
+                raw=p.read_bytes()
+                mode="owner_supplied_html_unverified_origin"
             rows=parse_index(raw,kind)
             expected={f"{y}-{m:02d}" for y in range(2013,2024) for m in range(1,13)
                       if (y,m)<(2023,12)}
             source={"url":url,"sha256":hashlib.sha256(raw).hexdigest(),
-                    "retrieved_utc":datetime.now(timezone.utc).isoformat()}
+                    "retrieved_utc":datetime.now(timezone.utc).isoformat(),"mode":mode}
             product={"source":source,"kind":kind,"rows":rows}
-            write_once(root/kind/(source["sha256"]+".json"),json_bytes(product))
-            entry={"status":"read","source":source,"count":len(rows),
+            write_once(root/kind/(source["sha256"]+".html"),raw)
+            product_id=hashlib.sha256(json_bytes(product)).hexdigest()
+            write_once(root/kind/(product_id+".json"),json_bytes(product))
+            entry={"status":"read" if set(rows)==expected else "partial","source":source,"count":len(rows),
                    "missing_reference_months":sorted(expected-set(rows)),
                    "html_links":sum("htm" in r["links"] for r in rows.values()),
                    "pdf_links":sum("pdf" in r["links"] for r in rows.values()),
@@ -135,8 +148,9 @@ def run(root,getter=fetch):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,default=ROOT)
+    p.add_argument("--index-dir",type=Path,help="Directory containing owner-saved cpi.htm and empsit.htm. No network in this mode.")
     a=p.parse_args()
-    return int(any(r["status"]!="read" for r in run(a.root)["families"].values()))
+    return int(any(r["status"]!="read" for r in run(a.root,offline_dir=a.index_dir)["families"].values()))
 
 if __name__=="__main__":
     raise SystemExit(main())
