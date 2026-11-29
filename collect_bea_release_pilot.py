@@ -198,6 +198,21 @@ def parse(raw,release_date,periods,stage):
             elif modern:
                 raise ValueError("Ambiguous monthly prose")
         if not rows and len(periods)==1:
+            # Archived 2017/2018 releases identify the reference month in the
+            # immediately preceding real-income/spending sentence. Restrict
+            # to that exact adjacent construction, not an undated price pair.
+            rate=r"(increased|decreased)\s+(less than\s+)?"+NUM+r"\s*percent"
+            pattern=(r"\bReal DPI "+rate+r"\s+in\s+"+names[0]+r"\s+and\s+Real PCE "+rate+
+                     r"\s*\.\s*The PCE price index\s+"+rate+
+                     r"\s*\.\s*Excluding food and energy,\s*the PCE price index\s+"+rate+r"\s*\.")
+            matches=list(re.finditer(pattern,body[:3000],re.I))
+            if len(matches)>1:
+                raise ValueError("Ambiguous adjacent monthly PCE prose")
+            if matches:
+                m=matches[0]
+                rows[periods[0]]={"pce_price_mom_percent":signed(m[7],m[9],m[8]),
+                                  "core_pce_price_mom_percent":signed(m[10],m[12],m[11])}
+        if not rows and len(periods)==1:
             # Older prose: headline explicitly names reference month.
             # Core immediately follows the headline comparison and is either
             # explicitly dated to that month or has no different month attached.
