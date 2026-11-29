@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 
 from collect_treasury import fetch
 from spot_hourly_archive import write_once, json_bytes
+from acquisition_dates import year_end, check_daily_coverage
 
 ROOT=Path(__file__).resolve().parent/"data"/"nyfed_effr_v1"
 BASE="https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json"
@@ -21,10 +22,9 @@ NOTICE=("The Effective Federal Funds Rate data is subject to the Terms of Use po
 ATTRIBUTION="Federal Reserve Bank of New York; content subject to Terms of Use at newyorkfed.org."
 
 
-def address(year):
-    if type(year) is not int or not 2013<=year<=2023:
-        raise ValueError("Development years only")
-    return BASE+"?"+urlencode({"startDate":f"{year}-01-01","endDate":f"{year}-12-31"})
+def address(year, through=None):
+    end=year_end(year,through)
+    return BASE+"?"+urlencode({"startDate":f"{year}-01-01","endDate":end.isoformat()})
 
 
 def number(value):
@@ -38,8 +38,9 @@ def number(value):
     return str(n)
 
 
-def parse(raw,year):
-    address(year)
+def parse(raw,year,through=None):
+    address(year,through)
+    end=year_end(year,through)
     data=json.loads(raw,parse_float=Decimal)
     records=data["refRates"]
     if not isinstance(records,list) or len(records)>366:
@@ -48,7 +49,7 @@ def parse(raw,year):
     for r in records:
         stamp=r["effectiveDate"]
         d=date.fromisoformat(stamp)
-        if d.isoformat()!=stamp or d.year!=year or d.weekday()>4 or stamp in rows:
+        if d.isoformat()!=stamp or d.year!=year or d>end or d.weekday()>4 or stamp in rows:
             raise ValueError("Duplicate or invalid effective date")
         if r["type"]!="EFFR":
             raise ValueError("Wrong rate type")
@@ -64,14 +65,14 @@ def parse(raw,year):
                     raise ValueError("Unexpected source flag")
                 row[k]=r[k]
         rows[stamp]=row
-    if not 230<=len(rows)<=262:
-        raise ValueError("Unexpected annual coverage: "+str(len(rows)))
+    check_daily_coverage(rows,year,end)
     return dict(sorted(rows.items()))
 
 
-def acquire(root,year,getter=fetch):
-    url=address(year)
-    folder=root/str(year)
+def acquire(root,year,getter=fetch,*,through=None):
+    url=address(year,through)
+    end=year_end(year,through)
+    folder=root/(str(year) if through is None else end.isoformat())
     receipt=folder/"source.json"
     if receipt.exists():
         meta=json.loads(receipt.read_bytes())
@@ -86,14 +87,14 @@ def acquire(root,year,getter=fetch):
             raise ValueError("Cache integrity failure")
     else:
         raw=getter(url)
-        parse(raw,year)
+        parse(raw,year,through)
         h=hashlib.sha256(raw).hexdigest()
         meta={"url":url,"sha256":h,"bytes":len(raw),"retrieved_utc":datetime.now(timezone.utc).isoformat(),
               "source":SOURCE,"terms":TERMS,"attribution":ATTRIBUTION,"notice":NOTICE}
         write_once(folder/"NOTICE.txt",(ATTRIBUTION+"\n"+NOTICE+"\n"+TERMS+"\n").encode())
         write_once(folder/(h+".json"),raw)
         write_once(receipt,json_bytes(meta))
-    rows=parse(raw,year)
+    rows=parse(raw,year,through)
     product={"schema":"btc-lab/nyfed-effr-v1","source":meta,
              "modified_by":"BTC-Lab: selected fields and methodology labels; no altered rate values",
              "availability":"effective dates only; latest provider vintage, not proof of first publication",
