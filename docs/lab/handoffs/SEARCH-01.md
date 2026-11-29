@@ -99,8 +99,15 @@ Checks:
 
 ## Remaining
 
-- M4 guidance (code frozen, reporting run not finished): `python -m lab.adaptive --report`
-  on reporting seeds, `docs/lab/ADAPTIVE_SEARCH.md` written from it, committed results.
+- M4 guidance (code frozen at `646f92ce4c4c97edfdcb02ab777158ef30ddc213`, reporting run in
+  progress): `docs/lab/results/search01/report.json` currently holds the `size` section only
+  (4 000 null searches per cell, 40 min). Sections `mde_null`, `power`, `mde_power` and `cost`
+  are still to come; `docs/lab/ADAPTIVE_SEARCH.md` is not written yet.
+- Interim reading of the `size` section, reporting seeds, to be confirmed against the complete
+  report: criterion (a) met in every size cell for all three modes (worst cells at a nominal
+  5%: full space 5.45% [4.79, 6.20], procedure level 5.80% [5.12, 6.57], validation split
+  5.55% [4.88, 6.30]); criterion (b) met in every cell (least extreme: greedy forward at 10%,
+  19.65% [18.45, 20.91]).
 
 ### M4 so far
 
