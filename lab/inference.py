@@ -9,14 +9,17 @@ properties of synthetic worlds, not guarantees on market data.
 
 The adopted statistic, `causal_block`, differs from the one in `lab.engine` at B1 in three ways.
 
-1. Weights known in advance that sum to zero. The engine centred positions by their
-   full-sample mean. For a rule driven by past returns that mean depends on later returns, so
-   the product with the return of the bar is biased (probe A of PLAN-01). Here positions are
-   centred by their expanding mean and each bar's return by the mean of the returns after it.
-   Written per return, the weight of bar u is a[u] = w[u] - sum_{s<u} w[s] / (bars after s):
-   it is known before bar u and the weights sum to zero exactly, so sum_u a[u] r[u] has mean
-   zero whenever the expected return given the past is constant, without knowing that constant
-   and however the positions were derived from earlier prices.
+1. Nothing in a term looks back from the future into the weight. The engine centred positions
+   and returns by their full-sample means. For a rule driven by past returns the mean position
+   depends on later returns, so the statistic is biased (probe A of PLAN-01). Here positions are
+   centred by their expanding mean and each bar's return by the mean of the returns after it:
+   e[s] = w[s] * (r[s] - mean of r after s). The weight is known before bar s, and whenever the
+   expected return given the past is constant the bracket has mean zero given the past, so every
+   term has mean zero without knowing that constant and however the positions were derived
+   from earlier prices. Written per return the same sum is sum_u a[u] r[u] with weights
+   a[u] = w[u] - sum_{s<u} w[s] / (bars after s) that are known in advance and sum to zero
+   (`zero_sum`). Forward-demeaned returns of independent returns are uncorrelated (the Helmert
+   transformation), so no estimated mean couples the batches either.
 2. Batches as long as the weights require. When expected returns move in regimes, the terms
    of a slowly moving weight are dependent for as long as the weight persists. The per-bar
    terms are therefore summed in blocks, so that a batch is long enough for the memory of the
@@ -65,6 +68,17 @@ def zero_sum(w, ok=None):
     share = np.divide(w, later, out=np.zeros_like(w), where=later > 0)
     g = np.cumsum(share, axis=-1) - share
     return np.where(ok, np.where(later > 0, w, 0.0) - g, 0.0)
+
+
+def forward_demean(r, ok=None):
+    """x[s] = r[s] - mean of the observed r after s, along the last axis; 0 where none follow."""
+    r = np.asarray(r, dtype=float)
+    ok = np.ones(r.shape, dtype=bool) if ok is None else np.asarray(ok, dtype=bool)
+    x = np.where(ok, r, 0.0)
+    later = np.cumsum(ok[..., ::-1], axis=-1)[..., ::-1] - ok
+    total = np.cumsum(x[..., ::-1], axis=-1)[..., ::-1] - x
+    mean = np.divide(total, later, out=np.zeros_like(x), where=later > 0)
+    return np.where(ok & (later > 0), x - mean, 0.0)
 
 
 def memory(a):
@@ -189,11 +203,12 @@ class Trial:
             return tranche(np.where(v, pv - mean, 0.0), self.lag, self.h)[self.lo:self.hi]
         return self.get(("w", centre), build)
 
-    def zero_sum_weights(self, centre="expanding"):
-        return self.get(("a", centre), lambda: zero_sum(self.weights(centre), self.returns()[1]))
+    def forward_returns(self):
+        """Each bar's return minus the mean of the observed returns after it (0 where none follow)."""
+        return self.get("fwd", lambda: forward_demean(*self.returns()[:2]))
 
     def tau(self):
-        return self.get("tau", lambda: memory(self.zero_sum_weights()))
+        return self.get("tau", lambda: memory(self.weights()))
 
 
 # -- per-bar series ---------------------------------------------------------------------------------
@@ -206,13 +221,11 @@ def legacy_bars(tr, mean=None):
 
 
 def causal_bars(tr, centre="expanding"):
-    """Per-bar terms a[u] * (r[u] - mean r) with weights known in advance that sum to zero.
+    """Per-bar terms w[s] * (r[s] - mean of the returns after s), with w known before bar s.
 
-    Because the weights sum to zero the total does not depend on the mean that is subtracted;
-    subtracting it only keeps the drift out of the individual batch means.
+    The total equals sum_u zero_sum(w)[u] * r[u]: no mean return is estimated from the sample.
     """
-    r, ok, mean = tr.returns()
-    return tr.zero_sum_weights(centre) * (r - mean)
+    return tr.weights(centre) * tr.forward_returns()
 
 
 def _test(d, q=None, gap=0):
@@ -311,8 +324,8 @@ def within_block(tr, q=None):
     q = E.batches(len(w)) if q is None else q
     m = len(w) // q
     shape = (q, m)
-    a = zero_sum(w[:q * m].reshape(shape), ok[:q * m].reshape(shape))
-    means = (a * r[:q * m].reshape(shape)).sum(axis=1) / m
+    means = (w[:q * m].reshape(shape) * forward_demean(r[:q * m].reshape(shape), ok[:q * m].reshape(shape))
+             ).sum(axis=1) / m
     se = float(means.std(ddof=1) / math.sqrt(q))
     t = float(means.mean() / se) if se > 0 else 0.0
     return {"t": t, "q": q, "p_two": float(2.0 * special.stdtr(q - 1, -abs(t))), "block": 1, "batch_bars": m,
@@ -379,8 +392,7 @@ def trend_residual(tr, rule=None, min_fit=250):
     den = sxx - sx * sx / np.maximum(n, 1)
     slope = np.divide(sxy - sx * sy / np.maximum(n, 1), den, out=np.zeros(len(r)),
                       where=(n >= min_fit) & (den > 1e-12))
-    resid = r - slope * x
-    e = tr.zero_sum_weights() * (resid - resid[ok].mean())
+    e = tr.weights() * forward_demean(r - slope * x, ok)
     tau = tr.tau()
     need = batch_need(tau, rule)
     block, q, _ = block_design(len(e), need)

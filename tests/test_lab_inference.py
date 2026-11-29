@@ -47,6 +47,19 @@ class KernelTest(unittest.TestCase):
         self.assertTrue((a[~ok] == 0).all())
         for k in range(3):
             np.testing.assert_allclose(I.zero_sum(w[k][ok[k]]), a[k][ok[k]])
+        r = rng.standard_normal((3, 50))
+        x = I.forward_demean(r, ok)                                         # the same sum, per bar
+        np.testing.assert_allclose((w * x).sum(axis=1), (a * np.where(ok, r, 0.0)).sum(axis=1), atol=1e-10)
+        self.assertTrue((x[~ok] == 0).all())
+        self.assertAlmostEqual(float(x[0][ok[0]][0]), float(r[0][ok[0]][0] - r[0][ok[0]][1:].mean()), places=12)
+
+    def test_forward_demeaned_independent_returns_are_uncorrelated(self):
+        rng = np.random.default_rng(7)
+        x = I.forward_demean(rng.standard_normal((40000, 12)) + 3.0)[:, :11]
+        self.assertLess(np.abs(x.mean(axis=0)).max(), 0.03)                 # the unknown mean is gone
+        corr = np.corrcoef(x.T)
+        self.assertLess(np.abs(corr - np.eye(11)).max(), 0.02)              # no coupling between bars
+        np.testing.assert_allclose(x.var(axis=0), 1 + 1 / np.arange(11, 0, -1), rtol=0.05)
 
     def test_memory_of_known_processes(self):
         rng = np.random.default_rng(3)
@@ -124,9 +137,11 @@ class MethodTest(unittest.TestCase):
         tr = I.Trial(n, s)
         e, w = I.causal_bars(tr), tr.weights()
         r = s["r"][tr.lo:tr.hi]
-        direct = sum(w[k] * (r[k] - r[k + 1:].mean()) for k in range(len(r) - 1))
-        self.assertAlmostEqual(float(e.sum()), direct, places=10)
-        self.assertAlmostEqual(float(tr.zero_sum_weights().sum()), 0.0, places=9)
+        direct = [w[k] * (r[k] - r[k + 1:].mean()) for k in range(len(r) - 1)] + [0.0]
+        np.testing.assert_allclose(e, direct, atol=1e-12)
+        a = I.zero_sum(w)
+        self.assertAlmostEqual(float(a.sum()), 0.0, places=9)
+        self.assertAlmostEqual(float(e.sum()), float(a @ r), places=10)
 
     def test_causal_weights_do_not_depend_on_later_data(self):
         n = self.specs[0]
