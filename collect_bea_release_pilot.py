@@ -66,7 +66,7 @@ def parse(raw,release_date,periods,stage):
     p.close()
     text=norm(" ".join(p.page))
     d=date.fromisoformat(release_date)
-    stamp=re.search(r"EMBARGOED UNTIL RELEASE AT\s+(\d{1,2}:\d{2})\s*([AP])\.?M\.?\s+(EST|EDT),\s*[A-Za-z]+,\s*([A-Za-z]+ \d{1,2}, \d{4})",text,re.I)
+    stamp=re.search(r"EMBARGOED UNTIL RELEASE AT\s+(\d{1,2}:\d{2})\s*([AP])\.?M\.?\s+(EST|EDT),\s*[A-Za-z]+,?\s+([A-Za-z]+ \d{1,2}, \d{4})",text,re.I)
     if not stamp or datetime.strptime(stamp[4],"%B %d, %Y").date()!=d:
         raise ValueError("Embargo date mismatch")
     hour=datetime.strptime(stamp[1]+" "+stamp[2].upper()+"M","%I:%M %p").strftime("%H:%M")
@@ -86,7 +86,7 @@ def parse(raw,release_date,periods,stage):
         year,q=periods[0].split("-Q")
         if not re.search(r"\b"+re.escape(stage)+r"\s+estimate\b",title,re.I) or year not in title:
             raise ValueError("GDP estimate stage/year mismatch")
-        if not re.search(r"\b"+q+r"\s*(?:st|nd|rd|th)?\s+quarter\b",title,re.I):
+        if not re.search(r"\b(?:"+q+r"\s*(?:st|nd|rd|th)?|"+ORDINALS[int(q)-1]+r")\s+quarter\b",title,re.I):
             raise ValueError("GDP title quarter mismatch")
         match=re.search(r"Real gross domestic product\s*(?:\(\s*GDP\s*\)|--.*?--|—.*?—)?\s*(increased|decreased)\s+at an annual rate of\s+"+NUM+r"\s*percent\s+in the\s+"+ORDINALS[int(q)-1]+r"\s+quarter",body[:3000],re.I)
         # New linked headline HTML can split tokens; modern releases also
@@ -104,7 +104,7 @@ def parse(raw,release_date,periods,stage):
                 values=[r[col] for r in table if len(r)==len(header) and r[0].lower()=="real gdp"]
                 if len(values)!=1 or not re.fullmatch(r"-?\d+(?:\.\d+)?",values[0]):
                     continue
-                if not re.search(r"Percent change\s*\(SAAR\)\s*from\s+"+year+r":?\s*Q"+str(int(q)-1)+r"\s+to\s+"+year+r":?\s*Q"+q,text,re.I):
+                if not re.search(r"Percent change\s*\(SAAR\)\s*from\s+"+str(int(year)-(int(q)==1))+r":?\s*Q"+str(4 if int(q)==1 else int(q)-1)+r"\s+to\s+"+year+r":?\s*Q"+q,text,re.I):
                     continue
                 if value is not None or abs(Decimal(values[0]))>=100:
                     raise ValueError("Ambiguous GDP stage table")
@@ -122,7 +122,9 @@ def parse(raw,release_date,periods,stage):
         for table in p.tables:
             if not table or not {"pce price index","pce price index excluding food and energy"} <= {r[0].lower().replace(",","") for r in table if r}:
                 continue
-            headers=[r for r in table if len(r)>=2 and all(n.lower() in [c.lower() for c in r[1:]] for n in names)]
+            if not re.search(r"percent change from preceding month",text,re.I):
+                continue
+            headers=[r for r in table if len(r)>=2 and all([c.lower() for c in r[1:]].count(n.lower())==1 for n in names)]
             if len(headers)!=1:
                 continue
             header=headers[0]
@@ -145,14 +147,72 @@ def parse(raw,release_date,periods,stage):
                     raise ValueError("Ambiguous PCE table")
                 rows[month]=selected
         if not rows and len(periods)==1:
-            # Older prose explicitly names the reference month for headline and core.
-            for key,label in [("pce_price_mom_percent",r"(?:The price index for PCE|The PCE price index)(?!\s*,?\s*excluding)"),
-                              ("core_pce_price_mom_percent",r"(?:The )?PCE price index,?\s*excluding food and energy,?")]:
-                matches=list(re.finditer(label+r"\s+(increased|decreased)\s+(less than\s+)?"+NUM+r"\s*percent\s+in\s+"+names[0],body,re.I))
-                if len(matches)!=1:
-                    raise ValueError("Missing or ambiguous historical PCE headline "+key)
-                m=matches[0]
-                rows.setdefault(periods[0],{})[key]=signed(m[1],m[3],m[2])
+            # The 2016–2024-style price-index table has two sections.
+            # Accept only rows inside the explicitly monthly section.
+            name=names[0].lower()
+            candidates=[]
+            for table in p.tables:
+                for i,header in enumerate(table):
+                    labels=[c.lower().rstrip(".") for c in header]
+                    cols=[j for j,c in enumerate(labels) if j>0 and c in (name,name[:3])]
+                    if len(cols)!=1:
+                        continue
+                    col=cols[0]
+                    monthly=False
+                    prices=False
+                    vals={}
+                    for row in table[i+1:]:
+                        label=" ".join(row).lower()
+                        if "percent change from month one year ago" in label:
+                            break
+                        if "percent change from preceding month" in label:
+                            monthly=True
+                            continue
+                        if not monthly or not row:
+                            continue
+                        if row[0].lower().rstrip(":")=="price indexes":
+                            prices=True
+                            continue
+                        if not prices or len(row)!=len(header):
+                            continue
+                        key={"pce":"pce_price_mom_percent","pce, excluding food and energy":"core_pce_price_mom_percent"}.get(row[0].lower())
+                        if key:
+                            if key in vals or not re.fullmatch(r"-?\d+(?:\.\d+)?",row[col]):
+                                raise ValueError("Invalid historical monthly PCE cell")
+                            vals[key]={"value":str(Decimal(row[col]))}
+                    if len(vals)==2:
+                        candidates.append(vals)
+            if len(candidates)>1:
+                raise ValueError("Ambiguous historical monthly PCE tables")
+            if candidates:
+                rows[periods[0]]=candidates[0]
+        if not rows and len(periods)==1:
+            # Explicit monthly prose (new format), never the following YoY paragraph.
+            name=names[0]
+            rate=r"(increased|decreased)\s+(less than\s+)?"+NUM+r"\s*percent"
+            modern=re.findall(r"From the preceding month,\s*the PCE price index(?:\s+for)?\s+"+name+r"\s+"+rate+r"\s*\.\s*Excluding food and energy,\s*the PCE price index\s+(?:also\s+)?"+rate,body,re.I)
+            if len(modern)==1:
+                m=modern[0]
+                rows[periods[0]]={"pce_price_mom_percent":signed(m[0],m[2],m[1]),
+                                  "core_pce_price_mom_percent":signed(m[3],m[5],m[4])}
+            elif modern:
+                raise ValueError("Ambiguous monthly prose")
+        if not rows and len(periods)==1:
+            # Older prose: headline explicitly names reference month.
+            # Core immediately follows the headline comparison and is either
+            # explicitly dated to that month or has no different month attached.
+            rate=r"(increased|decreased)\s+(less than\s+)?"+NUM+r"\s*percent"
+            headline=r"(?:The price index for PCE|The PCE price index)(?!\s*,?\s*excluding)"
+            matches=list(re.finditer(headline+r"\s+"+rate+r"\s+in\s+"+names[0]+r"\b",body,re.I))
+            if len(matches)!=1:
+                raise ValueError("Missing or ambiguous historical PCE headline pce_price_mom_percent")
+            m=matches[0]
+            tail=body[m.end():m.end()+320]
+            core=re.match(r"(?:[^.]|\.(?=\d))*?\.\s*(?:The )?PCE price index,?\s*excluding food and energy,?\s+"+rate+r"(?=\s*(?:,|\.|in\s+"+names[0]+r"\b))",tail,re.I)
+            if not core:
+                raise ValueError("Missing or ambiguous historical PCE headline core_pce_price_mom_percent")
+            rows[periods[0]]={"pce_price_mom_percent":signed(m[1],m[3],m[2]),
+                              "core_pce_price_mom_percent":signed(core[1],core[3],core[2])}
         if set(rows)!=set(periods):
             raise ValueError("PCE reference coverage mismatch")
         # Combined October/November release uses BEA's imputed October CPI inputs.

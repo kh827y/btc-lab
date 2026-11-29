@@ -105,7 +105,7 @@ def parse_page(raw,kind,*,through=None):
     return dates,records
 
 
-def run(root,kind,getter=fetch,*,through=None):
+def run(root,kind,getter=fetch,*,through=None,include_records=False):
     if through is not None and not DEVELOPMENT_END<through<=last_completed_utc_date():
         raise ValueError("Invalid recent cutoff")
     lower=START if through is None else END
@@ -146,7 +146,8 @@ def run(root,kind,getter=fetch,*,through=None):
     encoded=json_bytes(product)
     write_once(root/kind/(hashlib.sha256(encoded).hexdigest()+".json"),encoded)
     return {"status":"read","pages":len(sources),"releases":len(ordered),"first":ordered[0]["release_date"],
-            "last":ordered[-1]["release_date"],"sources":sources}
+            "last":ordered[-1]["release_date"],"sources":sources,
+            **({"records":ordered} if include_records else {})}
 
 
 def main():
