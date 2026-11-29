@@ -32,8 +32,10 @@ def describe(kind,record):
     if not date(2013,1,1)<=day<=last_completed_utc_date():
         raise ValueError("Invalid release date")
     if kind=="gdp":
-        qpat=r"\b([1-4])\s*(?:st|nd|rd|th)?\s+quarter\s*,?\s*(20\d{2})\b"
-        pat=r"\b("+"|".join(ORDINALS)+r")\s+quarter\s*,?\s*(20\d{2})\b"
+        title=title.split(";",1)[0]
+        suffix=r"\s+quarter(?:\s+and\s+(?:annual|year))?\s*,?\s*(20\d{2})\b"
+        qpat=r"\b([1-4])\s*(?:st|nd|rd|th)?"+suffix
+        pat=r"\b("+"|".join(ORDINALS)+r")"+suffix
         q=re.findall(qpat,title,re.I)
         q += [(str(ORDINALS.index(x.lower())+1),y) for x,y in re.findall(pat,title,re.I)]
         stage=re.findall(r"\b("+STAGES+r")\s+estimate\b",title,re.I)
@@ -102,12 +104,15 @@ def acquire(root,kind,record,getter=fetch):
         source={"url":url,"sha256":digest,"bytes":len(raw),"retrieved_utc":datetime.now(timezone.utc).isoformat()}
         write_once(folder/(digest+".html"),raw)
         write_once(receipt,json_bytes(source))
-    product=parse(raw,day,periods,stage)
+    actual_day="2018-10-26" if (url,day)==("https://www.bea.gov/news/2018/gross-domestic-product-3rd-quarter-2018-advance-estimate","2018-10-25") else day
+    product=parse(raw,actual_day,periods,stage)
+    product["archive_date"]=day
+    product["conservative_available_date"]=max(day,actual_day)
     product["source"]=source
     product["index_title"]=record["title"]
     encoded=json_bytes(product)
     write_once(folder/("release-"+hashlib.sha256(encoded).hexdigest()+".json"),encoded)
-    return {"status":"read","release_date":day,"periods":periods,"stage":stage,
+    return {"status":"read","release_date":actual_day,"archive_date":day,"periods":periods,"stage":stage,
             "fields":{p:sorted(r) for p,r in product["rows"].items()},
             "source_sha256":digest,"source_stated_release_time":product["source_stated_release_time"]}
 
