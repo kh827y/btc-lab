@@ -1,0 +1,22 @@
+name: Unit report stream regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docker_unit_task.py'
+      - 'tests/test_docker_unit_report.py'
+      - '.github/workflows/unit_report_stream.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_docker_unit_report.py -v
