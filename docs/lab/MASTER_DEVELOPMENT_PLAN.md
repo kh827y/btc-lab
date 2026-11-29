@@ -69,8 +69,9 @@ unmodified core. Four of them expose problems that sit exactly on the owner's us
 5. **Power at plausible effect sizes is very low [M].** For a planted effect worth an ideal
    timing Sharpe ratio of about 0.4–0.6 a year, one prespecified one-sided test on 2 500–4 000
    daily bars has 13–21% power, and the 102-configuration search promotes a true rule in 3–9% of
-   searches, which is at or below its false-promotion rate. An effect must be worth a Sharpe
-   ratio above roughly 1 before the search finds it more often than not.
+   searches, which is at or below its false-promotion rate. An effect must be worth an ideal
+   Sharpe ratio well above 1 before the search finds it more often than not: 23–43% at 1.15
+   [M], 82–85% at 2.3 [D].
 
 **Consequences.**
 
@@ -142,8 +143,8 @@ exist; `HANDOFF.md` and `WORKSTREAMS.md` quote older test counts.
 
 ### 2.3 Probe results
 
-All probes use the unmodified core at B0. Rates are followed by the number of simulations; 95%
-Wilson intervals are in `probes_result.json`.
+All probes use the unmodified core at B0. Simulation counts are given with each probe; 95%
+Wilson intervals for every rate are in `probes_result.json`.
 
 **A. Price-derived rules on worlds where returns are unpredictable** (`null_garch`, 3 000
 simulations per cell, the batch-means t-test the engine uses, nominal 5% in each tail).
@@ -160,12 +161,13 @@ simulations per cell, the batch-means t-test the engine uses, nominal 5% in each
 | | 700 | 90 | −0.60 | 1.1% | 11.4% |
 
 The Gaussian world gives the same picture. Two-sided rejection stays at 5–9%, which hides the
-problem: probability mass moves from one tail to the other. Cause [V, by derivation]: positions
-are centred by their full-sample mean, and for a rule driven by past returns that mean is
-correlated with the sample's total return. It is the finite-sample bias of predictive
-regressions with return-driven regressors, which `SCIENTIFIC_RATIONALE.md` §4 item 1 names and
-item 7 marks as unmeasured for price-derived features. The effect: mean reversion looks real,
-trend following looks harmful, and the distortion grows as the sample shrinks.
+problem: probability mass moves from one tail to the other. Cause, by derivation and consistent
+with every measured sign: positions are centred by their full-sample mean, and for a rule
+driven by past returns that mean is correlated with the sample's total return. It is the
+finite-sample bias of predictive regressions with return-driven regressors, which
+`SCIENTIFIC_RATIONALE.md` §4 item 1 names and item 7 marks as unmeasured for price-derived
+features. The effect: mean reversion looks real, trend following looks harmful, and the
+distortion grows as the sample shrinks.
 
 **B. Slow regimes and level rules** (2 500 rows, expected return switching ±0.3% a day, 900
 simulations per cell; "level" is a 48-configuration family of raw-level, 365-bar z-score and
@@ -1160,10 +1162,12 @@ after integrations I1 and I2. Wave 1 file ownership is in §6.2 and is not repea
   the truth is known); a demonstration that a deliberately overfitted method is rejected.
 - **Why a strong model.** Guarding against overfitting the benchmark is a design problem with
   no checklist.
-- **Inputs.** B3 and the accepted SHAs of BENCH-01, CORE-02, GEN-01, and VAL-02's world
-  families (as opaque inputs).
+- **Inputs.** B3 and the accepted SHAs of BENCH-01, CORE-02, GEN-01; the coordinator's
+  aggregated results on VAL-02's world families, never their code.
 - **Owns.** `lab/methodology.py`, `docs/lab/METHODOLOGY_GOVERNANCE.md`,
   `docs/lab/results/meta01/`.
+- **Exclusions.** No access to the code of holdout world families or to protected seeds. No
+  change to any protected path. No real data.
 - **Scientific acceptance.** (a) The decoy estimate is within a stated tolerance of the true
   proportion on each world family, or its failure modes are documented. (b) An optimiser
   tuned on development worlds gains there and is rejected on holdout families. (c) A test
@@ -1178,7 +1182,11 @@ after integrations I1 and I2. Wave 1 file ownership is in §6.2 and is not repea
   making, audit every claim in the reports against the ledger, feed hostile model output
   through the dry-run transport, attempt budget and tool evasion, and check that reports show
   denominators. Deliver a verdict for gate G4.
+- **Why a strong model.** The last independent check before unsupervised operation has to
+  find what three waves of developers and two earlier validators did not look for.
 - **Inputs.** B3 plus the ORCH-01 and META-01 SHAs. No earlier reviews.
+- **Exclusions.** Reports and reproductions only; no fixes in `lab/`. No live model call, no
+  real data.
 - **Owns.** `validation/val03/`, `docs/lab/reviews/VAL-03.md`.
 - **Scientific acceptance.** As VAL-02; in addition, the measured false-candidate rate of the
   autonomous pipeline on VAL-03's own null worlds, with an interval.
@@ -1188,7 +1196,7 @@ after integrations I1 and I2. Wave 1 file ownership is in §6.2 and is not repea
 | ID | Task | When | Notes |
 |---|---|---|---|
 | R-01 | Docker jobs: exploration (explore snapshot read-only, ledger folder, no network) and evaluator (plus protected folder and vault); test that the exploration container cannot list the protected path (was C1) | During wave 1 | Needs the lab dependencies in the local image |
-| R-02 | Expose rows, horizons and family size in `lab.benchmark.run` without changing default results; run the missing configurations of `HANDOFF.md` §2 (was C9) | Immediately | Report, do not tune |
+| R-02 | Expose rows, horizons and family size in `lab.benchmark.run` without changing default results; run the missing configurations of `HANDOFF.md` §2 (was C9) | Parametrise immediately; spend the long runs after I1, on the merged core | Report, do not tune. Wave 1 branches do not edit `lab/benchmark.py`, so this merges cleanly |
 | R-03 | Windows run of the lab tests and demo; compare the compute fingerprint with Linux (was C5) | Immediately | Owner machine |
 | R-04 | Regression guard: lab tests in the local job; a small benchmark whenever a protected file changes (was C7) | After R-01 | |
 | R-05 | Documentation drift: missing `docs/lab/README.md`, test counts, line-by-line check of documents against code | Immediately | |
@@ -1255,14 +1263,19 @@ Stages 5 and 6 may overlap: wave 3 is synthetic-only and does not wait for real 
 | Coordinator | All wave 1 workspaces | B1 | Sync of `main` at one SHA |
 | Each wave 1 worker | Coordinator | Development branch, handoff file, result JSON | Collected at the exact reported SHA |
 | Coordinator | Wave 2 workspaces | B2, which contains the merged wave 1 work | Sync of `main` |
-| Coordinator | CORE-02 only | VAL-01 report | Part of B2 or a shared branch |
+| Coordinator | CORE-02 only | VAL-01 report | Shared branch at exact SHA; not merged into `main` while VAL-02 is pending |
 | CORE-02 | VAL-02 | CORE-02 branch | Shared branch at exact SHA; nothing else |
 | VAL-02 | Coordinator only | Blind-authored world families | Kept with the benchmark key outside the repository; **never merged into the public `main`**, or they stop being a holdout |
 | Coordinator | META-01 | Aggregated results on the holdout families, not their code | Result files |
 | Owner | Nobody | Benchmark key, protected seeds, reserve snapshots, vault | Never leave the owner's machine |
 
-No worker receives another worker's unreviewed branch. A blind validator receives no review,
-handoff or conclusion of the work it validates.
+No worker receives another worker's unreviewed branch.
+
+"Blind" means independent of the developer's own assessment. A blind validator receives the
+code and its specification documents. It is told not to open `docs/lab/handoffs/` or
+`docs/lab/reviews/`, and the coordinator merges those two directories into `main` only after
+the validations of the same wave are closed. VAL-01 in addition never receives the STAT-01
+branch in any form.
 
 ### 8.3 How the coordinator validates and integrates a branch
 
@@ -1319,7 +1332,8 @@ handoff or conclusion of the work it validates.
 
 **G3 — controlled real-data exploration.** All of:
 1. G2.
-2. Owner decisions O-1, O-2, O-3 and O-7 of §10 recorded; an amended policy in force.
+2. Owner decisions O-2, O-3, O-4, O-6, O-7 and O-8 of §10 recorded; an amended policy in
+   force.
 3. Physical isolation verified on the owner's machine (R-01, R-08): the exploration
    environment cannot list protected folders.
 4. Every column used has a point-in-time grade with evidence; restricted sources are excluded
@@ -1355,3 +1369,149 @@ handoff or conclusion of the work it validates.
    owner's actual alternatives on equal capital, after costs.
 6. The report gives the grade's measured positive predictive value and the denominators: how
    many candidates were frozen, how many tested, how many failed.
+
+---
+
+## 9. How the laboratory could mislead despite correct software
+
+### 9.1 Failure modes
+
+| # | Failure | Why correct software does not prevent it | Safeguard | Experiment that detects it |
+|---|---|---|---|---|
+| 1 | **A biased statistic that replicates.** Price-derived rules are biased in the same direction in exploration and reserve (probe A). | The code computes the documented statistic exactly. | A bias-free statistic (STAT-01). A standing panel of placebo rules, built from price alone and known to be null under unpredictability, evaluated on every snapshot. | Placebo panel rates in both tails on null and decoy data. |
+| 2 | **Spurious association of slow features with a few regimes** (probe B). | Batches are treated as independent; the effective sample is the number of cycles. | Regime-robust inference; batch-length ladder; leave-one-regime-out range; slow level rules not admitted until measured. | Trap worlds with long regimes; decoys with real slow features and surrogate returns. |
+| 3 | **Adaptive selection outside the accounted unit**: re-declared families (probe C), many families over time, choices made when a universe is designed. | Each family's test is valid for that family. | Family guard; campaign-level accounting; whole-universe computation; internal validation split; error control placed at confirmation. | Tournament of the whole pipeline on null worlds; decoy campaigns in operation. |
+| 4 | **Correlated hypotheses counted as many.** Thousands of variants of one idea produce many "candidates". | Each is a distinct computation. | Behavioural clusters as the unit of promotion and budget; effective number reported. | Cluster recall on synthetic duplicates; candidates per cluster in reports. |
+| 5 | **Contaminated knowledge.** A person or a language model proposes what the same history already taught them. | No access control removes what a proposer knows. | Origin recorded; historical ceiling R0 for such candidates; confirmation only on data created after the freeze. | Semantic synthetic worlds where the familiar story is false: how often does the model propose it anyway and how often does the pipeline promote it. |
+| 6 | **Nonstationarity and decay.** A real effect ends, or weakens once known. | The historical test was valid for the history. | Dated evidence; forward tracking from the freeze; break monitoring; no use without recent support. | `break` and decaying-effect worlds; forward record of frozen candidates. |
+| 7 | **Too few independent episodes** (probe E). | Tests are valid and almost powerless; a promoted candidate is then more likely false than true. | Power-first triage; published minimum detectable effects; claim ceilings; a confirmable risk track; pooled tests. | Positive predictive value of each grade measured on the tournament at plausible effect sizes. |
+| 8 | **Synthetic markets that flatter the method.** | The benchmark reports what its worlds contain. | Trap worlds; decoys built from real panels; worst-case admission over world families; families written by a blind party; a protected suite. | VAL-01 and VAL-02: can a plausible null world break an admitted cell. |
+| 9 | **Overfitting the methodology.** Methods, thresholds and generators are tuned until the benchmark looks good. | Every individual run is honest. | Methodology ledger; preregistered comparisons; budgeted protected evaluations; holdout world families; forward scoreboard. | The overfitting trap of META-01: a method tuned on development worlds must be rejected. |
+| 10 | **Revised history.** Backfilled or recomputed series make the past look knowable. A reserve check repeats the error. | The data layer serves what it was given. | Bitemporal store; evidence-graded knowledge times; own captures; prospective evaluation on captured values only. | Compare captured values with later downloads of the same dates; revision worlds in DATA-01. |
+| 11 | **Real but useless.** A relationship exists and does not improve a purchase decision once drift, costs and timing are counted. | The relationship test is not a decision test. | Level 4 comparison against the owner's default on equal capital; break-even drift. | DEC-01 worlds where skill is positive and value is negative. |
+| 12 | **Bugs that manufacture nulls** (probe D). A silent failure writes "nothing here" into memory and the direction is never revisited. | The ledger records faithfully what the engine returned. | Loud failure on non-finite inputs; null records carry code and data-quality provenance; automatic reopening when that code is superseded for cause; positive controls. | Planted effects injected into decoy data must be recovered at the expected rate in every campaign. |
+| 13 | **Selective reporting to the owner.** Only survivors are shown. | Reports are downstream of the ledger. | Every summary carries denominators: universes run, candidates, tested, failed, decoy discoveries. | VAL-03 audits reports against the ledger. |
+| 14 | **Survivorship and definition drift in sources.** Venues disappear; metrics are redefined. | Each file is internally consistent. | Venue composition and definition version as part of the data model; level 0 reports. | Measurement reports flag breaks before any spec may use the column. |
+
+### 9.2 Telling a genuine improvement from an apparent one
+
+A change to the lab's methods is accepted only if all of the following hold.
+
+1. **It was specified before it was measured**: the comparison, the worlds and the criterion
+   are in the methodology ledger first.
+2. **Size does not get worse anywhere.** Non-inferiority on false-candidate rates in every
+   admitted cell, worst case over world families, including trap worlds.
+3. **The gain appears at plausible effect sizes**, not only for effects worth a Sharpe ratio
+   above 1.
+4. **The gain survives worlds the developers never saw**: protected seeds, and world families
+   written by a blind party and kept outside the public repository.
+5. **The decoy rate in operation does not rise.** A method that finds more on real panels and
+   equally more on decoys has found nothing.
+6. **Planted effects are still recovered.** Positive controls guard against a method that is
+   merely more conservative.
+7. **Reported effects stay calibrated.** The estimate attached to a candidate is compared
+   with the truth on the tournament and, over time, with the forward record.
+
+The forward record is the final arbiter and the slowest. It scores the lab's stated positive
+predictive values against what its frozen candidates did afterwards. Until it exists, every
+statement about the lab's ability to discover is a statement about synthetic and decoy worlds.
+
+---
+
+## 10. Decisions for the owner
+
+| # | Decision | Recommendation | Needed by |
+|---|---|---|---|
+| O-1 | Approve synthetic-only development under this plan. | Approve. It needs no policy change. | Stage 0 |
+| O-2 | Policy: keep v6, or activate an amended v7. | Do not decide yet. Amend v7 with the results of STAT-01, MEM-01 and CONF-01 first; the present text overstates what E2 and R1 guarantee. | G3 |
+| O-3 | Evidence zones. | Keep the 2024-01-01 boundary locked and unqueried for now: locking is reversible. Decide after CONF-01 M1 between (a) the proposed reserve, (b) no reserve with prospective confirmation only, (c) a reserve used only for pooled checks, and (d) separate manifests for domains that exist only after 2024, such as ETF flows, which the proposed boundary makes unexplorable. | G3 |
+| O-4 | Scientific parameters: promotion threshold, reserve budgets, error budget. | Do not approve the proposed numbers. They were derived for a statistic that will change. | G3 |
+| O-5 | Location of protected files, vault and benchmark key; who holds the key. | Create them now, outside the repository and outside any agent workspace (R-08). | G2 |
+| O-6 | External anchoring of freezes and ledger heads. | Same mechanism as the journal receipts. | G3 |
+| O-7 | May decoy calibration use real exploration-zone panels (real features with surrogate returns; real returns with surrogate features) before any real hypothesis is tested? | Yes, as a measurement of the method. It reveals nothing about any real hypothesis. It does touch real pre-2024 returns, so it is the owner's call. | G3 |
+| O-8 | Source permissions: which sources may enter experiments and model contexts. | Keep the FRED/ALFRED hold. Record a permitted-use entry per source before its first adapter. | G3 |
+| O-9 | Language models in operation: providers, models, budgets, and what context they may receive. | Decide after GEN-01 reports cost per useful proposal on synthetic worlds. Live calls remain owner-launched. | G4 |
+| O-10 | Owner parameters for decision evaluation: horizons, illustrative deployment fractions, a minimum useful effect, risk limits. | Optional. Without them the lab reports trade-offs and break-even values and computes no optimum. Any value supplied is recorded as the owner's, with a date. | Before DEC-01 is merged, or never |
+| O-11 | Expectations. Accept that return-timing findings of realistic size will stay exploratory for years, and that the lab runs a second, confirmable track on risk. | Accept, or redirect the plan now. This is the largest strategic choice in the document. | Stage 0 |
+| O-12 | Workspaces and timing: seven now, reuse for wave 2, three fresh blind validators over the project; whether an access window forces a different schedule. | As §5.3. If only a short window is available, run wave 1 and nothing else; do not start wave 2 early. | Stage 0 |
+| O-13 | Where campaigns compute and with what budget. | The owner's machine in the isolated Docker job. State a budget in core-hours per week. | G3 |
+| O-14 | The official repository is public. May methodology, universes and frozen-candidate hashes be published; where do blind-authored world families live. | Publish methodology and hashes. Keep holdout world families, the key and all protected results private. | G2 |
+
+---
+
+## 11. Assumptions, disagreements and remaining uncertainty
+
+### 11.1 Disagreements with `HANDOFF.md` and the proposed policy
+
+| # | Earlier statement | This review | How to settle it |
+|---|---|---|---|
+| 1 | Size distortions (S4) are one of eight parallel strong tasks. | They are the critical path; three of four probes land there. | Already measured (§2.3). |
+| 2 | Regime-dependent drift "did not disturb the batch rule". | True for the grid, whose features are standardised over 90 bars. False for level rules on slow features. | Probe B; STAT-01 maps the boundary. |
+| 3 | R1 is "independent of the selection among the enumerated configurations". | Not when the family was declared after the fact (probe C), and not for rules whose estimator is biased identically in both zones (probe A). | MEM-01 guard; STAT-01 statistic; probes as tests. |
+| 4 | Reserve budgets attach to a concept key so that re-parameterising an idea buys no new looks. | Adding any second column changes the key; the demo promotes and reserve-checks `f2` twice. | MEM-01 acceptance (b). |
+| 5 | Admission enforcement in `decide` is a routine item (C4). | It is the mechanism of policy §5.6 and belongs to CORE-02 with the admissibility matrix. | — |
+| 6 | Do not point the engine at real outcomes before D1, D4, C1 and C2. | Necessary and not sufficient: also not before G1–G3. | Gates in §8.5. |
+| 7 | Approve promotion at adjusted p ≤ 0.10 and the reserve budgets (D3). | Premature; the statistic they calibrate will change. | Re-derive after STAT-01 and CONF-01. |
+| 8 | "The error control that matters sits at level 3." | Agreed, and level 3 has little power for effects of plausible size. Hence the claim ceilings and the risk track. | CONF-01 M1 quantifies. |
+| 9 | Planted effects of daily signal-to-noise 0.06–0.12 are "large by the standards of published predictability". | Agreed, and it should be stated in decision units: ideal Sharpe ratios of 1.1–2.3. The benchmark has no cell at plausible sizes. | BENCH-01 effect library. |
+
+### 11.2 Assumptions made here
+
+- [A] Bull and bear regimes lasting 400–700 bars with expected returns of ±0.3% a day are a
+  fair caricature of Bitcoin's cycles. Not measured on real data in this review.
+- [A] "Plausible" effect sizes are ideal Sharpe ratios of 0.2–1.0. No evidence about the
+  Bitcoin market supports or contradicts this; it is a planning prior.
+- [A] Risk targets are much easier to validate than return direction. This is a general
+  property of financial series and is not measured here; CONF-01 must quantify it on
+  synthetic worlds before the risk track is relied on.
+- [A] Each workspace can complete one assignment of the size written here; the milestones
+  are ordered so that a partial result is still usable.
+- [A] Fable workers have no web access; assignments require no literature retrieval.
+- [A] The probe worlds are relevant. They are simple and public; VAL-01 exists to find what
+  they miss.
+
+### 11.3 What this review did not verify
+
+- The committed 90-minute benchmark was not re-run; its tables are quoted.
+- Each probe was run at one configuration family. Probe A covers four rules, probe B one drift
+  size; the boundaries of both problems are STAT-01's first milestone.
+- `DATA.md`, the first 300 lines of `ROADMAP.md`, `ARCHITECTURE.md`, `README.md` and the
+  registry were read through summaries. The legacy study modules were not audited.
+- No local data, archive or journal content was available or opened. Statements about data
+  coverage and point-in-time status repeat the repository's own documents.
+- The Windows behaviour of the lab, the local Docker runner and the multi-workspace transport
+  were not exercised.
+- Whether a causal-centring statistic actually removes the bias of probe A at acceptable power
+  is a derivation, not a measurement. It is STAT-01's task and may fail.
+- Whether decoys built from real panels preserve the false-discovery behaviour of the real
+  pipeline is unproven; META-01 tests it where the truth is known.
+
+---
+
+## Appendix A. Reproducing this review
+
+```
+pip install -r requirements-lab.txt
+python -m unittest discover -s tests                       # 443 tests
+python -m lab demo --out data/lab/demo-plan01              # output of §2.1
+python docs/lab/plan01/probes.py A B C D E --scale 1.5 --out data/lab/plan01-probes.json
+```
+
+The probe run takes about nine minutes on two cores and should reproduce
+`docs/lab/plan01/probes_result.json` exactly on the library versions of §2.1. `--scale`
+multiplies the simulation counts (3 000, 900, 300 and 600 at 1.5). The probes import the lab
+and modify nothing.
+
+## Appendix B. Continuation
+
+This plan is complete as a planning deliverable. Work a successor could add without changing
+its structure:
+
+1. Map the boundary of probe A over more rules and of probe B over drift sizes (this is
+   STAT-01 M1 and should not be duplicated outside it).
+2. A line-by-line read of `DATA.md` to turn §4.1 into a per-source table of point-in-time
+   evidence (routine; part of R-07).
+3. A measured comparison of risk targets against return targets on synthetic worlds
+   (CONF-01 M1).
+4. Assignment prompts: each block of §7 together with §6.4 is intended to be pasted as the
+   task text, preceded by the B1 SHA.
