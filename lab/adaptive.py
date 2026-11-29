@@ -598,6 +598,13 @@ def search_world(task):
     out["validation_split/resubmit_same_level"] = _outcome(every, lab) + [k]
     out["validation_split/resubmit_shared_level"] = _outcome(
         np.minimum(1.0, RESUBMISSIONS * every), lab) + [k]
+    # A proposer that already knows the later rows (a model trained on that history, a published
+    # finding from the same sample): the list is the best of the whole sample, then "validated"
+    # on rows it was chosen with. Not a valid use of the split; measured to show what it costs.
+    informed, signs = shortlist(T[0], SPLIT["list"], st["hierarchy"][0])
+    known = np.ones(k)
+    known[informed] = validate(specs, ex, cut, informed, signs, REPS, seed)["p_adj"]
+    out["validation_split/informed_list"] = _outcome(known, lab) + [k]
 
     if name.startswith("panel"):    # pooled statistics: claims about parts, not members
         whole = np.zeros(k, dtype=int)

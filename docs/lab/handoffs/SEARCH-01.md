@@ -109,6 +109,12 @@ Checks:
   effect size; `mde_table` derives the size–effect table; `cost` times whole universes.
 - Paired comparison on the same searches (procedure against fixed grid and against the full
   space; split against the full space).
+- `validation_split/informed_list`: a list chosen with knowledge of the validation rows (the
+  best of the whole sample), "validated" on those rows. An invalid use of the split, measured
+  to show what a split cannot remove when the proposer already knows the later period.
+  Added after the reporting run had first been launched from `6154555` and before any section
+  of it had finished: that run was stopped after about three minutes, wrote no file and showed
+  no result. The run that produced the committed report started from the next commit.
 - `acceptance` reads criteria (a) and (b) mechanically off the null cells; `--tables` prints
   the markdown tables; the report is saved after every section and `--resume` keeps sections
   the same code produced.

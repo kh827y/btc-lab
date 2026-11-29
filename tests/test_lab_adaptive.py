@@ -261,6 +261,13 @@ class FullSpaceTest(unittest.TestCase):
     def test_measurement_is_deterministic_and_reports_intervals(self):
         task = ("toy432", "linear", 0.12, AD.SEEDS["tune"])
         self.assertEqual(AD.search_world(task), AD.search_world(task))
+        self.assertEqual(sorted(AD.search_world(task)), sorted(
+            ["full_space", "post_hoc_top5/visited_only", "validation_split",
+             "validation_split_vs_full_space", "validation_split/resubmit_same_level",
+             "validation_split/resubmit_shared_level", "validation_split/informed_list"]
+            + [f"{proc}/{x}" for proc in ("two_stage", "successive_halving", "bandit")
+               for x in ("procedure_level", "visited_only", "fixed_grid", "union",
+                         "procedure_level_vs_fixed_grid", "procedure_level_vs_full_space")]))
         cells = {"size": [("toy432", "null_iid", 0.0)]}
         with mock.patch.dict(AD.CELLS, cells, clear=True):
             r = AD.report("tune", 0.0, 1, only=["size"])
