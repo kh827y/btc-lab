@@ -18,6 +18,15 @@ class RecentReleaseTests(unittest.TestCase):
         self.assertEqual(len(parse_page(raw,"pce")[1]),1)
         rows=parse_page(raw,"pce",through=date(2024,2,1))[1]
         self.assertEqual([r["release_date"] for r in rows],["2024-01-26"])
+    def test_modern_and_exceptional_gdp_titles(self):
+        raw=page([
+            ("GDP (Second Estimate) and Corporate Profits, 3rd Quarter 2026","November 25, 2026","/news/2026/gdp-second"),
+            ("Gross Domestic Product, 3rd Quarter 2025 (Updated Estimate), GDP by Industry","January 22, 2026","/index.php/news/2026/gdp-updated/"),
+            ("Gross Domestic Product, 3rd Quarter 2025 (Initial Estimate)","December 23, 2025","/news/2025/gdp-initial"),
+            ("Gross Domestic Product by State (Advance Estimate)","December 22, 2025","/news/2025/state")])
+        rows=parse_page(raw,"gdp",through=date(2026,11,28))[1]
+        self.assertEqual(len(rows),3)
+        self.assertEqual(rows[1]["url"],"https://www.bea.gov/news/2026/gdp-updated")
     def test_bls_window(self):
         raw=sample("cpi","Consumer Price Index")
         self.assertEqual(set(parse_index(raw,"cpi",through=date(2024,2,1))),{"2023-12"})
