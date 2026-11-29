@@ -5,10 +5,13 @@ import csv
 import io
 import json
 import re
+import shutil
+import time
 import zipfile
 from datetime import date,datetime,timedelta,timezone
 from decimal import Decimal
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlencode,urlsplit
 from urllib.request import Request,urlopen,build_opener,HTTPRedirectHandler
 from acquisition_dates import last_completed_utc_date
@@ -212,10 +215,113 @@ def obtain(root,month,getter=fetch,*,crosscheck=False):
     print(json.dumps(result),flush=True)
     return result
 
-if __name__=="__main__":
+MAX_MONTHS=12
+MAX_REQUESTS=2*MAX_MONTHS
+MAX_RESPONSE_BYTES=MAX_REQUESTS*LIMIT
+MIN_FREE=512*1024*1024
+
+def batch_plan(start,end):
+    if (type(start) is not date or type(end) is not date or start.day!=1
+            or end.day!=1 or not FIRST<=start<end or start<SPLIT<end):
+        raise ValueError("Use completed month-start bounds in one date scope")
+    months=[]
+    m=start
+    while m<end:
+        query(m)
+        months.append(m)
+        if len(months)>MAX_MONTHS:
+            raise ValueError("Maximum twelve months per batch")
+        m=next_month(m)
+    return months
+
+def batch(root,start,end,*,getter=fetch,wait=time.sleep,free=shutil.disk_usage):
+    months=batch_plan(start,end)
+    root=Path(root)
+    if root.resolve()==(RECENT_ROOT if start<SPLIT else ROOT).resolve():
+        raise ValueError("Separate date scopes required")
+    root.mkdir(parents=True,exist_ok=True)
+    requests=charged=0
+    def space():
+        if free(root).free<MIN_FREE:
+            raise ValueError("Insufficient free disk space")
+    def bounded(url):
+        nonlocal requests,charged
+        space()
+        if requests>=MAX_REQUESTS or charged+LIMIT>MAX_RESPONSE_BYTES:
+            raise ValueError("Request or byte budget exhausted")
+        if requests:
+            wait(1)
+        requests+=1
+        charged+=LIMIT
+        raw=getter(url)
+        if not isinstance(raw,bytes) or len(raw)>LIMIT:
+            raise ValueError("Unexpected response size or type")
+        charged-=LIMIT-len(raw)
+        return raw
+    entries=[]
+    stopped=False
+    for m in months:
+        row={"month":m.isoformat()[:7]}
+        if stopped:
+            row["status"]="not_attempted"
+        else:
+            try:
+                space()
+                q=obtain(root,m,bounded)
+                row.update(status=q["status"],rows=q["rows"],reused=q["reused"],
+                           archive_sha256=q["source"]["archive_sha256"],
+                           realized_rate_verified=q["realized_rate_verified"])
+                if q["status"]=="source_rates_validated":
+                    row.update(first_time_ms=q["first_time_ms"],last_time_ms=q["last_time_ms"],
+                               utc_hour_intervals=q["utc_hour_intervals"])
+                else:
+                    stopped=True # preserve the raw archive; schema review needed
+            except (OSError,ValueError,KeyError,TypeError,IndexError,StopIteration,
+                    ArithmeticError,zipfile.BadZipFile,csv.Error) as exc:
+                row.update(status="failed",error=type(exc).__name__)
+                if isinstance(exc,HTTPError):
+                    row["http_status"]=exc.code
+                stopped=True
+        entries.append(row)
+        print(row["month"],row["status"],flush=True)
+    report={"schema":"okx-funding-batch-v1","start":start.isoformat(),"end_exclusive":end.isoformat(),
+            "entries":entries,"requests":requests,"charged_bytes":charged,
+            "limits":{"requests":MAX_REQUESTS,"response_bytes":MAX_RESPONSE_BYTES,"min_free_bytes":MIN_FREE},
+            "finished_utc":utc(),"research_eligible":False,
+            "limitations":["File months use UTC+8; not a strict UTC research-zone boundary.",
+                           "Source-rate semantics not established by archive validation alone.",
+                           "No assumption of constant funding intervals or filled missing rates.",
+                           "No reference API calls, automatic retries or historic availability proof.",
+                           "Response-body budget; disk guard is not a hard quota."]}
+    payload=json_bytes(report)
+    path=root/("batch-"+sha(payload)+".json")
+    write_once(path,payload)
+    print("Batch metadata:",path,flush=True)
+    return report
+
+def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--month",type=date.fromisoformat,required=True)
+    p.add_argument("--month",type=date.fromisoformat)
+    p.add_argument("--start",type=date.fromisoformat)
+    p.add_argument("--end",type=date.fromisoformat,help="Exclusive month start")
+    p.add_argument("--download",action="store_true",help="Explicitly run a batch; otherwise preview")
     p.add_argument("--root",type=Path)
     p.add_argument("--crosscheck",action="store_true")
     a=p.parse_args()
-    obtain(a.root or (ROOT if a.month<SPLIT else RECENT_ROOT),a.month,crosscheck=a.crosscheck)
+    if a.month is not None:
+        if a.start is not None or a.end is not None or a.download:
+            p.error("Use either --month or batch --start/--end")
+        obtain(a.root or (ROOT if a.month<SPLIT else RECENT_ROOT),a.month,crosscheck=a.crosscheck)
+        return 0
+    if a.start is None or a.end is None or a.crosscheck:
+        p.error("Batch requires --start and --end; reference crosscheck is single-month only")
+    months=batch_plan(a.start,a.end)
+    if not a.download:
+        print(json.dumps({"months":[m.isoformat()[:7] for m in months],
+                          "max_requests":2*len(months),"max_response_bytes":2*len(months)*LIMIT},indent=2))
+        return 0
+    report=batch(a.root or (ROOT if a.start<SPLIT else RECENT_ROOT),a.start,a.end)
+    return int(any(e["status"]!="source_rates_validated" for e in report["entries"]))
+
+if __name__=="__main__":
+    raise SystemExit(main())

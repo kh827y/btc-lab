@@ -165,6 +165,7 @@ def scan(root=DATA):
                     ("dvol",post/"dvol_v1","report-*.json","dvol"),
                     ("binance_funding",post/"binance_funding_v1","report-*.json","funding"),
                     ("binance_derivatives",post/"binance_derivatives_v1","report-*.json","derivatives"),
+                    ("okx_funding/pre2024",root/"okx_funding_v1","*/*.report.json","okx"),
                     ("okx_funding",post/"okx_funding_v1","*/*.report.json","okx")])
     result={}
     n=0
