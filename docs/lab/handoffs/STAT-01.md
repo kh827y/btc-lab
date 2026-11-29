@@ -9,11 +9,14 @@ synthetic data only. Policy v6 stays active; nothing here authorises real-outcom
 |---|---|---|
 | M1 diagnosis reproduced, present-core map committed | **done** | `4abada5` |
 | M2 candidates measured on tuning seeds | **done** | code `2a90f62`, results `d9755ab` |
-| M3 design chosen, reporting-seed results and matrix | design chosen and coded (`4420dec`); **reporting run in progress, no reporting-seed result yet** | code `4420dec` |
-| M4 core patch and tests | drafted outside the tree (scratch copy: 87 lab tests pass), **not applied** | — |
+| M3 design chosen, reporting-seed results and matrix | **done as a deliverable; acceptance met only in part** (below) | code `4420dec`, results: this commit |
+| M4 core patch and tests | reviewed draft, **not applied at this commit**; applied in the next commit of the branch | — |
 
-`docs/lab/INFERENCE_VALIDITY.md` is committed as a **draft**: its §5 (results on reporting seeds)
-is empty and every number in it is from tuning seeds or the present-core map.
+**Acceptance on reporting seeds is partial.** The adopted statistic is admitted in 1 018 map
+cells, **fails criterion (b) in 7 cells its predicate admits, is incomplete in 290, and its
+family test fails in 4 of the 14 probe-B family cells**. Power is below 90% of B1 in 30 of 64
+single-test cells. Nothing was retuned after the reporting run and no criterion was relaxed.
+Details: "Results at M3" below and `docs/lab/INFERENCE_VALIDITY.md` §5.
 
 ## Completed
 
@@ -144,51 +147,110 @@ the max statistic at 0.10.
 - Valuation-like ratios are represented by one column (`val`, log close over its 365-bar mean).
 - `linear_wf`, the controls baseline and `forward_min_return` are measured on a reduced grid.
 
-## M3 so far
+## Results at M3 (reporting seeds)
 
-- **Code** (`4420dec`): `lab/inference.py` holds the chosen design (return-driven screen
-  `return_driven`, expanding centre from eligible rows before the first valid one, `causal_block`,
-  `family_blocks`, `sign_flip_pooled`, registry); `lab/sizemap.py` has the `report` suite
-  (stress map 3 000 simulations per world, probe-A cells 2 000, single-test power 1 000, probe-B
-  families 2 000, family on null worlds 3 000, family power 600, dense 600) and writes a
-  `.partial` file after each section.
-- `python -m unittest discover -s tests -p 'test_lab_*.py'` at `4420dec`: 80 tests, all pass.
-- A dry run of the pipeline on **tuning** seeds (`--suite check`, local output only) finished
-  before the last two small edits of `4420dec` (report simulation counts; diagnostics recorded
-  for every trial they can compute). It is a smoke test, not a result.
-- **Report run.** `python -m lab.sizemap --suite report --out docs/lab/results/stat01/report.json`
-  was started on the clean tree of `4420dec` (reporting seeds: stress worlds 50000–52999,
-  `lab.worlds` and probe-B worlds 300000+). Estimated 3.5–4 hours on two cores. Finished cells are
-  kept in `data/stat01/work/report/*.npz` (ignored, local); rerunning the same command resumes
-  from them. **The cached cells are only valid for the code of `4420dec`**: `report.json` records
-  `code_sha256`, and none of `lab/inference.py`, `stress_worlds.py`, `sizemap.py`, `evaluate.py`,
-  `engine.py`, `worlds.py`, `features.py`, `spec.py` may change before it has finished. If the
-  local cache is lost, the run has to be repeated from the start with the same command.
+**Run.** `python -m lab.sizemap --suite report --out docs/lab/results/stat01/report.json` on the
+clean tree of `4420dec` (`code_sha256` `ed74f17f3cf3…` in the file, equal to the checkout before
+any hashed file was edited). Stress worlds seeds 50000–52999 (3 000 per world); `lab.worlds` and
+probe-B worlds seeds 300000+ (probes A and B 2 000, family on null worlds 3 000, single power
+1 000, family power and dense 600). The run was interrupted once by a workspace restart and
+resumed from `data/stat01/work/report/*.npz`; the worlds `indep` and `garch` of the map come
+from the first process, everything else from the second (8 356 s). Sample chunks regenerated
+with the same seeds are identical to the cache: map `indep` 50000–50019, `ar` 52980–52999,
+`drift400` 51000–51019; probe B `level` 700/0.003/0.995 seeds 300500–300509 and `grid`
+400/0.003/0.98 seeds 301990–301999; probe A `null_garch` 300040–300059.
+
+**Decision rule** (coded at `4420dec`, before the run): both one-sided 5% rates with the upper
+end of the two-sided 95% Wilson interval ≤ 7.5% on ≥ 2 000 admitted simulations, |mean t| ≤ 0.1,
+family any-false rate ≤ 7.5% at 0.05 and ≤ 15% at 0.10 by the same bound. That bound is a
+one-sided 97.5% bound, stricter than a one-sided 95% bound. Statuses were not recomputed under
+the weaker reading; the difference is stated where it matters.
+
+**Matrix** (`admissibility.json`, `causal_block`): cells 1 018 `admitted`, 7 `failed`, 290
+`incomplete`, 965 `not_admitted` (893 of the map, 72 of probe A), 464 `not_a_null`, 16
+`not_applicable`; family cells 16 `admitted`, 4 `failed`.
+
+**Failed cells (predicate admits, criterion (b) not met):**
+
+| Cell | Admitted simulations | Favourable % (bound) | Unfavourable % (bound) | Mean t |
+|---|---|---|---|---|
+| `ar\|vol_raw\|h28\|rows700` | 2 104 | 6.5 (7.65) | 4.8 (5.85) | +0.028 |
+| `drift700\|vol_raw\|h7\|rows2500` | 2 995 | 6.6 (7.56) | 5.8 (6.67) | +0.024 |
+| `drift400\|x98_raw\|h7\|rows4000` | 2 999 | 6.4 (7.34) | 6.7 (7.62) | −0.007 |
+| `drift400\|x995_raw\|h7\|rows4000` | 2 519 | 6.7 (7.71) | 6.2 (7.20) | +0.012 |
+| `drift400\|x995_raw\|h28\|rows4000` | 2 331 | 6.3 (7.37) | 6.4 (7.50, above 7.5 unrounded) | +0.022 |
+| `drift1400\|x995_raw\|h7\|rows2500` | 2 098 | 6.3 (7.41) | 6.5 (7.62) | −0.009 |
+| `drift400\|x999_z90\|h56\|rows4000` | 2 999 | 5.1 (5.91) | 6.7 (7.69) | −0.059 |
+
+Under a one-sided 95% bound five of these would be within 7.5%; `drift400|x995_raw|h7|rows4000`
+and `drift400|x999_z90|h56|rows4000` (7.53% each) fail under either reading.
+
+**Failed family cells (probe B, level family of 48 slow rules), any false rejection:**
+
+| World (rows; regime; drift; ρ) | at 0.05 (bound) | at 0.10 (bound) | B1 at 0.05 | Members taking part |
+|---|---|---|---|---|
+| 2 500; 400; 0.003; 0.995 | 7.0 (8.2) | 13.4 (15.0) | 25.4 | 12.6 |
+| 2 500; 700; 0.003; 0.995 | 7.0 (8.1) | 12.5 (14.0) | 29.1 | 12.5 |
+| 2 500; 700; 0.003; 0.999 | 8.2 (9.5) | 15.0 (16.7) | 38.6 | 8.0 |
+| 4 000; 700; 0.003; 0.995 | 6.5 (7.6) | 12.1 (13.6) | 23.2 | 22.5 |
+
+Under a one-sided 95% bound the last would be within 7.5% (7.41%); the first three fail under
+either reading. The other 10 probe-B family cells, the 6 null worlds of `lab.worlds` (pooled
+5.1% [4.8, 5.4] over 18 000 searches) and the 28 families of the map are within the bounds.
+
+**Incomplete cells (290):** the predicate admits the trial in ≥ 5% and in fewer than 2 000
+simulations (94 to 1 996 admitted, median 1 127). By class: exogenous level rules 228, exogenous
+z-score 36, latent volatility 19, conditional 7. 36 of them miss the rule on the simulations
+they have (worst: `garch|x98_raw|h90|rows700`, 298 admitted, 9.1% favourable, mean t +0.13). All
+290 are listed one by one at the end of `docs/lab/results/stat01/report_tables.md`. Of the 14
+named single tests of probe B, 6 are admitted and 8 incomplete (two with a bound above 7.5% on
+the simulations they have).
+
+**Over worlds:** of 384 combinations of rule × horizon × rows, 140 are admitted in every world
+in which they are a null, 7 have a failed world, 44 an incomplete world, 193 are not admitted
+anywhere.
+
+**Probe A (72 cells):** B1 mean t −0.79 … +1.09, worst tail 17.1%; unbiased terms mean t
+−0.16 … +0.17, worst tail 7.5%; 53 cells still miss (b); none is admitted by the predicate
+(return-driven), so all are `not_admitted`.
+
+**Power:** single test, ratio to B1: 0.86–1.01 at 2 500 and 4 000 rows, 0.77–0.96 at 1 200 rows,
+0.21–0.89 at 700 rows; below 0.90 in 30 of 64 cells. Family search, a true member promoted at
+0.10: ratio 0.74–0.93 in the 16 cells where B1 promotes in ≥ 5% of searches; below 0.90 in 14 of
+18 cells.
+
+**Acceptance (a)–(f):** (a) met; (b) met for the cells marked `admitted`, not met for the 7
+failed map cells and 4 failed family cells, not established for the 290 incomplete cells; (c) met
+for probe A and 10 of 14 probe-B family cells, not met for 4; (d) not met as "at least 90%", loss
+quantified and argued; (e) met in `lab.inference`, in the engine only with the core patch;
+(f) met.
+
+**Tests at this commit:** `python -m unittest discover -s tests -p 'test_lab_*.py'`: 81 tests,
+all pass (one added for the family cells of the matrix).
+
+**Post-run edits of hashed files.** `lab/sizemap.py`: the matrix builder now adds the
+per-decision cells (`not_admitted` for `causal_block`) and the family cells (`families`,
+`family_status_counts`). No simulation code changed; the code hash of the checkout is now
+`0befd53a…`, `report.json` and `admissibility.json` keep `ed74f17f…`, the hash of the code that
+simulated.
+
+**Files of this commit:** `docs/lab/results/stat01/report.json`, `admissibility.json`,
+`report_tables.md` (every table, from `python docs/lab/results/stat01/summarise_report.py
+docs/lab/results/stat01/report.json`), `summarise_report.py`; `docs/lab/INFERENCE_VALIDITY.md`
+(§1, §5, §6, §7); `lab/sizemap.py`, `tests/test_lab_inference.py`; the core-patch draft is
+removed because the next commit applies it.
 
 ## Remaining
 
-1. M3: when `report.json` exists, check its `code_sha256` against
-   `python -c "from lab import sizemap; print(sizemap.code_sha256())"` at `4420dec`, then
-   `python -m lab.sizemap --admissibility docs/lab/results/stat01/report.json --out docs/lab/results/stat01/admissibility.json`
-   and `python -m lab.sizemap --tables docs/lab/results/stat01/report.json --method causal_block`.
-   Fill §5 of `docs/lab/INFERENCE_VALIDITY.md` from the file, revise its §1 and §4.2 where they
-   quote tuning numbers, and report criterion (b)–(d) cell by cell **as measured**: a cell that
-   fails or has fewer than 2 000 admitted simulations is listed as failed or incomplete; the
-   design is not retuned on reporting seeds. Commit and push.
-2. M4: core patch in a separate last commit (`lab/engine.py`: `tranche_weights`, `differential`,
+1. M4, next commit: core patch (`lab/engine.py`: `tranche_weights`, `differential`,
    `trial_statistics`, `family_matrix`, statistical lines of `reserve_check`; one existing engine
    test that asserts the B1 identities; new `tests/test_lab_inference_core.py`). Then the lab
    tests, `python -m unittest discover -s tests`, `python -m lab demo`, and
    `python docs/lab/plan01/probes.py A B D --scale 1.5 --out docs/lab/results/stat01/probes_after.json`.
-   The draft is kept as `docs/lab/handoffs/STAT-01-core-patch-draft.diff` (against `4420dec`:
-   `lab/engine.py`, `tests/test_lab_engine.py`, new `tests/test_lab_inference_core.py`) so that it
-   survives the workspace; **it is not applied**. With it applied in a scratch copy the lab suite
-   ran 87 tests, all passing, and `probes.py A B D --scale 0.05` ran through. The file is to be
-   deleted in the commit that applies the patch.
-3. Post-processing still to add to `lab/sizemap.py` after the run (no simulation code): the
-   admissibility matrix should also list the per-decision cells as `not_admitted` for
-   `causal_block` and the family cells of probe B and of the null worlds.
+2. Not part of this assignment, for the coordinator: the failed and incomplete cells need either a
+   decision of gate G1 or a new design iteration on tuning seeds with fresh reporting seeds (the
+   ranges used here are spent for these cells).
 
 ## Next step
 
-Wait for the report run; do not edit the hashed code files until `report.json` is written.
+Apply and verify the core patch (M4).

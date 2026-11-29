@@ -344,6 +344,9 @@ class SizeMapTest(unittest.TestCase):
         self.assertEqual(entry["status"], "incomplete")                    # two simulations admit nothing
         self.assertEqual(matrix["cells"]["indep|vol_raw|h28|rows2500"]["methods"]["causal_block"]["status"],
                          "not_applicable")
+        self.assertEqual(matrix["cells"]["indep|x90_z90_minret|h28|rows2500"]["methods"]["causal_block"],
+                         {"status": "not_admitted", "predicate": "per-decision path"})
+        self.assertEqual(matrix["families"], {})                            # this report has no family section
         self.assertIn("| x90_z90 | 28 |", S.tables(rep, "causal_block"))
         self.assertIn("exogenous_z90", S.summary(rep, "causal_block", min_sims=2))
 
@@ -358,6 +361,26 @@ class SizeMapTest(unittest.TestCase):
         self.assertEqual([S.cell_status(cell, m) for m in ("m", "few", "some", "none")],
                          ["admitted", "not_admitted", "incomplete", "not_applicable"])
         self.assertEqual(S.cell_status({**cell, "true_null": False}, "m"), "not_a_null")
+
+    def test_family_cells_of_the_matrix(self):
+        def design(k5, k10, n, adm):
+            own = S.expand([n, adm, 0.01, 0.02, 12, int(0.05 * adm), int(0.05 * adm), int(0.05 * adm)])
+            return {"any_false_at_0.05": S.rate(k5, n), "any_false_at_0.10": S.rate(k10, n), "mean_members": 10.0,
+                    "median_batches": 12, "named_test_alone": own}
+        cell = lambda designs, sims: {"designs": designs, "first_seed": 1, "last_seed": sims, "sims": sims}
+        rep = {"probe_b": {"w": {"grid": cell({"causal_block": design(150, 300, 3000, 3000),
+                                                 "present": design(150, 300, 3000, 3000)}, 3000),
+                                 "level": cell({"causal_block": design(240, 300, 3000, 60)}, 3000)}},
+               "family_null": {"null_iid": cell({"causal_block": design(50, 100, 1000, 1000)}, 1000)}}
+        fam = S.family_cells(rep)
+        self.assertEqual(sorted(fam), ["family_null|null_iid|grid", "probe_b|w|grid", "probe_b|w|level"])
+        grid = fam["probe_b|w|grid"]["designs"]
+        self.assertEqual((grid["causal_block"]["status"], grid["causal_block"]["named_single_test"]["status"]),
+                         ("admitted", "admitted"))
+        self.assertEqual(grid["present"]["status"], "meets_criterion_not_adopted")
+        level = fam["probe_b|w|level"]["designs"]["causal_block"]            # 8.0% at a nominal 5%
+        self.assertEqual((level["status"], level["named_single_test"]["status"]), ("failed", "not_admitted"))
+        self.assertEqual(fam["family_null|null_iid|grid"]["designs"]["causal_block"]["status"], "incomplete")
 
     def test_tuning_scan_reproduces_the_adopted_statistic(self):
         task = ("stress", "garch", [8], 0.0, "tune", "stress", (2500,), 2500, False)

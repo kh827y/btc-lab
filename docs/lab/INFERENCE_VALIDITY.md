@@ -1,8 +1,11 @@
 # Inference validity: where the lab's statistics hold, and the corrected core (STAT-01)
 
-**Status: draft.** The reporting-seed run is not finished: §5 is empty, and every number
-below is from tuning seeds or from the present-core map. Nothing in this draft is an acceptance
-result.
+**Status: reporting-seed results are in (§5). The acceptance criteria of the assignment are met
+only in part.** On reporting seeds the adopted statistic is admitted in 1 018 cells of the map,
+**fails criterion (b) in 7 cells that its predicate admits, is incomplete in 290, and its family
+test fails in 4 of the 7 slow-level families of probe B** (§5.1, §5.3, §5.6). Nothing was retuned
+after the reporting run and no criterion was relaxed; the failed and incomplete cells are listed,
+not explained away. Sections 3 and 4 are from tuning seeds and say so.
 
 Synthetic worlds only. Every rate below is a property of those worlds and of the stated seeds.
 None of it is evidence about a market, and nothing here authorises real-outcome research
@@ -10,7 +13,8 @@ None of it is evidence about a market, and nothing here authorises real-outcome 
 [L] from the literature, [U] unknown.
 
 - Results: `docs/lab/results/stat01/` (`present_map.json`, `tuning.json`, `report.json`,
-  `admissibility.json`, `probes_before.json`, `probes_after.json`).
+  `admissibility.json`, `report_tables.md` with every table of §5 in full, `probes_before.json`,
+  `probes_after.json`).
 - Code: `lab/inference.py` (registry and kernels), `lab/stress_worlds.py`, `lab/sizemap.py`.
 - Baseline B1 `a818d4b`. Tuning seeds and reporting seeds are disjoint ranges (§9).
 
@@ -24,8 +28,9 @@ None of it is evidence about a market, and nothing here authorises real-outcome 
 2. **Bias: removed by construction.** Positions are centred by their expanding mean and each
    bar's return by the mean of the returns after it. Each term then has mean zero whenever the
    expected return given the past is constant, for any rule that uses past data only (§4.1).
-   On probe A (tuning seeds) the mean t of the dip and trend rules goes from +1.08 / −0.80 to
-   about zero.
+   On probe A (reporting seeds, 72 cells) the mean t goes from between −0.79 and +1.09 at B1 to
+   between −0.16 and +0.17. It is not zero: the numerator has mean zero, the ratio does not
+   (next point).
 3. **What the bias repair does not fix.** A return-driven rule has few independent episodes
    and a skewed payoff. Its t-statistic stays lopsided (typically one tail near 6–7.5%, the
    other near 3.5% at a nominal 5%). Criterion (b) of the assignment is not met for such rules,
@@ -36,14 +41,25 @@ None of it is evidence about a market, and nothing here authorises real-outcome 
    member twelve; otherwise it is computed and not admitted (§4.3).
 5. **Family test.** Joint sign changes of the batch means control the family-wise error
    strongly whenever the true-null members satisfy the symmetry the test assumes (argument in
-   §4.5, measured with planted effects present). The half-point excess of the B1 family test is
-   explained by the estimated mean return that couples the batches (§4.6).
+   §4.5, measured with planted effects present). On reporting seeds it is within the bounds in
+   all 6 null worlds of `lab.worlds`, all 28 families of the map and 10 of the 14 families of
+   probe B; **it fails in 4 of the 7 families of slow level rules** (6.5–8.2% at a nominal 5%,
+   where B1 gives 23–39%). The half-point excess of the B1 family test has a derivation (§4.6)
+   that the reporting run neither confirms nor refutes.
 6. **Not admitted, explicitly:** return-driven rules, `forward_min_return`, the controls
    baseline, `linear_wf`, plugins (§6). **Missing price bars** now remove only the decisions
    that hold them (§4.8).
-7. **Cost** (tuning seeds; reporting-seed numbers pending). On the committed worlds at 2 500 rows the corrected single test keeps 95–99% of
-   the power of B1 and the family search 83–92%; at 700 rows the single test keeps about 80%
-   (§5.4). The loss is the price of not using the future to centre.
+7. **Cost** (reporting seeds, §5.4). On the committed worlds the corrected single test keeps
+   86–101% of the power of B1 at 2 500 and 4 000 rows, 77–96% at 1 200 rows and 21–89% at 700
+   rows; 30 of the 64 power cells are below the 90% of criterion (d). The family search promotes
+   a true member 74–93% as often as B1 in the 16 cells where B1 does so in at least 5% of the
+   searches. Coverage is lost as well: 146 true-null cells of the map where B1 numerically meets
+   the criterion are not admitted (mostly realised volatility and same-day feedback standardised
+   over 90 bars), and 155 cells of the per-decision path where the B1 per-decision statistic
+   meets it numerically stay excluded.
+8. **Acceptance.** (a), (e), (f) met; (b) met for the cells marked `admitted` and not for the 7
+   failed and 290 incomplete ones; (c) met for probe A and for 10 of 14 probe-B families, not for
+   4; (d) not met as "at least 90%", the loss is quantified and argued (§5.4).
 
 ## 2. What was measured
 
@@ -98,7 +114,7 @@ Entries: cells meeting (b) / cells with 1 000 usable simulations, and the worst 
 | `linear_wf` score | 0/16, 15.0% | 0/8, 15.6% | 0/16, 15.7% | 0/16, 18.0% |
 
 Power of the present statistic on the committed `linear` world is in the same file
-(`single_power`) and in §5.4. Full tables: `python -m lab.sizemap --tables
+(`single_power`) and, on reporting seeds, in §5.4. Full tables: `python -m lab.sizemap --tables
 docs/lab/results/stat01/present_map.json --method fullsample_batch_t`.
 
 Two findings differ from the documents at B1. `SCIENTIFIC_RATIONALE.md` §4.1 reports the
@@ -226,7 +242,7 @@ conditional; pooled favourable / unfavourable; worst cell in brackets):
 Worst cells are point estimates on about 500 simulations. The minimum number of batches (4, 6,
 8, 10) made no measurable difference to the rates; six was kept as a floor below which a test
 has almost no power. The purge holds its level without an admission rule but found the planted
-effect about a fifth less often than blocks (§5.4 table, tuning column); the ladder rejects
+effect about a fifth less often than blocks (`tuning.json`, tuning seeds); the ladder rejects
 half as often as it may and loses a quarter of the power.
 
 ### 4.4 A test for information beyond the price regime
@@ -311,8 +327,268 @@ lost the existing coverage rule returns `insufficient_data`.
 
 ## 5. Results on reporting seeds
 
-Pending. `python -m lab.sizemap --suite report` was started on the code of commit `4420dec` and
-had not finished when this draft was committed. No reporting-seed number exists yet.
+`report.json`: `python -m lab.sizemap --suite report` on the code of commit `4420dec`
+(`code_sha256` `ed74f17f…`, checked against the checkout before any hashed file was edited).
+Stress worlds: seeds 50000–52999, 3 000 simulations per world; `lab.worlds` and probe-B worlds:
+seeds from 300000, 2 000 simulations for probes A and B, 3 000 for the family test on null
+worlds, 1 000 for single-test power, 600 for family power and dense effects. The run was
+interrupted once and resumed from its cache; sample chunks of the cached cells (three worlds of
+the map, two probe-B families, one probe-A world) were regenerated with the same seeds afterwards
+and are identical. The design constants and the decision rule were fixed at `4420dec`, before
+the first reporting simulation, and were not changed afterwards. Every table of this section is
+in `results/stat01/report_tables.md` in full; statuses are in `admissibility.json`.
+
+Rates are over the simulations in which the predicate admits the trial. All cells of a world
+share its simulated paths, so cells are not independent of each other.
+
+**The bound.** The rule coded before the run (`lab.sizemap.meets`) takes as "95% upper bound"
+the upper end of the two-sided 95% Wilson interval, which is a one-sided 97.5% bound and
+stricter than a one-sided 95% bound. The statuses below and in the matrix use that rule and
+were not recomputed. Where the reading matters it is said in words: under a one-sided 95% bound
+5 of the 7 failed cells of §5.1 and 1 of the 4 failed families of §5.3 would be within 7.5%;
+2 cells and 3 families fail under either reading.
+
+### 5.1 Stress map: 2 688 cells, 2 208 of them true nulls with a statistic
+
+`causal_block`, true-null cells as admitted / failed / incomplete / not admitted:
+
+| Feature class | unpredictable (indep, GARCH) | autocorrelated | drift 100–400 | drift 700–1 400 |
+|---|---|---|---|---|
+| exogenous, level rule | 91 / 0 / 66 / 3 | 46 / 0 / 32 / 2 | 87 / **3** / 66 / 4 | 91 / **1** / 64 / 4 |
+| exogenous, 90-bar z-score | 150 / 0 / 10 / 0 | 75 / 0 / 5 / 0 | 148 / **1** / 11 / 0 | 150 / 0 / 10 / 0 |
+| latent volatility | 13 / 0 / 3 / 0 | 12 / **1** / 3 / 0 | 26 / 0 / 6 / 0 | 24 / **1** / 7 / 0 |
+| conditional (exogenous condition) | 30 / 0 / 2 / 0 | 15 / 0 / 1 / 0 | 30 / 0 / 2 / 0 | 30 / 0 / 2 / 0 |
+| same-day feedback (level, z-score) | 0 / 0 / 0 / 128 | not a null | 0 / 0 / 0 / 128 | 0 / 0 / 0 / 128 |
+| price-derived (trend, momentum, dip, value ratio) | 0 / 0 / 0 / 160 | not a null | not a null | not a null |
+| realised volatility | 0 / 0 / 0 / 32 | 0 / 0 / 0 / 16 | 0 / 0 / 0 / 32 | 0 / 0 / 0 / 32 |
+| `forward_min_return`, controls baseline, `linear_wf` | 0 / 0 / 0 / 64 | 0 / 0 / 0 / 32 | 0 / 0 / 0 / 64 | 0 / 0 / 0 / 64 |
+
+Total: **1 018 admitted, 7 failed, 290 incomplete, 893 not admitted**; 464 cells are not nulls
+(price-derived rules where returns are predictable) and 16 have no feature to test.
+
+*Admitted cells (1 018).* Pooled over them the favourable tail rejects in 4.94% and the
+unfavourable in 4.97% at a nominal 5%. Per cell the worse tail has median 5.2%, 90th percentile
+5.8% and maximum 6.5%; 50 cells have a tail above 6%. The largest absolute mean t is 0.077. On
+the same 1 018 cells the B1 statistic pools to 5.45% / 5.48%, reaches 11.9% and misses the
+criterion on its own rates in 159.
+
+*Failed cells (7): the predicate admits the trial and criterion (b) is not met.* In each the
+bound of one tail is above 7.5%; the mean t is within ±0.1 in all seven.
+
+| Cell (world, rule, horizon, rows) | Admitted simulations | Favourable % (bound) | Unfavourable % (bound) | Mean t | Worse tail, one-sided 95% bound |
+|---|---|---|---|---|---|
+| ar, latent volatility level, 28, 700 | 2 104 of 3 000 | 6.5 (7.65) | 4.8 (5.85) | +0.028 | 7.45 |
+| drift 700, latent volatility level, 7, 2 500 | 2 995 | 6.6 (7.56) | 5.8 (6.67) | +0.024 | 7.40 |
+| drift 400, exogenous ρ 0.98 level, 7, 4 000 | 2 999 | 6.4 (7.34) | 6.7 (7.62) | −0.007 | 7.46 |
+| drift 400, exogenous ρ 0.995 level, 7, 4 000 | 2 519 | 6.7 (7.71) | 6.2 (7.20) | +0.012 | **7.53** |
+| drift 400, exogenous ρ 0.995 level, 28, 4 000 | 2 331 | 6.3 (7.37) | 6.4 (7.50, above 7.5 unrounded) | +0.022 | 7.32 |
+| drift 1 400, exogenous ρ 0.995 level, 7, 2 500 | 2 098 | 6.3 (7.41) | 6.5 (7.62) | −0.009 | 7.42 |
+| drift 400, exogenous ρ 0.999 z-score, 56, 4 000 | 2 999 | 5.1 (5.91) | 6.7 (7.69) | −0.059 | **7.53** |
+
+Their point estimates are 6.3–6.7%. With about a thousand cells whose true rates lie between 5%
+and 6.5%, some bounds above 7.5% are expected by chance [J]; that is a remark about the size of
+the excess, not a reason to count the cells as passed. They are `failed` in the matrix. B1 on the
+same seven cells: 8.0% / 7.9% pooled, up to 11.4%, six of the seven miss the criterion.
+
+*Incomplete cells (290): the predicate admits the trial in at least 5% of the simulations and in
+fewer than 2 000.* Criterion (b) is not established for them. Admitted simulations per cell: 94
+to 1 996, median 1 127; 64 cells have 1 500 or more, 15 fewer than 500.
+
+| Feature class | Incomplete cells | of them: bound above 7.5% | abs mean t above 0.1 | point estimate above 7.5% |
+|---|---|---|---|---|
+| exogenous, level rule | 228 | 26 | 3 | 1 |
+| exogenous, 90-bar z-score | 36 | 7 | 0 | 0 |
+| latent volatility | 19 | 3 | 0 | 0 |
+| conditional | 7 | 0 | 0 | 0 |
+
+So 36 incomplete cells miss the rule on the simulations they have (23 under a one-sided 95%
+bound). The worst is GARCH, exogenous ρ 0.98 level, horizon 90, 700 rows: 298 admitted
+simulations, 9.1% in the favourable tail, mean t +0.13. These are the slow rules on short
+samples, where the predicate admits only some paths. All 290 are listed one by one at the end
+of `report_tables.md`.
+
+*Over worlds.* The engine cannot observe which null world holds. Of the 384 combinations of
+rule, horizon and rows, **140 are admitted in every world in which they are a null**, 7 have a
+failed world, 44 have an incomplete world and none failed, and 193 are not admitted anywhere.
+Only the 140 are validated in the sense of the assignment.
+
+*Not admitted (893).* Return-driven rules (price-derived, same-day feedback, realised
+volatility), the per-decision path, `linear_wf`, and a few level rules too slow for six batches.
+In 146 of these cells the B1 statistic meets the criterion on its own rates, and the
+per-decision statistic does in 155 of the 168 cells of its path. That coverage is given up
+because B1 has no predicate that separates those cells from the ones where it fails.
+
+*B1 on the same map.* On its own tail rates and mean t the B1 per-bar statistic meets the
+criterion in 1 132 cells and misses it in 872 (36 incomplete); worst tails 19.0% (dip), 19.5%
+(same-day feedback), 16.2% (exogenous level rules under drift), 19.4% (`linear_wf`). The matrix
+also requires the family rate of the same world and rows, which B1 misses in 23 of the 28
+families of the map; it therefore marks 257 B1 cells as `meets_criterion_not_adopted`.
+
+### 5.2 Probe A cells (72): price rules on null worlds
+
+2 000 simulations per world, seeds 300000–301999; 700, 1 200 and 2 500 rows; horizons 7, 28, 90.
+
+| World | Rule | B1 mean t | B1 worst tail % | Unbiased terms: mean t | Worst tail % | Cells meeting (b) numerically |
+|---|---|---|---|---|---|---|
+| null_iid | dip_rank365 | +0.37 … +1.09 | 17.1 | +0.10 … +0.14 | 7.3 | 0 of 9 |
+| null_iid | dip_ret30 | +0.14 … +0.49 | 12.0 | +0.04 … +0.13 | 7.5 | 2 of 9 |
+| null_iid | mom_ret90 | −0.60 … −0.18 | 13.9 | −0.10 … −0.02 | 6.5 | 7 of 9 |
+| null_iid | trend_z200 | −0.79 … −0.24 | 14.9 | −0.12 … −0.02 | 7.0 | 5 of 9 |
+| null_garch | dip_rank365 | +0.35 … +1.06 | 16.7 | +0.10 … +0.17 | 7.3 | 0 of 9 |
+| null_garch | dip_ret30 | +0.18 … +0.44 | 9.4 | +0.10 … +0.15 | 6.9 | 0 of 9 |
+| null_garch | mom_ret90 | −0.59 … −0.20 | 11.6 | −0.12 … −0.05 | 7.1 | 3 of 9 |
+| null_garch | trend_z200 | −0.79 … −0.23 | 14.1 | −0.16 … −0.04 | 7.2 | 2 of 9 |
+
+The unbiased terms remove most of the bias and not all of the distortion: 53 of the 72 cells
+still miss criterion (b), through a mean t beyond ±0.1, a tail bound above 7.5%, or both. The
+predicate admits no simulation in any of the 72 cells (`return-driven`), so all are
+`not_admitted`. Criterion (c) holds for probe A.
+
+### 5.3 Family tests
+
+*Null worlds of `lab.worlds`* (grid of 102, 2 500 rows, 3 000 searches per world, any false
+rejection, % with the bound):
+
+| World | `causal_block` at 0.05 | at 0.10 | B1 at 0.05 | at 0.10 | B1 with the true drift at 0.05 |
+|---|---|---|---|---|---|
+| null_iid | 5.7 (≤ 6.6) | 10.8 (≤ 12.0) | 5.4 (≤ 6.3) | 10.5 (≤ 11.7) | 5.3 |
+| null_garch | 4.7 (≤ 5.5) | 10.1 (≤ 11.2) | 4.7 (≤ 5.5) | 9.3 (≤ 10.4) | 4.5 |
+| null_ar | 5.4 (≤ 6.2) | 10.5 (≤ 11.6) | 5.5 (≤ 6.4) | 11.1 (≤ 12.2) | 5.6 |
+| null_persistent | 5.1 (≤ 5.9) | 9.3 (≤ 10.4) | 4.9 (≤ 5.7) | 9.8 (≤ 10.9) | 4.6 |
+| null_feedback | 5.2 (≤ 6.1) | 10.7 (≤ 11.9) | 6.0 (≤ 6.9) | 11.6 (≤ 12.8) | 6.1 |
+| null_drift | 4.4 (≤ 5.2) | 9.1 (≤ 10.2) | 4.4 (≤ 5.2) | 8.9 (≤ 10.0) | 4.1 |
+| pooled, 18 000 searches | 5.1 [4.8, 5.4] | 10.1 [9.6, 10.5] | 5.2 [4.8, 5.5] | 10.2 [9.8, 10.7] | 5.0 [4.7, 5.4] |
+
+All six are within the bounds. In `null_feedback` 57 of the 102 members take part; the others
+are return-driven.
+
+*The half-point excess.* On these seeds B1 gives 5.2% [4.8, 5.5] and the same matrix centred by
+the true drift 5.0% [4.7, 5.4]. The direction and the size agree with the derivation of §4.6
+(5.2–5.4% predicted), and the difference is inside the Monte Carlo error. The 5.5% [5.2, 5.8]
+of `BENCHMARK.md` is not reproduced as a significant excess here and is not contradicted
+either. The excess is bounded by a derivation, not established by measurement.
+
+*Families of the map* (the true-null rules of a stress world as one family): `causal_block`
+4.2–6.2% at 0.05 and 9.2–11.4% at 0.10 over the 28 world × rows cells, all within the bounds;
+B1 3.4–17.0% at 0.05, above a bound in 23 of 28.
+
+*Probe B* (slow feature, drift regimes; 2 000 searches per cell, seeds 300000–301999):
+
+| World (rows; regime; drift; ρ) | Family | B1 at 0.05 | `causal_block` at 0.05 | at 0.10 | Members taking part | Family status | Named single test |
+|---|---|---|---|---|---|---|---|
+| 2 500; 100; 0.003; 0.9 | grid | 6.9 | 6.2 (≤ 7.4) | 11.8 (≤ 13.2) | 102.0 | within bounds | admitted |
+| 2 500; 100; 0.003; 0.9 | level | 7.1 | 5.5 (≤ 6.6) | 10.8 (≤ 12.2) | 44.9 | within bounds | admitted |
+| 2 500; 400; 0.003; 0.98 | grid | 4.8 | 4.8 (≤ 5.8) | 9.7 (≤ 11.1) | 101.9 | within bounds | admitted |
+| 2 500; 400; 0.003; 0.98 | level | 14.1 | 6.3 (≤ 7.5) | 12.2 (≤ 13.8) | 35.0 | within bounds | incomplete (1 957) |
+| 2 500; 400; 0.003; 0.995 | grid | 5.9 | 5.3 (≤ 6.4) | 9.7 (≤ 11.0) | 101.8 | within bounds | admitted |
+| 2 500; 400; 0.003; 0.995 | level | 25.4 | **7.0 (≤ 8.2)** | 13.4 (≤ 15.0) | 12.6 | **failed** | incomplete (1 280) |
+| 2 500; 700; 0.003; 0.995 | grid | 5.0 | 4.1 (≤ 5.1) | 9.2 (≤ 10.5) | 101.5 | within bounds | admitted |
+| 2 500; 700; 0.003; 0.995 | level | 29.1 | **7.0 (≤ 8.1)** | 12.5 (≤ 14.0) | 12.5 | **failed** | incomplete (1 247) |
+| 2 500; 700; 0.003; 0.999 | grid | 7.0 | 5.0 (≤ 6.0) | 10.0 (≤ 11.4) | 100.6 | within bounds | incomplete (1 997) |
+| 2 500; 700; 0.003; 0.999 | level | 38.6 | **8.2 (≤ 9.5)** | **15.0 (≤ 16.7)** | 8.0 | **failed** | incomplete (777) |
+| 2 500; 700; 0; 0.999 | grid | 4.7 | 4.3 (≤ 5.3) | 9.3 (≤ 10.7) | 100.8 | within bounds | incomplete (1 996) |
+| 2 500; 700; 0; 0.999 | level | 4.5 | 5.5 (≤ 6.5) | 10.8 (≤ 12.3) | 7.9 | within bounds | incomplete (796) |
+| 4 000; 700; 0.003; 0.995 | grid | 5.1 | 4.9 (≤ 5.9) | 9.4 (≤ 10.8) | 101.9 | within bounds | admitted |
+| 4 000; 700; 0.003; 0.995 | level | 23.2 | **6.5 (≤ 7.6)** | 12.1 (≤ 13.6) | 22.5 | **failed** | incomplete (1 543) |
+
+The block design brings the six level families with drift from 7.1–38.6% down to 5.5–8.2%.
+**Four of them remain above the bound: criterion (c) is not met for these four cells.** Under a
+one-sided 95% bound the family at 4 000 rows would be within it (7.41%); the other three are
+above it under either reading (7.94%, 8.00%, 9.32%). The predicate lets 8 to 23 of the 48 level
+rules take part there, and twelve batches of the declared stress length are not enough for them [J]
+when the drift regimes last 400–700 bars. Pooled over the 14 cells the rate is 5.75%
+[5.49, 6.03] at 0.05.
+
+The named single test is admitted in 6 of the 14 cells and incomplete in 8. Three of the eight
+have 1 957–1 997 of 2 000 simulations admitted, where 2 000 simulations cannot give 2 000
+admitted ones. Two of the eight have a bound above 7.5% on the simulations they have (7.9% with
+1 280 simulations, 7.6% with 1 543).
+
+*With planted effects present* (grid, 2 500 rows, 600 searches in each of 16 worlds): a false
+rejection of a true-null member occurs in 2.8–7.0% of searches at 0.05 per world and in 5.05%
+[4.63, 5.51] pooled over the 9 600 searches (9.89% [9.30, 10.50] at 0.10). No single world has
+the 2 000 simulations of criterion (b); the strong-control argument of §4.5 is supported by the
+pooled rate and not established per world.
+
+### 5.4 Power
+
+*Single test, planted linear effect* (1 000 simulations per cell, one-sided 5% in the direction
+of the effect; a trial that is not admitted counts as a miss). Ratio of `causal_block` to B1:
+
+| Rule, signal-to-noise | Horizon | 700 rows | 1 200 rows | 2 500 rows | 4 000 rows |
+|---|---|---|---|---|---|
+| level, 0.06 | 7 | 0.87 | 0.91 | 0.99 | 0.99 |
+| level, 0.06 | 28 | 0.78 | 0.90 | 0.96 | 0.99 |
+| level, 0.06 | 56 | 0.71 | 0.79 | 0.94 | 0.97 |
+| level, 0.06 | 90 | 0.25 | 0.82 | 0.98 | 1.01 |
+| level, 0.12 | 7 | 0.89 | 0.96 | 0.99 | 1.00 |
+| level, 0.12 | 28 | 0.84 | 0.93 | 0.97 | 1.00 |
+| level, 0.12 | 56 | 0.67 | 0.86 | 0.93 | 0.99 |
+| level, 0.12 | 90 | 0.21 | 0.77 | 0.89 | 0.97 |
+| z-score, 0.06 | 7 | 0.82 | 0.87 | 0.95 | 0.97 |
+| z-score, 0.06 | 28 | 0.86 | 0.89 | 0.97 | 0.96 |
+| z-score, 0.06 | 56 | 0.71 | 0.84 | 0.91 | 0.98 |
+| z-score, 0.06 | 90 | 0.54 | 0.88 | 0.99 | 0.96 |
+| z-score, 0.12 | 7 | 0.81 | 0.93 | 0.99 | 1.00 |
+| z-score, 0.12 | 28 | 0.82 | 0.88 | 0.94 | 0.99 |
+| z-score, 0.12 | 56 | 0.76 | 0.85 | 0.93 | 0.96 |
+| z-score, 0.12 | 90 | 0.48 | 0.79 | 0.86 | 0.91 |
+
+30 of the 64 cells are below 0.90: all 16 at 700 rows, 12 at 1 200 rows (one shown as 0.90 is
+0.898), 2 at 2 500 rows, none at 4 000 rows. Absolute rates are in `report_tables.md` (for
+example level rule, horizon 7, 2 500 rows, signal-to-noise 0.06: B1 70.1%, `causal_block` 69.2%).
+
+*Family search* (grid of 102, 2 500 rows, 600 searches; a true member promoted at 0.10):
+
+| Effect | at 0.06: B1 % / `causal_block` % (ratio) | at 0.12 |
+|---|---|---|
+| linear | 20.7 / 17.3 (0.84) | 83.5 / 77.0 (0.92) |
+| threshold | 14.2 / 10.5 (0.74) | 57.8 / 51.7 (0.89) |
+| regime | 14.3 / 11.7 (0.81) | 57.7 / 46.0 (0.80) |
+| delayed | 21.0 / 15.8 (0.75) | 79.5 / 74.2 (0.93) |
+| break | 6.7 / 5.2 (0.78) | 36.2 / 28.3 (0.78) |
+| missing | 14.0 / 10.5 (0.75) | 60.7 / 51.7 (0.85) |
+| interaction | 1.5 / 2.2 (1.44) | 15.2 / 13.0 (0.86) |
+| u-shape | 2.0 / 2.3 (1.17) | 20.2 / 15.8 (0.79) |
+| dense (five features) | 15.7 / 14.0 (0.89) | 48.7 / 40.7 (0.84) |
+
+The two ratios above 1 are on base rates of about 2% (9 to 14 searches) and carry no weight; 14
+of the 18 cells are below 0.90. The pooled statistic on the dense effect rejects in 30.8% (0.06)
+and 70.3% (0.12) on the corrected matrix against 34.3% and 76.8% on the B1 matrix; it names no
+member.
+
+*Why the loss* [J, with the measurements above]. Three parts. The causal centring cannot use
+the later exposure and return means, so early bars are centred by short samples. The family
+shares the longest block an admitted member needs, which leaves 12 to 20 batches where B1 had
+40, and a sign-flip maximum over a hundred members is sensitive to that. At 700 rows and long
+horizons the weights are slow relative to the sample, so the trial is often not admitted at
+all and counts as a miss; that is the 0.21–0.54 at horizon 90. The comparison is also not on
+equal terms: B1's power includes rejections it is not entitled to where it is oversized (872
+per-bar cells of the map).
+
+### 5.5 Missing price bar (criterion (e)) and the t-test bound
+
+The corrected trial drops the decisions that hold the bar without a return and nothing else
+(`tests/test_lab_inference.py`; in the engine after the core patch, probe D in §8). The one-sided
+bound of §4.7 is in `report.json` (`t_test_one_sided_bound`): at most 5.024% for 4–40 batches.
+
+### 5.6 Acceptance criteria of the assignment
+
+| Criterion | Result on reporting seeds |
+|---|---|
+| (a) Probes A, B, D reproduced on the unmodified core before any change | **Met** (M1: `probes_before.json`, all 1 258 numeric leaves equal to the committed PLAN-01 output). |
+| (b) Every admitted cell: both tails and the family rate with a 95% upper bound ≤ 1.5 × nominal on ≥ 2 000 reporting simulations, mean null t within ±0.1 | **Met for the 1 018 cells and 16 family cells marked `admitted`** (the status is assigned by exactly this rule, with the stricter bound). **Not met for 7 cells the predicate admits (`failed`; 2 under a one-sided bound), not established for 290 (`incomplete`), not met for 4 family cells of probe B (3 under a one-sided bound).** The predicate of the engine does not separate the failed and incomplete cells from the admitted ones: `admitted: true` on a trial is necessary, not sufficient; the matrix says which combinations are validated (140 of 384 over all worlds). |
+| (c) Every cell of probes A and B admitted under (b) or not admitted by a predicate the engine can evaluate | **Probe A: met** (72 of 72 `not_admitted`, return-driven). **Probe B: met for 10 of 14 family cells, not met for 4** (slow level rules under drift regimes of 400–700 bars); of the named single tests 6 are admitted and 8 incomplete. |
+| (d) Power at signal-to-noise 0.06 and 0.12 at least 90% of the present method's, or the loss quantified and argued | **Not met as "at least 90%"**: 30 of 64 single-test cells and 14 of 18 family cells are below. The loss is quantified cell by cell and argued in §5.4. |
+| (e) One missing price bar changes a trial only locally or fails it loudly | **Met** in `lab.inference` (tests), and in the engine with the core patch (§8). |
+| (f) Tuning and reporting seeds disjoint and listed | **Met** (§9; `seed_ranges` in every result file). |
+
+What would close the open cells, and was not done because it would be tuning on reporting seeds
+or a new design after seeing them: a longer batch requirement or more batches for family
+members with slow weights (the probe-B families); more reporting simulations on fresh seeds for
+the incomplete cells (a cell admitted in 5% of the paths needs about 40 000 simulations); a
+decision of the gate on whether cells with point estimates of 6.3–6.7% are acceptable. Any
+redesign needs new reporting seeds: the ranges of §9 are spent for these cells.
 
 ## 6. What is admitted, and the predicate
 
@@ -320,7 +596,17 @@ had not finished when this draft was committed. No reporting-seed number exists 
 by `python -m lab.sizemap --admissibility report.json`. Statuses: `admitted`, `not_admitted`
 (the predicate rejects at least 95% of simulations), `incomplete` (the predicate admits some
 trials but fewer than 2 000 simulations), `failed`, `not_a_null`, `not_applicable`; for methods
-other than the adopted one `meets_criterion_not_adopted`.
+other than the adopted one `meets_criterion_not_adopted`. `families` holds the family cells
+(probe B and the null worlds of `lab.worlds`): the status of the family test and of the one
+single test named in advance.
+
+Counts for `causal_block` on reporting seeds: cells 1 018 `admitted`, 7 `failed`, 290
+`incomplete`, 965 `not_admitted` (893 of the map and the 72 of probe A), 464 `not_a_null`, 16
+`not_applicable`; family cells 16 `admitted`, 4 `failed`. A cell is `admitted` only if its own
+rates and the family rate of its world and rows meet the rule. The builder was extended after
+the reporting run by the per-decision cells and the family cells; that is post-processing of
+`report.json`, which carries the hash of the code of `4420dec`, and sample cells regenerated
+with the later code are identical (§5).
 
 The predicate the engine evaluates (`lab.inference`, all from the spec and the trial's own
 inputs, never from the outcome):
@@ -366,11 +652,19 @@ price-derived feature makes the rule return-driven.
 - **Per-decision path, `linear_wf`, controls, plugins:** unsupported for promotion (§6).
 - **Step-down family test, surrogate-path null for price rules, skew-corrected t:** not
   implemented.
-- **Incomplete cells** are listed by status in `admissibility.json` and counted in §5.1.
+- **Failed and incomplete cells** are listed by status in `admissibility.json`, counted in §5.1
+  and §5.3, and the 290 incomplete ones are listed one by one in `report_tables.md`. The engine
+  has no lookup into the matrix: a trial in a failed or incomplete cell is still reported with
+  `admitted: true` if the predicate holds.
+- **Family membership against single admission.** A member takes part in a family when twelve
+  batches of the length it needs fit into the family's calendar; its single test is judged on
+  its own rows. A member that covers less than about half of the calendar can therefore take
+  part in the family while its own result says `admitted: false`. `Engine.decide` does not hold
+  the flag `not_admitted` (not a function of this task, §8).
 
 ## 8. Core patch (M4) and what the coordinator has to do
 
-The last commit of the branch changes, in `lab/engine.py` only: `tranche_weights` (causal
+The core patch (a separate commit after the results commit) changes, in `lab/engine.py` only: `tranche_weights` (causal
 centring), `differential` (returns the block sums of §4.3, purge gap 0, so every caller of
 `differential` + `evaluate.batches` gets the corrected test without change), `trial_statistics`
 (estimate, interval and verdict from the corrected statistic; new keys `timing_cov_sample`,

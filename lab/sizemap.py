@@ -598,12 +598,55 @@ def cell_status(cell, method, min_sims=MIN_REPORT_SIMS):
     return "admitted" if meets(c, min_sims) else "failed"
 
 
+def _family_ok(d):
+    return d["any_false_at_0.05"]["ci95"][1] <= 0.075 and d["any_false_at_0.10"]["ci95"][1] <= 0.15
+
+
+def family_cells(report):
+    """Family cells of a report: section | world | family -> design -> status and rates.
+
+    A family test is `admitted` if both any-false rates are within their bounds on at least
+    MIN_REPORT_SIMS simulations (`incomplete` below that number, `failed` otherwise). Members
+    whose own statistic is not admitted are zero columns in the adopted design, so the rate is
+    over every simulation. `named_single_test` is the one member named in advance, judged on its
+    own like a cell of the map.
+    """
+    out = {}
+    for section in ("probe_b", "family_null"):
+        sec = report.get(section) or {}
+        items = [(f"{w}|{fam}", v) for w, fams in sec.items() for fam, v in fams.items()] if section == "probe_b" \
+            else [(f"{w}|grid", v) for w, v in sec.items()]
+        for key, v in items:
+            entry = {"seeds": [v["first_seed"], v["last_seed"]], "simulations": v["sims"], "designs": {}}
+            for design, d in v["designs"].items():
+                status = "incomplete" if v["sims"] < MIN_REPORT_SIMS else "admitted" if _family_ok(d) else "failed"
+                if design != "causal_block" and status == "admitted":
+                    status = "meets_criterion_not_adopted"
+                own = d["named_test_alone"]
+                if "reject_upper_5" not in own or own["admitted"] < 0.05 * own["usable"]:
+                    single = "not_admitted"
+                else:
+                    c = [own[k] for k in COMPACT[:5]] + [own[k]["k"] for k in ("reject_upper_5", "reject_lower_5",
+                                                                              "reject_two_sided_5")]
+                    single = "incomplete" if c[1] < MIN_REPORT_SIMS else "admitted" if meets(c) else "failed"
+                    if design != "causal_block" and single == "admitted":
+                        single = "meets_criterion_not_adopted"
+                entry["designs"][design] = {
+                    "status": status, "any_false_at_0.05": d["any_false_at_0.05"],
+                    "any_false_at_0.10": d["any_false_at_0.10"], "mean_members": d["mean_members"],
+                    "median_batches": d["median_batches"], "named_single_test": {"status": single, **own}}
+            out[f"{section}|{key}"] = entry
+    return out
+
+
 def admissibility(report):
     """The matrix cell -> method -> status, rates, simulations, seeds, from a `report` suite.
 
     A cell is world | rule | horizon | rows. `family_any_false` is the family test of the same
     world and rows over the rules of the map that are true nulls there. A cell of the adopted
-    method is admitted only if its own rates and that family rate meet the criterion.
+    method is admitted only if its own rates and that family rate meet the criterion. A cell on
+    the per-decision path has no adopted statistic: `causal_block` is `not_admitted` there by
+    the first two predicates. `families` holds the family cells (probe B, null worlds).
     """
     out = {"format": "btc-lab/stat01-admissibility/1", "source_suite": report["suite"],
            "code_sha256": report["code_sha256"], "design": report["design"], "nominal": NOMINAL,
@@ -642,8 +685,19 @@ def admissibility(report):
                                                                                      "any_false_at_0.10")}
                 counts.setdefault(method, {}).setdefault(status, 0)
                 counts[method][status] += 1
+            if "per_decision" in entry["methods"] and entry["methods"]["per_decision"]["status"] != "not_applicable":
+                status = "not_admitted" if cell["true_null"] else "not_a_null"
+                entry["methods"]["causal_block"] = {"status": status, "predicate": "per-decision path"}
+                counts.setdefault("causal_block", {}).setdefault(status, 0)
+                counts["causal_block"][status] += 1
             out["cells"][key] = entry
     out["status_counts"] = counts
+    out["families"] = family_cells(report)
+    out["family_status_counts"] = {}
+    for entry in out["families"].values():
+        for design, d in entry["designs"].items():
+            c = out["family_status_counts"].setdefault(design, {})
+            c[d["status"]] = c.get(d["status"], 0) + 1
     return out
 
 
