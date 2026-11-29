@@ -329,3 +329,46 @@ class MarketHistoryBatchTest(unittest.TestCase):
             self.assertTrue(got["entries"][0]["product_verified"])
             (folder/"hourly.json").write_bytes(b"changed")
             self.assertFalse(scan(root)["groups"]["binance_spot/pre2024"]["reports"][0]["entries"][0]["product_verified"])
+
+
+class OIBackfillTest(unittest.TestCase):
+    def test_explicit_scope(self):
+        from datetime import date
+        from collect_market_history import oi_plan,stages_for
+        rows=oi_plan(date(2026,4,1))
+        self.assertEqual(len(rows),6)
+        self.assertEqual(rows[-1]["end_exclusive"],"2026-10-01")
+        self.assertEqual(sum(r["max_requests"] for r in rows),390)
+        for d,n in ((date(2023,12,1),1),(date(2026,9,1),2),(date(2026,4,2),1),(date(2026,4,1),7)):
+            with self.assertRaises(ValueError):
+                oi_plan(d,n)
+        with self.assertRaises(ValueError):
+            stages_for(True,date(2026,4,1))
+        with self.assertRaises(ValueError):
+            stages_for(False,None,3)
+
+    def test_oi_only_and_provider_stop(self):
+        from datetime import date
+        from unittest.mock import Mock,patch
+        from pathlib import Path
+        import tempfile
+        from collect_market_history import run
+        spot=Mock(side_effect=AssertionError("unexpected spot"))
+        minute=Mock(side_effect=AssertionError("unexpected minute"))
+        deriv=Mock(side_effect=[
+            {"months":[{"status":"partial_grid","metric_days_acquired":30,"joint_hours":720}],
+             "requests":60,"charged_bytes":1000},
+            {"months":[{"status":"failed","error":{"http_status":429}}],
+             "requests":1,"charged_bytes":4096}])
+        inventory=Mock(return_value={"research_eligible":False,"groups":{}})
+        with tempfile.TemporaryDirectory() as t,patch("builtins.print"):
+            result=run(root=Path(t),spot=spot,minute=minute,deriv=deriv,inventory=inventory,
+                       wait=lambda _:None,oi_start=date(2026,4,1))
+        self.assertEqual(result["mode"],"oi_backfill")
+        self.assertEqual([s["status"] for s in result["stages"]],
+                         ["partial_grid","source_failed"]+["not_attempted_after_provider_failure"]*4)
+        self.assertEqual(result["stages"][0]["oi_days_acquired"],30)
+        self.assertTrue(all(c.args[3] is True for c in deriv.call_args_list))
+        spot.assert_not_called()
+        minute.assert_not_called()
+        self.assertEqual(inventory.call_count,1)
