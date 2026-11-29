@@ -37,6 +37,7 @@ All 67 original launchers are retained at their original paths to preserve compa
 - `run_recent_macro.bat`
 - `run_recent_policy.bat`
 - `run_spot_hourly_pilot.bat`
+- `run_okx_spot_batch.bat` — explicit seven-day OKX local pilot, 256 MiB compressed budget; no automatic research.
 - `run_treasury_data.bat`
 
 ## Synthetic-only demonstration
