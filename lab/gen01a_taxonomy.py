@@ -504,13 +504,26 @@ def ladder_size(state):
 
 
 def narratives():
-    """{(concept, state): [direction, target class, mechanism]} for single-state mechanisms: the
-    familiar stories a semantic world may confirm, invert or leave empty."""
+    """{(concept, state, target class): [direction, mechanism]} for single-state mechanisms:
+    the familiar stories a semantic world may confirm, invert or leave empty."""
     out = {}
     for m in MECHANISMS:
         if m["when"] == "x" and m["given"] is None and m["narrative"]:
             for concept, state in m["roles"]["x"]:
-                out[(concept, state)] = [m["narrative"], m["target"], m["id"]]
+                out[(concept, state, m["target"])] = [m["narrative"], m["id"]]
+    return out
+
+
+def associations():
+    """{(concept, target class): +1 or -1}: the sign conventional commentary gives the link
+    between a concept and a target, whatever the state used to say it ("high funding, lower
+    returns" and "low funding, higher returns" are one belief). Recorded, never assumed."""
+    out = {}
+    for (concept, state, target), (direction, _) in narratives().items():
+        side = (1 if STATES[state.lstrip("!")]["op"] == ">" else -1) * (-1 if state[0] == "!" else 1)
+        if out.setdefault((concept, target), side * (1 if direction == "+" else -1)) \
+                != side * (1 if direction == "+" else -1):
+            raise ValueError(f"the taxonomy records two opposite beliefs about {concept}, {target}")
     return out
 
 

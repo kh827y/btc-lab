@@ -1,0 +1,1059 @@
+{
+ "binding": "every non-derived concept as a column; derived concepts through contract-v1 transforms",
+ "declarations": {
+  "conditional_core": {
+   "closed": false,
+   "generator": "conditional",
+   "id": "conditional_core",
+   "params": {
+    "base": {
+     "closed": false,
+     "generator": "mechanisms",
+     "id": "core",
+     "params": {},
+     "space": "btc-lab/research-space/0"
+    }
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "conditional_ladder": {
+   "closed": false,
+   "generator": "conditional",
+   "id": "conditional_ladder",
+   "params": {
+    "base": {
+     "closed": false,
+     "generator": "mechanisms",
+     "id": "ladder",
+     "params": {
+      "tier": "ladder"
+     },
+     "space": "btc-lab/research-space/0"
+    }
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "contrast_core": {
+   "closed": false,
+   "generator": "conditional",
+   "id": "contrast_core",
+   "params": {
+    "base": {
+     "closed": false,
+     "generator": "mechanisms",
+     "id": "core",
+     "params": {},
+     "space": "btc-lab/research-space/0"
+    },
+    "versus": "outside"
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "core": {
+   "closed": false,
+   "generator": "mechanisms",
+   "id": "core",
+   "params": {},
+   "space": "btc-lab/research-space/0"
+  },
+  "core_closed": {
+   "closed": true,
+   "generator": "mechanisms",
+   "id": "core",
+   "params": {},
+   "space": "btc-lab/research-space/0"
+  },
+  "ladder": {
+   "closed": false,
+   "generator": "mechanisms",
+   "id": "ladder",
+   "params": {
+    "tier": "ladder"
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "pairs_agreement_all": {
+   "closed": false,
+   "generator": "pairs",
+   "id": "pairs_agreement_all",
+   "params": {
+    "base": {
+     "closed": false,
+     "generator": "mechanisms",
+     "id": "ladder",
+     "params": {
+      "tier": "ladder"
+     },
+     "space": "btc-lab/research-space/0"
+    },
+    "form": "agreement",
+    "links": "all"
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "pairs_joint_all": {
+   "closed": false,
+   "generator": "pairs",
+   "id": "pairs_joint_all",
+   "params": {
+    "base": {
+     "closed": false,
+     "generator": "mechanisms",
+     "id": "ladder",
+     "params": {
+      "tier": "ladder"
+     },
+     "space": "btc-lab/research-space/0"
+    },
+    "links": "all"
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "pairs_joint_linked": {
+   "closed": false,
+   "generator": "pairs",
+   "id": "pairs_joint_linked",
+   "params": {
+    "base": {
+     "closed": false,
+     "generator": "mechanisms",
+     "id": "ladder",
+     "params": {
+      "tier": "ladder"
+     },
+     "space": "btc-lab/research-space/0"
+    }
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "pairs_within_linked": {
+   "closed": false,
+   "generator": "pairs",
+   "id": "pairs_within_linked",
+   "params": {
+    "base": {
+     "closed": false,
+     "generator": "mechanisms",
+     "id": "ladder",
+     "params": {
+      "tier": "ladder"
+     },
+     "space": "btc-lab/research-space/0"
+    },
+    "form": "within"
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "residual_ladder": {
+   "closed": false,
+   "generator": "residual",
+   "id": "residual_ladder",
+   "params": {
+    "base": {
+     "closed": false,
+     "generator": "mechanisms",
+     "id": "ladder",
+     "params": {
+      "tier": "ladder"
+     },
+     "space": "btc-lab/research-space/0"
+    }
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "staged_20": {
+   "closed": false,
+   "generator": "expand",
+   "id": "staged_20",
+   "params": {
+    "admitted": [
+     "0c333884af325c55c0dd19dfbeea88a6eb39d08238098d273929a6e8cf1d2809",
+     "4ccda2f9efe5e497f93ac6915b3cee8d98dc93f53ebfc11ca215e32d6c23f004",
+     "b7d3c0ebac03dce75f9a3b65ac8f1b402b7d52d6b4ae27ee73b362541920fada",
+     "1b7c64125b1088c9eabd791eb3c17d3b263870b49b94a775041bbe4d87ee993a",
+     "ea09f0e34420690dda7973ed6699c307846c313d378aad66321002ce94cb9028",
+     "ec3a20173ee76a57553381f00aa4a2da128c9df653ba39ba2ce3b9b6475cc631",
+     "f6280451ba7244d0d083622dcd42fb40952c81e8f0a97917ec60c0c998954568",
+     "83b916472b86af7aeadf67919f4ab8b3855c72bae10c9fdc295f71188fff8e93",
+     "d6bac62b128f6432347e0ca4240b7a767aa536b5bc921857eb478a0dff358048",
+     "618df7cf47fea0bd7a958ef408bb0a30869608d4f2b6f9c5bb48da9464946de7",
+     "bb5ddef3dda9957a047669be8006c383fe517210d3a0da78ee06ee8df8c31386",
+     "9c4ab7239650a4d1a0bb0909d9af9a6f8aa2018333b424b02928ec650d2c6909",
+     "22763882debeeb5fe054542207a44b92aa2fa27884f936cfe4953f272f92e3dc",
+     "1ea08f330dbfc6e56faa7980b12d7897242c540aee6d7ffa5cbae30b1b5d1a31",
+     "b4bae03feeaded94edfeccbef7d438d449d395755f09079212b57f23fddeb4e5",
+     "86321976703477b657855dae34d7099b13a7ada5a59ad9d09fef4099ad4d0e9e",
+     "860102efbb5b1d9c16018cbd00916550f140dda1a800443e41e2554e9ca52018",
+     "127a05cb352f083abecf8ba3f39b3eb9b54c028e2abe3d44dd7f1c6ba9bf35a9",
+     "21246384ab0aca167ca47ac9e7a8ea855ff0d7cb65e59cf1fcaa6845ab504fe6",
+     "cb560ca6e6ae6c937b1a748c9aaae08bef533f1f42c21743b4a190472fd0711d"
+    ],
+    "base": {
+     "closed": false,
+     "generator": "mechanisms",
+     "id": "ladder",
+     "params": {
+      "tier": "ladder"
+     },
+     "space": "btc-lab/research-space/0"
+    },
+    "steps": [
+     {
+      "generator": "conditional"
+     },
+     {
+      "generator": "residual"
+     },
+     {
+      "generator": "pairs",
+      "params": {
+       "form": "within",
+       "links": "all"
+      }
+     }
+    ]
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "staged_5": {
+   "closed": false,
+   "generator": "expand",
+   "id": "staged_5",
+   "params": {
+    "admitted": [
+     "0c333884af325c55c0dd19dfbeea88a6eb39d08238098d273929a6e8cf1d2809",
+     "4ccda2f9efe5e497f93ac6915b3cee8d98dc93f53ebfc11ca215e32d6c23f004",
+     "b7d3c0ebac03dce75f9a3b65ac8f1b402b7d52d6b4ae27ee73b362541920fada",
+     "1b7c64125b1088c9eabd791eb3c17d3b263870b49b94a775041bbe4d87ee993a",
+     "ea09f0e34420690dda7973ed6699c307846c313d378aad66321002ce94cb9028"
+    ],
+    "base": {
+     "closed": false,
+     "generator": "mechanisms",
+     "id": "ladder",
+     "params": {
+      "tier": "ladder"
+     },
+     "space": "btc-lab/research-space/0"
+    },
+    "steps": [
+     {
+      "generator": "conditional"
+     },
+     {
+      "generator": "residual"
+     },
+     {
+      "generator": "pairs",
+      "params": {
+       "form": "within",
+       "links": "all"
+      }
+     }
+    ]
+   },
+   "space": "btc-lab/research-space/0"
+  },
+  "wide": {
+   "closed": true,
+   "generator": "union",
+   "id": "wide",
+   "params": {
+    "spaces": [
+     {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "ladder",
+      "params": {
+       "tier": "ladder"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     {
+      "closed": false,
+      "generator": "conditional",
+      "id": "conditional_ladder",
+      "params": {
+       "base": {
+        "closed": false,
+        "generator": "mechanisms",
+        "id": "ladder",
+        "params": {
+         "tier": "ladder"
+        },
+        "space": "btc-lab/research-space/0"
+       }
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     {
+      "closed": false,
+      "generator": "residual",
+      "id": "residual_ladder",
+      "params": {
+       "base": {
+        "closed": false,
+        "generator": "mechanisms",
+        "id": "ladder",
+        "params": {
+         "tier": "ladder"
+        },
+        "space": "btc-lab/research-space/0"
+       }
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     {
+      "closed": false,
+      "generator": "pairs",
+      "id": "pairs_within_linked",
+      "params": {
+       "base": {
+        "closed": false,
+        "generator": "mechanisms",
+        "id": "ladder",
+        "params": {
+         "tier": "ladder"
+        },
+        "space": "btc-lab/research-space/0"
+       },
+       "form": "within"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     {
+      "closed": false,
+      "generator": "pairs",
+      "id": "pairs_agreement_all",
+      "params": {
+       "base": {
+        "closed": false,
+        "generator": "mechanisms",
+        "id": "ladder",
+        "params": {
+         "tier": "ladder"
+        },
+        "space": "btc-lab/research-space/0"
+       },
+       "form": "agreement",
+       "links": "all"
+      },
+      "space": "btc-lab/research-space/0"
+     }
+    ]
+   },
+   "space": "btc-lab/research-space/0"
+  }
+ },
+ "linked_quantity_pairs": 39,
+ "model_cost": {
+  "note": "cost = input_tokens x input price + output_tokens x output price, divided by the accepted share that only a measured run can supply",
+  "output_tokens_per_hypothesis": {
+   "compact": 195,
+   "indented": 286
+  },
+  "per_1000_hypotheses": {
+   "10": {
+    "calls": 100,
+    "input_tokens": 229500,
+    "output_tokens": 195000
+   },
+   "20": {
+    "calls": 50,
+    "input_tokens": 114750,
+    "output_tokens": 195000
+   },
+   "40": {
+    "calls": 25,
+    "input_tokens": 57375,
+    "output_tokens": 195000
+   }
+  },
+  "prompt_tokens": 2295
+ },
+ "naive_product": {
+  "chains": 1561,
+  "conditional": 1096524450000,
+  "pairs": 548261054250,
+  "single": 2341500,
+  "states": 468300,
+  "transform_steps": 39
+ },
+ "search01": {
+  "mb_per_member": 0.24,
+  "members_per_8gb_process": 30000,
+  "members_per_second": 6000,
+  "sign_patterns": 1999
+ },
+ "spaces": {
+  "conditional_core": {
+   "bets": 181,
+   "classes": {
+    "downside_risk": 43,
+    "expected_return": 164,
+    "trend_continuation": 16,
+    "volatility": 26
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.03,
+    "memory_gb": 0.04,
+    "processes_of_8gb": 1
+   },
+   "emitted": 249,
+   "generator": "conditional",
+   "id": "conditional_core",
+   "levels": {
+    "2": 249
+   },
+   "mechanism_keys": 48,
+   "members_sha256": "62c92ea828e86a03a50b1e12b1708288499eca2a4ae73167bf22ef04314a44f7",
+   "needs": {
+    "target:forward_realized_vol": 26,
+    "transform:drawdown": 36
+   },
+   "sha256": "4e73132dc3407535c20e36e595ef3ce300835a53854262f34b73a77726722ca3",
+   "size": 249,
+   "space": "btc-lab/research-space/0",
+   "specs": 190,
+   "specs_sha256": "c58fd012b91da046f7a072e0766f18f9e020d4f96837c2008267009ceb72e3b2",
+   "status": {
+    "needs_core02": 59,
+    "v1": 190
+   },
+   "themes": {
+    "decline_risk": 61,
+    "deep_drawdown": 26,
+    "microtrend": 52,
+    "overheating": 61,
+    "regime_transition": 33,
+    "trend_confirmation": 16
+   },
+   "union_bound_z": {
+    "bets": 3.454,
+    "specs": 3.467
+   }
+  },
+  "conditional_ladder": {
+   "bets": 181,
+   "classes": {
+    "downside_risk": 242,
+    "expected_return": 785,
+    "trend_continuation": 64,
+    "volatility": 156
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.16,
+    "memory_gb": 0.22,
+    "processes_of_8gb": 1
+   },
+   "emitted": 1247,
+   "generator": "conditional",
+   "id": "conditional_ladder",
+   "levels": {
+    "2": 1247
+   },
+   "mechanism_keys": 48,
+   "members_sha256": "5db441d354935817d44e2930021d7147147fddbd50168b6760c46167d4283bd9",
+   "needs": {
+    "target:forward_realized_vol": 156,
+    "transform:drawdown": 173
+   },
+   "sha256": "867f88acf94b662f7da6a47a78737626c76f59d4e976c5722d9605c453a66b6a",
+   "size": 1247,
+   "space": "btc-lab/research-space/0",
+   "specs": 936,
+   "specs_sha256": "a7e432df9b9487b555d120fb04595ca8ff92b8f0fa928ad4ab517c44f3d64eb4",
+   "status": {
+    "needs_core02": 311,
+    "v1": 936
+   },
+   "themes": {
+    "decline_risk": 314,
+    "deep_drawdown": 104,
+    "microtrend": 285,
+    "overheating": 264,
+    "regime_transition": 216,
+    "trend_confirmation": 64
+   },
+   "union_bound_z": {
+    "bets": 3.454,
+    "specs": 3.875
+   }
+  },
+  "contrast_core": {
+   "bets": 181,
+   "classes": {
+    "downside_risk": 43,
+    "expected_return": 164,
+    "trend_continuation": 16,
+    "volatility": 26
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.06,
+    "memory_gb": 0.09,
+    "processes_of_8gb": 1
+   },
+   "emitted": 249,
+   "generator": "conditional",
+   "id": "contrast_core",
+   "levels": {
+    "3": 249
+   },
+   "mechanism_keys": 48,
+   "members_sha256": "63ee4a06424586ca21392433e7c60ba46a470e8a30e591000eaea45c52740fc2",
+   "needs": {
+    "contrast_inference": 190,
+    "target:forward_realized_vol": 26,
+    "transform:drawdown": 36
+   },
+   "sha256": "1b80d701abf434016129ddfc0276133a558b9bc647bb40d6f512618be5638201",
+   "size": 249,
+   "space": "btc-lab/research-space/0",
+   "specs": 380,
+   "specs_sha256": "215ea6510742226cfde0ebdc14a9e912f9db79c698b035e65a6d7b51947b70b9",
+   "status": {
+    "needs_core02": 59,
+    "partial": 190
+   },
+   "themes": {
+    "decline_risk": 61,
+    "deep_drawdown": 26,
+    "microtrend": 52,
+    "overheating": 61,
+    "regime_transition": 33,
+    "trend_confirmation": 16
+   },
+   "union_bound_z": {
+    "bets": 3.454,
+    "specs": 3.649
+   }
+  },
+  "core": {
+   "bets": 50,
+   "classes": {
+    "decision": 4,
+    "downside_risk": 11,
+    "expected_return": 30,
+    "reversal": 7,
+    "trend_continuation": 7,
+    "volatility": 3
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.01,
+    "memory_gb": 0.01,
+    "processes_of_8gb": 1
+   },
+   "emitted": 62,
+   "generator": "mechanisms",
+   "id": "core",
+   "levels": {
+    "1": 33,
+    "2": 23,
+    "3": 6
+   },
+   "mechanism_keys": 31,
+   "members_sha256": "a2de2068bc26fae05004351678fc70724800ef9949e5ac0b1beb470b9a388eb2",
+   "needs": {
+    "boolean_state": 6,
+    "contrast_inference": 5,
+    "target:forward_realized_vol": 3,
+    "transform:drawdown": 5
+   },
+   "sha256": "4b80a7805f79c28149fb08e0c5057ce548f9b0704307d91f532622b87e74b49b",
+   "size": 62,
+   "space": "btc-lab/research-space/0",
+   "specs": 54,
+   "specs_sha256": "f37b3266f950e6c034ab2aad7a2427175b87fa9e692a7b45b355e8d90cc3c2c9",
+   "status": {
+    "needs_core02": 13,
+    "partial": 5,
+    "v1": 44
+   },
+   "themes": {
+    "decline_risk": 11,
+    "deep_drawdown": 6,
+    "dip_in_uptrend": 4,
+    "entry_choice": 4,
+    "microtrend": 9,
+    "overheating": 10,
+    "regime_transition": 10,
+    "trend_confirmation": 8
+   },
+   "union_bound_z": {
+    "bets": 3.09,
+    "specs": 3.113
+   }
+  },
+  "core_closed": {
+   "bets": 72,
+   "classes": {
+    "decision": 4,
+    "downside_risk": 19,
+    "expected_return": 51,
+    "reversal": 18,
+    "trend_continuation": 12,
+    "volatility": 3
+   },
+   "closed": true,
+   "cost": {
+    "compute_seconds": 0.01,
+    "memory_gb": 0.02,
+    "processes_of_8gb": 1
+   },
+   "emitted": 62,
+   "generator": "mechanisms",
+   "id": "core",
+   "levels": {
+    "1": 65,
+    "2": 36,
+    "3": 6
+   },
+   "mechanism_keys": 40,
+   "members_sha256": "bf7bca2c13db4fe604a157d695ccbce1a2da6bb21a246ba6db01240f76f3c920",
+   "needs": {
+    "boolean_condition": 3,
+    "boolean_state": 10,
+    "contrast_inference": 5,
+    "target:forward_realized_vol": 3,
+    "transform:drawdown": 8
+   },
+   "sha256": "2c331c5bb3ccd704522a0e0f02818d33fcf7af3ad96be3de6b8c2f9dbad809a6",
+   "size": 107,
+   "space": "btc-lab/research-space/0",
+   "specs": 83,
+   "specs_sha256": "130f88b917777c56b4b14704ca2527674aefb5e1a76a979aa5dd40d126cf7439",
+   "status": {
+    "needs_core02": 21,
+    "partial": 5,
+    "v1": 81
+   },
+   "themes": {
+    "decline_risk": 17,
+    "deep_drawdown": 13,
+    "dip_in_uptrend": 12,
+    "entry_choice": 4,
+    "microtrend": 11,
+    "overheating": 14,
+    "regime_transition": 24,
+    "trend_confirmation": 12
+   },
+   "union_bound_z": {
+    "bets": 3.197,
+    "specs": 3.238
+   }
+  },
+  "ladder": {
+   "bets": 50,
+   "classes": {
+    "decision": 48,
+    "downside_risk": 82,
+    "expected_return": 169,
+    "reversal": 72,
+    "trend_continuation": 56,
+    "volatility": 18
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.06,
+    "memory_gb": 0.08,
+    "processes_of_8gb": 1
+   },
+   "emitted": 445,
+   "generator": "mechanisms",
+   "id": "ladder",
+   "levels": {
+    "1": 193,
+    "2": 208,
+    "3": 44
+   },
+   "mechanism_keys": 31,
+   "members_sha256": "4fd914e9202af4dcc7878fdaa904d56fc063a5d5fabb1144f08b75a795ed89f3",
+   "needs": {
+    "boolean_state": 64,
+    "contrast_inference": 28,
+    "target:forward_realized_vol": 18,
+    "transform:drawdown": 48
+   },
+   "sha256": "1796ccb46adbb17e521bf7451de59b39024ea3d89144ddef42aa29528f289dc6",
+   "size": 445,
+   "space": "btc-lab/research-space/0",
+   "specs": 339,
+   "specs_sha256": "309802ab079e0f6061d9534f1158b02e7d819fdbcd6645f7d945a6182dcf15bf",
+   "status": {
+    "needs_core02": 114,
+    "partial": 28,
+    "v1": 303
+   },
+   "themes": {
+    "decline_risk": 66,
+    "deep_drawdown": 44,
+    "dip_in_uptrend": 44,
+    "entry_choice": 48,
+    "microtrend": 63,
+    "overheating": 54,
+    "regime_transition": 70,
+    "trend_confirmation": 56
+   },
+   "union_bound_z": {
+    "bets": 3.09,
+    "specs": 3.62
+   }
+  },
+  "pairs_agreement_all": {
+   "bets": 15,
+   "classes": {
+    "expected_return": 65
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.01,
+    "memory_gb": 0.02,
+    "processes_of_8gb": 1
+   },
+   "emitted": 65,
+   "generator": "pairs",
+   "id": "pairs_agreement_all",
+   "levels": {
+    "2": 65
+   },
+   "mechanism_keys": 8,
+   "members_sha256": "fee04531d8e5b8e3f4e8f7da29320bb1513f533733e8f64acfd11c8ad51bca56",
+   "needs": {},
+   "sha256": "725e2a49619d2df48d219b98a17c2abc7f59d9f8a97f3191b9cf3bcb7c42001f",
+   "size": 65,
+   "space": "btc-lab/research-space/0",
+   "specs": 65,
+   "specs_sha256": "8bacee959c9edc7d352f1e23d8e93d2bc832af98474710e0b027df15181a84fc",
+   "status": {
+    "v1": 65
+   },
+   "themes": {
+    "none": 65
+   },
+   "union_bound_z": {
+    "bets": 2.713,
+    "specs": 3.167
+   }
+  },
+  "pairs_joint_all": {
+   "bets": 70,
+   "classes": {
+    "downside_risk": 88,
+    "expected_return": 871,
+    "volatility": 36
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.0,
+    "memory_gb": 0.0,
+    "processes_of_8gb": 0
+   },
+   "emitted": 995,
+   "generator": "pairs",
+   "id": "pairs_joint_all",
+   "levels": {
+    "2": 995
+   },
+   "mechanism_keys": 22,
+   "members_sha256": "828a40b274a3a69e6ed1a90116e6c6da5504080032afc01b09b96d32ba629165",
+   "needs": {
+    "boolean_state": 995,
+    "target:forward_realized_vol": 36,
+    "transform:drawdown": 70
+   },
+   "sha256": "71ed00454376e7c279ebe36c18516ebd228b5540d85db250d1137d2d12c5b76d",
+   "size": 995,
+   "space": "btc-lab/research-space/0",
+   "specs": 0,
+   "specs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "status": {
+    "needs_core02": 995
+   },
+   "themes": {
+    "none": 995
+   },
+   "union_bound_z": {
+    "bets": 3.189,
+    "specs": null
+   }
+  },
+  "pairs_joint_linked": {
+   "bets": 11,
+   "classes": {
+    "downside_risk": 12,
+    "expected_return": 208,
+    "volatility": 24
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.0,
+    "memory_gb": 0.0,
+    "processes_of_8gb": 0
+   },
+   "emitted": 244,
+   "generator": "pairs",
+   "id": "pairs_joint_linked",
+   "levels": {
+    "2": 244
+   },
+   "mechanism_keys": 8,
+   "members_sha256": "2c1a4b5081fe7a1a08e733bf22d2c4395d5f61388c4d4194ddd512dacf459ded",
+   "needs": {
+    "boolean_state": 244,
+    "target:forward_realized_vol": 24
+   },
+   "sha256": "a196e9d6075539aecbf73cae2fb7fb9827d6fc335785a7040dcf68651fce64dd",
+   "size": 244,
+   "space": "btc-lab/research-space/0",
+   "specs": 0,
+   "specs_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "status": {
+    "needs_core02": 244
+   },
+   "themes": {
+    "none": 244
+   },
+   "union_bound_z": {
+    "bets": 2.609,
+    "specs": null
+   }
+  },
+  "pairs_within_linked": {
+   "bets": 22,
+   "classes": {
+    "downside_risk": 24,
+    "expected_return": 416,
+    "volatility": 48
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.07,
+    "memory_gb": 0.1,
+    "processes_of_8gb": 1
+   },
+   "emitted": 488,
+   "generator": "pairs",
+   "id": "pairs_within_linked",
+   "levels": {
+    "2": 488
+   },
+   "mechanism_keys": 11,
+   "members_sha256": "ccce2599fe00a27625423d8636988fb7f251a085734139f0609426957627e93a",
+   "needs": {
+    "target:forward_realized_vol": 48
+   },
+   "sha256": "74c3e2268987f4c6d739922579ece17e817e549d72c5ccde67a57424690df728",
+   "size": 488,
+   "space": "btc-lab/research-space/0",
+   "specs": 440,
+   "specs_sha256": "44042a5c2a2967ca9056d95b117b3231ec38cf20bb287643ef9cb5c326f6ca91",
+   "status": {
+    "needs_core02": 48,
+    "v1": 440
+   },
+   "themes": {
+    "none": 488
+   },
+   "union_bound_z": {
+    "bets": 2.838,
+    "specs": 3.687
+   }
+  },
+  "residual_ladder": {
+   "bets": 38,
+   "classes": {
+    "downside_risk": 46,
+    "expected_return": 182,
+    "trend_continuation": 8,
+    "volatility": 30
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.04,
+    "memory_gb": 0.05,
+    "processes_of_8gb": 1
+   },
+   "emitted": 266,
+   "generator": "residual",
+   "id": "residual_ladder",
+   "levels": {
+    "2": 266
+   },
+   "mechanism_keys": 12,
+   "members_sha256": "7569c2c56bd77e33f6c2e81cac0948cc5f2dc2b9024351dad6eb2a2f29051e4a",
+   "needs": {
+    "target:forward_realized_vol": 30,
+    "transform:drawdown": 8
+   },
+   "sha256": "2a9df335625404c4de5a227f411c4af342a94adf6bb678021f42ea8c769fe88e",
+   "size": 266,
+   "space": "btc-lab/research-space/0",
+   "specs": 228,
+   "specs_sha256": "1dfecc6673a0c9381fef1432c15c0e1268769ac52520000cccfc23d5e7597671",
+   "status": {
+    "needs_core02": 38,
+    "v1": 228
+   },
+   "themes": {
+    "decline_risk": 66,
+    "deep_drawdown": 24,
+    "microtrend": 66,
+    "overheating": 60,
+    "regime_transition": 42,
+    "trend_confirmation": 8
+   },
+   "union_bound_z": {
+    "bets": 3.008,
+    "specs": 3.516
+   }
+  },
+  "staged_20": {
+   "bets": 49,
+   "classes": {
+    "expected_return": 180,
+    "trend_continuation": 80
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.03,
+    "memory_gb": 0.04,
+    "processes_of_8gb": 1
+   },
+   "emitted": 268,
+   "generator": "expand",
+   "id": "staged_20",
+   "levels": {
+    "1": 20,
+    "2": 240
+   },
+   "mechanism_keys": 17,
+   "members_sha256": "8f67ce53801748f46e6b874b8713b0ce019b625ac6de2e507c5e5e3f5053fefa",
+   "needs": {
+    "transform:drawdown": 84
+   },
+   "sha256": "8ecc600e384a778330c465c5888f85024cce16cd9f8b6b1c1eb138811853fa5c",
+   "size": 260,
+   "space": "btc-lab/research-space/0",
+   "specs": 176,
+   "specs_sha256": "cc6848d40d0d5954b283eebe9d519e68822c96d186d5539a61c764a4f026673c",
+   "status": {
+    "needs_core02": 84,
+    "v1": 176
+   },
+   "themes": {
+    "deep_drawdown": 140,
+    "none": 40,
+    "trend_confirmation": 80
+   },
+   "union_bound_z": {
+    "bets": 3.084,
+    "specs": 3.446
+   }
+  },
+  "staged_5": {
+   "bets": 10,
+   "classes": {
+    "trend_continuation": 50
+   },
+   "closed": false,
+   "cost": {
+    "compute_seconds": 0.01,
+    "memory_gb": 0.01,
+    "processes_of_8gb": 1
+   },
+   "emitted": 50,
+   "generator": "expand",
+   "id": "staged_5",
+   "levels": {
+    "1": 5,
+    "2": 45
+   },
+   "mechanism_keys": 5,
+   "members_sha256": "3a6eaebb752fbcfa9844a3d381784338939dd24e59a6c6513600e14abc9c6da7",
+   "needs": {
+    "transform:drawdown": 5
+   },
+   "sha256": "49772f736fc60d10bdfb91db9764caf49ce3c5fea79b19d188cca357853d1e59",
+   "size": 50,
+   "space": "btc-lab/research-space/0",
+   "specs": 45,
+   "specs_sha256": "09a72517b248c4ecfbbad7faadd79c03dee1d7e621f6b72ece41e53abb30f98c",
+   "status": {
+    "needs_core02": 5,
+    "v1": 45
+   },
+   "themes": {
+    "trend_confirmation": 50
+   },
+   "union_bound_z": {
+    "bets": 2.576,
+    "specs": 3.059
+   }
+  },
+  "wide": {
+   "bets": 326,
+   "classes": {
+    "decision": 48,
+    "downside_risk": 452,
+    "expected_return": 1694,
+    "reversal": 124,
+    "trend_continuation": 153,
+    "volatility": 279
+   },
+   "closed": true,
+   "cost": {
+    "compute_seconds": 0.35,
+    "memory_gb": 0.5,
+    "processes_of_8gb": 1
+   },
+   "emitted": 2511,
+   "generator": "union",
+   "id": "wide",
+   "levels": {
+    "1": 393,
+    "2": 2313,
+    "3": 44
+   },
+   "mechanism_keys": 93,
+   "members_sha256": "cfddbe105929e5665fcbd4d9bb9a96a2b509065b12744792565a616978015084",
+   "needs": {
+    "boolean_condition": 12,
+    "boolean_state": 90,
+    "contrast_inference": 28,
+    "target:forward_realized_vol": 279,
+    "transform:drawdown": 256
+   },
+   "sha256": "7a41a8cfe043796a5a144d0b47f04ff2813481cba24814831a0ae03dc6ff3614",
+   "size": 2750,
+   "space": "btc-lab/research-space/0",
+   "specs": 2121,
+   "specs_sha256": "6229dc41c83f99e85e8a90364f094774ff6f18ca856cfd23df59a16f6cdabdcd",
+   "status": {
+    "needs_core02": 584,
+    "partial": 28,
+    "v1": 2138
+   },
+   "themes": {
+    "decline_risk": 488,
+    "deep_drawdown": 216,
+    "dip_in_uptrend": 86,
+    "entry_choice": 48,
+    "microtrend": 426,
+    "none": 524,
+    "overheating": 417,
+    "regime_transition": 400,
+    "trend_confirmation": 145
+   },
+   "union_bound_z": {
+    "bets": 3.61,
+    "specs": 4.069
+   }
+  }
+ },
+ "task": "GEN-01A",
+ "taxonomy_sha256": "6c7560c13c5ea0505af90456203e698c0b808e9864ea68b2cb956bd3ee3c4768"
+}

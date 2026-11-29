@@ -1,0 +1,165 @@
+{
+ "budget": {
+  "atoms": 3,
+  "controls": 2,
+  "depth": 2,
+  "ops": 3,
+  "parameters": 8,
+  "quantities": 3
+ },
+ "directions": [
+  "+",
+  "-",
+  "any"
+ ],
+ "expressions": [
+  {
+   "feature": "<name>",
+   "op": "> or <",
+   "value": "<number>"
+  },
+  {
+   "feature": "<name>",
+   "op": "> or <",
+   "than": "<name>"
+  },
+  {
+   "op": "> or <",
+   "product": [
+    "<name>",
+    "<name>"
+   ],
+   "value": "<number>"
+  },
+  {
+   "score": "<name>"
+  },
+  {
+   "all": [
+    "<expression>",
+    "..."
+   ]
+  },
+  {
+   "any": [
+    "<expression>",
+    "..."
+   ]
+  },
+  {
+   "not": "<expression>"
+  }
+ ],
+ "fields": {
+  "assumptions": false,
+  "controls": false,
+  "data": false,
+  "decision": false,
+  "expected": true,
+  "falsifier": true,
+  "features": true,
+  "given": false,
+  "grammar": true,
+  "mechanism": true,
+  "provenance": true,
+  "rivals": false,
+  "target": true,
+  "title": true,
+  "versus": false,
+  "when": true
+ },
+ "grammar": "btc-lab/hypothesis/0",
+ "limits": {
+  "assumptions": 8,
+  "atoms": 6,
+  "controls": 3,
+  "depth": 3,
+  "features": 6,
+  "horizon": 365,
+  "rivals": 6,
+  "text": 600,
+  "transforms": 4
+ },
+ "origins": [
+  "programmatic",
+  "llm",
+  "human",
+  "literature",
+  "residual"
+ ],
+ "proposed_transforms": [
+  "drawdown"
+ ],
+ "refuted_by": [
+  "explained_by_components",
+  "explained_by_controls",
+  "no_effect_at_power",
+  "not_replicated",
+  "opposite_sign",
+  "same_outside_regime",
+  "unstable_across_halves"
+ ],
+ "targets": {
+  "decision": [
+   "deferral_value"
+  ],
+  "downside_risk": [
+   "forward_min_return"
+  ],
+  "expected_return": [
+   "forward_log_return"
+  ],
+  "reversal": [
+   "forward_log_return"
+  ],
+  "trend_continuation": [
+   "forward_log_return"
+  ],
+  "volatility": [
+   "forward_realized_vol"
+  ]
+ },
+ "transforms": {
+  "abs": [],
+  "clip": [
+   "lo",
+   "hi"
+  ],
+  "diff": [
+   "k"
+  ],
+  "drawdown": [
+   "w"
+  ],
+  "lag": [
+   "k"
+  ],
+  "logret": [
+   "k"
+  ],
+  "neg": [],
+  "rank": [
+   "w"
+  ],
+  "rmean": [
+   "w"
+  ],
+  "rstd": [
+   "w"
+  ],
+  "sign": [],
+  "sq": [],
+  "zscore": [
+   "w"
+  ]
+ },
+ "v1_targets": [
+  "forward_log_return",
+  "forward_min_return"
+ ],
+ "versus": [
+  "rest",
+  "outside",
+  "controls"
+ ]
+}

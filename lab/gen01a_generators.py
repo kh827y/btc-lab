@@ -33,12 +33,13 @@ GENERATORS = {
     "mechanisms": ("ids", "themes", "tier"),
     "conditional": ("base", "regimes", "versus"),
     "residual": ("base", "controls"),
-    "pairs": ("base", "links"),
+    "pairs": ("base", "links", "form"),
     "expand": ("base", "admitted", "steps"),
     "union": ("spaces",),
 }
 TIERS = ("core", "ladder")
 LINKS = ("taxonomy", "cross_group", "all")
+FORMS = ("joint", "agreement", "within")
 MAX_MEMBERS = 1_000_000            # the administrative cap of lab.spaces, kept
 _MEMO = {}
 
@@ -70,8 +71,9 @@ def declare(space):
         raise SpaceError("conditional: unknown regime or versus")
     if g == "residual" and not set(p.setdefault("controls", sorted(T.CONTROLS))) <= set(T.CONTROLS):
         raise SpaceError("residual: unknown control")
-    if g == "pairs" and p.setdefault("links", "taxonomy") not in LINKS:
-        raise SpaceError(f"pairs: links must be one of {LINKS}")
+    if g == "pairs" and (p.setdefault("links", "taxonomy") not in LINKS
+                         or p.setdefault("form", "joint") not in FORMS):
+        raise SpaceError(f"pairs: links from {LINKS} and form from {FORMS} required")
     if g == "expand":
         steps, admitted = p.get("steps"), p.get("admitted")
         if not isinstance(steps, list) or not steps or not isinstance(admitted, list) \
@@ -276,30 +278,44 @@ def linked():
     return out
 
 
-def _pairable(a, b, links, table):
+def _pairable(a, b, p, table):
     (_, qa, ga), (_, qb, gb) = _stem(a), _stem(b)
-    if qa == qb or a["target"] != b["target"]:
-        return False
-    return links == "all" or (links == "cross_group" and ga != gb) \
-        or (links == "taxonomy" and tuple(sorted((qa, qb))) in table)
+    if qa == qb or a["target"] != b["target"] or (
+            p["form"] == "agreement" and (a["when"]["value"] or b["when"]["value"])):
+        return False                 # sign agreement is defined for quantities centred on zero
+    return p["links"] == "all" or (p["links"] == "cross_group" and ga != gb) \
+        or (p["links"] == "taxonomy" and tuple(sorted((qa, qb))) in table)
 
 
 def _pairs(base, p, anchor=None):
+    """Two single states together. `joint`: both hold, against the rest. `agreement`: the sign
+    of the product of two centred quantities. `within`: one state inside the other, both ways.
+    Contract v1 can state the last two; a joint state needs a boolean position (CORE-02)."""
     singles, table = list(filter(_single, base)), linked()
     for i, a in enumerate(singles):
         for b in singles[i + 1:]:
-            if not _pairable(a, b, p["links"], table) or (
+            if not _pairable(a, b, p, table) or (
                     anchor is not None and not {G.structure_id(a), G.structure_id(b)} <= anchor):
                 continue
-            fa, fb = _stem(a)[0], _stem(b)[0]
-            h = _child(
-                a, f"{a['title']} & {b['title']}",
-                "The joint state carries more than either state alone: "
-                f"({a['title']}) and ({b['title']}).", ("explained_by_components",),
-                features=[{**fa, "name": "a"}, {**fb, "name": "b"}],
-                when={"all": [{**a["when"], "feature": "a"}, {**b["when"], "feature": "b"}]})
-            h["mechanism"] = {**h["mechanism"], "ref": None, "channel": None}
-            yield h
+            for x, y in ((a, b), (b, a)) if p["form"] == "within" else ((a, b),):
+                fx, fy = _stem(x)[0], _stem(y)[0]
+                if p["form"] == "within":
+                    h = _child(x, f"{x['title']} | {y['title']}",
+                               f"Inside the state ({y['title']}): {x['mechanism']['statement']}",
+                               features=[{**fx, "name": "x"}, {**fy, "name": "g"}],
+                               when={**x["when"], "feature": "x"}, given={**y["when"], "feature": "g"})
+                else:
+                    joint = p["form"] == "joint"
+                    h = _child(
+                        x, f"{x['title']} {'&' if joint else 'x'} {y['title']}",
+                        ("The joint state carries more than either state alone: " if joint else
+                         "The sign agreement of the two quantities carries more than either alone: ")
+                        + f"({x['title']}) and ({y['title']}).", ("explained_by_components",),
+                        features=[{**fx, "name": "a"}, {**fy, "name": "b"}],
+                        when={"all": [{**x["when"], "feature": "a"}, {**y["when"], "feature": "b"}]}
+                        if joint else {"product": ["a", "b"], "op": ">", "value": 0.0})
+                h["mechanism"] = {**h["mechanism"], "ref": None, "channel": None}
+                yield h
 
 
 def _raw(u):
@@ -380,15 +396,15 @@ def size(space):
     if g in count:
         return count[g](base, p)
     table, singles = linked(), list(filter(_single, base))
+    pairs = lambda xs, q: (2 if q["form"] == "within" else 1) * sum(
+        _pairable(a, b, q, table) for i, a in enumerate(xs) for b in xs[i + 1:])
     if g == "pairs":
-        return sum(_pairable(a, b, p["links"], table)
-                   for i, a in enumerate(singles) for b in singles[i + 1:])
+        return pairs(singles, p)
     admitted = set(p["admitted"])
     kept = [n for n in base if G.structure_id(n) in admitted]
     held = [n for n in singles if G.structure_id(n) in admitted]
-    return len(kept) + sum(
-        sum(_pairable(a, b, s["params"]["links"], table) for i, a in enumerate(held) for b in held[i + 1:])
-        if s["generator"] == "pairs" else count[s["generator"]](kept, s["params"]) for s in p["steps"])
+    return len(kept) + sum(pairs(held, s["params"]) if s["generator"] == "pairs"
+                           else count[s["generator"]](kept, s["params"]) for s in p["steps"])
 
 
 def describe(space, binding=None):

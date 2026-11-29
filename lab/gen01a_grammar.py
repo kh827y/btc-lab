@@ -719,6 +719,22 @@ def mechanism_key(n, vocab=None):
     return digest([group(core["when"]), group(core["given"]), n["target"]["class"]])[:20]
 
 
+def association(n, vocab=None):
+    """(concept, +1 or -1) for a claim with one orientation: a directional claim about a single
+    state of one concept says the target rises (+1) or falls (-1) with that concept. None for
+    two-sided claims, joint states and transforms that discard the sign of the concept."""
+    c = canonical(n, vocab)
+    when, feats = c["core"]["when"] or {}, c["core"]["features"]
+    if c["direction"] not in ("+", "-") or "feature" not in when or "value" not in when:
+        return None
+    f = feats[when["feature"]]
+    ops = [t["op"] for t in f["transforms"]]
+    if set(ops) & {"abs", "sq", "rstd"}:
+        return None
+    side = (1 if when["op"] == ">" else -1) * (-1) ** ops.count("neg")
+    return f["concept"], side * (1 if c["direction"] == "+" else -1)
+
+
 def _depth(e):
     if not isinstance(e, dict) or not {"all", "any", "not"} & set(e):
         return 1 if e else 0
@@ -731,7 +747,7 @@ def _atoms(e):
         return 0
     if {"all", "any"} & set(e):
         return sum(_atoms(k) for k in (e.get("all") or e.get("any")))
-    return _atoms(e["not"]) if "not" in e else 1
+    return _atoms(e["not"]) if "not" in e else 2 if "product" in e else 1
 
 
 def _values(e, out):
@@ -749,9 +765,10 @@ def _values(e, out):
 def complexity(n, vocab=None):
     """How much a hypothesis asks of a reader and of the data, counted on the canonical core.
 
-    quantities: distinct economic quantities; atoms: comparisons; ops: the longest transform
-    chain; parameters: free numbers (transform parameters, non-zero thresholds, horizon);
-    depth: nesting of boolean operators; level: elements above a bare single state.
+    quantities: distinct economic quantities; atoms: comparisons, a product counting as two;
+    ops: the longest transform chain; parameters: free numbers (transform parameters, non-zero
+    thresholds, horizon); depth: nesting of boolean operators; level: elements above nothing,
+    so a bare single state is level 1 and every component of a hypothesis is at a lower level.
     """
     vocab = vocab or T.vocabulary()
     core = canonical(n, vocab)["core"]
