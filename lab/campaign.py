@@ -28,7 +28,7 @@ REDUNDANT = "redundant: a stronger configuration of the same concept was promote
 # tuning seeds only (docs/lab/RESEARCH_MEMORY.md, section 4); policy may override it.
 DEFAULT_SIMILARITY = 0.9
 concept_of = concept_key       # one definition, in the protected core (lab/spec.py)
-_BLOCKING_FLAGS = {"suspect_leak", "few_episodes", "pit_unverified"}
+_BLOCKING_FLAGS = {"suspect_leak", "few_episodes", "pit_unverified", "not_admitted"}
 
 
 # -- derived view of the ledger ---------------------------------------------------------------
@@ -390,8 +390,13 @@ def decide(engine, family):
     promoted, held, seen, kept, lineage = [], [], set(), [], {}
     for i, row in enumerate(rows):
         trial = ledger.trials[row["trial_key"]]
-        flags, concept = trial["result"]["result"]["flags"], concepts[i] if concepts else None
+        result = trial["result"]["result"]
+        flags, concept = result["flags"], concepts[i] if concepts else None
         reason = block
+        # This is the runtime predicate, not scientific acceptance of the method.
+        # In particular, old results without an explicit admission must fail closed.
+        if reason is None and result.get("admitted") is not True:
+            reason = "inference not admitted or admission missing"
         if reason is None and _BLOCKING_FLAGS & set(flags):
             reason = "flags: " + ", ".join(sorted(flags))
         if reason is None and cfg["one_candidate_per_concept"]:

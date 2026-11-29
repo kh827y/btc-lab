@@ -127,6 +127,35 @@ class DeclarationGuardTest(Lab):
         self.assertGreaterEqual(len(decision["promoted"]), 1)
         self.assertEqual(decision["grade"], "E2")
 
+    def test_nonadmitted_and_missing_admission_cannot_be_promoted(self):
+        # A deliberately inconsistent synthetic ledger view: even if a family has
+        # small adjusted p-values, its ineligible single-trial members cannot promote.
+        from unittest.mock import patch
+        ds_id = self.world("linear", beta=0.2)
+        explorer, _ = self.engines()
+        specs = search.grid("FAM", ds_id, FEATURES, (7,))
+        C.open_family(explorer, "FAM", "honest", "q?", WHO, "fixed", specs)
+        explorer.run_all(specs)
+        ev = explorer.evaluate_family("FAM")
+        passing = [r for r in ev["trials"] if r["p_sign_flip"] <= 0.10]
+        self.assertGreaterEqual(len(passing), 1)
+        # Change in-memory copies only; never edit immutable records on disk.
+        trials = copy.deepcopy(explorer.ledger.trials)
+        for i, row in enumerate(passing):
+            result = trials[row["trial_key"]]["result"]["result"]
+            if i % 2:
+                result.pop("admitted", None)
+            else:
+                result["admitted"] = False
+                result["flags"] = list(set(result["flags"]) | {"not_admitted"})
+        with patch.object(explorer.ledger, "trials", trials):
+            decision = C.decide(explorer, "FAM")
+        self.assertEqual(decision["promoted"], [])
+        self.assertIsNone(decision["grade"])
+        self.assertEqual(len(decision["held"]), len(passing))
+        self.assertTrue(all("inference not admitted" in row["reason"]
+                            for row in decision["held"]))
+
     def test_families_declared_together_are_clean_and_later_ones_are_not(self):
         ds_id = self.world()
         explorer, _ = self.engines()
