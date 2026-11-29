@@ -1,0 +1,406 @@
+"""Search over declared universes with valid selection accounting (SEARCH-01). Unprotected.
+
+Three admissible ways to search a universe declared in lab.spaces, all built on the lab's
+existing inference and calling only its frozen interface (engine.compute, engine.family_matrix,
+evaluate.batches, batch_matrix, sign_flip_t, sign_flip_max_t):
+
+1. full_space        the whole universe is computed; a search may visit it in any order;
+2. procedure_level   a search that reads the data only through the t-statistics of what it
+                     visits is re-run under every sign pattern;
+3. validation_split  a search that cannot be re-run explores the first rows and submits a short
+                     frozen list, tested as a fixed family on the later rows.
+
+What each one may claim, what was measured and what was not are in docs/lab/ADAPTIVE_SEARCH.md.
+Every number here comes from synthetic worlds; none is evidence about a market.
+"""
+import argparse
+import json
+import math
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from scipy.signal import lfilter
+
+from . import engine as G
+from . import evaluate as E
+from . import policy as P
+from . import spaces as S
+from . import worlds
+from .access import Dataset
+from .canonical import digest, plain, sha256_hex
+from .spec import compute_id, maturity_rows
+
+NAMESPACE = 106                    # random streams of this module: [106, stream, seed] (PLAN-01 6.1)
+VERSION = 1
+MODES = ("full_space", "procedure_level", "validation_split")
+ALPHAS = (0.05, 0.10)
+N_TOTAL, N_EXPLORE = 3200, 2500    # as lab.benchmark: rows generated, rows a search may use
+PER_GROUP = 6
+# Random stream of each panel kind. Frozen: a new kind takes the next free number.
+_STREAM = {"panel_null": 0, "panel_sparse": 1, "panel_dense": 2, "panel_nested": 3,
+           "panel_pair": 4}
+LINEAR = ("panel_sparse", "panel_dense", "linear", "delayed")     # one column, monotone effect
+
+
+# -- worlds: a panel of exogenous features in mechanism groups (ICD-C) ------------------------------
+def make(kind, seed, n=N_TOTAL, beta=0.0, groups=4):
+    """Return (Dataset, truth). Deterministic in (VERSION, kind, seed, n, beta, groups).
+
+    Returns are those of lab.worlds `null_garch`: unpredictable, GARCH(1,1) volatility,
+    Student-t(5) shocks. Features x000, x001, ... are independent AR(1) series with the
+    persistences of lab.worlds, six per mechanism group, independent of returns and of
+    volatility: the class of features for which the lab's inference has been measured. A world
+    with more groups extends a smaller one with the same seed, so universes can be nested.
+
+    Planted signals have unit variance and move the conditional mean two bars later, as in
+    lab.worlds, so `beta` is the total daily signal-to-noise ratio in every kind:
+      panel_sparse  x000 alone                              (one strong effect)
+      panel_dense   (x000 + ... + x005) / sqrt(6)           (six weak effects in one group)
+      panel_nested  sqrt(2) * x000 where x001 > 0           (a main effect and a condition)
+      panel_pair    sign(x000) * sign(x001)                 (an interaction with no main effect)
+    """
+    rng = np.random.default_rng([NAMESPACE, _STREAM[kind], int(seed)])
+    eps = rng.standard_t(5, n) / np.sqrt(5.0 / 3.0)
+    f = np.column_stack([
+        lfilter([np.sqrt(1 - r * r)], [1.0, -r], rng.standard_normal(n + 500))[500:]
+        for r in (worlds.RHO[j % PER_GROUP] for j in range(groups * PER_GROUP))])
+    a, b = 0.08, 0.90
+    var = np.full(n, worlds.DAILY_VOL ** 2)
+    for t in range(1, n):
+        var[t] = worlds.DAILY_VOL ** 2 * (1 - a - b) + a * var[t - 1] * eps[t - 1] ** 2 \
+            + b * var[t - 1]
+    signal = {"panel_null": None, "panel_sparse": f[:, 0],
+              "panel_dense": f[:, :PER_GROUP].sum(axis=1) / np.sqrt(PER_GROUP),
+              "panel_nested": np.sqrt(2.0) * f[:, 0] * (f[:, 1] > 0),
+              "panel_pair": np.sign(f[:, 0]) * np.sign(f[:, 1])}[kind]
+    planted = signal is not None and beta != 0
+    mean = np.zeros(n)
+    if planted:
+        mean[2:] = beta * worlds.DAILY_VOL * signal[:-2]
+    cols = {"close": 100.0 * np.exp(np.cumsum(worlds.DRIFT + mean + np.sqrt(var) * eps))}
+    cols.update({f"x{j:03d}": np.ascontiguousarray(f[:, j]) for j in range(f.shape[1])})
+    meta = {k: {"availability_lag": 0, "pit": "synthetic",
+                "role": "price" if k == "close" else "feature"} for k in cols}
+    used = {"panel_sparse": 1, "panel_dense": PER_GROUP}.get(kind, 2)
+    ds = Dataset(f"{kind.replace('_', '-')}-{seed}", np.arange(n, dtype=np.int64), cols,
+                 {"columns": meta, "frequency": "1D", "source": f"lab.adaptive/{VERSION}"})
+    return ds, {"kind": kind, "beta": float(beta) if planted else 0.0,
+                "effect": kind if planted else None,
+                "sources": [f"x{j:03d}" for j in range(used)] if planted else []}
+
+
+def panel_features(groups=4):
+    return [{"source": f"x{j:03d}", "group": f"m{j // PER_GROUP:02d}"}
+            for j in range(groups * PER_GROUP)]
+
+
+def label(n, truth):
+    """'true', 'false' or 'ambiguous' for one member of a lab.spaces universe.
+
+    'false' is reserved for members that read no column the planted signal uses, which are
+    provably unrelated to returns. 'true' is decided per effect; anything else is ambiguous
+    and left out of both counts.
+    """
+    e, src = n["extensions"][S.TASK], truth["sources"]
+    reads = set(e["signal"]) | ({e["condition"]} - {None})
+    if not reads & set(src):
+        return "false"
+    single, effect = len(e["signal"]) == 1, truth["effect"]
+    if effect in LINEAR:
+        true = single and e["signal"][0] in src
+    elif effect == "panel_nested":      # the rule on x000, unless restricted to where it is off
+        true = single and e["signal"][0] == src[0] \
+            and not (e["condition"] == src[1] and n["condition"]["op"] == "<")
+    elif effect == "panel_pair":        # only rules that combine both columns
+        true = reads == set(src) and (not single or e["condition"] is not None)
+    else:
+        raise ValueError(f"no truth labels for effect {effect!r}")
+    return "true" if true else "ambiguous"
+
+
+# -- the lab's inference on a whole universe (the only place that touches ICD-B) -------------------
+def head(ds, rows):
+    return Dataset(ds.id, ds.t[:rows], {k: v[:rows] for k, v in ds.columns.items()}, ds.meta)
+
+
+def null_statistics(specs, ds, reps=1999, seed=0, start=0):
+    """Batch means and t-statistics of every member under joint sign changes of the batches.
+
+    Returns {"Bm": (batches, K), "T": (patterns, K) with the observed sample in row 0, ...}.
+    A member without enough data keeps a zero column: t = 0 under every pattern, never
+    selected, still counted in K. With `start`, only decisions made at least one label
+    maturity after that row are used (the convention of lab.benchmark.reserve_outcome).
+    """
+    cache, series, live = {}, [], []
+    rows = np.arange(len(ds.t))
+    for i, n in enumerate(specs):
+        s = G.compute(n, ds, cache=cache)
+        if start:
+            s["valid"] = s["valid"] & (rows >= start + maturity_rows(n))
+        if s["valid"].sum() >= n["evaluation"]["min_obs"] and s["p"][s["valid"]].std() > 0:
+            live.append(i)
+        series.append(s)
+    if not live:
+        raise ValueError("no member of the universe has enough data")
+    D, gap = G.family_matrix([specs[i] for i in live], [series[i] for i in live])
+    q = E.batches(len(D), gap)
+    Bm = np.zeros((q, len(specs)))
+    Bm[:, live] = E.batch_matrix(D, q, gap)
+    return {"Bm": Bm, "T": E.sign_flip_t(Bm, reps, seed), "batches": q, "purge_gap": gap,
+            "rows": len(D), "live": len(live),
+            "inference": "per_bar_tranche_series" if all(series[i]["additive"] for i in live)
+            else "per_decision_purged"}
+
+
+def tail(null, x):
+    """Randomisation p-values P(null >= x) over the patterns, the observed one included."""
+    return (len(null) - np.searchsorted(np.sort(null), x, side="left")) / len(null)
+
+
+# -- mode 1: full-space accounting ---------------------------------------------------------------
+def full_space(A):
+    """Adjusted p-values over the whole declared universe (single-step max-statistic).
+
+    A is (patterns, K), larger = more extreme, row 0 observed. Valid whatever order a search
+    visits the members in, because nothing about the search enters the calculation. Equal to
+    evaluate.sign_flip_max_t(...)["p_adj"] for A = |T|.
+    """
+    return tail(A.max(axis=1), A[0])
+
+
+def fixed_family(A, members):
+    """Adjusted p-values over a subset fixed before any outcome (1 for the other members)."""
+    p = np.ones(A.shape[1])
+    p[members] = tail(A[:, members].max(axis=1), A[0, members])
+    return p
+
+
+# -- records (ICD-D): bodies of `procedure_declared` and `procedure_calibrated` ----------------------
+CLAIMS = {
+    "full_space": "family-wise error over every member of the declared universe, whatever the "
+                  "search visited; strong control under joint sign symmetry of the batch means "
+                  "of the true nulls",
+    "procedure_level": "global null over the members the declared procedure can reach; "
+                       "family-wise control under partial effects is measured, not proven",
+    "validation_split": "family-wise error over the frozen list, on validation rows only; no "
+                        "assumption about how the list was found on the discovery rows",
+}
+
+
+def code_fingerprint():
+    """Hashes that bind a result to the code that produced it (line endings normalised)."""
+    own = {f"{name}_sha256": sha256_hex(Path(__file__).with_name(f"{name}.py").read_bytes()
+                                        .replace(b"\r\n", b"\n")) for name in ("adaptive", "spaces")}
+    return {**own, "compute_fingerprint": P.compute_fingerprint()}
+
+
+def declaration(universe, mode, alpha, procedure=None, params=None, reps=1999, split=None):
+    """Body of a `procedure_declared` record: everything fixed before any outcome exists."""
+    if mode not in MODES or not 0 < alpha < 1:
+        raise ValueError(f"mode must be one of {MODES} and alpha in (0, 1)")
+    if (mode == "procedure_level") != (procedure is not None) \
+            or (mode == "validation_split") != (split is not None):
+        raise ValueError("procedure_level needs a procedure; validation_split needs a split")
+    return plain({
+        "record": "btc-lab/procedure/1", "universe": S.describe(universe), "mode": mode,
+        "statistic": "max_abs_t", "alpha": alpha,
+        "procedure": procedure and {"name": procedure, "params": params or {}}, "split": split,
+        "resampling": {"method": "sign_flip_batch_means", "patterns": reps},
+        "claim": CLAIMS[mode], "code": code_fingerprint()})
+
+
+def calibrate(declared, universe, ds, seed=0):
+    """Run a declared search on one dataset: the body of a `procedure_calibrated` record."""
+    specs = S.members(universe)
+    if S.describe(universe, specs) != declared["universe"]:
+        raise ValueError("the universe is not the one that was declared")
+    st = null_statistics(specs, ds, declared["resampling"]["patterns"], seed)
+    A = np.abs(st["T"])
+    if declared["mode"] != "full_space":
+        raise ValueError(f"mode {declared['mode']} is not implemented")
+    p, computed = full_space(A), len(specs)
+    hits = np.flatnonzero(p <= declared["alpha"])
+    return plain({
+        "record": "btc-lab/calibration/1", "declaration_sha256": digest(declared),
+        "dataset_sha256": ds.content_sha256, "seed": seed, "patterns": len(A),
+        **{k: st[k] for k in ("batches", "purge_gap", "rows", "live", "inference")},
+        "computed": computed, "p_global": float(p.min()),
+        "rejected": [{"index": int(i), "compute_id": compute_id(specs[i]),
+                      "title": specs[i]["title"], "t": float(st["T"][0, i]),
+                      "p_adj": float(p[i])} for i in hits[np.argsort(p[hits], kind="stable")]]})
+
+
+# -- measurement on synthetic worlds ---------------------------------------------------------------
+# Seeds. Methods are chosen on TUNE seeds and their rates reported on REPORT seeds; the two ranges
+# are disjoint from each other and from every seed lab.benchmark and the PLAN-01 probes use.
+SEEDS = {"tune": 106_000_000, "report": 106_500_000}
+REPS = 1999
+BETAS = (0.06, 0.12)               # as BENCHMARK.md: large effects; plausible ones are in `mde`
+_TARGET = {"source": "close", "kind": "forward_log_return", "execution_lag": 1}
+_CACHE = {}
+
+
+def _z(w, lag=0):
+    return [{"op": "zscore", "w": w}] + ([{"op": "lag", "k": lag}] if lag else [])
+
+
+def _gt(*values):
+    return [{"kind": "threshold", "op": ">", "value": v} for v in values]
+
+
+def universe(name):
+    """The universes of the report, base value first on every axis.
+
+    toy432     the space of BENCHMARK.md 3.4 on the six features of lab.worlds
+    panel<g>   g mechanism groups of six panel features, 48 threshold rules each (panel4: 1152)
+    pairs<k>   k panel features: single rules, every rule conditioned on another feature being
+               high or low, and every pairwise product (pairs12: 684)
+    """
+    if name == "toy432":
+        blocks = [{"name": "single", "features": [{"source": f"f{i}", "group": "all"}
+                                                  for i in range(6)],
+                   "transforms": [_z(w, k) for w in (90, 20, 30, 45, 60, 120) for k in (0, 5)],
+                   "positions": _gt(0.0, -0.5, 0.5), "horizons": [7, 28]}]
+    elif name.startswith("panel"):
+        blocks = [{"name": "single", "features": panel_features(int(name[5:])),
+                   "transforms": [_z(w, k) for w in (90, 30, 60, 120) for k in (0, 5)],
+                   "positions": _gt(0.0, -0.5, 0.5), "horizons": [7, 28]}]
+    elif name.startswith("pairs"):
+        feats = panel_features(4)[:int(name[5:])]
+        base = {"transforms": [_z(90)], "horizons": [7, 28]}
+        blocks = [{"name": "single", "features": feats, **base}]
+        blocks += [{"name": f"if-{f['source']}", "features": [f], **base, "conditions": [
+            {"source": g["source"], "transforms": _z(90), "op": op, "value": 0.0}
+            for g in feats if g is not f for op in (">", "<")]} for f in feats]
+        blocks.append({"name": "product", "signal": "product", "features": feats, **base})
+    else:
+        raise ValueError(name)
+    return {"space": S.SPACE, "id": name, "dataset": "world" if name == "toy432" else "panel",
+            "target": _TARGET, "blocks": blocks}
+
+
+def _members(name):
+    if name not in _CACHE:
+        _CACHE[name] = S.members(universe(name))
+    return _CACHE[name]
+
+
+def _world(name, kind, seed, beta):
+    if kind in worlds.KINDS:
+        return worlds.make_world(kind, seed, N_TOTAL, beta)
+    groups = int(name[5:]) if name.startswith("panel") else -(-int(name[5:]) // PER_GROUP)
+    return make(kind, seed, N_TOTAL, beta, groups)
+
+
+def _outcome(p, lab):
+    """Per level: anything promoted, something true promoted, something false promoted."""
+    return [int(((p <= a) & m).any()) for a in ALPHAS
+            for m in (True, lab == "true", lab == "false")]
+
+
+def search_world(task):
+    """Every analysis of one simulated search. Returns small plain numbers only."""
+    name, kind, beta, seed = task
+    specs = _members(name)
+    ds, truth = _world(name, kind, seed, beta)
+    st = null_statistics(specs, head(ds, N_EXPLORE), REPS, seed)
+    A = np.abs(st["T"])
+    lab = np.array([label(n, truth) for n in specs])
+    return {"full_space": _outcome(full_space(A), lab) + [len(specs)]}
+
+
+def _rate(k, n):
+    lo, hi = E.wilson(int(k), int(n))
+    return {"rate": k / n, "ci95": [lo, hi], "k": int(k), "n": int(n)}
+
+
+def _map(fn, tasks, workers, chunk=4):
+    if workers > 1:
+        with ProcessPoolExecutor(workers) as pool:
+            return list(pool.map(fn, tasks, chunksize=chunk))
+    return [fn(t) for t in tasks]
+
+
+def _summarise(rows):
+    """Rates of one cell with Wilson intervals; `computed` is member computations per search."""
+    out = {}
+    for name in rows[0]:
+        x = np.array([r[name] for r in rows])
+        out[name] = {"computed": float(x[:, 6].mean()), **{
+            f"alpha_{a:.2f}": {key: _rate(x[:, 3 * i + j].sum(), len(x))
+                               for j, key in enumerate(("any", "any_true", "any_false"))}
+            for i, a in enumerate(ALPHAS)}}
+    return out
+
+
+CELLS = {
+    "size": [("toy432", "null_iid", 0.0), ("toy432", "null_garch", 0.0),
+             ("panel4", "panel_null", 0.0), ("pairs12", "panel_null", 0.0)],
+    "power": [(u, k, b) for u, kinds in (("toy432", ("linear", "delayed")),
+                                         ("panel4", ("panel_sparse", "panel_dense")),
+                                         ("pairs12", ("panel_nested", "panel_pair")))
+              for k in kinds for b in BETAS],
+}
+SIMS = {"size": 2000, "power": 1000}
+
+
+def run_cells(section, suite, scale, workers):
+    """One section of the report: every analysis on every cell, same worlds for all analyses."""
+    sims = max(20, int(SIMS[section] * scale))
+    out = {}
+    for name, kind, beta in CELLS[section]:
+        seeds = range(SEEDS[suite], SEEDS[suite] + sims)
+        rows = _map(search_world, [(name, kind, beta, s) for s in seeds], workers)
+        out[f"{name}/{kind}@{beta:g}"] = {
+            "universe": name, "size": len(_members(name)), "world": kind, "beta": beta,
+            "sims": sims, "first_seed": seeds[0], "analyses": _summarise(rows)}
+    return out
+
+
+def report(suite="report", scale=1.0, workers=1, only=None, previous=None):
+    """The measurements behind docs/lab/ADAPTIVE_SEARCH.md. Deterministic except `elapsed_s`."""
+    head_ = {"report": "btc-lab/search01/1", "suite": suite, "scale": scale, "reps": REPS,
+             "rows_explore": N_EXPLORE, "code": code_fingerprint(),
+             "versions": {"python": sys.version.split()[0], "numpy": np.__version__}}
+    out = {**head_, "sections": {}, "elapsed_s": {}}
+    if previous and all(previous.get(k) == v for k, v in head_.items()):
+        out["sections"], out["elapsed_s"] = previous["sections"], previous["elapsed_s"]
+    for section in only or list(CELLS):
+        if section not in out["sections"]:
+            started = time.time()
+            out["sections"][section] = run_cells(section, suite, scale, workers)
+            out["elapsed_s"][section] = round(time.time() - started, 1)
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python -m lab.adaptive", description=__doc__.split("\n")[0])
+    ap.add_argument("--report", action="store_true", help="run the measurements")
+    ap.add_argument("--out", help="write the JSON report here")
+    ap.add_argument("--suite", choices=tuple(SEEDS), default="report")
+    ap.add_argument("--scale", type=float, default=1.0, help="fraction of the simulation counts")
+    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--only", nargs="*", help="sections to run (default: all)")
+    ap.add_argument("--resume", action="store_true",
+                    help="keep sections of --out that the same code already produced")
+    a = ap.parse_args(argv)
+    if not a.report:
+        ap.error("nothing to do: pass --report")
+    path = Path(a.out) if a.out else None
+    previous = json.loads(path.read_text(encoding="utf-8")) \
+        if a.resume and path and path.exists() else None
+    result = report(a.suite, a.scale, a.workers, a.only, previous)
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
