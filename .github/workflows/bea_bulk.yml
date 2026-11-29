@@ -8,6 +8,7 @@ on:
       - 'collect_bea_revision.py'
       - 'tests/test_collect_bea_revision.py'
       - 'verify_bea_pce.py'
+      - 'inspect_bea_revision.py'
       - '.github/workflows/bea_bulk.yml'
   workflow_dispatch:
 permissions:
@@ -33,6 +34,8 @@ jobs:
           test -n "$(find /tmp/bea-bulk -maxdepth 1 -name 'bea-bulk-report-*.json' -print -quit)"
       - name: Independent actual-release value cross-check
         run: python verify_bea_pce.py /tmp/bea-bulk
+      - name: Verify separate revised monthly observations
+        run: python inspect_bea_revision.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -5,7 +5,7 @@ from io import BytesIO
 from pathlib import Path
 import zipfile
 
-from collect_bea_revision import URL,WORKBOOK,DAY,TITLE,acquire_revision,inspect_workbook
+from collect_bea_revision import URL,WORKBOOK,DAY,TITLE,acquire_revision,inspect_workbook,monthly_revision
 
 def fixture():
     b=BytesIO()
@@ -32,6 +32,31 @@ class BEARevisionTests(unittest.TestCase):
             self.assertEqual(out["sheets"],["Table 1"])
             self.assertEqual(out,acquire_revision(root,record,date(2025,12,23),lambda _:self.fail("Unexpected network")))
             self.assertEqual(len(list(root.rglob("*.xlsx"))),1)
+    def test_monthly_revision(self):
+        from unittest.mock import patch
+        rows={1:{"A1":"Release date:","C1":"December 23, 2025"}}
+        table={
+            2:{"A2":"Table 5. Price Indexes for Personal Consumption Expenditures: Level and Percent Change from Preceding Period (Months)"},
+            4:{c+"4":"2025" for c in "GHIJ"},
+            5:dict(zip(("G5","H5","I5","J5"),("June","July r","Aug. r","Sept. r"))),
+            6:{"B6":"Chain-type price indexes (2017=100), seasonally adjusted"},
+            18:{"B18":"Percent change from preceding period in price indexes, seasonally adjusted at monthly rates"},
+            7:{"A7":"1","B7":"Personal consumption expenditures (PCE)","G7":"126.743","H7":"126.957","I7":"127.287","J7":"127.626"},
+            13:{"A13":"6","B13":"PCE excluding food and energy","G13":"126.121","H13":"126.426","I13":"126.707","J13":"126.955"},
+            19:{"A19":"11","B19":"Personal consumption expenditures (PCE)","H19":"0.2","I19":"0.3","J19":"0.3"},
+            25:{"A25":"16","B25":"PCE excluding food and energy","H25":"0.2","I25":"0.2","J25":"0.2"},
+        }
+        with patch("collect_bea_revision.cells",return_value=[("Contents",rows),("Table 5",table)]):
+            result=monthly_revision(b"fixture")
+            self.assertEqual(result["2025-08"]["pce_price_mom_percent"]["value"],"0.3")
+            self.assertEqual(result["2025-09"]["core_pce_price_mom_percent"]["source_cell"],"J25")
+            table[19]["I19"]="2.7"
+            with self.assertRaises(ValueError):
+                monthly_revision(b"fixture")
+            table[19]["I19"]="0.3"
+            table[18]["B18"]="Percent change from month one year ago"
+            with self.assertRaises(ValueError):
+                monthly_revision(b"fixture")
     def test_invalid_workbook(self):
         with self.assertRaises(ValueError):
             inspect_workbook(b"<html>error</html>")
