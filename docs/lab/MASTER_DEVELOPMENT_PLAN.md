@@ -577,3 +577,156 @@ A method change is an experiment on the lab and is treated like one.
 | Benchmark | Keep the harness idea. Parametrise it; add trap worlds, plausible effect sizes and the whole-pipeline tournament. |
 | `search.grid` | Keep as a regression fixture. It is not a generator for real research. |
 | Agent harness (`research_controller.py`) | Reuse transport, budget and validation patterns. Do not extend the three-call controller. |
+
+---
+
+## 5. Dependency graph
+
+```mermaid
+flowchart LR
+  B1([B1: reviewed main with this plan])
+  subgraph W1["Wave 1: start immediately"]
+    STAT[STAT-01 inference validity]
+    VAL1[VAL-01 blind attack on inference]
+    BENCH[BENCH-01 markets and tournament]
+    DEC[DEC-01 decision evaluation]
+    DATA[DATA-01 point-in-time store]
+    MEM[MEM-01 memory and search accounting]
+    SEARCH[SEARCH-01 adaptive search calibration]
+  end
+  I1{{I1 integration, gate G1}}
+  subgraph W2["Wave 2"]
+    CORE[CORE-02 contract and engine v2]
+    CONF[CONF-01 confirmation and evidence economics]
+    GEN[GEN-01 generators and model protocol]
+    VAL2[VAL-02 blind red team of the core]
+  end
+  I2{{I2 integration, gate G2}}
+  subgraph W3["Wave 3"]
+    ORCH[ORCH-01 orchestrator]
+    METAT[META-01 methodology governance]
+    VAL3[VAL-03 blind end-to-end audit]
+  end
+  G3{{G3 controlled real-data exploration}}
+  G4{{G4 autonomous research}}
+  G5{{G5 confirmatory and prospective claims}}
+  B1 --> STAT & VAL1 & BENCH & DEC & DATA & MEM & SEARCH
+  STAT & VAL1 & BENCH & DEC & DATA & MEM & SEARCH --> I1
+  I1 --> CORE & CONF & GEN
+  CORE --> VAL2
+  CORE & CONF & GEN & VAL2 --> I2
+  I2 --> ORCH & METAT
+  I2 --> G3
+  ORCH --> VAL3
+  METAT --> VAL3
+  VAL3 --> G4
+  G3 --> G4
+  CONF --> G5
+  G4 --> G5
+```
+
+### 5.1 Critical path
+
+`STAT-01 → I1 → CORE-02 → VAL-02 → I2 → ORCH-01 → VAL-03 → G4`
+
+STAT-01 is the first link because every later component consumes its output: the engine patch,
+the admissibility matrix, the benchmark cells, the power tables. If STAT-01 slips or its result
+is disputed by VAL-01, nothing in wave 2 should start except GEN-01's work on the hypothesis
+grammar. The data path (`DATA-01 → real adapters → measurement`) runs beside the critical path
+and joins it at G3; it is not on it, which is why data acquisition need not finish first.
+
+### 5.2 What is and is not parallel
+
+| Relation | Tasks | Why |
+|---|---|---|
+| Independent | DATA-01 with every other wave 1 task; BENCH-01 with DEC-01; VAL-01 with everything | They share only interfaces that this plan freezes (§6) |
+| Parallel across a fixed interface | STAT-01 ↔ SEARCH-01 (inference API); MEM-01 ↔ SEARCH-01 (ledger record kinds); STAT-01 ↔ BENCH-01 (world and procedure interfaces); DEC-01 ↔ STAT-01 (inference series) | Each side codes to the interface in §6 and neither edits the other's files |
+| Must wait | CORE-02, CONF-01, GEN-01 (for I1); VAL-02 (for CORE-02); ORCH-01, META-01 (for I2); VAL-03 (for ORCH-01); all real-outcome work (for G3) | They consume results, not interfaces |
+| Would produce incompatible designs if parallelised | Two designs of contract v2; two owners of ledger record kinds; two replacement inference cores; generators at scale before the universe and accounting model exists; an orchestrator before its tools exist | One owner each; see the ownership table |
+| Would duplicate effort | A general audit by every worker; a second benchmark harness inside STAT-01; a second memory inside GEN-01 or ORCH-01 | Each assignment names what it must not rebuild |
+
+### 5.3 Number of workspaces
+
+| Wave | Assignments | Fresh workspaces needed | May continue in an existing workspace |
+|---|---|---|---|
+| 1 | STAT-01, VAL-01, BENCH-01, DEC-01, DATA-01, MEM-01, SEARCH-01 | 7 | — |
+| 2 | CORE-02, CONF-01, GEN-01, VAL-02 | 1 (VAL-02, must be unexposed) | CONF-01 in the STAT-01 workspace; CORE-02 in the MEM-01 or DEC-01 workspace; GEN-01 in the SEARCH-01 workspace |
+| 3 | ORCH-01, META-01, VAL-03 | 2 (ORCH-01, VAL-03) | META-01 in the BENCH-01 workspace |
+
+Ten workspaces cover the plan if four first-wave workspaces have budget left for a second
+assignment; fourteen if every assignment gets a fresh one. Blind validators are always fresh and
+never receive another worker's conclusions. An eighth first-wave workspace is justified for one
+thing only: starting the theory and simulation half of CONF-01 early (reserve economics and
+power tables on the unmodified core), because the owner's zone decision waits for it. Beyond
+that, more first-wave workers would have no stable interface to build on.
+
+---
+
+## 6. Shared interfaces and conflict prevention
+
+### 6.1 Frozen interfaces for wave 1
+
+| ID | Interface | Rule |
+|---|---|---|
+| ICD-A | `lab.access.Dataset`, `save`, `load`, `materialize`, the snapshot manifest | Frozen. DATA-01 emits it and proposes extensions in a document, not in `access.py`. |
+| ICD-B | `engine.compute(n, ds)` result keys; `engine.differential(n, series) -> (values, gap, row0)`; `engine.family_matrix(specs, series) -> (D, gap)`; `evaluate.batches`, `batch_matrix`, `batch_means`, `sign_flip_t`, `sign_flip_max_t` | Signatures and present behaviour frozen until I1. New methods get new names. Only STAT-01 may patch these, in a separate final commit. |
+| ICD-C | World interface: `make(kind, seed, n, **params) -> (Dataset, truth)` with `truth` containing at least `kind`, `beta`, `effect`, `sources` | New worlds live in new modules. `lab/worlds.py` and its `_STREAM` tuple are frozen in wave 1 so `benchmark_dev.json` stays reproducible. |
+| ICD-D | Ledger record kinds | Existing kinds frozen. Reserved new kinds: MEM-01 owns `campaign_opened`, `family_closed`, `shard_merged`, `memory_note`; SEARCH-01 owns `procedure_declared`, `procedure_calibrated`; CONF-01 owns `confirmation_declared`, `prospective_issued`, `prospective_settled`. |
+| ICD-E | Experiment contract v1 | Frozen until CORE-02. Proposed fields go under `extensions["<TASK-ID>"]`, which the engine ignores, and into a written proposal. |
+| ICD-F | Benchmark procedure: `procedure(specs, series, ds, seed) -> {"promoted": bool[K], "p_adj": float[K]}`; pipeline run: `run(dataset, budget, seed) -> list of {compute_id, grade, claimed_effect}` | BENCH-01 owns the pipeline interface and publishes it in its first checkpoint. |
+
+Random streams: `lab.worlds` seeds its generator with `[1, stream, seed]`. New modules seed with
+`[namespace, stream, seed]`, namespace 101 STAT-01, 102 VAL-01, 103 BENCH-01, 104 DEC-01,
+105 DATA-01, 106 SEARCH-01, 107 MEM-01, 108–120 reserved for later waves.
+
+### 6.2 File ownership in wave 1
+
+| Task | Creates and owns | May patch in a separate, final "core patch" commit | Must not touch |
+|---|---|---|---|
+| STAT-01 | `lab/inference.py`, `lab/stress_worlds.py`, `lab/sizemap.py`, `tests/test_lab_inference*.py`, `docs/lab/INFERENCE_VALIDITY.md`, `docs/lab/results/stat01/` | `lab/evaluate.py`, `lab/comparators.py`; in `lab/engine.py` only `tranche_weights`, `differential`, `trial_statistics`, `family_matrix` and the statistical lines of `reserve_check` | `Engine.open_family`, `run`, `decide`, `freeze`; `lab/spec.py`; ledger; benchmark |
+| VAL-01 | `validation/val01/`, `docs/lab/reviews/VAL-01.md` | Nothing | All of `lab/` |
+| BENCH-01 | `lab/markets/`, `lab/tournament.py`, `tests/test_lab_markets*.py`, `docs/lab/BENCHMARK_V2.md`, `docs/lab/results/bench01/` | Nothing | `lab/benchmark.py`, `lab/worlds.py`, `lab/evaluate.py`, `lab/engine.py` |
+| DEC-01 | `lab/decision.py`, `tests/test_lab_decision*.py`, `docs/lab/DECISION_EVALUATION.md` | Nothing | `lab/spec.py`, `lab/engine.py`, `DECISION_PILOT.md`, journals |
+| DATA-01 | `lab/pit/`, `tests/test_lab_pit*.py`, `docs/lab/PIT_DATA_MODEL.md` | Nothing | `lab/access.py`, collectors, `DATA.md` |
+| MEM-01 | `lab/memory.py`, `lab/campaign.py`, `lab/ledger_merge.py`, `tests/test_lab_memory*.py`, `docs/lab/RESEARCH_MEMORY.md` | `lab/ledger.py` (`_index` and new queries), `Engine.open_family`, `Engine.decide`, `spec.concept_key`, `lab/ledger_tools.py` | Statistical functions of `engine.py`; `lab/evaluate.py` |
+| SEARCH-01 | `lab/adaptive.py`, `lab/spaces.py`, `tests/test_lab_adaptive*.py`, `docs/lab/ADAPTIVE_SEARCH.md`, `docs/lab/results/search01/` | `lab/search.py` (optimisable) | `lab/evaluate.py`, `lab/engine.py`, ledger |
+
+Coordinator only: `lab/policy.py` (`COMPUTE_PATH`), `lab/policy_v7_proposed.json`,
+`docs/lab/HANDOFF.md`, `WORKSTREAMS.md`, `BENCHMARK.md`, `ARCHITECTURE.md`, `README.md`,
+`ROADMAP.md`, `AGENTS.md`, `RESEARCH_POLICY*.md`, `RESEARCH_REGISTRY.json`, requirements files,
+workflows. Each worker writes its own `docs/lab/handoffs/<TASK-ID>.md` instead.
+
+### 6.3 Rules that prevent incompatible implementations
+
+1. **New files first.** A task implements in files it owns. Changes to shared core files are a
+   separate last commit, limited to the functions named above, so the coordinator can apply
+   core patches in a fixed order: STAT-01, then MEM-01.
+2. **Additive only.** No task removes or renames a function, record kind or contract field.
+3. **No private copies.** A task that needs something another task owns imports it or states the
+   need in its handoff. It does not reimplement it.
+4. **Regression anchors.** Every branch must still pass the 50 lab tests and reproduce the demo
+   output of §2.1 until its core patch commit, and must state what changes after it.
+5. **Probes as shared tests.** `docs/lab/plan01/probes.py` is the common reference for the four
+   defects. STAT-01 and MEM-01 turn their probes into permanent tests with expected values.
+6. **Dependencies travel as exact SHAs.** A wave 2 task receives reviewed branches through the
+   transport of `docs/HOPLITE_MULTI.md` and names the SHAs it built on in its report.
+
+### 6.4 Rules common to every assignment
+
+- English only. Single agent. No subagents, swarm or external model calls.
+- Synthetic data only. No real market outcomes, no protected data, no paid API, no change to
+  the monitoring system, the journals or any frozen protocol. Policy v7 stays inactive.
+- No general audit of the project. Read the sections of this plan named in the assignment, the
+  listed files and nothing more unless a concrete question requires it.
+- One development branch per task, named `dev/<task-id-lowercase>`. The `main` branch of a
+  workspace is never modified by the agent.
+- **Checkpoints.** Commit after each milestone listed in the assignment. Keep
+  `docs/lab/handoffs/<TASK-ID>.md` current with: completed, remaining, assumptions, exact
+  commands and their results, open questions, and the next step in one paragraph. If the
+  session is ending, stop feature work, bring that file up to date and commit. A partial result
+  with an honest handoff is acceptable; a result marked complete that is not is a failure.
+- **Final report.** Branch, base SHA, final SHA, dependency SHAs, what was verified and how,
+  what was not verified, disagreements with this plan.
+- Every measured rate carries its simulation count and a 95% interval. Results that feed tables
+  are committed as JSON with a hash of the code that produced them. No tuning of a method on
+  the seeds that then report its error rate.
