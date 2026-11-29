@@ -1,0 +1,24 @@
+name: Coin Metrics community archive check
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_coinmetrics.py'
+      - 'tests/test_collect_coinmetrics.py'
+      - '.github/workflows/coinmetrics_archive.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.2.6
+      - run: python -m unittest discover -s tests -p test_collect_coinmetrics.py -v
+      - run: python collect_coinmetrics.py --through 2026-11-28 --data /tmp/coinmetrics
