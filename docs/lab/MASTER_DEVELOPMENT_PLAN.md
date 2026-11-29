@@ -730,3 +730,278 @@ workflows. Each worker writes its own `docs/lab/handoffs/<TASK-ID>.md` instead.
 - Every measured rate carries its simulation count and a 95% interval. Results that feed tables
   are committed as JSON with a hash of the code that produced them. No tuning of a method on
   the seeds that then report its error rate.
+
+---
+
+## 7. Agent assignments
+
+Each assignment is self-contained and inherits the common rules of §6.4. "B1" is the reviewed
+official `main` that contains this plan (lab code identical to B0). "B2" and "B3" are `main`
+after integrations I1 and I2. Wave 1 file ownership is in §6.2 and is not repeated.
+
+### Wave 1 — start from B1, in parallel
+
+#### STAT-01 — Inference validity map and corrected inference core
+
+- **Objective.** Establish for which hypotheses the lab's statistics are valid, and replace or
+  correct what is not. (1) Map size in both tails, and power, of the present statistic over
+  feature class (exogenous at persistence 0.5–0.999; same-day feedback; price-derived trend,
+  momentum, dip and valuation-like ratios; volatility-linked) × horizon (7, 28, 56, 90) × rows
+  (700, 1 200, 2 500, 4 000) × null (independent, GARCH, autocorrelated returns, regime drift of
+  mean length 100, 400, 700, 1 400). (2) Design and measure corrections: causal centring of
+  positions and returns or an equivalent bias-free statistic; batch designs robust to
+  dependence longer than a batch; a test of slow features for information beyond the price
+  regime; strong control for the family test; a pooled statistic for weak dense effects.
+  (3) Measure or explicitly exclude `forward_min_return`, `linear_wf`, the controls baseline
+  and conditional rules. (4) Make missing price bars explicit. (5) Explain or bound the
+  half-point excess of the family test and check the one-sided 5% use of the batch t-test for
+  4–40 batches of unequal variance.
+- **Why a strong model.** It requires deriving finite-sample biases, inventing and comparing
+  statistics under a size–power trade-off, and the discipline not to tune on the seeds that
+  report the result.
+- **Inputs.** B1. Read §2.3, §4.5, §4.6 of this plan; `lab/evaluate.py`, `lab/engine.py`,
+  `lab/comparators.py`, `lab/benchmark.py`, `lab/worlds.py`; `SCIENTIFIC_RATIONALE.md`,
+  `BENCHMARK.md`; `docs/lab/plan01/probes.py`.
+- **Interfaces.** Preserves ICD-B until its core patch commit. Defines the inference registry
+  (`lab/inference.py`: name → callable, required inputs, admissibility predicate) and the
+  format of `admissibility.json` (cell → method → status, rates, simulations, seeds).
+- **Exclusions.** No benchmark harness beyond a size-map runner; no market realism work
+  (BENCH-01); no decision metrics (DEC-01); no adaptive search (SEARCH-01); no tuning to
+  rescue a method.
+- **Deliverables.** Size and power map of the present core (JSON and tables); the chosen
+  design with measured alternatives, including rejected ones; `admissibility.json`; a core
+  patch commit; tests; `docs/lab/INFERENCE_VALIDITY.md`.
+- **Scientific acceptance.** (a) Probes A, B and D are reproduced on the unmodified core
+  within Monte Carlo error before anything is changed. (b) For every admitted cell, the
+  rejection rate in each tail and the family any-false rate have a 95% upper bound at or below
+  1.5 × nominal on at least 2 000 reporting simulations, and the mean null t-statistic is
+  within ±0.1. (c) Every cell of probes A and B is either admitted under (b) or marked not
+  admitted with a predicate the engine can evaluate. (d) Power at daily signal-to-noise 0.06
+  and 0.12 on the committed worlds is at least 90% of the present method's, or the loss is
+  quantified and argued. (e) One missing price bar changes a trial only locally or fails it
+  loudly. (f) Tuning seeds and reporting seeds are disjoint and listed.
+- **Verification.** `python -m unittest discover -s tests -p 'test_lab_*.py'`;
+  `python -m lab.sizemap --suite report --out docs/lab/results/stat01/report.json`;
+  `python docs/lab/plan01/probes.py A B D` before and after the core patch, both outputs
+  committed.
+- **Integration conflicts.** `lab/engine.py` with MEM-01 (different functions; STAT-01 is
+  applied first). The compute fingerprint changes, so the coordinator regenerates
+  `benchmark_dev.json`. SEARCH-01 and BENCH-01 call the frozen signatures.
+- **Checkpoints.** M1 diagnosis reproduced and present-core map committed. M2 candidates
+  measured on tuning seeds. M3 design chosen, reporting-seed results and matrix committed.
+  M4 core patch and tests. M1 alone is a usable deliverable; after M2 a successor can finish
+  from the handoff without repeating simulations.
+
+#### VAL-01 — Blind adversarial review of the inference layer
+
+- **Objective.** Independently attack the present inference and report where it fails. Blind
+  means: never sees STAT-01's branch, design or results. (1) Re-implement the per-bar series,
+  batch-means test and sign-flip maximum from their written definitions without importing
+  `lab.evaluate` or `lab.engine`, and compare with the lab on fixed inputs. (2) Confirm or
+  refute probes A–E with independent code. (3) Search for further null worlds in which the
+  lab rejects at more than 1.5 × nominal: skewed and jumpy returns, very heavy tails, long
+  memory in volatility, calendar effects, decision steps above one, rare on-states, block
+  missingness, deterministic trends in features, volatility breaks, mixed one- and two-sided
+  families, short samples. (4) Probe the unmeasured paths: `forward_min_return`, `linear_wf`,
+  the controls baseline, plugins.
+- **Why a strong model.** Constructing plausible counterexamples to a statistical procedure is
+  open-ended reasoning, and an independent implementation is the only check on a shared
+  misunderstanding.
+- **Inputs.** B1 only. Read §2.3 of this plan, `CONTRACT_AND_LEDGER.md` §1,
+  `SCIENTIFIC_RATIONALE.md`, `BENCHMARK.md`, then the code.
+- **Interfaces.** Defines a failure-world record: generator, parameters, seeds, measured
+  rates, mechanism, plausibility for Bitcoin. Uses namespace 102.
+- **Exclusions.** Designs no replacement method. Edits nothing in `lab/`.
+- **Deliverables.** `validation/val01/` with the independent implementation and generators;
+  `docs/lab/reviews/VAL-01.md` with a ranked list of failures, a list of attack classes that
+  found nothing, and the verdict on each probe of this plan.
+- **Scientific acceptance.** Independent and lab statistics agree to 1e-9 on at least three
+  fixed inputs, or the discrepancy is explained. Each reported failure has at least 2 000
+  simulations, an interval that excludes 1.5 × nominal, a minimal reproduction and a stated
+  mechanism. The coverage table lists every attack class tried.
+- **Verification.** `python validation/val01/run.py --all --out validation/val01/result.json`
+  reproduces every number in the report.
+- **Integration conflicts.** None. After I1 the coordinator runs VAL-01's failure worlds
+  against the STAT-01 core; unresolved failures block G1.
+- **Checkpoints.** M1 independent implementation and probe verdicts. M2 first failure class.
+  M3 full report. Each failure is committed when found.
+
+#### BENCH-01 — Market-like synthetic worlds and whole-pipeline tournament
+
+- **Objective.** Build the instrument that judges the lab. (1) Generators with long regimes,
+  long-memory volatility, jumps and leverage effect, and with feature classes that mirror real
+  panels: price-derived, flow-like, leverage-like, slow valuation-like, macro-like with
+  publication lags and revisions, sparse events, late-starting series, definition breaks.
+  (2) A planted-effect library specified in ideal Sharpe ratio (0.2–1.0): linear, threshold,
+  conditional, interaction, decaying, single-regime. (3) Trap worlds that reproduce probes A
+  and B. (4) Decoy construction for any `Dataset`: surrogate returns for given features,
+  surrogate features for given returns. (5) A tournament that scores a whole pipeline:
+  false-candidate rate, true-discovery rate by effect size, calibration of reported effects,
+  cost. (6) Governance: protected seeds from an owner key, a budget of protected evaluations
+  per method version, aggregates only, and a protocol for world families written by a blind
+  party.
+- **Why a strong model.** A benchmark that flatters the method is worse than none. Deciding
+  what must be realistic, and building worlds meant to break the lab, is judgment.
+- **Inputs.** B1. Read §2.3, §4.12, §4.13; `lab/worlds.py`, `lab/benchmark.py`,
+  `BENCHMARK.md`.
+- **Interfaces.** Implements ICD-C in `lab/markets/`; defines ICD-F and publishes it in the
+  first checkpoint; namespace 103. Defines the parameter file a later calibration to
+  exploration-zone stylized facts would fill.
+- **Exclusions.** No change to `lab/benchmark.py` or `lab/worlds.py`. No new inference method.
+  No real data: every stylized-fact target is labelled an assumption with its source or
+  reasoning.
+- **Deliverables.** `lab/markets/`, `lab/tournament.py`, tests, `docs/lab/BENCHMARK_V2.md`,
+  committed development results.
+- **Scientific acceptance.** (a) The present engine fails the trap cells at rates consistent
+  with probes A and B: the benchmark detects known defects. (b) On cells equivalent to the
+  committed benchmark the present engine reproduces its documented rates. (c) Generated paths
+  meet each stated stylized-fact target within a tested tolerance. (d) The realised strength
+  of every planted effect is verified by an oracle rule. (e) Tournament scores carry
+  intervals and are deterministic in the seed. (f) The compute cost of a full development
+  run is stated.
+- **Verification.** Tests; `python -m lab.tournament --suite dev --pipeline baseline --out …`
+  reproduces the committed tables.
+- **Integration conflicts.** STAT-01 also writes stress nulls. At I1 the coordinator registers
+  both sets as tournament cells; BENCH-01 does not import `lab/stress_worlds.py`.
+- **Checkpoints.** M1 interface document and trap worlds. M2 generators with stylized-fact
+  tests. M3 effect library and tournament. M4 governance document.
+
+#### DEC-01 — Evaluation of investment decisions
+
+- **Objective.** Make the owner's questions computable without inventing preferences.
+  (1) Formalise a decision problem (budget, schedules, deadline, common terminal date, fees,
+  cash yield) and a policy (information state → schedule). (2) Derive and test the
+  identities: value of deferral as a function of prices in the deferral window; relation of
+  policy value to timing covariance, average exposure and drift. (3) Define three reported
+  quantities: skill, value against a stated default with break-even drift, path risk.
+  (4) Treat D2 (deployment in deep declines) and D3 (credibility of recovery or regime
+  change) as distribution and risk-forecast problems with proper scoring rules. (5) State for
+  each estimand which inference series it yields. (6) Quantify the claim ceilings of §4.10:
+  episodes available and power on market-like synthetic worlds. (7) Propose contract v2
+  objects for decision problems and graded positions.
+- **Why a strong model.** The step from "a forecast" to "a better purchase decision" is where
+  the earlier studies stalled; it needs careful definitions and resistance to supplying
+  missing owner parameters.
+- **Inputs.** B1. Read §4.10; `RESEARCH_POLICY.md` (decisions D1–D3, v4, v6), `DECISION_PILOT.md`,
+  `CONTRACT_AND_LEDGER.md` §1, `lab/engine.py` (`compute`, `tranche_weights`,
+  `trial_statistics`).
+- **Interfaces.** Uses ICD-B for inference. Puts proposed fields under
+  `extensions["DEC-01"]`. Defines the decision-problem schema that CORE-02 adopts.
+- **Exclusions.** No real prices. No owner tolerance, optimum fraction or utility function. No
+  change to DECISION-PILOT-v1 or the journals. No new inference method.
+- **Deliverables.** `lab/decision.py`, tests, `docs/lab/DECISION_EVALUATION.md` including the
+  contract proposal and the claim-ceiling tables.
+- **Scientific acceptance.** (a) The identities hold exactly in tests. (b) The v1 pilot
+  arithmetic is reproduced exactly on synthetic prices. (c) On null worlds skill is zero and
+  value against "buy at once" equals minus the drift cost, within Monte Carlo error. (d) On
+  planted worlds the planted value is recovered. (e) Every parameter grid is labelled
+  illustrative. (f) The document states plainly which questions cannot be tested and why.
+- **Verification.** Tests; `python -m lab.decision --selfcheck`.
+- **Integration conflicts.** Overlap with STAT-01 on path-dependent targets: DEC-01 defines
+  estimands and series, STAT-01 decides their admissibility.
+- **Checkpoints.** M1 definitions and identities with tests. M2 evaluation on synthetic worlds.
+  M3 claim ceilings and contract proposal.
+
+#### DATA-01 — Point-in-time store and snapshot builder
+
+- **Objective.** Give the lab a data model in which lookahead through data is structurally
+  impossible. (1) A bitemporal schema (what a value describes, when it became knowable,
+  evidence grade, source, licence flag, definition version) on plain files. (2) As-of
+  materialisation onto a decision calendar across frequencies, with no filling. (3) Snapshot
+  builder that emits `lab.access.Dataset` with zone manifests, including manifests per data
+  domain. (4) A source permission registry enforced at build time. (5) Level 0 measurement
+  reports without outcomes. (6) An adapter interface so that routine adapters for existing
+  archives can be written by the coordinator.
+- **Why a strong model.** Revisions, irregular calendars, late-starting and redefined series
+  interact in ways that produce silent leaks; the design must make them impossible rather
+  than tested for.
+- **Inputs.** B1. Read §4.1; `lab/access.py`, `EVIDENCE_PROTECTION.md`,
+  `docs/DATA_CATALOG.md`, the summary sections of `DATA.md`, one collector as an example
+  (`collect_treasury.py`).
+- **Interfaces.** Emits ICD-A unchanged. Proposes its extension in writing. Namespace 105.
+- **Exclusions.** No download, no real file, no collector change, no new service or
+  background process, no outcome statistic.
+- **Deliverables.** `lab/pit/`, tests on synthetic fixtures with planted revisions and release
+  calendars, `docs/lab/PIT_DATA_MODEL.md`, the adapter specification.
+- **Scientific acceptance.** (a) Property test: for random cut times, a snapshot built from
+  data truncated at the cut equals the full snapshot up to the cut. (b) On a fixture with
+  revisions, a naive latest-value panel and the as-of panel differ and only the as-of panel
+  passes (a). (c) A restricted source cannot enter an exploration snapshot. (d) Snapshot
+  hashes are identical across operating systems. (e) Gaps and late starts remain NaN.
+  (f) The measurement report contains no forward-looking quantity.
+- **Verification.** Tests; `python -m lab.pit.selfcheck`.
+- **Integration conflicts.** None in wave 1. CORE-02 applies the ICD-A extension.
+- **Checkpoints.** M1 schema and as-of join with property tests. M2 builder, zones,
+  permissions. M3 measurement report and adapter specification.
+
+#### MEM-01 — Research memory, family guard, campaign accounting, ledger merge
+
+- **Objective.** Make the record of what was tried complete, queryable and impossible to
+  game by re-declaration. (1) Close probe C: a `fixed` family none of whose members may have
+  a prior outcome on the same snapshot, or else it is graded as adaptive. (2) A campaign
+  level above families with budgets and an exposure index (which concepts and periods have
+  been looked at, how often). (3) Behavioural fingerprints and clusters to replace the
+  concept key for promotion and reserve budgets. (4) Null records that separate "excluded"
+  from "not detected", carry code and data-quality provenance and reopen automatically when
+  the code that produced them is superseded for cause. (5) Deterministic merge of per-worker
+  ledger shards, with reserve budgets held only by the single evaluator ledger. (6) Context
+  packs for generators that provably contain nothing from protected zones.
+- **Why a strong model.** The accounting model defines what E2 and R1 mean. Getting it subtly
+  wrong, as the present concept key and family rule did, is invisible in tests.
+- **Inputs.** B1. Read §2.3 C, §4.8, §4.3; `lab/ledger.py`, `lab/ledger_tools.py`,
+  `lab/spec.py` (identifiers), `lab/engine.py` (`Engine` methods),
+  `CONTRACT_AND_LEDGER.md`, `EVIDENCE_PROTECTION.md` §5.
+- **Interfaces.** Owns the record kinds reserved for it in ICD-D and their schemas. Defines the
+  memory query API that generators and the orchestrator use. Namespace 107.
+- **Exclusions.** No statistics of adaptive search (SEARCH-01). No change to statistical
+  functions. No language-model call. No database service.
+- **Deliverables.** `lab/memory.py`, `lab/campaign.py`, `lab/ledger_merge.py`, a core patch
+  commit, tests, `docs/lab/RESEARCH_MEMORY.md`.
+- **Scientific acceptance.** (a) Probe C promotes no more often than the honest full family.
+  (b) Adding a vacuous condition or control to a spec does not create a new cluster or a new
+  reserve budget. (c) Merge is deterministic, independent of shard order, idempotent, and
+  reports conflicting results for one trial key. (d) A reserve budget cannot be spent twice
+  through shards. (e) On synthetic spec sets with known duplicates, cluster precision and
+  recall are reported. (f) A canary value planted in reserve-zone records never appears in a
+  context pack.
+- **Verification.** Tests; `python docs/lab/plan01/probes.py C` before and after the core
+  patch.
+- **Integration conflicts.** `lab/engine.py` with STAT-01 (applied second). Record schemas
+  with SEARCH-01: MEM-01 stores `procedure_declared` bodies opaquely.
+- **Checkpoints.** M1 family guard and probe C test. M2 campaign level and merge. M3
+  fingerprints and null records. M4 context packs.
+
+#### SEARCH-01 — Search over declared spaces with valid selection accounting
+
+- **Objective.** Turn the adaptive-search demonstration into machinery and guidance.
+  (1) A space description (`lab/spaces.py`): enumerable universes over the grammar of §4.2
+  with a hash. (2) The three modes of §4.4 as reusable code: full-space accounting,
+  procedure-level calibration for statistic-closed procedures (successive halving, greedy
+  forward selection, bandit allocation), internal validation split. (3) Measured size and
+  power of each mode. (4) Max-type against sum-type statistics on sparse-strong and
+  dense-weak worlds. (5) A table of universe size against minimum detectable effect, and a
+  compute cost model (trials per second), to decide when computing a whole universe is
+  preferable to searching it. (6) What can and cannot be claimed for a search with a language
+  model in the loop.
+- **Why a strong model.** Selective inference under adaptivity is the subtlest part of the
+  lab, and the answer shapes how every generator is allowed to work.
+- **Inputs.** B1. Read §4.3, §4.4, §4.9; `lab/benchmark.py` (`adaptive_world`),
+  `lab/evaluate.py`, `lab/search.py`, `SCIENTIFIC_RATIONALE.md` D4–D5, `BENCHMARK.md` §3.4.
+- **Interfaces.** Calls ICD-B only. Owns `procedure_declared` and `procedure_calibrated`
+  bodies. Namespace 106. Measures only on cells where the present inference is known to be
+  valid (exogenous, quickly standardised features), so that its results survive STAT-01.
+- **Exclusions.** No change to inference functions. No language-model call. No ledger change.
+  No hypothesis content for real markets.
+- **Deliverables.** `lab/spaces.py`, `lab/adaptive.py`, tests, `docs/lab/ADAPTIVE_SEARCH.md`,
+  committed results.
+- **Scientific acceptance.** (a) Each mode holds its family-wise level on null worlds with a
+  95% upper bound at or below 1.5 × nominal over at least 2 000 searches. (b) The naive
+  visited-only adjustment is shown to fail on the same searches. (c) Power is compared at
+  equal compute against the fixed grid. (d) The size–effect table is reproduced by a
+  command. (e) The recommendation for model-in-the-loop search follows from measurements
+  and states its residual assumptions.
+- **Verification.** Tests; `python -m lab.adaptive --report --out docs/lab/results/search01/report.json`.
+- **Integration conflicts.** If STAT-01 changes how batches are formed, SEARCH-01's resampling
+  wrapper is adapted at I1; its logic is independent of that choice.
+- **Checkpoints.** M1 spaces and full-space mode. M2 procedure-level calibration. M3
+  validation split and pooled statistics. M4 guidance tables.
