@@ -11,10 +11,12 @@ echo 4. Run synthetic lab demo ^(may install dependencies^)
 echo 5. Local data inventory ^(writes local catalog^)
 echo 6. Show launcher index
 echo 7. Download reviewed recent archives ^(explicit confirmation^)
+echo 8. Offline reviewed archive coverage report
 echo 0. Exit
-choice /c 12345670 /n /m "Choose: "
+choice /c 123456780 /n /m "Choose: "
 if errorlevel 255 exit /b 1
-if errorlevel 8 exit /b 0
+if errorlevel 9 exit /b 0
+if errorlevel 8 goto coverage
 if errorlevel 7 goto acquire
 if errorlevel 6 goto index
 if errorlevel 5 goto inventory
@@ -57,4 +59,13 @@ if errorlevel 1 (
   .venv\Scripts\python.exe -B collect_local_acquisition.py --download
   pause
 )
+goto menu
+:coverage
+if not exist .venv\Scripts\python.exe (
+  echo Run start_windows.bat first.
+  pause
+  goto menu
+)
+.venv\Scripts\python.exe -B audit_local_acquisition.py
+pause
 goto menu
