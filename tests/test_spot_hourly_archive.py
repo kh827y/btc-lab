@@ -2,7 +2,9 @@ import gzip
 import json
 import tempfile
 import unittest
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from unittest.mock import patch
+from urllib.error import HTTPError
 from pathlib import Path
 
 from spot_hourly_archive import aggregate, cached, process, reconcile, run, url_for, HOUR
@@ -76,6 +78,26 @@ class SpotHourlyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(ValueError):
                 run(Path(d),("bybit",),date(2023,1,1),date(2023,3,1))
+
+    def test_explicit_recent_scope(self):
+        through=date(2024,2,1)
+        self.assertIn("/20240115/",url_for("okx","2024-01-15",through=through))
+        for venue,day,limit in (("bybit","2024-01-15",through),("okx","2023-12-31",through),
+                                ("okx","2024-02-02",through),("okx","2024-01-15",date.today()+timedelta(days=2))):
+            with self.assertRaises(ValueError):
+                url_for(venue,day,through=limit)
+        from spot_hourly_archive import ROOT
+        with self.assertRaises(ValueError):
+            run(ROOT,("okx",),date(2024,1,15),date(2024,1,16),through=through)
+
+    def test_restriction_stops_batch(self):
+        with tempfile.TemporaryDirectory() as d, patch("spot_hourly_archive.process",side_effect=HTTPError(
+            "https://static.okx.com/example",403,"Forbidden",None,None)) as p:
+            r=run(Path(d),("okx",),date(2024,1,15),date(2024,1,18),through=date(2024,2,1))
+            self.assertEqual(p.call_count,1)
+            self.assertEqual([x["status"] for x in r["entries"]],["unavailable","not_attempted","not_attempted"])
+            self.assertEqual(r["entries"][0]["http_status"],403)
+            self.assertFalse(r["research_eligible"])
 
 
 if __name__=="__main__":

@@ -21,10 +21,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_spot_hourly_archive.py -v
-      - run: python spot_hourly_archive.py --start 2023-11-15 --end 2023-11-16 --root /tmp/spot-pilot
-      - run: python spot_hourly_archive.py --start 2023-11-15 --end 2023-11-16 --root /tmp/spot-pilot
+      # Bybit candle access previously returned 403; do not repeat it.
+      - run: python spot_hourly_archive.py --venue okx --start 2023-11-15 --end 2023-11-16 --root /tmp/spot-pilot
+      - run: python spot_hourly_archive.py --venue okx --start 2023-11-15 --end 2023-11-16 --root /tmp/spot-pilot
+      - run: python spot_hourly_archive.py --venue okx --start 2024-01-15 --end 2024-01-16 --through 2024-01-15 --root /tmp/spot-recent
+      - run: python spot_hourly_archive.py --venue okx --start 2026-11-20 --end 2026-11-21 --through 2026-11-20 --root /tmp/spot-recent
       - uses: actions/upload-artifact@v4
         with:
           name: spot-hourly-pilot-metadata
-          path: /tmp/spot-pilot/report-*.json
+          path: |
+            /tmp/spot-pilot/report-*.json
+            /tmp/spot-recent/report-*.json
           retention-days: 14
