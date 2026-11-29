@@ -13,7 +13,7 @@ whose truth is known. It is not evidence about the Bitcoin market.
 | M1 | Interfaces (§2), trap worlds (§3.1), harness, acceptance criteria fixed in advance (§6) | done |
 | M2 | Market generator, feature classes, parameter file, stylized-fact tests (§3.2–3.4) | done |
 | M3 | Effect library, decoys, full development suite and results (§3.5, §3.6, §7) | done |
-| M4 | Governance: protected seeds, evaluation budget, blind world families (§8) | pending |
+| M4 | Governance: protected seeds, evaluation budget, blind world families (§8) | done (proposal; no key exists, no protected run made) |
 
 ## 1. What the instrument is for
 
@@ -656,9 +656,114 @@ cover the ways a pipeline can mislead. The market-like results in §7.3 are prop
 B1 engine on these assumed worlds. They are the kind of finding STAT-01 and VAL-01 exist to
 confirm or refute; they are not a diagnosis.
 
-## 8. Governance
+## 8. Governance of the protected suite
 
-*Pending (M4). The code of `lab/markets/governance.py` is tested; its document follows.*
+This section is a proposal for the owner (PLAN-01 FD-8). The code exists and is tested with a
+throwaway key; **no owner key exists and no protected evaluation has been made.**
+
+### 8.1 Why
+
+Development seeds are public. A generator, a search strategy, a threshold or a statistic that
+is adjusted while looking at development scores can fit those worlds. The protected suite is
+the check for a method that was developed that way: the same cells on seeds nobody but the
+owner can derive, looked at rarely.
+
+### 8.2 Roles
+
+| Role | Holds | Never holds |
+|---|---|---|
+| Owner | The benchmark key; the evaluation register; blind world families | — |
+| Method developer (person, agent or optimiser) | The repository, development and tuning seeds, protected *reports* the owner chooses to release | The key, the register, protected seeds, per-world outcomes, blind world families |
+| Blind party | The world interface (§2.1) and this document | The method under development, its results, the reasons for its design |
+
+### 8.3 Protected seeds
+
+`lab.markets.governance.protected_seeds(key, cell, i)` is HMAC-SHA256 of the cell id and the
+index under the key, offset above 2^52 so that it cannot meet a public seed block. The key is
+at least 16 random bytes in a file outside Git and outside every workspace. `key_id(key)`
+names a key in the register without revealing it. A key is never passed to a worker, an
+agent or a model.
+
+```
+python -m lab.tournament --suite protected --pipeline <name> --key-file <owner file> --register <owner file> --out <report>
+```
+
+The protected suite is every development cell that is not pinned to committed seeds: traps,
+controls, market nulls, planted effects, decoys.
+
+### 8.4 Budget
+
+The register is an append-only, hash-chained file. A protected run is entered **before** it
+starts and counts whether or not it finishes, so a run cannot be watched and abandoned for
+free. Two budgets are enforced, both proposals for the owner to set:
+
+- **3 evaluations per method version.** A method version is the pipeline's name and version,
+  the engine's compute fingerprint and the hash of the file that defines the pipeline. A
+  method cannot be tuned against the protected suite by repeated looks.
+- **20 evaluations per key, over all methods.** Renaming a method buys nothing. When the
+  budget is spent the owner retires the key; results under different keys are not compared
+  number by number.
+
+A partial run (`--cells`, `--scale`) is an evaluation like any other.
+
+### 8.5 Aggregates only
+
+A protected report holds what a development report holds: rates with intervals, calibration
+summaries, checks and cost, per cell. Seeds, worlds and per-world outcomes never leave the
+worker processes, nothing is cached on disk, and the instrument checks (which would reveal
+nothing secret but are properties of public worlds) are not repeated. A unit test searches a
+protected report and the register for the seeds and the key.
+
+Aggregates still leak: every released number is a little information about the protected
+worlds, which is why the budget exists. What the owner releases to a developer should be the
+least that settles the preregistered question, normally the checks and the worst-case rates.
+
+### 8.6 Admission rule (proposal)
+
+A method is admitted on the protected suite, never on development scores, and by the
+**worst case over world families**, not an average (PLAN-01 §4.12, §9.2):
+
+1. The comparison, the cells and the criterion are written down before the protected run.
+2. No cell that the method claims to control may fail: lower 95% bound of the false-candidate
+   rate at most 1.5 × nominal in every null cell, trap cells and blind families included.
+3. A gain must appear at plausible effect sizes (ideal Sharpe 0.2–1.0), not only in the
+   positive control.
+4. Reported effects must not be less calibrated than the baseline's.
+
+The tournament supplies the numbers for 2–4. Recording step 1 is the methodology ledger of
+META-01 and is not built here.
+
+### 8.7 World families written by a blind party
+
+A benchmark written by the people who write the method shares their blind spots. The protocol:
+
+1. The owner gives a blind party (a fresh workspace that has seen neither the method branch
+   nor its results) §2.1 of this document and the request: null worlds on which a plausible
+   research pipeline would promote something, with the mechanism stated.
+2. The blind party delivers a module exposing `make(kind, seed, n, **params) -> (Dataset,
+   truth)` and a function returning cells (`lab.tournament.cell(...)`), optionally with its
+   own rule families. `truth` must say which columns are null and which are entangled. A
+   family is null by construction, argued in writing, not by simulation with the method.
+3. The module stays with the owner. It is not committed to the public repository and is not
+   shown to method developers. It is run by name:
+   `--suite blind_package.module:cells --key-file … --register …`. A key always selects
+   protected seeds, whatever the cells are; rule families are named the same way
+   (`package.module:function`).
+4. Developers receive aggregates under §8.5. When a blind family breaks an admitted cell the
+   mechanism is disclosed and the family becomes a public trap cell; the blind set is then
+   replenished.
+
+The same mechanism serves integration I1: the coordinator registers STAT-01's stress nulls as
+cells that name `lab.stress_worlds` in `world["module"]`. BENCH-01 does not import that file.
+
+### 8.8 What this does not do
+
+- It is a procedure aid, not a security boundary: whoever holds the key can do anything, and
+  code that runs in the owner's process can read it.
+- It does not stop a developer from overfitting to protected *reports* over many method
+  versions; the per-key budget only bounds it.
+- It says nothing about real data. A method admitted on every synthetic and blind cell has
+  passed a necessary test.
 
 ## 9. Assumptions, unsupported methods, incomplete cells
 

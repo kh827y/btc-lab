@@ -13,7 +13,7 @@ B1 alone. The main document is `docs/lab/BENCHMARK_V2.md`; this file records sta
 | M1 interface document and trap worlds | done | `227ef6d` |
 | M2 generators with stylized-fact tests | done | `4324218` |
 | M3 effect library and tournament | done: code `ed9d746`, `af59ffe`; results in the commit that adds `dev_baseline.json` | |
-| M4 governance document | document pending (code and tests exist) | |
+| M4 governance document | done (`docs/lab/BENCHMARK_V2.md` §8; a proposal: no key exists, no protected run made) | |
 
 Nothing outside BENCH-01's files was changed (`git diff --name-only a818d4b..HEAD`):
 `lab/markets/`, `lab/tournament.py`, `tests/test_lab_markets*.py`,
