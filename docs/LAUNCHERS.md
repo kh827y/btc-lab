@@ -2,7 +2,7 @@
 
 Start with `btc_lab.bat` for the common actions. The menu calls existing launchers; no automatic jobs, journal issuance, paid calls, or research execution. Close the panel before updating. Use the specific script only when requested; a listed file is not permission to run it.
 
-All 67 original launchers are retained at their original paths to preserve compatibility with existing instructions, tests, imports, protocols and owner workflows. The additional menu is the preferred entry point. DATA-22 acquisition is paused; source permission checks remain in force. Data-only tools may use network and local storage; never send keys or private archives.
+All 67 original launchers are retained at their original paths to preserve compatibility with existing instructions, tests, imports, protocols and owner workflows. The additional menu is the preferred entry point. Acquisition resumed by explicit owner instruction; source permission checks remain in force. Data-only tools may use network and local storage; never send keys or private archives.
 
 ## Daily navigation / transport
 
@@ -16,6 +16,7 @@ All 67 original launchers are retained at their original paths to preserve compa
 
 ## Data-only tools (check current DATA.md and ROADMAP first)
 
+- `run_macro_archives.bat` — offline local retention inventory or explicit download of the verified macro archive groups; preserves existing paths. RUC download requires openpyxl==3.1.5 (install manually in .venv if missing).
 - `run_bea_archive.bat` — complete BEA GDP/PCE archive acquisition, cache reuse and coverage report; no research authorization.
 
 - `download_daily_usd.bat`
