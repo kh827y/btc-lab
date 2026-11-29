@@ -1,0 +1,24 @@
+name: Recent DVOL acquisition
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_recent_dvol.py'
+      - 'tests/test_collect_recent_dvol.py'
+      - '.github/workflows/recent_dvol.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.2.6
+      - run: python -m unittest discover -s tests -p test_collect_recent_dvol.py -v
+      - run: python collect_recent_dvol.py --start 2024-01-01 --end 2026-11-29 --root /tmp/recent-dvol
