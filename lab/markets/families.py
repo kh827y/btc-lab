@@ -98,6 +98,13 @@ _BUILT = {}
 
 
 def family(name):
+    """A registered family, or `module:attribute` for one defined elsewhere (a callable that
+    returns normalised specs). Built once per process."""
     if name not in _BUILT:
-        _BUILT[name] = FAMILIES[name]()
+        if name in FAMILIES:
+            _BUILT[name] = FAMILIES[name]()
+        else:
+            import importlib
+            module, _, attr = name.partition(":")
+            _BUILT[name] = [normalize(s) for s in getattr(importlib.import_module(module), attr)()]
     return _BUILT[name]

@@ -26,7 +26,8 @@ from ..canonical import canonical, digest, sha256_hex
 DOMAIN = b"btc-lab/bench01/protected/1"
 OFFSET = 2 ** 52                 # protected seeds lie above every public seed block
 MIN_KEY_BYTES = 16
-DEFAULT_BUDGET = 3
+DEFAULT_BUDGET = 3               # protected evaluations of one method version (proposal)
+KEY_BUDGET = 20                  # protected evaluations under one key, all methods (proposal)
 GENESIS = "0" * 64
 
 
@@ -92,9 +93,18 @@ class Register:
         return sum(r["kind"] == "opened" and r["method"] == method and r["key"] == key
                    for r in self.records())
 
-    def open(self, method, key, budget, detail):
-        """Enter a protected evaluation before it runs; refuse when the budget is spent."""
+    def open(self, method, key, budget, detail, key_budget=KEY_BUDGET):
+        """Enter a protected evaluation before it runs; refuse when a budget is spent.
+
+        Two budgets apply. One per method version, so a method is not tuned on the protected
+        suite. One per key over all methods, so renaming a method buys nothing: when it is spent
+        the owner retires the key and results under different keys are not compared.
+        """
         used = self.used(method, key)
+        total = sum(r["kind"] == "opened" and r["key"] == key for r in self.records())
+        if total >= key_budget:
+            raise BudgetExhausted(f"key {key} has been used for {total} of {key_budget} protected "
+                                  "evaluations; the owner retires it and issues a new one")
         if used >= budget:
             raise BudgetExhausted(f"method {method[:16]} has used {used} of {budget} protected "
                                   "evaluations; a new method version or an owner decision is needed")

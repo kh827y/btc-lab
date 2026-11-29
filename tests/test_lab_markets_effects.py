@@ -273,6 +273,8 @@ class GovernanceTest(unittest.TestCase):
                 reg.open("m1", "k", 2, {"cells": "all"})
             self.assertEqual((reg.used("m1", "k"), reg.used("m2", "k")), (2, 0))
             reg.open("m2", "k", 2, {"cells": "all"})          # a new method version has its own budget
+            with self.assertRaises(governance.BudgetExhausted):   # but not an unlimited one per key
+                reg.open("m3", "k", 2, {"cells": "all"}, key_budget=3)
             self.assertEqual([r["kind"] for r in reg.records()],
                              ["opened", "completed", "opened", "opened"])
             lines = reg.path.read_text("utf-8").splitlines()
@@ -306,6 +308,36 @@ class GovernanceTest(unittest.TestCase):
             self.assertNotEqual(dev["cells"]["trap/A/price@700"]["scores"],
                                 a["cells"]["trap/A/price@700"]["scores"])
         self.assertFalse([c for c in T.protected_cells() if c["seed0"] is not None])
+
+    def test_cells_and_families_kept_outside_the_tournament_can_be_run(self):
+        """How the coordinator registers another task's worlds and how blind families are run."""
+        suite, fam = "tests.test_lab_markets_effects:outside_cells", \
+            "tests.test_lab_markets_effects:outside_family"
+        a = T.run(suite, "baseline", workers=2)
+        self.assertEqual(sorted(a["cells"]), ["outside/level", "outside/own_family"])
+        self.assertEqual(a["cost"]["worlds"], 24)
+        self.assertEqual(len(F.family(fam)), 2)
+        self.assertIsNone(a["instrument"])
+        self.assertEqual(T.seed_block(suite), "dev")
+        self.assertEqual(T.seed_block(suite, self.KEY), "protected")
+        with tempfile.TemporaryDirectory() as tmp:
+            b = T.run(suite, "baseline", self.KEY, register=Path(tmp) / "r.jsonl")
+            self.assertEqual(b["protected"]["use"], 1)
+            self.assertNotEqual(a["scores_sha256"], b["scores_sha256"])
+
+
+def outside_family():
+    from lab.markets.families import rule
+    gt = {"kind": "threshold", "op": ">", "value": 0.0}
+    return [rule(f"slow raw>0 h{h}", "slow", [], gt, h, "raw>0", "outside") for h in (7, 28)]
+
+
+def outside_cells():
+    world = {"module": "lab.markets", "kind": "market", "n": 900, "params": {}}
+    return [T.cell("outside/level", "outside", world, 900, "market_level_exogenous", sims=12,
+                   labeller="null"),
+            T.cell("outside/own_family", "outside", world, 900,
+                   "tests.test_lab_markets_effects:outside_family", sims=12, labeller="null")]
 
 
 if __name__ == "__main__":

@@ -480,12 +480,28 @@ def protected_cells():
 SUITES = {"dev": dev_cells, "tune": tune_cells, "protected": protected_cells}
 
 
-def cell_seeds(c, suite, key=None):
-    if suite == "protected":
+def suite_cells(suite):
+    """Cells of a built-in suite, or of `module:attribute` for cells kept outside this file: the
+    coordinator's registration of another task's worlds, or a blind party's world families."""
+    if suite in SUITES:
+        return SUITES[suite]()
+    module, _, attr = suite.partition(":")
+    return getattr(importlib.import_module(module), attr)()
+
+
+def seed_block(suite, key=None):
+    """Which seeds a run uses. A key always means protected seeds, whatever the cells are."""
+    if suite == "protected" or key:
+        return "protected"
+    return suite if suite in M.SEED_BLOCKS else "dev"
+
+
+def cell_seeds(c, block, key=None):
+    if block == "protected":
         return M.seeds("protected", c["sims"], key, c["id"])
     if c["seed0"] is not None:
         return list(range(c["seed0"], c["seed0"] + c["sims"]))
-    return M.seeds(suite, c["sims"])
+    return M.seeds(block, c["sims"])
 
 
 # -- running ----------------------------------------------------------------------------------------
@@ -504,7 +520,7 @@ def _map(fn, tasks, pool, chunk=8):
 
 def run_cell(c, name, suite="dev", key=None, pool=None):
     """Scores of one cell: deterministic in (cell, pipeline, seeds, code). Cost is kept apart."""
-    seeds = cell_seeds(c, suite, key)
+    seeds = cell_seeds(c, seed_block(suite, key), key)
     results = _map(one_world, [(c, name, s) for s in seeds], pool)
     capture, oracle_cpu = {}, 0.0
     if c["labeller"] == "oracle" and c["sharpe"]:
@@ -524,7 +540,7 @@ def run_cell(c, name, suite="dev", key=None, pool=None):
     if c["mode"] == "single":
         scores = score_single(results, _specs(c))
     else:
-        scores = score_family(results, capture, seeds[0] if suite != "protected" else 0)
+        scores = score_family(results, capture, 0 if seed_block(suite, key) == "protected" else seeds[0])
         if capture and c["family"]:
             scores["true_hypotheses"] = int(sum(abs(v) >= TRUE_CAPTURE for v in capture.values()))
             scores["best_capture"] = float(max(abs(v) for v in capture.values()))
@@ -657,7 +673,7 @@ def run(suite="dev", name="baseline", key=None, workers=1, only=None, scale=1.0,
     run_fn = pipeline(name)
     method = {"name": getattr(run_fn, "name", name), "version": getattr(run_fn, "version", None)}
     opened = None
-    if suite == "protected":
+    if seed_block(suite, key) == "protected":
         from .markets import governance
         if register is None:
             raise PermissionError("the protected suite needs the owner's evaluation register")
@@ -676,7 +692,7 @@ def run(suite="dev", name="baseline", key=None, workers=1, only=None, scale=1.0,
     cells, cost = {}, {"worlds": 0, "cpu_s": 0.0, "hypotheses": 0, "cells": {}}
     pool, inst = _pool(workers), None
     if with_instrument is None:
-        with_instrument = not only and suite in ("dev", "tune")
+        with_instrument = not only and suite in ("dev", "tune") and not opened
     try:
         _run_cells(suite, name, key, pool, only, scale, cache, log, head, method, cells, cost)
         if with_instrument:
@@ -710,13 +726,14 @@ def run(suite="dev", name="baseline", key=None, workers=1, only=None, scale=1.0,
 
 
 def _run_cells(suite, name, key, pool, only, scale, cache, log, head, method, cells, cost):
-    for c in SUITES[suite]():
+    for c in suite_cells(suite):
         if only and not any(c["id"].startswith(x) for x in only):
             continue
         if scale != 1.0:
             c = dict(c, sims=max(20, int(c["sims"] * scale)))
         tag = digest([head["code_sha256"], head["compute_fingerprint"], method, suite, c])
-        saved = Path(cache) / f"{tag}.json" if cache and suite != "protected" else None
+        saved = Path(cache) / f"{tag}.json" if cache and seed_block(suite, key) != "protected" \
+            else None
         if saved and saved.is_file():
             scores, used = json.loads(saved.read_text("utf-8"))
         else:
@@ -736,7 +753,8 @@ def _run_cells(suite, name, key, pool, only, scale, cache, log, head, method, ce
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m lab.tournament", description=__doc__.split("\n")[0])
-    ap.add_argument("--suite", choices=sorted(SUITES), default="dev")
+    ap.add_argument("--suite", default="dev",
+                    help=f"{', '.join(sorted(SUITES))}, or module:attribute returning a list of cells")
     ap.add_argument("--pipeline", default="baseline", help="registered name or module:attribute")
     ap.add_argument("--out", help="write the JSON report here")
     ap.add_argument("--workers", type=int, default=1)
