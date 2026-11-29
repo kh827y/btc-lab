@@ -1,0 +1,25 @@
+name: Recent Binance funding acquisition pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_recent_funding.py'
+      - 'tests/test_collect_recent_funding.py'
+      - '.github/workflows/recent_funding.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_collect_recent_funding.py -v
+      - run: python collect_recent_funding.py --start 2024-01-01 --end 2024-02-01 --root /tmp/funding
+      - run: python collect_recent_funding.py --start 2026-10-01 --end 2026-11-01 --root /tmp/funding
+      - run: python collect_recent_funding.py --start 2026-10-01 --end 2026-11-01 --root /tmp/funding
