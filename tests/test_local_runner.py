@@ -44,3 +44,45 @@ class LocalRunnerTest(unittest.TestCase):
                 with patch.object(r,"remote_read",return_value={**job,"commit":"b"*40}):
                     with self.assertRaises(ValueError):
                         r.handle(job,{"repo":"kh827y/btc-lab-bridge"},"token")
+
+    def test_public_reader_separates_credentials_and_destinations(self):
+        token="github_pat_"+("x"*40)
+        main=r.PUBLIC_API+"/commits/main"
+        sha="a"*40
+        actions=r.PUBLIC_API+"/actions/workflows/"+r.WORKFLOW+"/runs?event=push&branch=main&head_sha="+sha+"&per_page=20"
+        zip_url="https://codeload.github.com/kh827y/btc-lab/zip/"+sha
+        raw="https://raw.githubusercontent.com/kh827y/btc-lab/"+sha+"/binance_minute.py"
+        with patch.object(r,"http",return_value=b"fixture") as http:
+            r.public_fetch(main,token)
+            http.assert_called_once_with(main,token,limit=2*1024*1024)
+            http.reset_mock()
+            r.public_fetch(actions,token)
+            http.assert_called_once_with(actions,token,limit=2*1024*1024)
+            http.reset_mock()
+            r.public_fetch(zip_url,token,limit=8*1024*1024)
+            http.assert_called_once_with(zip_url,limit=8*1024*1024)
+            http.reset_mock()
+            r.public_fetch(raw,token,limit=256*1024)
+            http.assert_called_once_with(raw,limit=256*1024)
+            http.reset_mock()
+            for bad in (r.PUBLIC_API+"/contents/README.md",
+                        r.PUBLIC_API+"/commits/main?redirect=1",
+                        "https://api.github.com/repos/kh827y/btc-lab-bridge/commits/main",
+                        "https://evil.example/"+main,zip_url+"?token=bad",raw.replace("binance_minute.py","other.py")):
+                with self.assertRaises(ValueError):
+                    r.public_fetch(bad,token)
+            http.assert_not_called()
+
+    def test_validate_public_read_token(self):
+        token="github_pat_"+("x"*40)
+        with patch.object(r,"public_fetch",side_effect=[json.dumps({"sha":"a"*40}).encode(),b'{"workflow_runs":[]}']) as fetch:
+            r.validate_public_token(token)
+            self.assertEqual(fetch.call_count,2)
+            self.assertTrue(all(c.args[1]==token for c in fetch.call_args_list))
+        with patch.object(r,"public_fetch") as fetch:
+            with self.assertRaises(ValueError):
+                r.validate_public_token("ghp_bad")
+            fetch.assert_not_called()
+        with patch.object(r,"public_fetch",return_value=b'{"sha":"invalid"}'):
+            with self.assertRaises(ValueError):
+                r.validate_public_token(token)

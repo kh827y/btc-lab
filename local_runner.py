@@ -120,6 +120,41 @@ def http(url, token=None, method="GET", body=None, limit=2*1024*1024):
     return raw
 
 
+PUBLIC_API="https://api.github.com/repos/"+OFFICIAL
+PUBLIC_TOKEN_FILE="public_read.dpapi"
+
+def public_fetch(url, token=None, *, limit=2*1024*1024):
+    """GET only existing fixed public-source endpoints; never forward a PAT to raw/codeload."""
+    if url==PUBLIC_API+"/commits/main" or re.fullmatch(
+        re.escape(PUBLIC_API+"/actions/workflows/"+WORKFLOW+"/runs?event=push&branch=main&head_sha=")
+        +r"[0-9a-f]{40}&per_page=20",url):
+        return http(url,token,limit=limit)
+    if re.fullmatch(r"https://codeload\.github\.com/kh827y/btc-lab/zip/[0-9a-f]{40}",url) or re.fullmatch(
+        r"https://raw\.githubusercontent\.com/kh827y/btc-lab/[0-9a-f]{40}/(?:docker_archive_task|binance_minute)\.py",url):
+        return http(url,limit=limit)
+    raise ValueError("Public source destination rejected")
+
+def validate_public_token(token):
+    if not re.fullmatch(r"github_pat_[A-Za-z0-9_]{20,250}",token):
+        raise ValueError("Expected a separate fine-grained public read token")
+    head=json.loads(public_fetch(PUBLIC_API+"/commits/main",token))
+    commit=head.get("sha","")
+    if not isinstance(commit,str) or not SHA.fullmatch(commit):
+        raise ValueError("Unexpected authenticated main response")
+    runs=json.loads(public_fetch(PUBLIC_API+"/actions/workflows/"+WORKFLOW+
+        "/runs?event=push&branch=main&head_sha="+commit+"&per_page=20",token))
+    if not isinstance(runs.get("workflow_runs"),list):
+        raise ValueError("Unexpected authenticated workflow response")
+
+def load_public_token():
+    p=safe_path(CONTROL/PUBLIC_TOKEN_FILE)
+    if not p.exists():
+        return None
+    token=dpapi(read_bytes(p,8192),True).decode("utf-8")
+    if not re.fullmatch(r"github_pat_[A-Za-z0-9_]{20,250}",token):
+        raise ValueError("Invalid stored public read token; refresh locally")
+    return token
+
 def private_repo(repo, token):
     if not REPO.fullmatch(repo) or repo.lower()==OFFICIAL:
         raise ValueError("Use a dedicated repository under kh827y, not BTC-Lab")
@@ -200,7 +235,7 @@ def cloud_result(job, fetch=http):
             "note":"Read workflow job logs and market-state artifact via GitHub. No local code executed."}
 
 
-def handle(job,cfg,token,relay=None):
+def handle(job,cfg,token,relay=None,*,public_reader=public_fetch):
     job=validate_job(job)
     repo=cfg["repo"]
     result_path="results/"+job["id"]+".json"
@@ -226,9 +261,9 @@ def handle(job,cfg,token,relay=None):
                         "requires_owner":True,"finished_utc":utc()}
             else:
                 folder.mkdir(parents=True,exist_ok=False)
-                result=local_docker.run(job,folder,CONTROL,http,utc)
+                result=local_docker.run(job,folder,CONTROL,public_reader,utc)
         else:
-            result=cloud_result(job)
+            result=cloud_result(job,public_reader)
             if result is None:
                 return
         new_bytes(local,encoded(result))
@@ -284,6 +319,11 @@ def listen():
     cfg=json.loads(read_bytes(CONTROL/"config.json",8192))
     token=dpapi(read_bytes(CONTROL/"token.dpapi",8192),True).decode("utf-8")
     private_repo(cfg["repo"],token)
+    public_token=load_public_token()
+    if public_token is not None and secrets.compare_digest(public_token,token):
+        raise ValueError("Public reader must use a separate read-only token")
+    def public_reader(url,*,limit=2*1024*1024):
+        return public_fetch(url,public_token,limit=limit)
     # Single executor on Windows. No stale lock file after a crash.
     mutex=ctypes.windll.kernel32
     mutex.CreateMutexW.restype=ctypes.c_void_p
@@ -322,14 +362,14 @@ def listen():
                         halt=CONTROL/"needs_owner.json"
                         if not halt.exists() or json.loads(read_bytes(halt,8192)).get("id")==job["id"]:
                             if not relay.pending(job["id"]) and not stop.is_set():
-                                # Only public Actions polling is rate-limited separately.
+                                # Keep the existing public Actions polling interval.
                                 # Already saved results and offline jobs remain responsive.
                                 local=safe_path(CONTROL/"jobs"/job["id"]/"result.json")
                                 if job["task"]!="market_state" or local.exists():
-                                    handle(job,cfg,token,relay)
+                                    handle(job,cfg,token,relay,public_reader=public_reader)
                                 elif time.monotonic()-last_cloud_check>=CLOUD_POLL_SECONDS:
                                     last_cloud_check=time.monotonic()
-                                    handle(job,cfg,token,relay)
+                                    handle(job,cfg,token,relay,public_reader=public_reader)
             except (OSError,ValueError,KeyError,TypeError) as exc:
                 print("Poll stopped for this iteration:",type(exc).__name__,str(exc)[:180],flush=True)
             stop.wait(POLL_SECONDS)

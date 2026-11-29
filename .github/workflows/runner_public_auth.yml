@@ -1,0 +1,26 @@
+name: Runner public read authorization tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'local_runner.py'
+      - 'refresh_local_bridge.py'
+      - 'tests/test_local_runner.py'
+      - '.github/workflows/runner_public_auth.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile local_runner.py refresh_local_bridge.py
+      - run: python -m unittest discover -s tests -p test_local_runner.py -v
+      - run: python -m unittest discover -s tests -p test_local_docker.py -v
+      - run: python -m unittest discover -s tests -p test_local_relay.py -v
