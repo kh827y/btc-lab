@@ -81,7 +81,7 @@ def snapshot(folder,h):
     return verify(folder/("snapshot-"+h+".json"),h)
 
 def inspect(path,kind):
-    d=report_doc(path,r"(?:audit|report)-([0-9a-f]{64})\.json" if kind!="okx" else r"([0-9a-f]{64})\.report\.json")
+    d=report_doc(path,r"(?:audit|report|batch)-([0-9a-f]{64})\.json" if kind!="okx" else r"([0-9a-f]{64})\.report\.json")
     if kind in ("coinmetrics","gap","explore"):
         return {"snapshot_sha256":d["snapshot_sha256"],
                 "snapshot_verified":snapshot(path.parent,d["snapshot_sha256"]),
@@ -120,6 +120,28 @@ def inspect(path,kind):
             row.update({k:count(e,k) for k in keys})
             entries.append(row)
         return {"month":m,"entries":entries,"source_error_reported":d["error"] is not None}
+    if kind=="spot_batch":
+        expected,valid=count(d,"expected"),count(d,"valid")
+        if valid>expected: raise ValueError("Invalid spot coverage")
+        rows=[]
+        for e in d["entries"]:
+            k=e["kind"];label=e["label"]
+            if k=="monthly": day(label+"-01")
+            elif k=="daily": day(label)
+            else: raise ValueError("Invalid archive kind")
+            status=e["status"]
+            if status not in ("complete_grid","partial_grid","failed","not_attempted"):
+                raise ValueError("Invalid archive status")
+            row={"kind":k,"period":label,"status":status,"expected":count(e,"expected")}
+            if status in ("complete_grid","partial_grid"):
+                h=e["source_sha256"]
+                if not HEX.fullmatch(h): raise ValueError("Invalid source hash")
+                row.update(valid=count(e,"rows"),source_verified=verify(path.parent/k/label/(h+".zip"),h),
+                           product_verified=verify(path.parent/k/label/"hourly.json",e["hourly_sha256"]))
+                if row["valid"]>row["expected"]: raise ValueError("Invalid archive coverage")
+            rows.append(row)
+        return {"start":day(d["start"]),"end_exclusive":day(d["end_exclusive"]),
+                "expected":expected,"valid":valid,"missing":expected-valid,"entries":rows}
     if kind=="okx":
         h=d["source"]["archive_sha256"]
         if not HEX.fullmatch(h): raise ValueError("Invalid source hash")
@@ -137,7 +159,9 @@ def scan(root=DATA):
         targets.append(("coinmetrics/"+zone,base/"coinmetrics_btc_v1","audit-*.json","coinmetrics"))
         for m in EXPLORE:
             targets.append(("explore21/"+zone+"/"+m,base/"explore21_v1"/m,"audit-*.json","explore"))
-    targets.extend([("coinmetrics/gap",post/"coinmetrics_community_gap_v1","audit-*.json","gap"),
+    targets.extend([("binance_spot/pre2024",root/"binance_spot_hourly_v1","batch-*.json","spot_batch"),
+                    ("binance_spot/post2023",post/"binance_spot_hourly_v1","batch-*.json","spot_batch"),
+                    ("coinmetrics/gap",post/"coinmetrics_community_gap_v1","audit-*.json","gap"),
                     ("dvol",post/"dvol_v1","report-*.json","dvol"),
                     ("binance_funding",post/"binance_funding_v1","report-*.json","funding"),
                     ("binance_derivatives",post/"binance_derivatives_v1","report-*.json","derivatives"),
