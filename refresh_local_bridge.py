@@ -1,5 +1,6 @@
 """Owner-run update of installed bridge and rotation of its local pairing key."""
 import ctypes
+import getpass
 import json
 import os
 import secrets
@@ -8,7 +9,8 @@ import subprocess
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from local_runner import ROOT, CONTROL, safe_path, new_bytes, read_bytes, encoded, START_BAT
+from local_runner import (ROOT, CONTROL, safe_path, new_bytes, read_bytes, encoded, START_BAT,
+    PUBLIC_TOKEN_FILE, validate_public_token, load_public_token, dpapi)
 from local_docker import prepare_test_image
 
 def main():
@@ -28,6 +30,16 @@ def main():
         cfg=json.loads(read_bytes(CONTROL/"config.json",8192))
         if cfg.get("repo")!="kh827y/btc-lab-bridge":
             raise ValueError("Unexpected installed configuration")
+        # Explicit owner entry; no token on command line, in config, logs or backups.
+        existing=load_public_token()
+        entered=getpass.getpass("Separate fine-grained BTC-Lab READ token (hidden; Enter to keep existing): ").strip()
+        public_token=entered or existing
+        if not public_token:
+            raise ValueError("Create the separate read-only token first")
+        mailbox_token=dpapi(read_bytes(CONTROL/"token.dpapi",8192),True).decode("utf-8")
+        if secrets.compare_digest(public_token,mailbox_token):
+            raise ValueError("Do not reuse the private mailbox token")
+        validate_public_token(public_token)
         prepare_test_image(CONTROL)
         cfg["relay_key"]=secrets.token_hex(32)
         nonce=secrets.token_hex(8)
@@ -51,9 +63,15 @@ def main():
             tmp=dst.with_name(dst.name+"."+nonce+".new")
             new_bytes(tmp,raw)
             staged.append((tmp,dst))
+        if entered:
+            # Encrypt before staging, never back up a credential or expose plaintext.
+            dst=safe_path(CONTROL/PUBLIC_TOKEN_FILE)
+            tmp=dst.with_name(dst.name+"."+nonce+".new")
+            new_bytes(tmp,dpapi(public_token.encode("utf-8")))
+            staged.append((tmp,dst))
         for tmp,dst in staged:
             os.replace(safe_path(tmp),safe_path(dst))
-        print("BRIDGE UPDATED. GitHub and Telegram credentials unchanged.")
+        print("BRIDGE UPDATED. Public read authorization verified; mailbox and Telegram credentials unchanged.")
         print("Reload the fixed Brave extension and bind this chat again.")
         print("New local pairing key (do not share):",cfg["relay_key"])
     finally:
