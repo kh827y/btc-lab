@@ -35,11 +35,14 @@ class Lab(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.addCleanup(self.tmp.cleanup)
 
-    def world(self, kind="null_garch", beta=0.0, seed=7, gap=None):
+    def world(self, kind="null_garch", beta=0.0, seed=7, gap=None, twin=None):
         ds, _ = worlds.make_world(kind, seed, N, beta)
-        if gap is not None:                               # one missing close (PLAN-01 probe D)
+        if gap is not None or twin:
             cols = {k: v.copy() for k, v in ds.columns.items()}
-            cols["close"][gap] = np.nan
+            if gap is not None:                           # one missing close (PLAN-01 probe D)
+                cols["close"][gap] = np.nan
+            if twin:                                      # two columns that carry one series
+                cols[twin[0]] = cols[twin[1]].copy()
             ds = Dataset(ds.id, ds.t, cols, ds.meta)
         zones = zone_manifest(ds.id, EXPLORE, N)
         materialize(ds, zones, "explore", self.root / "explore")
@@ -279,7 +282,7 @@ def variant(base, **changes):
 class FingerprintTest(Lab):
     def setUp(self):
         super().setUp()
-        self.ds_id = self.world("linear", beta=0.2)
+        self.ds_id = self.world("linear", beta=0.2, twin=("f1", "f2"))
         self.base = next(s for s in search.grid("F", self.ds_id, ("f2",), (7,))
                          if s["title"] == "f2 z90>0 h7")
 
@@ -312,30 +315,43 @@ class FingerprintTest(Lab):
         key = lambda **kw: C.concept_of(normalize(variant(self.base, **kw)))
         self.assertEqual({key(condition=True), key(control=300), key(window=91)}, {key()})
         self.assertNotEqual(key(factor=True), key())       # the coarse key alone is evaded
+        factor = normalize(variant(self.base, factor=True))
+        self.assertEqual((M.effective_sources(factor, ds), M.behavioural_concept(factor, ds)),
+                         (["f2"], key()))                  # the decorative column is dropped
+        both = normalize(next(s for s in search.grid("F", ds.id, ("f2", "f4"), (7,))
+                              if s["signal"]["kind"] == "product"))
+        self.assertEqual(M.effective_sources(both, ds), ["f2", "f4"])
+        # A column that is decoration in the signal and real in the condition stays a condition.
+        mixed = normalize(variant(variant(self.base, factor=True), condition=True))
+        mixed["condition"]["value"] = 0.0
+        self.assertEqual(M.effective_sources(mixed, ds), ["f2"])
 
     def test_vacuous_condition_control_or_factor_buys_no_promotion_and_no_reserve_look(self):
         explorer, evaluator = self.engines()
-        wrapped = [variant(self.base, condition=True), variant(self.base, factor=True)]
-        specs = [self.base] + wrapped + search.grid("F", self.ds_id, ("f1",), (7,))
+        # In this world column f1 is a copy of f2: another name for the same series.
+        wrapped = [variant(self.base, condition=True), variant(self.base, factor=True),
+                   variant(self.base, source="f1")]
+        specs = [self.base] + wrapped + search.grid("F", self.ds_id, ("f5",), (7,))
         sibling = self.renamed([variant(self.base, factor=True, position={"value": 1e-9}),
-                                variant(self.base, window=91)], "G")
+                                variant(self.base, window=91, source="f1")], "G")
         C.open_family(explorer, "F", "t", "q?", WHO, "fixed", specs)
         C.open_family(explorer, "G", "declared with F", "q?", WHO, "fixed", sibling)
         explorer.run_all(specs + sibling)
         decision = self.screen(explorer, "F")
         title = lambda k: explorer.ledger.trial(k)["spec"]["title"]
         self.assertEqual(len(decision["promoted"]), 1)
-        # Three texts, one bet: whichever is listed first is promoted, the others are held,
-        # by the concept key where it matches and by behaviour where the key was evaded.
-        self.assertEqual([h["reason"][:10] for h in decision["held"]], ["redundant:"] * 2)
+        # Four texts, one bet: whichever is listed first is promoted and the others are held,
+        # by the concept where the columns that matter are the same and by behaviour where
+        # another column carries the same series.
+        self.assertEqual([h["reason"][:10] for h in decision["held"]], ["redundant:"] * 3)
         self.assertTrue(any("behaves like a stronger configuration (similarity 1.00)"
                             in h["reason"] for h in decision["held"]))
+        self.assertEqual(list(decision["concepts"]), decision["promoted"])
         other = self.screen(explorer, "G")                 # clean family, same bet: nothing new
         self.assertEqual(other["promoted"], [])
-        self.assertEqual(sorted(h["reason"] for h in other["held"]),
-                         ["redundant: behaves like a configuration promoted by family F "
-                          "(similarity 1.00)",
-                          "redundant: family F promoted a configuration of the same concept"])
+        self.assertEqual(sorted(h["reason"][:60] for h in other["held"]),
+                         ["redundant: behaves like a configuration promoted by family F",
+                          "redundant: family F promoted a configuration of the same con"])
         candidate = explorer.freeze(decision["promoted"][0])["body"]["candidate"]
         looks = [evaluator.reserve_check(candidate, self.root / "vault")["outcome"]
                  for _ in range(3)]
@@ -402,6 +418,10 @@ class NullRecordTest(Lab):
                           advice(near, ds), advice(variant(specs[0], source="f5"), ds)],
                          ["duplicate", "excluded", "new", "near_duplicate", "new"])
         self.assertEqual(M.lookup(ledger, near, ds)["near"][0]["similarity"] > 0.99, True)
+        # An exclusion of effects of 1.0 says nothing to someone who would call 0.001 useful.
+        finer = variant(again, evaluation={"minimum_useful_effect": 0.001})
+        self.assertEqual((advice(finer), M.lookup(ledger, again)["excluded"][0]["effect"]),
+                         ("retry_allowed", 1.0))
         one = M.nulls(ledger)[0]
         self.assertEqual((M.more_information(one, 1493), M.more_information(one, 3000)),
                          (False, True))

@@ -11,7 +11,7 @@ import numpy as np
 
 from . import campaign as C
 from . import engine as G
-from .access import AccessError
+from .access import AccessError, Dataset
 from .canonical import canonical, digest
 from .ledger import LedgerError
 from .spec import _canonical_core, compute_id, normalize
@@ -67,6 +67,67 @@ def similarity(a, b):
     return abs(float(x @ y)) / den if den > 0 else None
 
 
+def _signal_names(n):
+    sig = n["signal"]
+    names = {sig["feature"]} if sig["kind"] == "feature" else set(sig.get("features", []))
+    for pair in sig.get("interactions", []):
+        names.update(pair)
+    return names
+
+
+def _sources(n):
+    names = _signal_names(n)
+    return sorted({f["source"] for f in n["features"] if f["name"] in names})
+
+
+def _rerouted(n, source, scratch):
+    """Copy of a spec whose signal reads column `scratch` wherever it read `source`. Conditions
+    and controls keep reading the original, so only the signal's use of the column is probed."""
+    swap = {f["name"]: f"zz_sig_{i}" for i, f in enumerate(n["features"])
+            if f["name"] in _signal_names(n) and f["source"] == source}
+    sig = dict(n["signal"])
+    if "feature" in sig:
+        sig["feature"] = swap.get(sig["feature"], sig["feature"])
+    if "features" in sig:
+        sig["features"] = [swap.get(x, x) for x in sig["features"]]
+    if "interactions" in sig:
+        sig["interactions"] = [[swap.get(x, x) for x in pair] for pair in sig["interactions"]]
+    clones = [{**f, "name": swap[f["name"]], "source": scratch}
+              for f in n["features"] if f["name"] in swap]
+    return {**n, "features": n["features"] + clones, "signal": sig}
+
+
+def effective_sources(n, panel, threshold=C.DEFAULT_SIMILARITY, base=None):
+    """Signal columns the rule's behaviour depends on, found by scrambling one at a time.
+
+    A column the signal can read in a time-permuted copy without moving the exposure path
+    (similarity stays at or above the threshold) is decoration: a factor of constant sign, an
+    input a fitted model ignores. Dropping it stops a rule from posing as a new concept by
+    naming one more column. The permutation is a fixed function of the column name.
+    """
+    names = _sources(n)
+    base = base or fingerprint(n, panel)
+    if base is None or len(names) < 2:
+        return names
+    keep = []
+    for name in names:
+        rng = np.random.default_rng([107, 1, int(digest(name)[:12], 16)])
+        meta = {**panel.meta, "columns": {**panel.meta["columns"],
+                                          "zz_scratch": panel.meta["columns"][name]}}
+        cols = {**panel.columns, "zz_scratch": rng.permutation(panel.columns[name])}
+        other = fingerprint(_rerouted(n, name, "zz_scratch"), Dataset(panel.id, panel.t, cols, meta))
+        s = None if other is None else similarity(base, other)
+        if s is None or s < threshold:
+            keep.append(name)
+    return keep or names
+
+
+def behavioural_concept(n, panel, threshold=C.DEFAULT_SIMILARITY, base=None):
+    """The concept key computed from the columns that matter on the panel."""
+    return digest({"sources": effective_sources(n, panel, threshold, base),
+                   "target": [n["target"]["source"], n["target"]["kind"]]})[:20]
+
+
 def clusters(prints, threshold=C.DEFAULT_SIMILARITY):
     """Label each fingerprint with the smallest index of its cluster.
 
@@ -104,14 +165,6 @@ def _prints(ledger, panel):
 
 
 # -- exposure ---------------------------------------------------------------------------------
-def _sources(n):
-    sig = n["signal"]
-    names = {sig["feature"]} if sig["kind"] == "feature" else set(sig.get("features", []))
-    for pair in sig.get("interactions", []):
-        names.update(pair)
-    return sorted({f["source"] for f in n["features"] if f["name"] in names})
-
-
 def _looks(outcomes, reserved):
     table = {}
     for o in outcomes:
@@ -254,9 +307,10 @@ def close_family(ledger, family, reason, statement):
 def lookup(ledger, spec, panel=None, threshold=C.DEFAULT_SIMILARITY):
     """What the ledger already knows about a proposed spec, before it is run.
 
-    advice: "duplicate" (the computation exists), "excluded" (a standing exclusion covers this
-    rule at the same target, horizon, baseline and conditioning, and the panel does not offer
-    half as much information again), "near_duplicate" (the same bet was tried), "retry_allowed"
+    advice: "duplicate" (the computation exists), "excluded" (a standing exclusion on the same
+    dataset covers this rule at the same target, horizon, baseline and conditioning, for an
+    effect no larger than the one the proposal calls useful, and the panel does not offer half
+    as much information again), "near_duplicate" (the same bet was tried), "retry_allowed"
     (only non-detections or reopened records), "new". With a panel a null covers the rules that
     behave like the one it tested (`basis` "behaviour"); without one it can only be matched by
     the coarse concept key, which also catches different rules on the same columns.
@@ -275,18 +329,22 @@ def lookup(ledger, spec, panel=None, threshold=C.DEFAULT_SIMILARITY):
              n["condition"] is not None)
     covers = (lambda x: x["compute_id"] == cid or x["compute_id"] in near) if panel is not None \
         else (lambda x: x["concept"] == concept)
-    known = [x for x in nulls(ledger) if covers(x)
+    known = [x for x in nulls(ledger) if covers(x) and x["dataset"] == n["data"]["dataset"]
              and (x["target"]["kind"], x["target"]["horizon"], x["baseline"],
                   x["conditioned"]) == shape]
     rows = None if panel is None else len(panel.t)
+    useful = n["evaluation"]["minimum_useful_effect"]
+    # An exclusion speaks only for effects at least as large as the one it ruled out.
     standing = [x for x in known if x["class"] == "excluded" and x["status"] == "standing"
+                and (useful is None or x["minimum_useful_effect"] <= useful)
                 and not (rows is not None and more_information(x, rows))]
     advice = "duplicate" if exact else "excluded" if standing else "near_duplicate" if near \
         else "retry_allowed" if known else "new"
     return {"compute_id": cid, "concept": concept, "advice": advice, "exact": exact,
             "basis": "concept" if panel is None else "behaviour",
             "near": [{"compute_id": k, "similarity": s} for k, s in sorted(near.items())],
-            "excluded": [x["trial_key"] for x in standing],
+            "excluded": [{"trial_key": x["trial_key"], "effect": x["minimum_useful_effect"],
+                          "mde80": x["mde80"]} for x in standing],
             "not_detected": sum(x["class"] == "not_detected" for x in known),
             "reopened": sum(x["status"] == "reopened" for x in known)}
 

@@ -13,7 +13,9 @@ if HAVE:
     from lab import search
     from lab.access import Broker
     from lab.ledger import Ledger, LedgerError
+    from lab import memory as M
     from lab.ledger_merge import CONFLICT, merge, merge_all, state_digest
+    from lab.ledger_tools import summary
 
 FEATURES = ("f1", "f2", "f5")
 
@@ -197,6 +199,33 @@ class MergeTest(Lab):
         self.assertEqual(evaluator.reserve_check(candidate, self.root / "vault2")["outcome"],
                          "denied")
         self.assertFalse((self.root / "vault2").exists())
+
+    def test_owner_summary_reports_guard_campaigns_and_merges_without_results(self):
+        honest = self.shard("s1", self.specs[:10])
+        other, _, _ = self.forged("x", honest)
+        path = self.root / "owner.jsonl"
+        with Ledger(path, fsync=False, clock=clock(next(self.days))) as ledger:
+            engine = G.Engine(ledger, Broker(self.root / "explore", "explore"))
+            C.open_campaign(ledger, "CAMP", "t", "q?", {"families": 1, "trials": 3,
+                                                        "promotion_alpha": 0.05})
+            self.declare(engine)
+            engine.open_family("C1", "in a campaign", "q?", WHO, "fixed",
+                               self.renamed(self.specs[:3], "C1", step=2), campaign="CAMP",
+                               alpha=0.05)
+            late = self.renamed(self.specs[:2], "LATE")
+            merge(ledger, self.shard("s2", self.specs[10:]))
+            engine.open_family("LATE", "after the outcomes", "q?", WHO, "fixed", late)
+            M.close_family(ledger, "LATE", "abandoned", "Declared too late to be quantified.")
+        report = summary(path)
+        self.assertEqual({f: (v["guard"], v["campaign"]) for f, v in report["families"].items()},
+                         {"F": ("clean", None), "C1": ("clean", "CAMP"),
+                          "LATE": ("exposed", None)})
+        self.assertEqual((report["campaigns"]["CAMP"]["alpha_allocated"],
+                          report["campaigns"]["CAMP"]["trials_declared"],
+                          report["merges"], report["closed_families"]),
+                         (0.05, 3, {"shards": 1, "trial_conflicts": 0, "family_conflicts": 0,
+                                    "violations": 0}, ["LATE"]))
+        self.assertNotIn("timing_cov", str(report))
 
 
 if __name__ == "__main__":

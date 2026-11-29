@@ -16,8 +16,8 @@ import numpy as np
 
 from . import policy as P
 from .access import AccessError
-from .canonical import digest, plain
-from .spec import ID, compute_id, maturity_rows, normalize
+from .canonical import plain
+from .spec import ID, compute_id, concept_key, maturity_rows, normalize
 
 # Ledger record kinds owned by MEM-01 (PLAN-01 ICD-D). Bodies are validated where they are written.
 KINDS = ("campaign_opened", "family_closed", "shard_merged", "memory_note")
@@ -27,6 +27,7 @@ REDUNDANT = "redundant: a stronger configuration of the same concept was promote
 # Null correlation of two rules' test statistics above which they count as one bet. Chosen on
 # tuning seeds only (docs/lab/RESEARCH_MEMORY.md, section 4); policy may override it.
 DEFAULT_SIMILARITY = 0.9
+concept_of = concept_key       # one definition, in the protected core (lab/spec.py)
 _BLOCKING_FLAGS = {"suspect_leak", "few_episodes", "pit_unverified"}
 
 
@@ -323,15 +324,19 @@ def open_family(engine, family, title, question, generator, search_mode, specs=N
     return ledger.append("family_opened", body)["body"]
 
 
-def _behaviour(engine, specs):
-    """Fingerprints of specs on the snapshot they ran on; None where one cannot be computed."""
+def _behaviour(engine, specs, threshold):
+    """Fingerprints and behavioural concepts of specs on the snapshot they ran on. Where a
+    fingerprint cannot be computed the fingerprint is None and the concept is the coarse key."""
     from . import memory                       # memory imports the engine; resolve it late
     try:
         ds = engine.broker.dataset(specs[0]["data"]["dataset"])[0]
     except (AccessError, IndexError):
-        return memory, [None] * len(specs)
+        return memory, [None] * len(specs), [concept_of(n) for n in specs]
     cache = {}
-    return memory, [memory.fingerprint(n, ds, cache) for n in specs]
+    prints = [memory.fingerprint(n, ds, cache) for n in specs]
+    return memory, prints, [concept_of(n) if fp is None else
+                            memory.behavioural_concept(n, ds, threshold, fp)
+                            for n, fp in zip(specs, prints)]
 
 
 def decide(engine, family):
@@ -340,7 +345,8 @@ def decide(engine, family):
     Promotion needs: a fixed family, complete, declared before any outcome on its rows, not in
     conflict after a merge, inside its campaign budget; an adjusted p-value at or below the
     family's level; no blocking flag; and no stronger or earlier promoted configuration of the
-    same concept or of the same behaviour.
+    same concept or of the same behaviour. The concept is taken from the signal columns the
+    rule's behaviour depends on, so a decorative extra column does not make a new one.
     """
     ledger, cfg = engine.ledger, engine.policy["exploration"]
     fam = ledger.families[family]
@@ -362,13 +368,15 @@ def decide(engine, family):
             if r["p_sign_flip"] <= alpha]
     # Configurations other families already promoted on this dataset: one bet, one candidate.
     dataset = ledger.trials[rows[0]["trial_key"]]["spec"]["data"]["dataset"] if rows else None
-    earlier = [k for f, v in sorted(ledger.families.items()) if f != family and v["decision"]
+    earlier = [(k, f) for f, v in sorted(ledger.families.items()) if f != family and v["decision"]
                for k in v["decision"]["promoted"]
                if ledger.trials[k]["spec"]["data"]["dataset"] == dataset]
-    specs = [ledger.trials[k]["spec"] for k in [r["trial_key"] for r in rows] + earlier]
-    memory, prints = _behaviour(engine, specs) if rows and block is None else (None, [])
+    specs = [ledger.trials[k]["spec"] for k in [r["trial_key"] for r in rows]
+             + [k for k, _ in earlier]]
     threshold = cfg.get("behaviour_similarity", DEFAULT_SIMILARITY)
-    taken = {concept_of(ledger.trials[k]["spec"]): ledger.trials[k]["family"] for k in earlier}
+    memory, prints, concepts = _behaviour(engine, specs, threshold) if rows and block is None \
+        else (None, [], [])
+    taken = {concepts[len(rows) + j]: f for j, (_, f) in enumerate(earlier) if concepts}
 
     def same_bet(i, others):
         if prints[i] is None:
@@ -379,10 +387,10 @@ def decide(engine, family):
                 return j, s
         return None
 
-    promoted, held, seen, kept = [], [], set(), []
+    promoted, held, seen, kept, lineage = [], [], set(), [], {}
     for i, row in enumerate(rows):
         trial = ledger.trials[row["trial_key"]]
-        flags, concept = trial["result"]["result"]["flags"], concept_of(trial["spec"])
+        flags, concept = trial["result"]["result"]["flags"], concepts[i] if concepts else None
         reason = block
         if reason is None and _BLOCKING_FLAGS & set(flags):
             reason = "flags: " + ", ".join(sorted(flags))
@@ -395,33 +403,22 @@ def decide(engine, family):
             twin = same_bet(i, kept) or same_bet(i, range(len(rows), len(specs)))
             if twin:
                 where = "a stronger configuration" if twin[0] < len(rows) else \
-                    "a configuration promoted by family " + ledger.trials[earlier[
-                        twin[0] - len(rows)]]["family"]
+                    "a configuration promoted by family " + earlier[twin[0] - len(rows)][1]
                 reason = f"redundant: behaves like {where} (similarity {twin[1]:.2f})"
+                seen.add(concept)              # its columns carry a concept already promoted
         if reason:
             held.append({"trial_key": row["trial_key"], "reason": reason})
         else:
             seen.add(concept)
             kept.append(i)
             promoted.append(row["trial_key"])
+            lineage[row["trial_key"]] = concept
     body = {"family": family, "rule": {"method": cfg["promotion_method"], "alpha": alpha},
             "promoted": promoted, "held": held, "grade": "E2" if promoted else None,
             "not_promoted": ev["evaluated"] - len(promoted) - len(held),
             "decided_by": "policy:auto", "policy": P.policy_id(engine.policy)}
+    if promoted:                               # concept by the columns that matter, per candidate
+        body["concepts"] = lineage
     if campaign is not None:
         body["campaign"] = campaign
     return ledger.append("decision", body)["body"]
-
-
-def concept_of(n):
-    """Coarse lineage key: the raw columns of the signal and the target.
-
-    Columns that only condition or control a rule do not start a new concept, so wrapping a
-    tested idea in a condition or a control cannot buy a second promotion or reserve budget.
-    """
-    sig = n["signal"]
-    names = {sig["feature"]} if sig["kind"] == "feature" else set(sig.get("features", []))
-    for pair in sig.get("interactions", []):
-        names.update(pair)
-    sources = sorted({f["source"] for f in n["features"] if f["name"] in names})
-    return digest({"sources": sources, "target": [n["target"]["source"], n["target"]["kind"]]})[:20]
