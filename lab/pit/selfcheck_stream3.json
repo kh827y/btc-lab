@@ -1,0 +1,107 @@
+{
+ "checks": {
+  "a_truncation": {
+   "bars_compared": 165895,
+   "hash_mismatches": 0,
+   "pass": true,
+   "trials": 2000,
+   "violation_rate_95": [
+    0.0,
+    0.00191704728125
+   ],
+   "violations": 0
+  },
+  "b_latest_value_control": {
+   "pass": true,
+   "random_stores": {
+    "constant_lag_fails_truncation": 454,
+    "constant_lag_fails_truncation_rate_95": [
+     0.209175054183,
+     0.245871653633
+    ],
+    "differs_from_as_of": 1996,
+    "differs_from_as_of_rate_95": [
+     0.994868648215,
+     0.999221972693
+    ],
+    "fails_truncation": 1431,
+    "fails_truncation_rate_95": [
+     0.695328224118,
+     0.734845528504
+    ],
+    "trials": 2000
+   },
+   "revised_fixture": {
+    "as_of_violations": 0,
+    "control_violations": 3604,
+    "cuts": 4320,
+    "fixtures": 24,
+    "fixtures_where_control_differs": 24,
+    "fixtures_where_control_differs_rate_95": [
+     0.862023795325,
+     1.0
+    ],
+    "fixtures_where_control_fails": 24,
+    "fixtures_where_control_fails_rate_95": [
+     0.862023795325,
+     1.0
+    ],
+    "pass": true
+   }
+  },
+  "c_permissions": {
+   "attempts": 6,
+   "nothing_written": true,
+   "pass": true,
+   "permitted_snapshot_written": true,
+   "refused": 6
+  },
+  "d_hashes": {
+   "hashes": {
+    "literal_evaluate": "fd9a7aa828c51a7b1bb955fbc99f83d26337fed28a61c4ebe54128b56aa244ee",
+    "literal_explore": "18ce912757bcb0a1e868690825fdd2c6b1ecc5b89a3af5ff9538ec3291955740",
+    "market_evaluate": "db56d906b299126dfdade82f3433e35efa7a5d4dc1a8bc8e6f494c5e3670539f"
+   },
+   "matches_recorded": {
+    "literal_evaluate": true,
+    "literal_explore": true,
+    "market_evaluate": true
+   },
+   "pass": true
+  },
+  "e_gaps": {
+   "cells_checked": 17280,
+   "cells_not_copied": 0,
+   "empty_cells": 5736,
+   "fixtures": 24,
+   "late_start_bars": 4542,
+   "late_start_bars_filled": 0,
+   "mismatches": 0,
+   "pass": true
+  },
+  "f_measurement": {
+   "fixtures": 24,
+   "later_knowledge_changed_report": 0,
+   "outcome_like_keys": [],
+   "pass": true,
+   "times_after_as_of": 0,
+   "value_relabelling_changed_report": 0
+  }
+ },
+ "code_sha256": "e14ab0f156236bde5b7ef647d7d338368a6e8014b86b207c2c1eb0b0edc2dbad",
+ "environment": {
+  "byteorder": "little",
+  "machine": "x86_64",
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "pass": true,
+ "seeds": {
+  "markets": 24,
+  "namespace": 105,
+  "stream": 3,
+  "trials": 2000
+ },
+ "selfcheck": "btc-lab/pit-selfcheck/1"
+}

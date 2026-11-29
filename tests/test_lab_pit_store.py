@@ -122,10 +122,16 @@ class AppendOnlyTest(StoreCase):
         self.store.append("macro.index", [record(10, 12, 1.0)])
         before = self.file.read_bytes()
         self.assertEqual(self.store.append("macro.index", [record(10, 12, 1.0)]), 0)
-        for other in (record(10, 12, 9.0), record(10, 12, None), record(10, 12, 1.0, definition="v1", grade="synthetic",
-                                                                        capture=self.store.add_capture({**RECEIPT, "retrieved_at": 5}))):
+        # The same fact delivered again by a later capture is a repeat; the first capture stays.
+        later = self.store.add_capture({**RECEIPT, "retrieved_at": 5000})
+        self.assertEqual(self.store.append("macro.index", [record(10, 12, 1.0, capture=later)]), 0)
+        self.assertEqual(self.store.rows("macro.index").captures, (self.cid,))
+        for other in (record(10, 12, 9.0), record(10, 12, None), record(10, 12, 9.0, capture=later)):
             with self.assertRaisesRegex(StoreError, "different record"):
                 self.store.append("macro.index", [other])
+        self.store.add_definition("macro.index", "v2", "rebased", [])
+        with self.assertRaisesRegex(StoreError, "different record"):
+            self.store.append("macro.index", [record(10, 12, 1.0, definition="v2")])
         self.assertEqual(self.file.read_bytes(), before)
 
     def test_a_batch_with_one_bad_record_writes_nothing(self):
@@ -152,7 +158,7 @@ class AppendOnlyTest(StoreCase):
     def test_the_interface_has_no_way_to_change_or_remove_a_record(self):
         public = {name for name in dir(Store) if not name.startswith("_")}
         self.assertEqual(public, {"add_capture", "add_definition", "add_series", "append", "capture", "create",
-                                  "rows", "series", "series_ids", "truncated"})
+                                  "rows", "series", "series_ids", "timeline", "truncated"})
 
     def test_a_truncated_view_is_read_only_and_holds_what_was_knowable(self):
         self.store.append("macro.index", [record(10, 12), record(20, 23), record(10, 30, 1.5)])

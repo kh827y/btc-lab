@@ -273,3 +273,52 @@ def literal_store(folder):
             "columns": [column("px", "lit.px", "price"), column("level", "lit.level", definitions=("v1", "v2")),
                         column("level_v1", "lit.level", max_age=15)]}
     return store, spec, zone_plan("pit-literal", {"price": (60, None), "macro": (65, 100)})
+
+
+def copy_store(store, folder, cut=None, relabel=None):
+    """A physically separate store with the records knowable at `cut` (all if None).
+
+    `relabel(series_id, value)` may replace every value; the checks use it to show that a
+    report does not depend on values.
+    """
+    out = Store.create(folder, store.clock)
+    for sid in store.series_ids():
+        out.add_series(store.series(sid))
+        records = [r for r in store.rows(sid).records() if cut is None or r["known_at"] <= cut]
+        for r in records:
+            out.add_capture(store.capture(r["capture"]))
+        if relabel is not None:
+            records = [{**r, "value": None if r["value"] is None else relabel(sid, r["value"])} for r in records]
+        out.append(sid, records)
+    return out
+
+
+class ExampleReleaseAdapter:
+    """Example for the adapter specification: a synthetic agency file with one line per release.
+
+        period_end,released_at,value        an empty value is a release that withholds the figure
+    """
+    source = "syn-agency"
+    series = [series_entry("example.index.1m", "syn-agency", "macro", "index points", 30 * DAY, 80 * DAY,
+                           "generated: the file prints the release time of every figure")]
+
+    def records(self, raw, receipt):
+        out = []
+        for line in raw.decode("ascii").split("\n")[1:]:
+            if line:
+                period_end, released_at, value = line.split(",")
+                out.append({"series": "example.index.1m", "obs_time": int(period_end), "known_at": int(released_at),
+                            "value": float(value) if value else None, "grade": "synthetic", "definition": "v1"})
+        return out
+
+
+def example_release_file(seed, months=12, stream=STREAM_TEST):
+    """Bytes of a synthetic release file for `ExampleReleaseAdapter`, with revisions."""
+    g, lines = rng(stream, seed), ["period_end,released_at,value"]
+    for m in range(months):
+        obs = T0 + (m + 1) * 30 * DAY
+        known, value = obs + int(g.integers(10, 46)) * DAY + 13 * HOUR + 1800, 800 + int(g.integers(-80, 81))
+        for _ in range(1 + int(g.integers(0, 3))):
+            lines.append(f"{obs},{known},{'' if g.random() < 0.05 else value / 8.0!r}")
+            known, value = known + int(g.integers(20, 61)) * DAY, value + int(g.integers(-16, 17))
+    return ("\n".join(lines) + "\n").encode("ascii")

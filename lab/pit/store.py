@@ -311,10 +311,10 @@ class Store:
         return cls(folder)
 
     def _define(self, series, id, note, venues):
-        entry = self.series(series)
-        if not isinstance(id, str) or not KEY.match(id) or id in entry["definitions"]:
+        definitions = self._entry(series)["definitions"]
+        if not isinstance(id, str) or not KEY.match(id) or id in definitions:
             raise StoreError("definition id is invalid or already exists")
-        entry["definitions"][id] = check_definition({"note": note, "venues": venues})
+        definitions[id] = check_definition({"note": note, "venues": venues})
 
     def _writable(self):
         if self.cut is not None:
@@ -322,7 +322,7 @@ class Store:
 
     def truncated(self, cut):
         """View of the store as it could be known at `cut`: records with known_at <= cut."""
-        view = object.__new__(Store)
+        view = object.__new__(type(self))
         view.__dict__.update(self.__dict__)         # shares the catalogue and parsed records
         view.cut = _time(cut, "cut") if self.cut is None else min(_time(cut, "cut"), self.cut)
         return view
@@ -330,13 +330,19 @@ class Store:
     def series_ids(self):
         return sorted(self._series)
 
-    def series(self, series_id):
-        if series_id not in self._series:
+    def _entry(self, series_id):
+        if not isinstance(series_id, str) or series_id not in self._series:
             raise StoreError(f"unknown series {series_id!r}")
         return self._series[series_id]
 
+    def series(self, series_id):
+        """A copy of the series entry with every definition version registered so far."""
+        return json.loads(canonical(self._entry(series_id)))
+
     def capture(self, cid):
-        return self._captures[cid]
+        if not isinstance(cid, str) or cid not in self._captures:
+            raise StoreError("unknown capture")
+        return dict(self._captures[cid])
 
     def add_capture(self, receipt):
         """Register a raw capture receipt; returns its id. Repeating a receipt is harmless."""
@@ -395,10 +401,11 @@ class Store:
                              f"vintage of obs_time {r['obs_time']}")
         seen.update((key, r["obs_time"]))
 
-    def append(self, series_id, records):
-        """Append records. All are validated before any is written. A record identical to a
-        stored one is skipped; one that contradicts a stored (obs_time, known_at) is refused.
-        Returns the number of new records."""
+    def append(self, series_id, records, write=True):
+        """Append records. All are validated before any is written. A record that states what
+        a stored one states (whichever capture delivered it) is skipped; one that contradicts
+        a stored (obs_time, known_at) is refused. Returns the number of new records; with
+        write=False nothing is written."""
         self._writable()
         entry = self.series(series_id)
         have = {(r["obs_time"], r["known_at"]): r for r in self._load(series_id)}
@@ -410,15 +417,16 @@ class Store:
                 r["value"] = float(r["value"])          # plain float, also from numpy scalars
             key = (r["obs_time"], r["known_at"])
             if key in have:
-                if have[key] != r:
+                if {**have[key], "capture": r["capture"]} != r:
                     raise StoreError(f"series {series_id}: a different record exists for "
                                      f"obs_time, known_at {key}; a revision needs a later known_at")
                 continue
             self._unique(entry, seen, r)
             have[key] = r
             new.append(r)
-        _append_lines(self._path(series_id), new)
-        self._full.pop(series_id, None)
+        if write:
+            _append_lines(self._path(series_id), new)
+            self._full.pop(series_id, None)
         return len(new)
 
     def rows(self, series_id):
@@ -426,3 +434,8 @@ class Store:
             self._full[series_id] = Rows.from_records(self._load(series_id))
         rows = self._full[series_id]
         return rows if self.cut is None else rows.known_by(self.cut)
+
+    def timeline(self, series_id, definitions=None):
+        """The records of a series without their values, optionally of some definitions only."""
+        rows = self.rows(series_id)
+        return (rows if definitions is None else rows.only(definitions)).timeline()

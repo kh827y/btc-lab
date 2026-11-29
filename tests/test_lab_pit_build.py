@@ -22,15 +22,15 @@ from lab.canonical import canonical
 from lab.pit import fixtures as X
 from lab.pit.build import build, calendar_times, check_plan, check_spec, write, zone_plan
 from lab.pit.registry import Registry
+from lab.pit.selfcheck import ANCHORS
 from lab.pit.store import Store, StoreError
 
 HAVE = all(importlib.util.find_spec(m) for m in ("scipy", "statsmodels"))
 REPO = Path(__file__).resolve().parents[1]
 NAN = float("nan")
 # Anchors of acceptance (d). Produced on Linux; every platform that runs this file must agree.
-LITERAL_EXPLORE = "18ce912757bcb0a1e868690825fdd2c6b1ecc5b89a3af5ff9538ec3291955740"
-LITERAL_EVALUATE = "fd9a7aa828c51a7b1bb955fbc99f83d26337fed28a61c4ebe54128b56aa244ee"
-MARKET_EVALUATE = "db56d906b299126dfdade82f3433e35efa7a5d4dc1a8bc8e6f494c5e3670539f"
+LITERAL_EXPLORE, LITERAL_EVALUATE = ANCHORS["literal_explore"], ANCHORS["literal_evaluate"]
+MARKET_EVALUATE = ANCHORS["market_evaluate"]
 
 
 def same(a, b):
@@ -39,14 +39,7 @@ def same(a, b):
 
 def truncated_copy(store, folder, cut):
     """A physically separate store holding only what was knowable at `cut`."""
-    out = Store.create(folder)
-    for sid in store.series_ids():
-        out.add_series(store.series(sid))
-        records = [r for r in store.rows(sid).records() if r["known_at"] <= cut]
-        for r in records:
-            out.add_capture(store.capture(r["capture"]))
-        out.append(sid, records)
-    return out
+    return X.copy_store(store, folder, cut=cut)
 
 
 class Case(unittest.TestCase):
@@ -577,6 +570,42 @@ class EngineRoundTripTest(Case):
                     self.assertTrue(same(value, b[key]), key)
                 else:
                     self.assertEqual(value, b[key], key)
+
+    def test_the_engine_runs_a_family_on_a_built_snapshot_as_on_a_plain_one(self):
+        from lab import engine as G
+        from lab import search, worlds
+        from lab.access import Dataset, materialize
+        from lab.ledger import Ledger
+
+        world, _ = worlds.make_world("linear", 9, 900, 0.15)
+        store = Store.create(self.root / "w")
+        cap = store.add_capture({"sha256": "bb" * 32, "source": "syn-exchange", "retrieved_at": 10_000,
+                                 "url": "synthetic://lab.worlds"})
+        columns = []
+        for name, col in world.columns.items():                 # daily bars on the UTC-seconds clock
+            store.add_series(X.series_entry(f"w.{name}", "syn-exchange", "world", "units", X.DAY, 0,
+                                            "generated: known at its own bar"))
+            store.append(f"w.{name}", [{"obs_time": X.T0 + int(t) * X.DAY, "known_at": X.T0 + int(t) * X.DAY,
+                                        "value": float(v), "grade": "synthetic", "definition": "v1", "capture": cap}
+                                       for t, v in zip(world.t, col)])
+            columns.append(X.column(name, f"w.{name}", world.meta["columns"][name]["role"]))
+        spec = {"dataset": "pit-world", "calendar": {"start": X.T0, "step": X.DAY, "n": len(world.t)}, "columns": columns}
+        end = X.T0 + 700 * X.DAY
+        write(store, self.registry, spec, zone_plan("pit-world", {"world": (end, None)}), "explore", self.root / "built")
+        plain = Dataset("pit-world", X.T0 + world.t * X.DAY, world.columns, world.meta)
+        materialize(plain, zone_manifest("pit-world", end), "explore", self.root / "plain")
+        specs = search.grid("PIT", "pit-world", ("f2", "f4"), (7,))
+        outcomes = {}
+        for name in ("built", "plain"):
+            ledger = Ledger(self.root / f"{name}.jsonl")
+            self.addCleanup(ledger.close)
+            engine = G.Engine(ledger, Broker(self.root / name, "explore"))
+            engine.open_family("PIT", "round trip", "q?", search.generator_descriptor(("f2", "f4"), (7,)), "fixed", specs)
+            runs = [engine.run(s) for s in specs]
+            self.assertEqual({r["status"] for r in runs}, {"completed"})
+            outcomes[name] = [r["result"]["result"] for r in runs]
+        self.assertEqual(outcomes["built"], outcomes["plain"])
+        self.assertTrue(all("pit_unverified" not in r["flags"] for r in outcomes["built"]))
 
 
 if __name__ == "__main__":
