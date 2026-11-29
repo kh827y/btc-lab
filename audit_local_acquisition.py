@@ -19,7 +19,7 @@ MAX_REPORTS=500
 EXPLORE=("bitcoin-realized-cap","bitcoin-realized-price","bitcoin-percent-supply-in-profit",
          "bitcoin-realized-profit-loss","bitcoin-hodl-waves","bitcoin-puell-multiple")
 def digest(path,limit):
-    if path.is_symlink() or not path.is_file() or path.stat().st_size>limit:
+    if any(p.is_symlink() for p in (path,*path.parents)) or not path.is_file() or path.stat().st_size>limit:
         raise ValueError("Missing or oversized file")
     h=hashlib.sha256()
     n=0
@@ -33,7 +33,10 @@ def digest(path,limit):
 def verify(path,h,limit=MAX_PRODUCT):
     if not isinstance(h,str) or not HEX.fullmatch(h):
         raise ValueError("Invalid hash")
-    return digest(path,limit)==h
+    try:
+        return digest(path,limit)==h
+    except (OSError,ValueError):
+        return False
 
 def report_doc(path,pattern):
     m=re.fullmatch(pattern,path.name)
@@ -120,7 +123,6 @@ def inspect(path,kind):
     if kind=="okx":
         h=d["source"]["archive_sha256"]
         if not HEX.fullmatch(h): raise ValueError("Invalid source hash")
-        # OKX report predates the top-level research flag? It is present in obtain().
         return {"month":day(d["month"]+"-01")[:7],"rows":count(d,"rows"),
                 "source_verified":verify(path.parent/(h+".zip"),h),
                 "source_rates_validated":d["status"]=="source_rates_validated",
