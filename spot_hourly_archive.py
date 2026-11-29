@@ -1,4 +1,7 @@
-"""Resumable pre-2024 spot archive aggregation, measurement only.
+"""Resumable spot archive aggregation, measurement only.
+
+Legacy pre-2024 paths remain unchanged; explicit recent OKX acquisition is
+separate, non-research storage, subject to personal-use terms.
 
 Archive side follows documented public trade conventions provisionally. Candle
 reconciliation checks total BTC/USDT volume, not the sign of taker flow.
@@ -17,10 +20,13 @@ import tempfile
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import zipfile
+from urllib.error import HTTPError
+from acquisition_dates import last_completed_utc_date
 
 from spot_archive_probe import download, unpack, inspect_csv, MAX_DOWNLOAD
 
 ROOT = Path(__file__).resolve().parent / "data" / "spot_hourly_v1"
+RECENT_ROOT = ROOT.parent / "acquisition_post2023" / "spot_hourly_v1"
 HOUR = 3600000
 VENUES = ("bybit", "okx")
 FIRST = {"bybit": date(2022, 11, 1), "okx": date(2021, 9, 1)}
@@ -29,10 +35,16 @@ SCHEMA = "spot-hourly-v1"
 TOL = Decimal("0.0001")  # 0.01%; measurement screen, not a scientific threshold
 
 
-def url_for(venue, day):
+def url_for(venue, day, *, through=None):
     d = date.fromisoformat(day)
-    if venue not in VENUES or not FIRST[venue] <= d < END or d.isoformat() != day:
-        raise ValueError("Outside permitted pre-2024 source range")
+    if d.isoformat()!=day or venue not in VENUES:
+        raise ValueError("Invalid venue/date")
+    if through is None:
+        if not FIRST[venue] <= d < END:
+            raise ValueError("Outside permitted pre-2024 source range")
+    elif (type(through) is not date or through>last_completed_utc_date()
+          or venue!="okx" or not END<=d<=through):
+        raise ValueError("Explicit completed-date recent OKX acquisition only")
     if venue == "bybit":
         return "https://public.bybit.com/spot/BTCUSDT/BTCUSDT_" + day + ".csv.gz"
     return "https://static.okx.com/cdn/okex/traderecords/trades/daily/" + day.replace("-", "") + "/BTC-USDT-trades-" + day + ".zip"
@@ -69,8 +81,8 @@ def json_bytes(obj):
     return (json.dumps(obj, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
 
 
-def cached(root, venue, day, getter=download):
-    url = url_for(venue, day)
+def cached(root, venue, day, getter=download, *, through=None):
+    url = url_for(venue, day, through=through)
     folder = root / venue / day
     receipt = folder / "source.json"
     if receipt.exists():
@@ -186,8 +198,8 @@ def reconcile(venue, rows, raw):
             "tolerance":str(TOL), "direction_independently_verified":False}
 
 
-def process(root, venue, day, getter=download, candles=candle_download):
-    raw, source, reused = cached(root,venue,day,getter)
+def process(root, venue, day, getter=download, candles=candle_download, *, through=None):
+    raw, source, reused = cached(root,venue,day,getter,through=through)
     audit, rows = aggregate(venue,day,unpack(venue,raw))
     folder = root / venue / day
     target = folder / "hourly.json"
@@ -223,31 +235,47 @@ def process(root, venue, day, getter=download, candles=candle_download):
         check["source"] = m
     except (OSError, ValueError, KeyError, IndexError, TypeError, ArithmeticError) as e:
         check={"status":"unavailable","error":type(e).__name__,"detail":str(e)[:200],"url":url}
+        if isinstance(e,HTTPError):
+            check["http_status"]=e.code
     return {"venue":venue,"day":day,"status":"aggregated","source":source,"reused":reused,
             "rows":len(rows),"trades":audit["rows"],"hourly_sha256":sha(target.read_bytes()),
             "candle_reconciliation":check}
 
 
-def run(root, venues, start, end):
+def run(root, venues, start, end, *, through=None):
     if not 1 <= (end-start).days <= 31:
         raise ValueError("Batch must be 1–31 days, end exclusive")
+    if not venues or len(set(venues))!=len(venues):
+        raise ValueError("Invalid venue selection")
+    if through is not None and Path(root).resolve()==ROOT.resolve():
+        raise ValueError("Recent acquisition must not use legacy root")
     entries=[]
+    stopped={}
     for venue in venues:
         for i in range((end-start).days):
             day=(start+timedelta(days=i)).isoformat()
-            url_for(venue,day)
+            url_for(venue,day,through=through)
     for venue in venues:
         for i in range((end-start).days):
             day=(start+timedelta(days=i)).isoformat()
+            if venue in stopped:
+                entries.append({"venue":venue,"day":day,"status":"not_attempted","reason":stopped[venue]})
+                continue
             try:
-                item=process(root,venue,day)
+                item=process(root,venue,day,through=through)
             except (OSError,ValueError,EOFError,UnicodeError,zipfile.BadZipFile,csv.Error,
                     StopIteration,ArithmeticError) as e:
                 item={"venue":venue,"day":day,"status":"unavailable",
                       "error":type(e).__name__,"detail":str(e)[:240]}
+                if isinstance(e,HTTPError):
+                    item["http_status"]=e.code
+            code=item.get("http_status") or item.get("candle_reconciliation",{}).get("http_status")
+            if code in (401,403,429):
+                stopped[venue]="Source access/rate restriction "+str(code)
             entries.append(item)
             print(json.dumps(item),flush=True)
-    return {"schema":SCHEMA,"entries":entries,"limitations":[
+    return {"schema":SCHEMA,"entries":entries,"acquisition_through":through.isoformat() if through else None,
+        "stopped_venues":stopped,"research_eligible":False,"limitations":[
         "No outcome calculations; file-day boundary differs between venues.",
         "Do not infer full archive coverage from occupied hours.",
         "Total candle volume reconciliation cannot prove taker direction.",
@@ -259,13 +287,16 @@ def main():
     p.add_argument("--venue",choices=(*VENUES,"both"),default="both")
     p.add_argument("--start",type=date.fromisoformat,default=date(2023,11,1))
     p.add_argument("--end",type=date.fromisoformat,default=date(2023,12,1))
-    p.add_argument("--root",type=Path,default=ROOT)
+    p.add_argument("--root",type=Path,help="Default: legacy or separate recent acquisition root")
+    p.add_argument("--through",type=date.fromisoformat,help="Explicit recent OKX completed-date acquisition cutoff")
     args=p.parse_args()
-    report=run(args.root,VENUES if args.venue=="both" else (args.venue,),args.start,args.end)
-    path=args.root/("report-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+".json")
+    root=args.root if args.root is not None else (RECENT_ROOT if args.through is not None else ROOT)
+    report=run(root,VENUES if args.venue=="both" else (args.venue,),args.start,args.end,through=args.through)
+    path=root/("report-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+".json")
     write_once(path,json_bytes(report))
     print("Report:",path)
+    return int(any(x["status"]!="aggregated" or x["candle_reconciliation"]["status"]!="matched" for x in report["entries"]))
 
 
 if __name__=="__main__":
-    main()
+    raise SystemExit(main())
