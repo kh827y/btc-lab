@@ -1,5 +1,10 @@
 """Fixed Windows relay for cloud and offline Docker checks. No remote code on host."""
 import base64
+import csv
+import hashlib
+import io
+import shutil
+import zipfile
 import ctypes
 import getpass
 import json
@@ -10,7 +15,7 @@ import stat
 import sys
 import time
 import threading
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -24,7 +29,12 @@ import local_docker
 ROOT = Path(r"D:\Проекты\btc-lab")
 CONTROL = ROOT / "data" / "local_runner"
 OFFICIAL = "kh827y/btc-lab"
-TASKS = {"market_state", "archive_check", "unit_tests"}
+TASKS = {"market_state", "archive_check", "unit_tests", "ci_wait", "oi_archive"}
+CI_WORKFLOW = "lab_tests.yml"
+CLOUD_TASKS = {"market_state", "ci_wait"}
+OI_BASE = "https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/"
+OI_LIMIT = 2 * 1024 * 1024
+OI_TERMS = "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md"
 WORKFLOW = "market_state_check.yml"
 MAX_OUTPUT = 16 * 1024 * 1024
 MAX_REPORT = 256 * 1024
@@ -33,6 +43,7 @@ CLOUD_POLL_SECONDS = 75
 START_BAT = b'@echo off\r\ncd /d "%~dp0..\\.."\r\n.venv\\Scripts\\python.exe -I -S -B "%~dp0controller.py" listen\r\nif errorlevel 1 pause\r\n'
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 SHA = re.compile(r"[0-9a-f]{40}")
+SHA256 = re.compile(r"[0-9a-f]{64}")
 REPO = re.compile(r"kh827y/btc-lab-bridge", re.I)
 
 
@@ -125,6 +136,8 @@ PUBLIC_TOKEN_FILE="public_read.dpapi"
 
 def public_fetch(url, token=None, *, limit=2*1024*1024):
     """GET only existing fixed public-source endpoints; never forward a PAT to raw/codeload."""
+    if re.fullmatch(re.escape(PUBLIC_API+"/actions/runs/")+r"[1-9][0-9]{0,18}",url):
+        return http(url,token,limit=limit)
     if url==PUBLIC_API+"/commits/main" or re.fullmatch(
         re.escape(PUBLIC_API+"/actions/workflows/"+WORKFLOW+"/runs?event=push&branch=main&head_sha=")
         +r"[0-9a-f]{40}&per_page=20",url):
@@ -194,15 +207,191 @@ def remote_create(repo, token, path, obj):
     http(contents(repo,token,path),token,"PUT",body)
 
 
+def oi_month(value):
+    if not isinstance(value,str) or not re.fullmatch(r"202[456]-(?:0[1-9]|1[0-2])",value):
+        raise ValueError("Expected fixed 2024-2026 OI month")
+    a=date.fromisoformat(value+"-01")
+    b=date(a.year+1,1,1) if a.month==12 else date(a.year,a.month+1,1)
+    if b>date(2026,4,1) or b>datetime.now(timezone.utc).date():
+        raise ValueError("Only outstanding completed months January 2024-March 2026")
+    return a,b
+
+
 def validate_job(job):
-    if not isinstance(job,dict) or set(job)!={"id","commit","task"}:
-        raise ValueError("Job must contain exactly id, commit and task")
-    if not all(isinstance(job[k],str) for k in job):
-        raise ValueError("Invalid job types")
+    if not isinstance(job,dict):
+        raise ValueError("Expected job object")
+    task=job.get("task")
+    fields={"id","commit","task"}
+    if task=="ci_wait":
+        fields.add("run_id")
+    if task=="oi_archive":
+        fields.add("month")
+    if set(job)!=fields or not all(isinstance(job.get(k),str) for k in ("id","commit","task")):
+        raise ValueError("Unexpected job fields or types")
     if (not ID.fullmatch(job["id"]) or re.fullmatch(r"(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])",job["id"])
-            or not SHA.fullmatch(job["commit"]) or job["task"] not in TASKS):
+            or not SHA.fullmatch(job["commit"]) or not isinstance(task,str) or task not in TASKS):
         raise ValueError("Job not on fixed allowlist")
+    if task=="ci_wait" and (type(job["run_id"]) is not int or not 0<job["run_id"]<10**19):
+        raise ValueError("Invalid exact CI run ID")
+    if task=="oi_archive":
+        oi_month(job["month"])
     return job
+
+
+def ci_result(job,fetch=public_fetch):
+    """Read only one exact official lab PR run; no checkout, dispatch or artifact download."""
+    validate_job(job)
+    if job["task"]!="ci_wait":
+        raise ValueError("Expected CI wait job")
+    run=json.loads(fetch(PUBLIC_API+"/actions/runs/"+str(job["run_id"])))
+    if (run.get("id")!=job["run_id"] or run.get("head_sha")!=job["commit"]
+            or run.get("repository",{}).get("full_name")!=OFFICIAL
+            or (run.get("head_repository") or {}).get("full_name")!=OFFICIAL
+            or run.get("event")!="pull_request"
+            or run.get("path","").split("@")[0]!=".github/workflows/"+CI_WORKFLOW):
+        raise ValueError("CI run identity mismatch")
+    if run.get("status")!="completed":
+        return None
+    conclusion=run.get("conclusion")
+    if not isinstance(conclusion,str) or not conclusion:
+        raise ValueError("Missing CI conclusion")
+    return {"version":"ci-wait-result-v1",**job,
+            "status":"ok" if conclusion=="success" else "error",
+            "conclusion":conclusion,"finished_utc":run.get("updated_at"),
+            "run_url":"https://github.com/"+OFFICIAL+"/actions/runs/"+str(job["run_id"]),
+            "note":"Inspect exact run logs via GitHub. No local code or artifacts executed."}
+
+
+def oi_fetch(url,limit):
+    """Fixed TLS archive endpoint, no credential, redirects, or arbitrary URL."""
+    if not re.fullmatch(re.escape(OI_BASE)+r"BTCUSDT-metrics-202[456]-[0-9]{2}-[0-9]{2}\.zip(?:\.CHECKSUM)?",url):
+        raise ValueError("Archive destination rejected")
+    label=url[len(OI_BASE)+len("BTCUSDT-metrics-"):len(OI_BASE)+len("BTCUSDT-metrics-")+10]
+    d=date.fromisoformat(label)
+    oi_month(d.isoformat()[:7])
+    if limit!=(4096 if url.endswith(".CHECKSUM") else OI_LIMIT):
+        raise ValueError("Archive size limit mismatch")
+    return http(url,limit=limit)
+
+
+def oi_hash(raw,name):
+    fields=raw.decode("ascii").strip().split()
+    if len(fields)!=2 or not re.fullmatch(r"[a-fA-F0-9]{64}",fields[0]) or fields[1].lstrip("*")!=name:
+        raise ValueError("Invalid source checksum")
+    return fields[0].lower()
+
+
+def oi_zip(raw,name):
+    """Inspect a single bounded CSV in memory; never extract or execute members."""
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        members=z.infolist()
+        if len(members)!=1:
+            raise ValueError("Expected one CSV member")
+        m=members[0]
+        if (m.filename!=name[:-4]+".csv" or m.is_dir() or m.file_size>OI_LIMIT
+                or stat.S_IFMT(m.external_attr>>16) not in (0,stat.S_IFREG)
+                or m.flag_bits&1 or m.compress_type not in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED)):
+            raise ValueError("Unexpected archive member")
+        with z.open(m) as f:
+            data=f.read(OI_LIMIT+1)
+        if len(data)>OI_LIMIT:
+            raise ValueError("CSV size cap exceeded")
+        rows=csv.reader(io.StringIO(data.decode("utf-8-sig"),newline=""))
+        header=next(rows,[])
+        if len(header)!=len(set(header)) or not {"create_time","sum_open_interest","sum_open_interest_value"}<=set(header):
+            raise ValueError("Unexpected CSV header")
+        count=0
+        for row in rows:
+            if len(row)!=len(header) or any(len(v)>512 for v in row):
+                raise ValueError("Unexpected CSV row")
+            count+=1
+            if count>2000:
+                raise ValueError("Too many daily CSV rows")
+        if not count:
+            raise ValueError("Empty daily archive")
+        return count
+
+
+def oi_archive_result(job,fetch=oi_fetch,public_reader=public_fetch,wait=time.sleep):
+    """One month of raw archive readiness. No research, no automatic retry.
+
+    Write only compatible immutable raw receipts in the existing acquisition
+    directory; a separate reviewed parser must verify time grid and units.
+    """
+    validate_job(job)
+    if job["task"]!="oi_archive":
+        raise ValueError("Expected OI archive job")
+    if json.loads(public_reader(PUBLIC_API+"/commits/main")).get("sha")!=job["commit"]:
+        raise ValueError("Archive job must reference current official main")
+    a,b=oi_month(job["month"])
+    root=safe_path(ROOT/"data"/"acquisition_post2023"/"binance_derivatives_v1"/"metrics")
+    out={"version":"oi-archive-result-v1",**job,"status":"ok","started_utc":utc(),
+         "research_eligible":False,"requests":0,"charged_bytes":0,"days":[],
+         "expected_days":(b-a).days,"note":"Raw checksum and CSV structure only; no time-grid, unit, PIT or research validation."}
+    deadline=time.monotonic()+900
+    def get(url,limit):
+        if time.monotonic()>deadline:
+            raise TimeoutError("Archive batch deadline")
+        if shutil.disk_usage(ROOT).free<512*1024*1024:
+            raise ValueError("Insufficient disk space")
+        if out["requests"]:
+            wait(1)
+        if out["requests"]>=62 or out["charged_bytes"]+limit>31*(OI_LIMIT+4096):
+            raise ValueError("Archive batch budget")
+        out["requests"]+=1
+        out["charged_bytes"]+=limit
+        raw=fetch(url,limit)
+        if not isinstance(raw,bytes) or len(raw)>limit:
+            raise ValueError("Archive size cap")
+        out["charged_bytes"]-=limit-len(raw)
+        return raw
+    d=a
+    while d<b:
+        label=d.isoformat()
+        name="BTCUSDT-metrics-"+label+".zip"
+        url=OI_BASE+name
+        folder=safe_path(root/label)
+        receipt=safe_path(folder/"source.json")
+        try:
+            if time.monotonic()>deadline:
+                raise TimeoutError("Archive batch deadline")
+            reused=receipt.is_file()
+            if reused:
+                meta=json.loads(read_bytes(receipt,8192))
+                h=meta["sha256"]
+                if not isinstance(h,str) or not SHA256.fullmatch(h) or meta["url"]!=url:
+                    raise ValueError("Cached source identity mismatch")
+                raw=read_bytes(folder/(h+".zip"),OI_LIMIT)
+                checksum=read_bytes(folder/(h+".CHECKSUM"),4096)
+            else:
+                checksum=get(url+".CHECKSUM",4096)
+                h=oi_hash(checksum,name)
+                raw=get(url,OI_LIMIT)
+                meta={"url":url,"sha256":h,"bytes":len(raw),"retrieved_utc":utc(),"terms":OI_TERMS}
+            if oi_hash(checksum,name)!=h or hashlib.sha256(raw).hexdigest()!=h or meta["bytes"]!=len(raw):
+                raise ValueError("Checksum or cached size mismatch")
+            count=oi_zip(raw,name)
+            if not reused:
+                # Refuse different existing files after an interrupted write.
+                for p,content in ((folder/(h+".zip"),raw),(folder/(h+".CHECKSUM"),checksum)):
+                    if safe_path(p).exists():
+                        if read_bytes(p,OI_LIMIT)!=content:
+                            raise ValueError("Existing immutable archive differs")
+                    else:
+                        new_bytes(p,content)
+                new_bytes(receipt,encoded(meta))
+            out["days"].append({"date":label,"sha256":h,"bytes":len(raw),"csv_rows":count,
+                                "reused":reused,"status":"raw_verified"})
+        except (OSError,ValueError,KeyError,TypeError,zipfile.BadZipFile,csv.Error,RuntimeError,NotImplementedError) as exc:
+            row={"date":label,"status":"failed","error_type":type(exc).__name__}
+            if isinstance(exc,HTTPError):
+                row["http_status"]=exc.code
+            out["days"].append(row)
+            out["status"]="error"
+            break
+        d+=timedelta(days=1)
+    out["finished_utc"]=utc()
+    return out
 
 
 def cloud_result(job, fetch=http):
@@ -262,8 +451,15 @@ def handle(job,cfg,token,relay=None,*,public_reader=public_fetch):
             else:
                 folder.mkdir(parents=True,exist_ok=False)
                 result=local_docker.run(job,folder,CONTROL,public_reader,utc)
+        elif job["task"]=="oi_archive":
+            if folder.exists():
+                result={"version":"oi-archive-result-v1",**job,"status":"interrupted",
+                        "finished_utc":utc(),"note":"Partial raw receipts preserved; inspect before a new job."}
+            else:
+                folder.mkdir(parents=True,exist_ok=False)
+                result=oi_archive_result(job,public_reader=public_reader)
         else:
-            result=cloud_result(job,public_reader)
+            result=ci_result(job,public_reader) if job["task"]=="ci_wait" else cloud_result(job,public_reader)
             if result is None:
                 return
         new_bytes(local,encoded(result))
@@ -365,7 +561,7 @@ def listen():
                                 # Keep the existing public Actions polling interval.
                                 # Already saved results and offline jobs remain responsive.
                                 local=safe_path(CONTROL/"jobs"/job["id"]/"result.json")
-                                if job["task"]!="market_state" or local.exists():
+                                if job["task"] not in CLOUD_TASKS or local.exists():
                                     handle(job,cfg,token,relay,public_reader=public_reader)
                                 elif time.monotonic()-last_cloud_check>=CLOUD_POLL_SECONDS:
                                     last_cloud_check=time.monotonic()
