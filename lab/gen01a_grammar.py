@@ -278,7 +278,7 @@ def validate(doc, vocab=None):
     n["target"] = {"class": cls, "kind": v.choice(t.get("kind", kinds[0]), "h.target.kind", kinds),
                    "horizon": v.integer(t.get("horizon"), "h.target.horizon", 1, LIMITS["horizon"]),
                    "concept": t.get("concept", "close")}
-    if n["target"]["concept"] not in vocab:
+    if not isinstance(n["target"]["concept"], str) or n["target"]["concept"] not in vocab:
         v.err("h.target.concept", "unknown concept")
 
     x = v.obj(s.get("expected", {}), "h.expected", ("direction", "outside", "minimum_effect"),
@@ -313,10 +313,12 @@ def validate(doc, vocab=None):
     for i, r in enumerate(v.items(s.get("rivals", []), "h.rivals", LIMITS["rivals"])):
         p = f"h.rivals[{i}]"
         r = v.obj(r, p, ("statement", "control", "predicts"), ("statement",))
-        if r.get("control") is not None and r["control"] not in names:
+        control = r.get("control")
+        if control is not None and (not isinstance(control, str) or control not in names):
             v.err(p + ".control", "must reference a declared feature")
+            control = None
         n["rivals"].append({"statement": v.text(r.get("statement"), p + ".statement"),
-                            "control": r.get("control") if isinstance(r.get("control"), str) else None,
+                            "control": control,
                             "predicts": v.choice(r.get("predicts"), p + ".predicts",
                                                  ("+", "-", "0", None))})
     if "same_outside_regime" in codes and n["given"] is None:

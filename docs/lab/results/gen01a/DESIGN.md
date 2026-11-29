@@ -27,7 +27,7 @@ research contribution from a repeated belief.
 | Semantic synthetic worlds, structural judge | `lab/gen01a_worlds.py` | `worlds.json` |
 | Representative spaces, cost arithmetic, build and check | `lab/gen01a.py` | `tables.md`, `MANIFEST.json` |
 
-43 tests, 24 s. Every table below is in `tables.md`, generated from the JSON files.
+44 tests, 24 s. Every table below is in `tables.md`, generated from the JSON files.
 
 ## 2. Mechanism taxonomy
 
@@ -706,7 +706,7 @@ flowchart LR
 
 ```
 pip install -r requirements-lab.txt
-python -m unittest tests.test_lab_gen01a                    # 43 tests, about 24 s
+python -m unittest tests.test_lab_gen01a                    # 44 tests, about 24 s
 python -m lab.gen01a --check docs/lab/results/gen01a        # artifacts equal a fresh build
 python -m lab.gen01a --build docs/lab/results/gen01a        # rewrite them (about 8 s)
 python -m lab.gen01a --timing                               # throughput on this machine

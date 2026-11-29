@@ -146,6 +146,39 @@ class GrammarTest(unittest.TestCase):
         for junk in (None, [], "x", 3, {"grammar": G.GRAMMAR, "features": "x", "when": []}):
             self.assertTrue(G.validate(junk)[1])              # reported, never raised
 
+    def test_no_value_of_any_type_in_any_field_makes_validation_raise(self):
+        junk = (None, [], {}, "x", 3, 1.5, True, [[]], {"a": []}, [{"op": []}], float("nan"))
+
+        def paths(obj, at=()):
+            yield at
+            for k, v in obj.items() if isinstance(obj, dict) else enumerate(obj) \
+                    if isinstance(obj, list) else ():
+                yield from paths(v, at + (k,))
+
+        def swapped(obj, at, value):
+            if not at:
+                return value
+            out = dict(obj) if isinstance(obj, dict) else list(obj)
+            out[at[0]] = swapped(obj[at[0]], at[1:], value)
+            return out
+        docs = [{**P._dip(), "grammar": G.GRAMMAR, "provenance": {"origin": "human", "generator": "t"}},
+                {**P._etf(), "grammar": G.GRAMMAR, "provenance": {"origin": "human", "generator": "t"}}]
+        tried = 0
+        for doc in docs:
+            self.assertEqual(G.validate(doc)[1], [])
+            for at in paths(doc):
+                for value in junk:
+                    n, errors = G.validate(swapped(doc, at, value))     # must not raise
+                    if not errors:                                      # still valid: usable
+                        G.canonical(n), G.complexity(n), G.components(n)
+                    tried += 1
+        self.assertGreater(tried, 1000)
+        text = json.dumps({"format": P.PROPOSAL, "hypotheses": [P._dip()]})
+        for at in paths(json.loads(text)):
+            for value in junk[:-1]:
+                rep = P.review(json.dumps(swapped(json.loads(text), at, value)), P._ENVELOPE)
+                self.assertIn("summary", rep)
+
     def test_equivalent_spellings_share_one_identity(self):
         base = N([("x", "funding_rate", Z(90))], GT("x", 1.0), "-")
         same = {
@@ -434,6 +467,8 @@ class GeneratorTest(unittest.TestCase):
     def test_bad_declarations_are_refused(self):
         ok = core_space()
         for bad in ({**ok, "generator": "cartesian"}, {**ok, "params": {"tier": "everything"}},
+                    {**ok, "params": {"ids": 5}}, {**ok, "params": {"themes": [[]]}}, None, [],
+                    {"space": S.SPACE, "id": "c", "generator": "conditional", "params": {"base": 3}},
                     {**ok, "params": {"ids": ["NOPE-1"]}}, {**ok, "extra": 1}, {**ok, "id": "a b"},
                     {"space": S.SPACE, "id": "p", "generator": "pairs", "params": {"base": ok, "links": "x"}},
                     {"space": S.SPACE, "id": "e", "generator": "expand",

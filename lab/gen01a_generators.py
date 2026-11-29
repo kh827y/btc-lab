@@ -49,7 +49,14 @@ class SpaceError(ValueError):
 
 
 def declare(space):
-    """Validated copy of a declaration. Builds no member."""
+    """Validated copy of a declaration. Builds no member. Anything malformed is a SpaceError."""
+    try:
+        return _declare(space)
+    except (TypeError, AttributeError, KeyError) as e:      # wrong types inside a declaration
+        raise SpaceError(f"malformed declaration ({e!r})") from None
+
+
+def _declare(space):
     if not isinstance(space, dict) or set(space) - {"space", "id", "generator", "params", "closed"} \
             or space.get("space") != SPACE or space.get("generator") not in GENERATORS:
         raise SpaceError(f"object with space {SPACE!r} and a generator from {sorted(GENERATORS)} required")
