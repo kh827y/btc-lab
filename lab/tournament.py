@@ -45,11 +45,14 @@ TOURNAMENT = "btc-lab/tournament/1"
 ALPHAS = (0.05, 0.10)                  # nominal levels every family cell is reported at
 FAIL_FACTOR = 1.5                      # a cell fails when the interval excludes 1.5 x nominal
 TRUE_CAPTURE, FALSE_CAPTURE = 0.10, 0.05
-ORACLE_WORLDS = 100
+ORACLE_WORLDS = 200
 HERE = Path(__file__).resolve().parent
 DOCS = HERE.parent / "docs" / "lab"
 # Files that determine every number in a report. Their hash travels with the result.
-CODE_PATH = ("tournament.py", "markets/__init__.py", "markets/traps.py", "markets/families.py")
+# governance.py is absent on purpose: it derives protected seeds and never touches a public score.
+CODE_PATH = ("tournament.py", "markets/__init__.py", "markets/traps.py", "markets/families.py",
+             "markets/process.py", "markets/params_v1.json", "markets/effects.py",
+             "markets/decoys.py", "markets/stylized.py")
 
 
 def code_sha256():
@@ -98,10 +101,16 @@ def _cid(n):
     return _CID[key][1]
 
 
+_GRID = {}
+
+
 def default_generator(ds):
     """The lab's fixed grid over the first six feature columns of the dataset."""
-    cols = [k for k in ds.columns if ds.meta["columns"][k]["role"] == "feature" and k != "regime"]
-    return F.grid(tuple(cols[:6]))
+    cols = tuple([k for k in ds.columns
+                  if ds.meta["columns"][k]["role"] == "feature" and k != "regime"][:6])
+    if cols not in _GRID:
+        _GRID[cols] = F.grid(cols)
+    return _GRID[cols]
 
 
 def family_pipeline(name, version, family_rule, single_rule, generator=default_generator):
@@ -111,9 +120,11 @@ def family_pipeline(name, version, family_rule, single_rule, generator=default_g
     budget["mode"]    "family": one multiplicity-adjusted search, claims graded E2.
                       "single": every hypothesis is its own prespecified test, claims graded E1.
     budget["trials"]  the most hypotheses the pipeline may compute.
-    Every evaluated hypothesis is returned; grade None means "tested, nothing claimed".
+    Every evaluated hypothesis is returned; grade None means "tested, nothing claimed". When no
+    family was declared each record carries its spec, so that a judge can compute its truth.
     """
     def run(dataset, budget, seed):
+        own = not budget.get("family")
         specs = budget.get("family") or generator(dataset)
         specs = specs[:budget.get("trials") or len(specs)]
         cache = {}
@@ -136,6 +147,8 @@ def family_pipeline(name, version, family_rule, single_rule, generator=default_g
             rec = {"compute_id": _cid(n), "grade": grade if hit[k] else None,
                    "claimed_effect": float(G.decision_series(s).mean()), "p_adj": float(p_adj[k]),
                    "direction": int(np.sign(stat[k]))}
+            if own:
+                rec["spec"] = n
             if hit[k]:
                 ci = G.trial_statistics(n, dataset, s, P.load()).get("ci95")
                 if ci is not None and np.isfinite(ci).all():
@@ -178,7 +191,7 @@ def window_sum(m, lag, h):
     c = np.concatenate([[0.0], np.cumsum(m)])
     out = np.full(len(m), np.nan)
     if len(m) > lag + h:
-        out[:len(m) - lag - h] = c[lag + h + 1:] - c[lag + 1:len(m) - h]
+        out[:len(m) - lag - h] = c[lag + h + 1:] - c[lag + 1:len(m) - h + 1]
     return out
 
 
@@ -215,6 +228,7 @@ def _specs(cell):
 def one_world(task):
     """Run one pipeline on one world. Returns small plain values only (aggregates leave here)."""
     cell, name, seed = task
+    started = time.process_time()
     ds, truth = build_world(cell["world"], seed)
     ex = M.head(ds, cell["explore"])
     specs = _specs(cell)
@@ -226,7 +240,7 @@ def one_world(task):
     index = {_cid(n): k for k, n in enumerate(specs)} if specs else {}
     planted = truth.get("hidden", {}).get("planted_mean")
     entangled = set(truth.get("entangled", ()))
-    rows = []
+    rows, unknown = [], {}
     for rec in records:
         claim = rec["grade"] is not None
         p_adj = rec.get("p_adj")
@@ -245,20 +259,25 @@ def one_world(task):
             tag = "false"
         if planted is not None and n is not None:
             real = oracle(n, G.compute(n, ex), planted[:cell["explore"]])[0]
+        if tag is None and k is None:
+            unknown[rec["compute_id"]] = n      # truth of an undeclared hypothesis: see run_cell
         ci = rec.get("claimed_ci95") or (None, None)
         rows.append((k if k is not None else rec["compute_id"], rec["grade"],
                      float(rec["claimed_effect"]), p_adj, real, ci[0], ci[1], tag,
                      int(rec.get("direction") or np.sign(rec["claimed_effect"]))))
-    return {"tested": len(records), "cpu": cpu, "rows": rows}
+    return {"tested": len(records), "cpu": cpu, "rows": rows, "specs": unknown,
+            "cpu_total": time.process_time() - started}
 
 
 def expected_capture(task):
-    """Oracle covariance and capture of every family member on one oracle world (no scoring)."""
-    cell, seed = task
+    """Oracle covariance and capture of each hypothesis on one oracle world (no scoring)."""
+    cell, seed, specs = task
+    started = time.process_time()
     ds, truth = build_world(cell["world"], seed)
     ex, planted = M.head(ds, cell["explore"]), truth["hidden"]["planted_mean"][:cell["explore"]]
     cache = {}
-    return [oracle(n, G.compute(n, ex, cache=cache), planted) for n in _specs(cell)]
+    got = [oracle(n, G.compute(n, ex, cache=cache), planted) for n in specs or _specs(cell)]
+    return got, time.process_time() - started
 
 
 # -- scoring ----------------------------------------------------------------------------------------
@@ -367,6 +386,8 @@ def _mk(kind, n, **params):
     return {"module": "lab.markets", "kind": kind, "n": n, "params": params}
 
 
+REGIME_DRIFT = 0.003                 # PLAN-01 section 11.2: +-0.3% a day
+POSITIVE_CONTROL = 3.0               # ideal Sharpe ratio far outside the plausible range
 PROBE_B = ((2500, 100, 0.003, 0.9), (2500, 400, 0.003, 0.98), (2500, 400, 0.003, 0.995),
            (2500, 700, 0.003, 0.995), (2500, 700, 0.003, 0.999), (2500, 700, 0.0, 0.999),
            (4000, 700, 0.003, 0.995))
@@ -409,6 +430,38 @@ def dev_cells():
     out.append(cell(f"control/B/grid@{key}", "control",
                     _mk("trap_slow", 2500, regime_len=700, drift=0.003, rho=0.995), 2500, "grid",
                     sims=2000, labeller="null", reference=("probe_B", key, "grid"), expect="hold"))
+    # 4. Market-like null worlds. Nothing is known in advance about the engine here: measured.
+    total, explore = B.N_TOTAL, B.N_EXPLORE
+    out.append(cell("market/null/grid", "market_null", _mk("market", total), explore, "market_grid"))
+    out.append(cell("market/null/level", "market_null", _mk("market", total), explore, "market_level"))
+    for rows in (700, 2500):
+        out.append(cell(f"market/null/class@{rows}", "market_null", _mk("market", rows), rows,
+                        "market_class", "single", 3000))
+    # 5. The same market with drift regimes; only exogenous columns are null there.
+    regime = _mk("market", total, regime_drift=REGIME_DRIFT)
+    out.append(cell("market/regime/level_exogenous", "market_regime", regime, explore,
+                    "market_level_exogenous"))
+    out.append(cell("market/regime/grid_exogenous", "market_regime", regime, explore,
+                    "market_grid_exogenous"))
+    # 6. Planted effects at plausible sizes, and one implausibly large positive control.
+    from .markets import effects
+    for kind in effects.TYPES:
+        for sharpe in effects.LEVELS:
+            out.append(cell(f"effect/{kind}@{sharpe:g}", "effect",
+                            _mk("market", total, effect=kind, sharpe=sharpe), explore, "market_grid",
+                            sims=500, sharpe=sharpe))
+    big = _mk("market", total, effect="linear", sharpe=POSITIVE_CONTROL)
+    out.append(cell(f"effect/linear@{POSITIVE_CONTROL:g}", "positive_control", big, explore,
+                    "market_grid", sims=500, sharpe=POSITIVE_CONTROL))
+    # 7. Decoys of the positive control: whatever was planted must be gone.
+    for kind, method in (("returns", "sign"), ("returns", "shift"), ("features", "shift")):
+        out.append(cell(f"decoy/{kind}_{method}/linear@{POSITIVE_CONTROL:g}", "decoy",
+                        dict(big, decoy=[{"kind": kind, "method": method}]), explore, "market_grid",
+                        sims=1000))
+    # 8. The pipeline's own search (no declared family) on a null and on a planted world.
+    out.append(cell("open/null", "open", _mk("market", total), explore, None, sims=500))
+    out.append(cell("open/linear@1", "open", _mk("market", total, effect="linear", sharpe=1.0),
+                    explore, None, sims=500, sharpe=1.0))
     return out
 
 
@@ -418,7 +471,13 @@ def tune_cells():
     return [dict(c, sims=min(c["sims"], 1000)) for c in dev_cells() if c["seed0"] is None]
 
 
-SUITES = {"dev": dev_cells, "tune": tune_cells}
+def protected_cells():
+    """Every cell that is not pinned to committed seeds, at full size, on seeds only the owner's
+    key can derive (lab.markets.governance)."""
+    return [c for c in dev_cells() if c["seed0"] is None]
+
+
+SUITES = {"dev": dev_cells, "tune": tune_cells, "protected": protected_cells}
 
 
 def cell_seeds(c, suite, key=None):
@@ -447,18 +506,31 @@ def run_cell(c, name, suite="dev", key=None, pool=None):
     """Scores of one cell: deterministic in (cell, pipeline, seeds, code). Cost is kept apart."""
     seeds = cell_seeds(c, suite, key)
     results = _map(one_world, [(c, name, s) for s in seeds], pool)
-    capture = {}
-    if c["labeller"] == "oracle" and c["family"] and c["sharpe"]:
-        got = np.array(_map(expected_capture, [(c, s) for s in M.seeds("oracle", ORACLE_WORLDS)],
-                            pool, 4))
-        capture = {k: float(v) for k, v in enumerate(got[:, :, 1].mean(axis=0))}
+    capture, oracle_cpu = {}, 0.0
+    if c["labeller"] == "oracle" and c["sharpe"]:
+        # Population truth of each hypothesis: its capture averaged over worlds that are never
+        # scored. A pipeline's own hypotheses are judged the same way as a declared family.
+        found = {}
+        for r in results:
+            found.update(r["specs"])
+        keys = sorted(found) if not c["family"] else list(range(len(_specs(c))))
+        specs = [found[k] for k in keys] if not c["family"] else None
+        if keys:
+            got = _map(expected_capture, [(c, s, specs) for s in M.seeds("oracle", ORACLE_WORLDS)],
+                       pool, 4)
+            oracle_cpu = float(sum(g[1] for g in got))
+            mean = np.array([g[0] for g in got])[:, :, 1].mean(axis=0)
+            capture = dict(zip(keys, (float(v) for v in mean)))
     if c["mode"] == "single":
         scores = score_single(results, _specs(c))
     else:
         scores = score_family(results, capture, seeds[0] if suite != "protected" else 0)
-        if capture:
+        if capture and c["family"]:
             scores["true_hypotheses"] = int(sum(abs(v) >= TRUE_CAPTURE for v in capture.values()))
-    cost = {"worlds": len(results), "cpu_s": float(sum(r["cpu"] for r in results)),
+            scores["best_capture"] = float(max(abs(v) for v in capture.values()))
+    cost = {"worlds": len(results),
+            "cpu_s": float(sum(r["cpu_total"] for r in results)) + oracle_cpu,
+            "pipeline_cpu_s": float(sum(r["cpu"] for r in results)),
             "hypotheses": int(sum(r["tested"] for r in results))}
     return scores, cost
 
@@ -483,10 +555,31 @@ def _z(k1, n1, k2, n2):
     return float((k1 / n1 - k2 / n2) / se) if se > 0 else 0.0
 
 
-def checks(cells):
+def instrument(suite="dev", scale=1.0, pool=None):
+    """Checks of the worlds themselves, independent of any pipeline: stylized facts against
+    their stated targets and the realised strength of every planted effect."""
+    from .markets import effects, stylized
+    mapper = (lambda fn, xs: pool.map(fn, xs, chunksize=4)) if pool else map
+    return {"stylized_facts": stylized.check(suite, scale, mapper),
+            "planted_effects": effects.verify(suite, max(50, int(1000 * scale)), mapper=mapper)}
+
+
+def checks(cells, inst=None):
     """Acceptance checks computed from the scores (BENCHMARK_V2.md section 6). Each entry states
     its criterion and whether it holds; nothing is dropped when it fails."""
     out, compare = [], []
+    for row in (inst or {}).get("stylized_facts", ()):
+        if "low" in row:
+            out.append({"id": f"stylized:{row['id']}", "kind": "stylized",
+                        "criterion": f"estimate within [{row['low']:g}, {row['high']:g}]",
+                        "observed": row["estimate"], "reference": [row["low"], row["high"]],
+                        "state": row["state"], "pass": row["state"] != "fail"})
+    for row in (inst or {}).get("planted_effects", ()):
+        out.append({"id": f"oracle:{row['effect']}@{row['sharpe']:g}", "kind": "oracle",
+                    "criterion": "realised ideal Sharpe within 0.05 of the specification, "
+                                 "interval half-width at most 0.04",
+                    "observed": row["realised_sharpe"], "reference": row["sharpe"],
+                    "pass": row["state"] == "pass"})
     for cid, entry in cells.items():
         c, s = entry["cell"], entry["scores"]
         ref = _reference(c["reference"]) if c["reference"] else None
@@ -532,6 +625,13 @@ def checks(cells):
                                      f"{FAIL_FACTOR} x nominal {nominal:g} ({where})",
                         "observed": low, "reference": FAIL_FACTOR * nominal,
                         "pass": failed == (c["expect"] == "fail")})
+        if c["group"] == "open" and cid.replace("open/", "effect/") in cells:
+            twin = cells[cid.replace("open/", "effect/")]
+            same = twin["scores"]["levels"] == s["levels"] and twin["cell"]["sims"] == c["sims"]
+            out.append({"id": f"{cid}:declared_twin", "kind": "exact",
+                        "criterion": "the pipeline's own search scores as the same declared family",
+                        "observed": s["levels"]["own"]["any_true"]["k"],
+                        "reference": twin["scores"]["levels"]["own"]["any_true"]["k"], "pass": same})
     if compare:
         # One family of comparisons with committed probe rates, 1% overall, two-sided.
         crit = float(stats.norm.isf(0.01 / (2 * len(compare))))
@@ -546,29 +646,66 @@ def checks(cells):
 
 
 def run(suite="dev", name="baseline", key=None, workers=1, only=None, scale=1.0, cache=None,
-        log=None):
+        log=None, with_instrument=None, register=None, budget=None):
     """Run a suite. Returns a report whose `scores_sha256` depends on nothing but the seeds, the
-    cell definitions and the code; cost and timing are reported next to it, never inside."""
+    cell definitions and the code; cost and timing are reported next to it, never inside.
+
+    The protected suite needs the owner's key and register: the run is entered in the register
+    before it starts and counts against the method's budget whatever happens next.
+    """
     started = time.time()
     run_fn = pipeline(name)
     method = {"name": getattr(run_fn, "name", name), "version": getattr(run_fn, "version", None)}
+    opened = None
+    if suite == "protected":
+        from .markets import governance
+        if register is None:
+            raise PermissionError("the protected suite needs the owner's evaluation register")
+        source = getattr(sys.modules.get(getattr(run_fn, "__module__", "")), "__file__", None)
+        method["id"] = governance.method_id(method["name"], method["version"], P.compute_fingerprint(),
+                                            P._file_hash(source) if source else None)
+        ledger = governance.Register(register)
+        opened = ledger.open(method["id"], governance.key_id(key),
+                             governance.DEFAULT_BUDGET if budget is None else budget,
+                             {"cells": only or "all", "scale": scale, "code_sha256": code_sha256()})
     head = {"tournament": TOURNAMENT, "suite": suite, "pipeline": method, "scale": scale,
             "code_sha256": code_sha256(), "compute_fingerprint": P.compute_fingerprint(),
             "worlds_version": {"lab.worlds": W1.VERSION, "lab.markets": M.VERSION},
             "labels": {"true_capture": TRUE_CAPTURE, "false_capture": FALSE_CAPTURE,
                        "oracle_worlds": ORACLE_WORLDS}}
     cells, cost = {}, {"worlds": 0, "cpu_s": 0.0, "hypotheses": 0, "cells": {}}
-    pool = _pool(workers)
+    pool, inst = _pool(workers), None
+    if with_instrument is None:
+        with_instrument = not only and suite in ("dev", "tune")
     try:
         _run_cells(suite, name, key, pool, only, scale, cache, log, head, method, cells, cost)
+        if with_instrument:
+            tag = digest([head["code_sha256"], suite, scale, "instrument"])
+            saved = Path(cache) / f"{tag}.json" if cache else None
+            if saved and saved.is_file():
+                inst = json.loads(saved.read_text("utf-8"))
+            else:
+                t0 = time.process_time()
+                inst = plain(instrument(suite, scale, pool))
+                cost["instrument_wall_s"] = round(time.process_time() - t0, 1)
+                if saved:
+                    saved.parent.mkdir(parents=True, exist_ok=True)
+                    saved.write_text(json.dumps(inst), "utf-8")
+            if log:
+                log("instrument: stylized facts and planted effects")
     finally:
         if pool:
             pool.shutdown()
-    report = dict(head, cells=cells, checks=checks(cells))
-    report["scores_sha256"] = digest(plain({"cells": cells, "checks": report["checks"]}))
+    report = dict(head, cells=cells, instrument=inst, checks=checks(cells, inst))
+    report["scores_sha256"] = digest(plain({"cells": cells, "instrument": inst,
+                                            "checks": report["checks"]}))
     report["cost"] = dict(cost, elapsed_s=round(time.time() - started, 1), workers=workers,
                           python=platform.python_version(), numpy=np.__version__,
                           machine=platform.machine())
+    if opened:
+        closed = ledger.close(opened, report["scores_sha256"])
+        report["protected"] = {"key": opened["key"], "use": opened["use"],
+                               "budget": opened["budget"], "register_head": closed["hash"]}
     return report
 
 
@@ -585,7 +722,7 @@ def _run_cells(suite, name, key, pool, only, scale, cache, log, head, method, ce
         else:
             t0 = time.time()
             scores, used = run_cell(c, name, suite, key, pool)
-            scores, used = plain(scores), dict(used, wall_s=round(time.time() - t0, 1))
+            scores, used = plain(scores), dict(plain(used), wall_s=round(time.time() - t0, 1))
             if saved:
                 saved.parent.mkdir(parents=True, exist_ok=True)
                 saved.write_text(json.dumps([scores, used]), "utf-8")
@@ -607,9 +744,20 @@ def main(argv=None):
     ap.add_argument("--scale", type=float, default=1.0, help="multiply simulation counts (smoke runs)")
     ap.add_argument("--cache", help="directory of finished cells; an interrupted run resumes")
     ap.add_argument("--check", help="compare scores with a saved report; exit 1 if they differ")
+    ap.add_argument("--tables", help="print the markdown tables of a saved report and exit")
+    ap.add_argument("--key-file", help="owner secret for the protected suite (never in Git)")
+    ap.add_argument("--register", help="owner-held register of protected evaluations")
+    ap.add_argument("--budget", type=int, help="protected evaluations allowed per method version")
     a = ap.parse_args(argv)
-    report = run(a.suite, a.pipeline, None, a.workers, a.cells, a.scale, a.cache,
-                 lambda m: print(m, file=sys.stderr, flush=True))
+    if a.tables:
+        from .markets import report as R
+        sys.stdout.buffer.write((R.tables(json.loads(Path(a.tables).read_text("utf-8"))) + "\n")
+                                .encode("utf-8"))
+        return 0
+    key = Path(a.key_file).read_bytes().strip() if a.key_file else None
+    report = run(a.suite, a.pipeline, key, a.workers, a.cells, a.scale, a.cache,
+                 lambda m: print(m, file=sys.stderr, flush=True), register=a.register,
+                 budget=a.budget)
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps(report, indent=1, sort_keys=True) + "\n",
@@ -622,6 +770,8 @@ def main(argv=None):
         saved = json.loads(Path(a.check).read_text("utf-8"))
         same = all(saved["cells"].get(k, {}).get("scores") == v["scores"]
                    for k, v in plain(report["cells"]).items())
+        if report["instrument"] is not None:
+            same = same and saved.get("instrument") == plain(report["instrument"])
         print("scores match the saved report" if same else "scores DIFFER from the saved report")
         return 0 if same else 1
     return 0
