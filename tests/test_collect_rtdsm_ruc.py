@@ -7,6 +7,11 @@ class RUCTests(unittest.TestCase):
         rows=[("Date","RUC65Q4","RUC66Q1"),("1948:01",None,3.4),
               ("1948:02",None,3.8),("1948:03",None,4),("1948:04",3.9,4.1)]
         out=normalize(rows,date(1966,3,1))
+        padded=[rows[0]]+[(f"1947:{m:02d}",None,None) for m in range(1,13)]+rows[1:]
+        self.assertEqual(normalize(padded,date(1966,3,1)),out)
+        padded[1]=("1947:01",2.0,None)
+        with self.assertRaises(ValueError):
+            normalize(padded,date(1966,3,1))
         self.assertEqual(out["vintages"][0]["documented_snapshot_cutoff"],"1965-11-15")
         self.assertEqual(out["vintages"][0]["conservative_available_date"],"1965-11-16")
         self.assertNotIn("1948-01",out["vintages"][0]["rows"])

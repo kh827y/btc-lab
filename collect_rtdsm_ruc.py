@@ -120,8 +120,15 @@ def normalize(rows,through):
             if (y,m)>=(cutoff.year,cutoff.month):
                 raise ValueError("Observation not ended by vintage cutoff")
             v["rows"][period]=str(d)
-    if not vintages or not periods or vintages[0]["source_header"].upper()!="RUC65Q4" or periods[0]!="1948-01":
+    if not vintages or not periods or vintages[0]["source_header"].upper()!="RUC65Q4" or periods[0] not in ("1947-01","1948-01"):
         raise ValueError("Unexpected history endpoints: "+str((vintages[0]["source_header"] if vintages else None, periods[:1], periods[-1:], len(vintages), len(periods))))
+    # The workbook includes 1947 reference labels before the documented
+    # first observations. Validate actual numeric coverage, not blank labels.
+    for i,v in enumerate(vintages):
+        expected="1948-04" if i==0 else "1948-01"
+        if min(v["rows"],default=None)!=expected:
+            raise ValueError("Unexpected first numeric observation: "+str((v["source_header"],min(v["rows"],default=None))))
+    periods=[p for p in periods if p>="1948-01"]
     return {"schema":"rtdsm-ruc-quarterly-vintages-v1","variable":"RUC",
         "units":"percentage points, seasonally adjusted",
         "snapshot_semantics":"Documented mid-quarter cutoff, conservatively usable next calendar day; not exact publication date or clock.",
