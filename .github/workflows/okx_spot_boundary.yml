@@ -1,0 +1,24 @@
+name: OKX spot boundary and side pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'okx_spot_boundary.py'
+      - 'tests/test_okx_spot_boundary.py'
+      - '.github/workflows/okx_spot_boundary.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_okx_spot_boundary.py -v
+      - run: python okx_spot_boundary.py --start 2026-11-20 --end 2026-11-23 --through 2026-11-22 --root /tmp/okx-boundary --side-sample
