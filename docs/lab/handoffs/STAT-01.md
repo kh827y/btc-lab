@@ -180,8 +180,14 @@ the max statistic at 0.10.
    test that asserts the B1 identities; new `tests/test_lab_inference_core.py`). Then the lab
    tests, `python -m unittest discover -s tests`, `python -m lab demo`, and
    `python docs/lab/plan01/probes.py A B D --scale 1.5 --out docs/lab/results/stat01/probes_after.json`.
-   The draft patch and its tests are local scratch files (`data/stat01/core_patch.py`,
-   `data/stat01/test_lab_inference_core.py`), not on the branch.
+   The draft is kept as `docs/lab/handoffs/STAT-01-core-patch-draft.diff` (against `4420dec`:
+   `lab/engine.py`, `tests/test_lab_engine.py`, new `tests/test_lab_inference_core.py`) so that it
+   survives the workspace; **it is not applied**. With it applied in a scratch copy the lab suite
+   ran 87 tests, all passing, and `probes.py A B D --scale 0.05` ran through. The file is to be
+   deleted in the commit that applies the patch.
+3. Post-processing still to add to `lab/sizemap.py` after the run (no simulation code): the
+   admissibility matrix should also list the per-decision cells as `not_admitted` for
+   `causal_block` and the family cells of probe B and of the null worlds.
 
 ## Next step
 
