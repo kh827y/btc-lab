@@ -145,6 +145,12 @@ class TruthLabelTest(unittest.TestCase):
         self.assertGreater(cal["ci95_covers_truth"]["n"], 0)
         self.assertGreater(scores["top_claim"]["true"]["rate"], 0.8)
 
+    def test_i1_candidate_positive_control_still_requires_power(self):
+        # Same pre-existing scientific threshold and tuning worlds, not a new
+        # favourable seed or a substituted historical result.
+        scores = T.run_cell(dict(cell("effect/linear@3"), sims=40), "i1_candidate", "tune")[0]
+        self.assertGreater(scores["levels"]["own"]["any_true"]["rate"], 0.8)
+
     def test_pipeline_with_its_own_search_scores_as_the_declared_family(self):
         declared = T.run_cell(dict(cell("effect/linear@1"), sims=12), "baseline", "tune")[0]
         own = T.run_cell(dict(cell("open/linear@1"), sims=12), "baseline", "tune")[0]

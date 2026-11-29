@@ -14,8 +14,9 @@ claimed effects compare with the truth, and what the run cost.
 
     python -m lab.tournament --suite dev --pipeline baseline --out result.json
 
-`baseline` is the unmodified B1 engine: lab.search.grid, the batch-means t-test for one
-hypothesis, the sign-flip max-statistic for a family. No inference method is defined here.
+`baseline` uses the frozen B1 numerical reference for historical synthetic comparisons.
+`i1_candidate` uses the changed engine for separate diagnostic comparisons; it is not accepted.
+Neither method produces real-world evidence.
 Synthetic data only; a score says nothing about the Bitcoin market.
 """
 import argparse
@@ -39,6 +40,7 @@ from . import policy as P
 from . import worlds as W1
 from .canonical import digest, plain, sha256_hex
 from .markets import families as F
+from .markets import b1_reference as B1
 from .spec import compute_id, used_features
 
 TOURNAMENT = "btc-lab/tournament/1"
@@ -50,7 +52,7 @@ HERE = Path(__file__).resolve().parent
 DOCS = HERE.parent / "docs" / "lab"
 # Files that determine every number in a report. Their hash travels with the result.
 # governance.py is absent on purpose: it derives protected seeds and never touches a public score.
-CODE_PATH = ("tournament.py", "markets/__init__.py", "markets/traps.py", "markets/families.py",
+CODE_PATH = ("tournament.py", "markets/b1_reference.py", "markets/__init__.py", "markets/traps.py", "markets/families.py",
              "markets/process.py", "markets/params_v1.json", "markets/effects.py",
              "markets/decoys.py", "markets/stylized.py")
 
@@ -66,24 +68,24 @@ def live(series):
             if s["valid"].sum() >= 100 and s["p"][s["valid"]].std() > 0]
 
 
-def sign_flip(alpha=0.10, reps=1999):
+def sign_flip(alpha=0.10, reps=1999, reference=G):
     """The lab's family rule exactly as lab.benchmark.one_world applies it: joint sign changes of
     batch means of the per-bar series, max-statistic, `reps` patterns seeded by the world."""
     def procedure(specs, series, ds, seed):
-        bars, gap = G.family_matrix(specs, series)
+        bars, gap = reference.family_matrix(specs, series)
         q = E.batches(len(bars), gap)
         sf = E.sign_flip_max_t(E.batch_matrix(bars, q, gap), reps, seed)
         return {"promoted": sf["p_adj"] <= alpha, "p_adj": sf["p_adj"], "stat": sf["t"]}
     return procedure
 
 
-def batch_t(alpha=0.10):
+def batch_t(alpha=0.10, reference=G):
     """The lab's rule for one prespecified hypothesis (trial_statistics, reserve_check): the
     batch-means t-test, unadjusted. Two-sided `alpha` is one-sided alpha/2 in each tail."""
     def procedure(specs, series, ds, seed):
         t, p = np.zeros(len(specs)), np.ones(len(specs))
         for k, (n, s) in enumerate(zip(specs, series)):
-            d, gap, _ = G.differential(n, s)
+            d, gap, _ = reference.differential(n, s)
             bm = E.batch_means(d, E.batches(len(d), gap), gap)
             t[k], p[k] = bm["t"], bm["p_two"]
         return {"promoted": p <= alpha, "p_adj": p, "stat": t}
@@ -113,7 +115,8 @@ def default_generator(ds):
     return _GRID[cols]
 
 
-def family_pipeline(name, version, family_rule, single_rule, generator=default_generator):
+def family_pipeline(name, version, family_rule, single_rule, generator=default_generator,
+                    reference=G):
     """A pipeline made of a spec generator, a family procedure and a single-hypothesis procedure.
 
     budget["family"]  a declared list of normalised specs; when given the generator is bypassed.
@@ -124,6 +127,8 @@ def family_pipeline(name, version, family_rule, single_rule, generator=default_g
     family was declared each record carries its spec, so that a judge can compute its truth.
     """
     def run(dataset, budget, seed):
+        if any(info.get("pit") != "synthetic" for info in dataset.meta["columns"].values()):
+            raise ValueError("Tournament reference pipelines require synthetic columns")
         own = not budget.get("family")
         specs = budget.get("family") or generator(dataset)
         specs = specs[:budget.get("trials") or len(specs)]
@@ -150,7 +155,7 @@ def family_pipeline(name, version, family_rule, single_rule, generator=default_g
             if own:
                 rec["spec"] = n
             if hit[k]:
-                ci = G.trial_statistics(n, dataset, s, P.load()).get("ci95")
+                ci = reference.trial_statistics(n, dataset, s, P.load()).get("ci95")
                 if ci is not None and np.isfinite(ci).all():
                     rec["claimed_ci95"] = [float(ci[0]), float(ci[1])]
             records.append(rec)
@@ -159,7 +164,11 @@ def family_pipeline(name, version, family_rule, single_rule, generator=default_g
     return run
 
 
-PIPELINES = {"baseline": family_pipeline("baseline", "b1", sign_flip(0.10), batch_t(0.10))}
+PIPELINES = {
+    "baseline": family_pipeline("baseline", "b1", sign_flip(0.10, reference=B1),
+                                batch_t(0.10, reference=B1), reference=B1),
+    "i1_candidate": family_pipeline("i1_candidate", "stat01-diagnostic", sign_flip(0.10), batch_t(0.10)),
+}
 
 
 def pipeline(name):

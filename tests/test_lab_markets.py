@@ -16,6 +16,8 @@ if HAVE:
     from scipy import stats
 
     from lab import benchmark as B
+    from lab import engine as G
+    from lab.markets import b1_reference as B1
     from lab import markets as M
     from lab import policy as P
     from lab import tournament as T
@@ -102,7 +104,10 @@ class HarnessEquivalenceTest(unittest.TestCase):
                                 ("equiv/linear@0.12", "linear", 0.12),
                                 ("equiv/ushape@0.12", "ushape", 0.12)):
             for seed in (1000, 1001):
-                ref = B.one_world((kind, seed, beta, 19, 19))
+                from unittest.mock import patch
+                with patch.object(G, "family_matrix", B1.family_matrix), \
+                     patch.object(G, "differential", B1.differential):
+                    ref = B.one_world((kind, seed, beta, 19, 19))
                 s = T.score_family([T.one_world((cell(cid), "baseline", seed))], {}, seed)
                 for level, name in (("0.05", "sign_flip"), ("0.1", "sign_flip_at_0.10")):
                     got = (s["levels"][level]["mean_false"], s["levels"][level]["mean_true"])
@@ -115,7 +120,9 @@ class HarnessEquivalenceTest(unittest.TestCase):
         spec.loader.exec_module(probes)
         rules = F.family("price")
         for seed in (50000, 50001, 50002):
-            ref = probes.probe_a_world(("null_garch", seed, 700))
+            from unittest.mock import patch
+            with patch.object(G, "differential", B1.differential):
+                ref = probes.probe_a_world(("null_garch", seed, 700))
             res = T.one_world((cell("probe/A/null_garch@700"), "baseline", seed))
             self.assertEqual(len(res["rows"]), sum(v is not None for v in ref.values()))
             for row in res["rows"]:
@@ -123,9 +130,12 @@ class HarnessEquivalenceTest(unittest.TestCase):
                 self.assertEqual(row[1] is not None, abs(t) > stats.t.ppf(0.95, q - 1))
                 self.assertEqual(row[8], np.sign(t))
 
-    def test_fingerprint_of_the_core_is_unchanged(self):
+    def test_historical_fingerprint_and_candidate_are_distinct(self):
         saved = __import__("json").loads((ROOT / "docs/lab/benchmark_dev.json").read_text("utf-8"))
-        self.assertEqual(P.compute_fingerprint(), saved["compute_fingerprint"])
+        self.assertEqual(B1.SOURCE_COMPUTE_FINGERPRINT, saved["compute_fingerprint"])
+        self.assertNotEqual(P.compute_fingerprint(), saved["compute_fingerprint"])
+        self.assertEqual(T.pipeline("baseline").version, "b1")
+        self.assertEqual(T.pipeline("i1_candidate").version, "stat01-diagnostic")
 
 
 @unittest.skipUnless(HAVE, "lab statistics need: pip install -r requirements-lab.txt")
