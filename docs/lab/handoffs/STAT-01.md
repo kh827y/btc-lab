@@ -5,51 +5,47 @@ synthetic data only. Policy v6 stays active; nothing here authorises real-outcom
 
 ## Status
 
-| Milestone | State |
-|---|---|
-| M1 diagnosis reproduced, present-core map committed | **done** (this commit) |
-| M2 candidates measured on tuning seeds | not started |
-| M3 design chosen, reporting-seed results and matrix | not started |
-| M4 core patch and tests | not started |
+| Milestone | State | Commit |
+|---|---|---|
+| M1 diagnosis reproduced, present-core map committed | **done** | `4abada5` |
+| M2 candidates measured on tuning seeds | **done** (this commit) | code `2a90f62`, results in this commit |
+| M3 design chosen, reporting-seed results and matrix | design chosen (below); reporting run not started | — |
+| M4 core patch and tests | drafted outside the tree, not applied | — |
 
-## Completed (M1)
+## Completed
+
+### M1
 
 1. **Baseline verified.** `git rev-parse HEAD` on the fresh workspace gave
    `a818d4bf8a99e5ffc3c3da8649e2413171f32c94`; `dev/stat-01` was created from it.
    `python -m unittest discover -s tests -p 'test_lab_*.py'` at B1: 50 tests, all pass
    (Python 3.12.3, numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, statsmodels 0.15.0, arch 9.0.0).
+   `python -m lab demo` at B1: runs, replay matches.
 2. **Probes A, B, D reproduced on the unmodified core** (acceptance a).
    `python docs/lab/plan01/probes.py A B D --scale 1.5 --out docs/lab/results/stat01/probes_before.json`
-   (A 73 s, B 473 s, D 0 s on two cores). Every one of the 1 258 numeric leaves equals the
-   committed `docs/lab/plan01/probes_result.json` exactly (same seeds, same library versions), so
-   the reproduction is exact, not merely within Monte Carlo error.
-3. **New files** (all owned by STAT-01, no core file touched):
-   - `lab/stress_worlds.py` — worlds for the map (ICD-C interface, random namespace 101):
-     independent, GARCH, autocorrelated returns, drift regimes of mean length 100/400/700/1400;
-     exogenous features at persistence 0.5–0.999, same-day feedback features, a latent
-     volatility feature, a price-derived value ratio, an unrelated two-state column; `dense`
-     (weak effect spread over five features of the committed `null_garch` world).
-   - `lab/inference.py` — registry (name → callable, required inputs, admissibility predicate)
-     and the kernels: the B1 statistic as pure functions (`fullsample_batch_t`, `per_decision`),
-     candidates, and helpers. The candidates are **unmeasured at M1**; their constants are
-     placeholders until M2/M3.
-   - `lab/sizemap.py` — size-map runner with resumable cells (`data/stat01/work/`, ignored).
-   - `tests/test_lab_inference.py` — 25 tests (identities, equality of the legacy kernels with
-     the engine at B1, determinism, schema). Lab tests now: 75, all pass.
+   (A 73 s, B 473 s, D 0 s). Every one of the 1 258 numeric leaves equals the committed
+   `docs/lab/plan01/probes_result.json` exactly (same seeds, same library versions).
+3. **New files** (all owned by STAT-01, no core file touched): `lab/stress_worlds.py`,
+   `lab/inference.py`, `lab/sizemap.py`, `tests/test_lab_inference.py`.
 4. **Present-core map.**
    `python -m lab.sizemap --suite present --out docs/lab/results/stat01/present_map.json`
-   (1 227 s on two cores; code hash `709bf9e4…` recorded in the file). 1 000 simulations per
-   cell on tuning seeds 10000–10999 (stress worlds) and 500 per power cell on seeds
-   200000–200499 (`lab.worlds` `linear`). 2 688 cells: 24 rules × horizons 7/28/56/90 ×
-   rows 700/1 200/2 500/4 000 × 7 worlds (special paths at horizons 7 and 28 only).
-   Each cell stores `[usable, admitted, mean_t, se_mean_t, median_batches, upper_k, lower_k,
-   two_sided_k]`; rates are k/admitted with Wilson intervals (`lab.sizemap` helpers, added at M2).
+   (1 227 s; code hash `709bf9e4…`, commit `4abada5`). 1 000 simulations per cell on tuning seeds
+   10000–10999; 2 688 cells. Summary table: see "Results at M1" below.
+
+### M2
+
+`python -m lab.sizemap --suite tune --out docs/lab/results/stat01/tuning.json` at commit
+`2a90f62` (3 118 s on two cores; code hash `ca15f24e…` in the file). Tuning seeds only: stress
+worlds 10000–10599 (600 per cell), `lab.worlds` and probe-B worlds 200000+ (300–600 per cell).
+Every candidate statistic and batch design is in the file as
+`[usable, admitted, mean_t, se_mean_t, median_batches, upper_k, lower_k, two_sided_k]` per cell;
+`design_sweep` summarises them. Raw per-simulation arrays stay in `data/stat01/work/tune/`
+(ignored, not needed to continue).
 
 ## Results at M1 (B1 statistic, 1 000 simulations per cell, indicative)
 
 "Passes" means both one-sided 5% rejection rates have a 95% upper bound ≤ 7.5% and |mean t| ≤ 0.1.
-With 1 000 simulations a cell passes only if its observed rate is ≤ about 6.0%, so a true 5%
-cell fails by chance in roughly one case in ten; the counts are a diagnosis, not an admission.
+With 1 000 simulations a true 5% cell fails by chance in about one case in ten.
 
 | Feature class | Unpredictable returns | Autocorrelated | Drift regimes 100–400 | Drift regimes 700–1 400 |
 |---|---|---|---|---|
@@ -65,35 +61,95 @@ cell fails by chance in roughly one case in ten; the counts are a diagnosis, not
 | controls baseline (per-decision path) | 12/16, 6.7% | 6/8, 6.2% | 12/16, 6.3% | 15/16, 6.0% |
 | `linear_wf` score | 0/16, 15.0% | 0/8, 15.6% | 0/16, 15.7% | 0/16, 18.0% |
 
-Entries are cells passing / cells with 1 000 usable simulations, and the worst one-sided rate.
-Findings: (i) the bias of probe A is present for every price-derived rule and also for features
-that respond to the same day's return in level form, which `SCIENTIFIC_RATIONALE.md` §4.1
-reported as not visible; (ii) `linear_wf` scores are biased the same way; (iii) under drift
-regimes level rules on persistent features and all rules at long horizons are oversized, the
-more so the longer the regime; (iv) price-derived rules are not nulls when returns are
-autocorrelated or follow drift regimes, so those cells measure power, not size.
+## Results at M2 (tuning seeds; pooled one-sided rejection, favourable / unfavourable, nominal 5%)
+
+**Centring candidates, unpredictable worlds (`indep`, `garch`), B1 batch rule.**
+
+| Class | B1 | expanding positions and backward return mean | plug-in bias correction | fixed exposure 0.5 + forward mean | expanding positions + forward mean (`causal_batch_t`) |
+|---|---|---|---|---|---|
+| all 688 cells, worst cell | 20.4 / 17.6 | 21.1 / 15.1 | 21.4 / 14.9 | 9.0 / 10.3 | 9.2 / 8.7 |
+| all cells, largest abs mean t | 1.17 | 1.09 | 1.09 | 0.34 | 0.24 |
+
+`causal_batch_t` by class: exogenous 4.8–5.0 / 4.9–5.0; feedback level 3.7 / 6.3; trend 4.2 / 6.4;
+momentum 3.8 / 5.9; dip 6.1 / 3.5; value ratio 6.6 / 3.3. The numerator is unbiased by
+construction; what remains for return-driven rules is the skew of their payoff with few
+independent episodes (|mean t| up to 0.24, one tail 6–9% in single cells).
+
+**Batch designs, exogenous classes only (level, z-score, latent volatility, conditional).**
+
+| Design | Unpredictable | Autocorrelated | Drift 100–400 | Drift 700–1 400 | Admitted share |
+|---|---|---|---|---|---|
+| B1 statistic | 5.0 / 5.1 | 5.2 / 5.1 | 6.2 / 6.3 (worst 16.2) | 6.4 / 6.3 (worst 17.8) | 1.00 |
+| causal, B1 batches | 4.9 / 5.0 | 5.0 / 4.9 | 5.9 / 6.1 (14.4) | 6.2 / 6.0 (15.0) | 1.00 |
+| blocks, need = memory, ≥ 6 batches | 4.8 / 4.9 | 4.8 / 4.7 | 5.1 / 5.2 (9.0) | 5.2 / 5.0 (10.2) | 0.89 |
+| blocks, stress rule c = 0.10, ≥ 6 batches | 4.8 / 5.0 | 4.9 / 4.8 | 5.1 / 5.2 (9.2) | 5.0 / 4.9 (8.1) | 0.83 |
+| blocks, stress rule c = 0.05, ≥ 6 | 5.0 / 5.0 | 5.0 / 4.9 | 4.8 / 5.0 | 4.9 / 4.7 | 0.67 |
+| purge of one memory length | 4.4 / 4.5 | 4.3 / 4.4 | 4.2 / 4.3 | 4.4 / 4.1 | 0.99 |
+| ladder (1×, 2×, 4× batch length) | 2.5 / 2.6 | 2.5 / 2.4 | 2.8 / 2.9 | 2.9 / 2.8 | 1.00 |
+| within-batch (zero-sum inside each batch) | 4.9 / 4.8 | 4.8 / 4.7 | 4.8 / 4.8 | 4.9 / 4.8 | 1.00 |
+| trend-state residual + blocks | 4.7 / 4.9 | 4.8 / 4.7 | 4.8 / 5.0 | 5.0 / 4.9 | 0.99 |
+
+Worst cells are point estimates on about 500 admitted simulations; a true 5% cell reaches 8% by
+chance among several hundred cells.
+
+**A batch length taken from the weights distorts return-driven rules.** With the block design
+the trend rule moves from 4.2 / 6.4 to 2.3 / 8.7 and the value ratio from 6.6 / 3.3 to 8.8 / 1.4:
+the memory of the weights depends on the path that decides the outcome (a trending sample has
+long runs and a profitable trend rule). Hence the chosen design below.
+
+**Power, planted linear effect (`lab.worlds` `linear`, f2), one-sided 5%, mean over horizons
+7–90 and rows 700–4 000; a trial that is not admitted counts as a miss.**
+
+| Method | z-score rule, SNR 0.06 | 0.12 | raw level rule, 0.06 | 0.12 |
+|---|---|---|---|---|
+| B1 | 30.0 | 57.6 | 33.9 | 60.0 |
+| causal, B1 batches | 26.6 | 52.5 | 32.7 | 59.2 |
+| causal, blocks (stress 0.10, ≥ 6) | 26.3 | 51.7 | 31.7 | 56.9 |
+| purge | 21.4 | 41.4 | 25.4 | 47.1 |
+| ladder | 19.1 | 42.6 | 23.9 | 48.7 |
+| within-batch | 16.5 | 34.5 | 19.2 | 38.3 |
+
+The loss of the causal statistic is concentrated in short samples (z-score rule, SNR 0.12,
+horizon 7: 48 against 60 at 700 rows, 95 against 97 at 2 500 rows). Half comes from the expanding
+position mean, half from the forward mean of returns (measured separately on 300 worlds).
+
+**Family test (grid of 102, 2 500 rows), any true configuration promoted at 0.10:** linear 0.12:
+84.0 (B1) against 77.0; linear 0.06: 20.7 / 18.7; threshold 0.12: 56.0 / 48.7; regime 0.12:
+57.3 / 47.3 (300 simulations each). Null worlds: every design within noise of 5% (600 each).
+Probe-B level family (300 each): B1 9–36%, block designs 3–8%.
+**Pooled statistic**, dense effect at SNR 0.12: rejects the global null in 58.7% against 40.3% for
+the max statistic at 0.10.
+
+## Design chosen on tuning seeds (to be measured once on reporting seeds)
+
+1. Per-bar term: position centred by the expanding mean of eligible positions × return minus the
+   mean of the returns after it.
+2. Batches: blocks from the memory of the weights, stress rule (drift² / variance = 0.01,
+   neighbour correlation ≤ 0.10); a single test needs ≥ 6 batches, a family member ≥ 12.
+3. Return-driven rules (a feature from the target price, or signal changes that follow returns):
+   same terms, B1 batch rule, **not admitted**.
+4. Per-decision path (`forward_min_return`, controls baseline), `linear_wf` and plugins: not
+   admitted.
+5. `within_block` is kept as the test of information beyond a regime longer than a batch.
 
 ## Assumptions and limits
 
 - The drift size (±0.3% a day against 3% daily volatility), the regime lengths and the feedback
   correlation (0.8) are stress assumptions taken from PLAN-01's probes, not estimates of any market.
 - A map cell at rows *R* uses the first *R* rows of a 4 000-row world, so cells of different
-  rows share simulations (rates per cell are unbiased; cells are not independent).
+  rows share simulations.
 - Valuation-like ratios are represented by one column (`val`, log close over its 365-bar mean).
-- `linear_wf`, the controls baseline and `forward_min_return` are measured on a reduced grid
-  (two rules, horizons 7 and 28) only.
+- `linear_wf`, the controls baseline and `forward_min_return` are measured on a reduced grid.
 
 ## Remaining
 
-M2: run `python -m lab.sizemap --suite tune --out docs/lab/results/stat01/tuning.json` (all
-candidates, tuning seeds only), choose the design from its `design_sweep`. M3: fix the constants
-in `lab/inference.py`, run `--suite report` on reporting seeds (50000+ and 300000+), write
-`admissibility.json` and `docs/lab/INFERENCE_VALIDITY.md`. M4: core patch in a separate last
-commit (`lab/engine.py` functions `tranche_weights`, `differential`, `trial_statistics`,
-`family_matrix`, statistical lines of `reserve_check`; `lab/evaluate.py` if needed), probes
-after the patch, tests.
+M3: apply the chosen design to `lab/inference.py` (scripts drafted: return-driven screen, centring
+from eligible rows before the first valid one, report sections), commit, run
+`python -m lab.sizemap --suite report --out docs/lab/results/stat01/report.json` (reporting seeds
+50000+ and 300000+; about two and a half hours on two cores; resumable from
+`data/stat01/work/report/`), write `admissibility.json` and `docs/lab/INFERENCE_VALIDITY.md`.
+M4: core patch in a separate last commit, probes after the patch, tests.
 
 ## Next step
 
-Commit the helper additions to `lab/sizemap.py` (tables, criterion, admissibility), then launch
-the tuning suite; it is resumable, so an interrupted run continues from `data/stat01/work/tune/`.
+Apply the M3 code, check it once on tuning seeds (`--suite check`), commit, launch the report suite.
