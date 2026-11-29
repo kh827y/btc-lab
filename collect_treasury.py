@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 import xml.etree.ElementTree as ET
 
 from spot_hourly_archive import write_once, json_bytes
+from acquisition_dates import year_end, check_daily_coverage
 
 ROOT = Path(__file__).resolve().parent / "data" / "treasury_direct_v1"
 BASE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
@@ -21,8 +22,9 @@ NS = {"a":"http://www.w3.org/2005/Atom",
 MAX_BYTES = 4*1024*1024
 
 
-def address(kind, year):
-    if kind not in KINDS or type(year) is not int or not 2013 <= year <= 2023:
+def address(kind, year, through=None):
+    year_end(year, through)
+    if kind not in KINDS:
         raise ValueError("Outside approved source/date range")
     return BASE+"?"+urlencode({"data":KINDS[kind][0],"field_tdr_date_value":year})
 
@@ -35,8 +37,9 @@ def fetch(url):
     return raw
 
 
-def parse(raw, kind, year):
-    address(kind,year)
+def parse(raw, kind, year, through=None):
+    address(kind,year,through)
+    end=year_end(year,through)
     if len(raw)>MAX_BYTES or b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
         raise ValueError("Unsafe or oversized XML")
     doc=ET.fromstring(raw)
@@ -52,7 +55,7 @@ def parse(raw, kind, year):
         if t is None or t.text is None or not t.text.endswith("T00:00:00"):
             raise ValueError("Unexpected observation date")
         d=date.fromisoformat(t.text[:10])
-        if d.year!=year or d.isoformat()!=t.text[:10] or d.isoformat() in rows or d.weekday()>4:
+        if d.year!=year or d>end or d.isoformat()!=t.text[:10] or d.isoformat() in rows or d.weekday()>4:
             raise ValueError("Out-of-year, duplicate or weekend observation")
         row={}
         for f in fields:
@@ -71,14 +74,14 @@ def parse(raw, kind, year):
                 raise ValueError("Yield outside broad percent-scale bound")
             row[f]=str(n)
         rows[d.isoformat()]=row
-    if not 230<=len(rows)<=262:
-        raise ValueError("Unexpected annual coverage: "+str(len(rows)))
+    check_daily_coverage(rows,year,end)
     return dict(sorted(rows.items()))
 
 
-def acquire(root, kind, year, getter=fetch):
-    url=address(kind,year)
-    folder=Path(root)/kind/str(year)
+def acquire(root, kind, year, getter=fetch, *, through=None):
+    url=address(kind,year,through)
+    end=year_end(year,through)
+    folder=Path(root)/kind/(str(year) if through is None else end.isoformat())
     receipt=folder/"source.json"
     if receipt.exists():
         info=json.loads(receipt.read_bytes())
@@ -93,12 +96,12 @@ def acquire(root, kind, year, getter=fetch):
             raise ValueError("Cache integrity failure")
     else:
         raw=getter(url)
-        parse(raw,kind,year)
+        parse(raw,kind,year,through)
         h=hashlib.sha256(raw).hexdigest()
         info={"url":url,"sha256":h,"bytes":len(raw),"retrieved_utc":datetime.now(timezone.utc).isoformat()}
         write_once(folder/(h+".xml"),raw)
         write_once(receipt,json_bytes(info))
-    rows=parse(raw,kind,year)
+    rows=parse(raw,kind,year,through)
     product={"source":info,"kind":kind,"year":year,"unit":"percent_per_year",
              "pit":"unverified; current source vintage", "rows":rows}
     write_once(folder/"daily.json",json_bytes(product))
