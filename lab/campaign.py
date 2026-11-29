@@ -39,6 +39,13 @@ class View:
         self.campaigns, self.closed, self.shards = {}, {}, {}
         self.notes, self.outcomes, self.reserved = [], [], {}
         self.measured, self.merge_conflicts, self.family_conflicts = {}, {}, {}
+        self._memo = {}
+
+    def memo(self, name, compute):
+        """Cache a derived value until the ledger grows."""
+        if self._memo.get(name, (None,))[0] != self.n:
+            self._memo[name] = (self.n, compute())
+        return self._memo[name][1]
 
     def add(self, rec):
         kind, b = rec["kind"], rec["body"]
@@ -54,7 +61,7 @@ class View:
                     "compute_id": start.get("compute_id"), "dataset": scope["dataset"],
                     "content_sha256": scope["content_sha256"],
                     "first_t": scope["first_decision_t"], "last_t": scope["last_decision_t"],
-                    "maturity": scope["label_maturity_rows"]})
+                    "maturity": scope["label_maturity_rows"], "result": b["result"]})
         elif kind == "measurement" and "content_sha256" in b:
             self.measured[b["content_sha256"]] = b
         elif kind == "campaign_opened":

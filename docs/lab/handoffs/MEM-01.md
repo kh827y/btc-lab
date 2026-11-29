@@ -12,8 +12,8 @@
 | Baseline checks at B1 | done |
 | M1 family guard and probe C test | done (new files only; the engine still uses the old rule until the core patch) |
 | M2 campaign level and merge | done (new files only) |
-| M3 fingerprints and null records | fingerprint and similarity functions written (used by the promotion rule); clusters, measurements and null records not started |
-| M4 context packs | not started |
+| M3 fingerprints and null records | done (new files only) |
+| M4 context packs | done (new files only) |
 | Core patch commit | not started |
 | Acceptance simulations and `docs/lab/RESEARCH_MEMORY.md` | not started |
 
