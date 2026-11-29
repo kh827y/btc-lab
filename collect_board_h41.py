@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent / "data" / "board_h41_v1"
 BASE = "https://www.federalreserve.gov/releases/h41/"
 PILOT = ("2018-01-04", "2020-03-19", "2022-06-16", "2023-01-05", "2023-12-28")
 ARCHIVE_DATE_CORRECTIONS = {"2016-11-18": "2016-11-17", "2019-11-28": "2019-11-29"}
-HOLIDAY_OBSERVATIONS = {"2014-12-29": "2014-12-24", "2020-12-28": "2020-12-23"}
+HOLIDAY_OBSERVATIONS = {"2014-12-29": "2014-12-24", "2020-12-28": "2020-12-23", "2025-12-29": "2025-12-24"}
 FIELDS = {"Total assets": "total_assets",
           "U.S. Treasury, General Account": "treasury_general_account",
           "Reverse repurchase agreements": "reverse_repo_total",
