@@ -429,8 +429,9 @@ class ValidationSplitTest(unittest.TestCase):
         self.assertTrue(np.array_equal(AD.discover(self.specs, later, 0.5)[1], t))
         picks, sides = AD.shortlist(t, 3, S.labels(self.specs, ("sources",))[0])
         v = AD.validate(self.specs, self.ds, cut, picks, sides, 499, 7)
-        # Rows more than the longest lookback before the cut cannot matter to the later test.
-        earlier = self.changed(slice(0, cut - 200), rng)
+        # The corrected validation path recomputes features, weights and admission
+        # diagnostics entirely inside the held-out period. No earlier row may matter.
+        earlier = self.changed(slice(0, cut), rng)
         again = AD.validate(self.specs, earlier, cut, picks, sides, 499, 7)
         self.assertTrue(np.array_equal(again["p_adj"], v["p_adj"]))
         self.assertTrue(np.array_equal(again["t"], v["t"]))

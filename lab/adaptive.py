@@ -135,15 +135,25 @@ def null_statistics(specs, ds, reps=1999, seed=0, start=0):
 
     Returns {"Bm": (batches, K), "T": (patterns, K) with the observed sample in row 0, ...}.
     A member without enough data keeps a zero column: t = 0 under every pattern, never
-    selected, still counted in K. With `start`, only decisions made at least one label
-    maturity after that row are used (the convention of lab.benchmark.reserve_outcome).
+    selected, still counted in K. With `start`, physically slice the validation input before
+    computing features, eligibility, centring and response diagnostics. A further label
+    maturity is purged and the original sampling phase is retained. No discovery-period
+    values can affect the validation statistic; this stricter design needs recalibration.
     """
+    if not 0 <= start < len(ds.t):
+        raise ValueError("start must be a row inside the dataset")
+    if start:
+        ds = Dataset(ds.id, ds.t[start:], {k: v[start:] for k, v in ds.columns.items()}, ds.meta)
     cache, series, live = {}, [], []
     rows = np.arange(len(ds.t))
     for i, n in enumerate(specs):
-        s = G.compute(n, ds, cache=cache)
+        # compute uses the row index modulo step; retain the original calendar phase.
+        local = {**n, "data": {**n["data"], "step": 1}} if start else n
+        s = G.compute(local, ds, cache=cache)
         if start:
-            s["valid"] = s["valid"] & (rows >= start + maturity_rows(n))
+            scope = (rows >= maturity_rows(n)) & ((rows + start) % n["data"]["step"] == 0)
+            s["eligible"] = s["eligible"] & scope
+            s["valid"] = s["valid"] & scope
         if s["valid"].sum() >= n["evaluation"]["min_obs"] and s["p"][s["valid"]].std() > 0:
             live.append(i)
         series.append(s)
