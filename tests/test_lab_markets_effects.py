@@ -149,7 +149,33 @@ class TruthLabelTest(unittest.TestCase):
         # Same pre-existing scientific threshold and tuning worlds, not a new
         # favourable seed or a substituted historical result.
         scores = T.run_cell(dict(cell("effect/linear@3"), sims=40), "i1_candidate", "tune")[0]
-        self.assertGreater(scores["levels"]["own"]["any_true"]["rate"], 0.8)
+        # Diagnostic only: use the first three existing tuning worlds; no new
+        # favourable seed selection and no change to thresholds or inference.
+        from lab import inference as I
+        from collections import Counter
+        diagnostic = []
+        c = dict(cell("effect/linear@3"), sims=40)
+        for seed in T.cell_seeds(c, "tune")[:3]:
+            ds, truth = T.build_world(c["world"], seed)
+            ex = M.head(ds, c["explore"])
+            specs = T._specs(c) or T.default_generator(ex)
+            cache = {}
+            series = [G.compute(n, ex, cache=cache) for n in specs]
+            keep = T.live(series)
+            ns, ss = [specs[i] for i in keep], [series[i] for i in keep]
+            trials = [I.Trial(n, s) for n, s in zip(ns, ss)]
+            _, info = I.family_blocks(ns, ss, trials=trials)
+            src = set(truth["sources"])
+            planted = [i for i, n in enumerate(ns) if T._sources(n) == src]
+            reasons = Counter()
+            for i in planted:
+                res = I.run("causal_block", ns[i], ss[i])
+                reasons.update(reason.split(":", 1)[0] for reason in res["reasons"])
+            diagnostic.append({"seed": int(seed), "live": len(ns), "planted_source_rules": len(planted),
+                               "family_admitted": int(info["admitted"].sum()),
+                               "planted_family_admitted": int(info["admitted"][planted].sum()),
+                               "planted_single_refusals": dict(reasons)})
+        self.assertGreater(scores["levels"]["own"]["any_true"]["rate"], 0.8, json.dumps(diagnostic))
 
     def test_pipeline_with_its_own_search_scores_as_the_declared_family(self):
         declared = T.run_cell(dict(cell("effect/linear@1"), sims=12), "baseline", "tune")[0]

@@ -423,6 +423,8 @@ def calibrate(declared, universe, ds, seed=0, frozen=None):
     For a validation split, `frozen` is the list the search submits after looking only at
     head(ds, cut): [(member index, side), ...] with side +1, -1 or 0.
     """
+    if declared.get("code") != code_fingerprint():
+        raise ValueError("declared procedure code is stale; declare before computing new outcomes")
     specs = S.members(universe)
     if S.describe(universe, specs) != declared["universe"]:
         raise ValueError("the universe is not the one that was declared")

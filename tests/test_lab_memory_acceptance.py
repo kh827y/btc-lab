@@ -575,19 +575,25 @@ class AcceptanceWorldsTest(unittest.TestCase):
                          {"exact1": (True, False, False), "nudged1": (True, True, False),
                           "halved1": (True, True, True)})
 
-    def test_campaign_split_wrappers_merge_and_canaries_on_one_world_each(self):
+    def test_campaign_split_on_one_world(self):
         self.assertEqual(campaign_world(TEST + 2), {"split": False, "each_at_policy_level": False,
                                                     "bound": 0.1, "quantified": 3})
+
+    def test_wrappers_on_one_world(self):
         wrap = wrap_world(TEST + 3)
         self.assertEqual((wrap["P"]["candidates"], wrap["W"]["candidates"], wrap["W"]["budgets"],
                           wrap["W"]["clusters"]), (1, 1, 1, 1))
         self.assertEqual(wrap["P"]["b1_candidates"], 2)     # baseline B1 promoted f2 twice
+
+    def test_merge_on_two_worlds(self):
         self.assertEqual(merge_world(TEST + 4), {
             "order_independent": True, "idempotent": True, "conflict_reported": True,
             "complete": True, "conflict": True, "orders": 24, "reserve_granted": None})
         self.assertEqual(merge_world(TEST + 8), {
             "order_independent": True, "idempotent": True, "conflict_reported": True,
             "complete": True, "conflict": False, "orders": 6, "reserve_granted": 2})
+
+    def test_canaries_on_one_world(self):
         self.assertEqual(canary_world(TEST + 6), {"planted": 18, "leaked": 0, "trials_in_pack": 14})
 
     def test_known_duplicates_are_clustered_and_independent_columns_are_not(self):

@@ -246,8 +246,21 @@ class FullSpaceTest(unittest.TestCase):
         ds = AD.head(worlds.make_world("linear", 1000, 3200, 0.12)[0], 2500)
         c = AD.calibrate(d, toy, ds, 1000)
         self.assertEqual(c, AD.calibrate(d, toy, ds, 1000))
-        self.assertEqual((c["declaration_sha256"], c["computed"], c["patterns"], c["p_global"]),
-                         (digest(d), 432, 2000, 0.011))
+        self.assertEqual((c["declaration_sha256"], c["computed"], c["patterns"]),
+                         (digest(d), 432, 2000))
+        # Current result must match the direct full-space statistic, not an old numerical target.
+        st = AD.null_statistics(S.members(toy), ds, 1999, 1000)
+        self.assertEqual(c["p_global"], E.sign_flip_max_t(st["Bm"], 1999, 1000)["p_global"])
+        # Retain the original exact B1 expectation under its own historical method.
+        from lab import engine as G
+        from lab.markets import b1_reference as B1
+        with mock.patch.object(G, "family_matrix", B1.family_matrix):
+            historical = AD.calibrate(d, toy, ds, 1000)
+        self.assertEqual(historical["p_global"], 0.011)
+        stale = copy.deepcopy(d)
+        stale["code"]["compute_fingerprint"] = B1.SOURCE_COMPUTE_FINGERPRINT
+        with self.assertRaisesRegex(ValueError, "code is stale"):
+            AD.calibrate(stale, toy, ds, 1000)
         self.assertTrue(all(r["p_adj"] <= 0.10 and "f2" in r["title"] for r in c["rejected"]))
         other = AD.universe("toy432")
         other["blocks"][0]["horizons"] = [7, 14]
