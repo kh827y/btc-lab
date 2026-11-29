@@ -49,10 +49,13 @@ Both JSON files carry `code_sha256` `193c2f77bda91290a845d9e237a053620edbb2718f9
 which is the SHA-256 of `lab/decision.py` at the final commit, and `compute_fingerprint`
 `113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0` (unchanged core).
 
-Seeds: development from 104000000 (tests, self-check), reporting from 104500000 (committed
-tables). Nothing in the module is fitted, so no method was tuned on either range. The
-acceptance rule (familywise 1%, Bonferroni over the exact comparisons of a run) was fixed before
-any simulation. Protected seeds were not used: they need the owner's key.
+Seeds: development from 104000000 (tests, self-check, debugging), reporting from 104500000
+(committed tables). Nothing in the module is fitted, so no method was tuned on either range.
+The acceptance rule (familywise 1%, Bonferroni over the exact comparisons of a run), the cells
+and the grids were fixed before the first reporting run. The reporting runs were executed
+twice, before and after a change to table rendering and two helper functions (`share`,
+`hurdle`); the numbers were identical and nothing else was changed after the first reporting
+run. Protected seeds were not used: they need the owner's key.
 
 ## Scientific acceptance
 

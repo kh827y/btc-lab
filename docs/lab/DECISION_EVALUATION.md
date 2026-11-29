@@ -296,10 +296,12 @@ the handoff.
 - **Truth.** Closed forms for the population skill, for the exact expectation of the sample
   covariance (population value minus the centring term), for the value in each summary under
   Gaussian independence, and for the Brier and log skill of the true regime forecast.
-- **Seeds.** Development seeds from 104 000 000 (tests, self-check); reporting seeds from
-  104 500 000 (committed tables), not used during development. Nothing in the module is
-  fitted, so there was no tuning run; the split keeps the committed numbers independent of the
-  debugging.
+- **Seeds.** Development seeds from 104 000 000 (tests, self-check, debugging); reporting seeds
+  from 104 500 000 (committed tables). Nothing in the module is fitted, so there was no tuning
+  run. Cells, rules, grids and the acceptance rule were written before the first reporting run.
+  The reporting runs were executed twice, before and after a change that touched only table
+  rendering and two helper functions; the numbers were identical, and no method, parameter,
+  cell or criterion was changed after the first reporting run.
 - **Acceptance rule, fixed before any simulation.** A measured mean is "within Monte Carlo
   error" of its closed form when no comparison in the run rejects at a familywise 1% level
   (Bonferroni over the run's exact comparisons: 47 here, |z| ≤ 3.70). The comparisons are not
