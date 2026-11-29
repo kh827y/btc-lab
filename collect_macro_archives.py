@@ -144,7 +144,7 @@ def main():
     print(json.dumps(report,indent=2),flush=True)
     print("Report:",out)
     return int(any(x["exit_code"]!=0 for x in report["commands"]) or
-        any(x["errors"] or x["digest_or_size_mismatch"] for x in report["inventory"].values()))
+        any(x["errors"] or x["digest_or_size_mismatch"] or x["raw_not_found"] for x in report["inventory"].values()))
 
 if __name__=="__main__":
     raise SystemExit(main())
