@@ -1,0 +1,48 @@
+{
+ "C_post_hoc_fixed_family": {
+  "honest_full_fixed_family_of_102": {
+   "promoted_E2_on_a_null_world": {
+    "ci95": [
+     0.0489,
+     0.1085
+    ],
+    "n": 300,
+    "rate": 0.0733
+   }
+  },
+  "post_hoc_fixed_family_of_top_1": {
+   "members_answered_as_duplicates": 1,
+   "promoted_E2_on_a_null_world": {
+    "ci95": [
+     0.971,
+     0.9966
+    ],
+    "n": 300,
+    "rate": 0.99
+   }
+  },
+  "post_hoc_fixed_family_of_top_3": {
+   "members_answered_as_duplicates": 3,
+   "promoted_E2_on_a_null_world": {
+    "ci95": [
+     0.8799,
+     0.9429
+    ],
+    "n": 300,
+    "rate": 0.9167
+   }
+  },
+  "post_hoc_fixed_family_of_top_5": {
+   "members_answered_as_duplicates": 5,
+   "promoted_E2_on_a_null_world": {
+    "ci95": [
+     0.7582,
+     0.8474
+    ],
+    "n": 300,
+    "rate": 0.8067
+   }
+  }
+ },
+ "probes": "btc-lab/plan01-probes/1"
+}
