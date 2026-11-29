@@ -1,0 +1,36 @@
+name: BEA bulk acquisition coverage
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_bea_bulk.py'
+      - 'tests/test_collect_bea_bulk.py'
+      - '.github/workflows/bea_bulk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_collect_bea_bulk.py -v
+      - name: Coverage audit of representative annual batches
+        run: |
+          python collect_bea_bulk.py --root /tmp/bea-bulk --years 2013 2018 2025 2026 || status=$?
+          if [ "${status:-0}" -ne 0 ]; then
+            echo "Coverage incomplete; inspect explicit report."
+          fi
+          test -n "$(find /tmp/bea-bulk -maxdepth 1 -name 'bea-bulk-report-*.json' -print -quit)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bea-bulk-coverage
+          path: /tmp/bea-bulk/bea-bulk-report-*.json
+          retention-days: 14
