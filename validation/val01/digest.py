@@ -32,6 +32,27 @@ DECISION = {
 }
 
 
+def own_sha256():
+    """Hash of the tabulation code and its notes (same construction as run.code_sha256)."""
+    import hashlib
+    h = hashlib.sha256()
+    for name in ("digest.py", "notes.json"):
+        h.update(name.encode() + b"\0" + (HERE / name).read_bytes().replace(b"\r\n", b"\n")
+                 + b"\0")
+    return h.hexdigest()
+
+
+def class_of(cell_id, cell, target):
+    """Attack class of one statistic. Two classes are split out of their cells here: rare
+    on-state rules, which ride along in the distribution cells, and per-decision families,
+    whose defect is the purge gap and not the target they happen to use."""
+    if cell_id.startswith(("M.step", "X.controls.family")):
+        return "purge_gap"
+    if "_rare" in target and cell["class"] != "price_derived":
+        return "rare_on_states"
+    return cell["class"]
+
+
 def _wilson_lo(k, n, z):
     if n == 0:
         return 0.0
@@ -50,9 +71,8 @@ def metrics(result):
         def add(target, name, r, kind):
             if not isinstance(r, dict) or "nominal" not in r:
                 return
-            cls = "rare_on_states" if "_rare" in target and c["class"] != "price_derived" \
-                else c["class"]
-            rows.append({"cell": cid, "class": cls, "target": target, "statistic": name,
+            rows.append({"cell": cid, "class": class_of(cid, c, target), "target": target,
+                         "statistic": name,
                          "kind": kind, **{k: r[k] for k in ("k", "n", "rate", "ci95", "nominal",
                                                             "verdict")}})
         for key, s in c.get("single", {}).items():
@@ -141,8 +161,18 @@ def main():
     ap.add_argument("--verdicts", help="comma-separated verdicts: FAIL, inconclusive, clear")
     ap.add_argument("--failures", help="write the failure-world records to this file")
     ap.add_argument("--coverage", action="store_true", help="print the coverage table")
+    ap.add_argument("--update", action="store_true",
+                    help="rewrite the tabulated keys of the result file in place (no simulation)")
     a = ap.parse_args()
     result = json.loads(Path(a.result).read_text(encoding="utf-8"))
+    if a.update:
+        result.update(tabulate(result))
+        result["digest_sha256"] = own_sha256()
+        Path(a.result).write_text(json.dumps(result, indent=1, sort_keys=True, default=float)
+                                  + "\n", encoding="utf-8", newline="\n")
+        print(f"{len(result['failures'])} failure statistics, "
+              f"{result['failures_surviving_bonferroni']} survive Bonferroni", file=sys.stderr)
+        return
     split = lambda s: s.split(",") if s else None                     # noqa: E731
     if a.failures:
         tab = tabulate(result)

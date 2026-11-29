@@ -14,7 +14,7 @@
  "slow_regimes": {
   "title": "Slow drift regimes with persistent, unrelated features",
   "null": "N2: the expected return follows a latent regime that is independent of every feature",
-  "mechanism": "With an expected return that stays on one side for hundreds of bars and a position that stays on one side for hundreds of bars, neighbouring batch means carry the same product of the two and are positively correlated. The t-test and the sign changes treat up to 40 batches as independent although the effective sample is the number of regime and feature episodes. Spurious regression between two persistent series; persistence alone or drift alone is harmless.",
+  "mechanism": "With an expected return that stays on one side for hundreds of bars and a position that stays on one side for hundreds of bars, neighbouring batch means carry the same product of the two and are positively correlated. The t-test and the sign changes treat up to 40 batches as independent although the effective sample is the number of regime and feature episodes. Spurious regression between two persistent series; persistence alone or drift alone is harmless. Engine.decide's suspect_leak flag (position-outcome correlation of 0.3 or more) holds many of these candidates at 2 500 rows because the spurious correlations are large; the flag binds less as the sample grows.",
   "plausibility": "High. Bitcoin has had a handful of multi-year bull and bear phases, and valuation, on-chain and macro features move on the same time scale."
  },
  "trends": {
@@ -30,10 +30,10 @@
   "plausibility": "High for any agent or person who iterates: it needs no intent to cheat, only re-declaring what looked best."
  },
  "forward_min_return": {
-  "title": "The forward_min_return target (per-decision series, purged batches)",
+  "title": "The forward_min_return target when volatility has levels",
   "null": "N1 for returns; every feature is independent of the price process",
-  "mechanism": "Two separate defects. (a) Purge gap: family_matrix lays per-decision series on calendar rows but purges ceil(horizon/step)-1 rows, a count of decisions. With step above 1 the gap is too short by a factor of step, label windows of neighbouring batches share prices, batch means are positively correlated and the family test over-rejects; the single-trial path compresses to decision rows first and is correct. (b) Predictable label: the expected worst move scales with volatility, so the label has a persistent mean wherever volatility has levels. A feature with a trend or with very long memory then correlates with it by the spurious-regression mechanism, although returns are unpredictable and no drift regime exists.",
-  "plausibility": "(a) is a property of the code path, independent of the market: weekly or fortnightly decisions on a drawdown target are enough. (b) High: Bitcoin volatility has fallen by a large factor over its history and moves in long regimes, while many features trend."
+  "mechanism": "The expected worst move over the horizon scales with volatility, so the label has a persistent mean wherever volatility has levels. A feature with a trend or with very long memory then correlates with it by the spurious-regression mechanism of slow_regimes and trends, although returns are unpredictable and no drift regime exists. The exposure-matched baseline removes the average label, not its volatility-driven level.",
+  "plausibility": "High: Bitcoin volatility has fallen by a large factor over its history and moves in long regimes, while many features trend."
  },
  "label_semantics": {
   "title": "A label that volatility predicts by construction",
@@ -136,5 +136,11 @@
   "null": "as the world of the cell: N1 for price rules, N2 for slow regimes",
   "mechanism": "The reserve check uses the same statistic as discovery, one-sided in the direction of the discovery estimate. A bias that has the same sign in every sample (price-derived rules) or an association that persists across the boundary (slow regimes) therefore passes both stages more often than the product of their levels.",
   "plausibility": "As for the underlying class. The joint rate is what an R1 grade is worth for such a family."
+ },
+ "purge_gap": {
+  "title": "Per-decision families with a decision step above one (purge gap)",
+  "null": "N1; Gaussian returns, constant volatility, unrelated features",
+  "mechanism": "engine.family_matrix lays per-decision series on calendar rows but returns overlap_rows, a count of decisions (ceil(horizon/step)-1), as the purge gap. With step s the gap is s times too short, label windows of neighbouring batches share prices, batch means are positively correlated and the family test over-rejects. The single-trial path compresses to decision rows first and is correct; with step 1 the family is correct. The path serves forward_min_return and the controls baseline.",
+  "plausibility": "Independent of the market: weekly or fortnightly decisions on a drawdown target or with a controls baseline are enough."
  }
 }

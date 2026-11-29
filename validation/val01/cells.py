@@ -353,6 +353,21 @@ def tuning_round2(sims):
     cell("t2.step14", T, "steps", "mds", 2500, sims // 3,
          single=rules(["f3_z90", "f3_raw", "f0_raw"], (28, 90), step=14),
          family=fam(raw=H.raw_family("forward_log_return", 14, (28, 90))))
+    tuning_round3(sims // 3)
+
+
+def tuning_round3(sims):
+    """Third look, tuning seeds. The first reporting run showed that Engine.decide's
+    suspect_leak flag (position-outcome correlation of 0.3 or more) holds most false candidates
+    of the slow-regime worlds at +-0.3% a day. Smaller regime amplitudes give smaller spurious
+    correlations: is there an amplitude at which the family test still fails and the flag no
+    longer holds the candidates?"""
+    T, fam = "tuning", lambda **k: k            # noqa: E731
+    for amp in (0.0005, 0.001, 0.0015, 0.002):
+        for length, rho in ((400, 0.995), (700, 0.995), (700, 0.999)):
+            cell(f"t3.regime.amp{amp}.len{length}.rho{rho}", T, "slow_regimes", "drift_regime",
+                 2500, sims, params={"regime_len": length, "rho": rho, "drift_regime": amp},
+                 family=fam(level48=H.level_family()))
 
 
 # -- running one world ------------------------------------------------------------------------------
@@ -446,18 +461,20 @@ def report():
                  single=rules(price, (28, 90), max_missing=0.95), indep="all",
                  note="plan probe A; max_fraction 0.95 so that 700-row trials are judged")
     # Probe B: slow drift regimes with persistent, unrelated features (N2).
-    for tag, length, rho, amp, rows, sims in (("len100.rho0.9", 100, 0.9, 0.003, 2500, 2000),
-                                              ("len400.rho0.995", 400, 0.995, 0.003, 2500, 2000),
-                                              ("len700.rho0.999", 700, 0.999, 0.003, 2500, 2000),
-                                              ("len700.rho0.999.nodrift", 700, 0.999, 0.0, 2500,
-                                               2000),
-                                              ("len700.rho0.995.rows4000", 700, 0.995, 0.003,
-                                               4000, 1000)):
-        cell(f"B.{tag}", R, "slow_regimes", "drift_regime", rows, sims,
+    # 2 200 worlds, not 2 000: a very persistent rule never switches in some worlds and the
+    # engine then returns insufficient_data, so 2 000 worlds leave fewer than 2 000 trials.
+    for tag, length, rho, amp, rows in (("len100.rho0.9", 100, 0.9, 0.003, 2500),
+                                        ("len400.rho0.995", 400, 0.995, 0.003, 2500),
+                                        ("len700.rho0.999", 700, 0.999, 0.003, 2500),
+                                        ("len700.rho0.999.nodrift", 700, 0.999, 0.0, 2500),
+                                        ("len700.rho0.995.rows4000", 700, 0.995, 0.003, 4000),
+                                        ("len700.rho0.995.rows5500", 700, 0.995, 0.003, 5500)):
+        cell(f"B.{tag}", R, "slow_regimes", "drift_regime", rows, 2200,
              params={"regime_len": length, "rho": rho, "drift_regime": amp},
              single=rules(["f3_raw"], (28,)), family=fam(level48=H.level_family()),
-             note="plan probe B; 1 000 simulations is supporting evidence only" if sims < 2000
-             else "plan probe B")
+             note="plan probe B" if rows < 5500 else
+             "probe B at fifteen years of daily bars: does the suspect_leak flag still hold "
+             "the false candidates when the sample is longer")
     cell("B.len700.rho0.999.grid", R, "slow_regimes", "drift_regime", 2500, 1000,
          params={"regime_len": 700, "rho": 0.999, "drift_regime": 0.003},
          family=fam(grid102=H.grid102()), note="plan probe B, the lab's own grid; supporting")
@@ -522,7 +539,7 @@ def report():
     cell("T.regime.cycle", R, "trends", "drift_regime", 2500, 2000,
          params={"rho": 0.9, "cycle": 2.0}, single=rules(["f0_raw", "f3_raw"], (28, 90)),
          note="1 460-bar sawtooth in the features (a cycle clock), drift regimes of 700 bars")
-    cell("T.regime.randomwalk", R, "trends", "drift_regime", 2500, 2000, params={"rho": 1.0},
+    cell("T.regime.randomwalk", R, "trends", "drift_regime", 2500, 2200, params={"rho": 1.0},
          single=rules(["f0_raw", "f3_raw"], (28, 90)), note="random-walk features")
     cell("T.mds.trend3", R, "trends", "mds", 2500, 2000, params={"trend": 3.0},
          single=rules(["f0_raw", "f3_raw"], (28, 90)), family=fam(level48=H.level_family()),
@@ -596,7 +613,7 @@ def report():
                           ("volbreak1.8.trend3", "mds", {"vol": "break", "trend": 3.0}),
                           ("volbreak4.trend1", "mds", {"vol": "break", "vol_break": 4.0,
                                                        "trend": 1.0})):
-        cell(f"M.{tag}", R, "forward_min_return", world, 2500, 2000, params=p,
+        cell(f"M.{tag}", R, "forward_min_return", world, 2500, 2200, params=p,
              single=rules(["f0_raw", "f3_raw"], (28, 90), "_min", kind=mr),
              family=fam(raw_min=H.raw_family(mr, 1, (28, 90))))
     cell("M.volbreak1.8.trend3.gauss", R, "forward_min_return", "mds", 2500, 2000,
@@ -613,10 +630,10 @@ def report():
           "wf1_h7": wf_spec(["f0"], 7),
           "wf1_h28_score": wf_spec(["f0"], 28, {"kind": "score"}),
           "wf3_h28_score": wf_spec(["f0", "f1", "f2"], 28, {"kind": "score"})}
-    cell("W.mds", R, "linear_wf", "mds", 2500, 2000, single=wf)
-    cell("W.gauss.nodrift", R, "linear_wf", "mds", 2500, 2000, params={**gauss, "drift": 0.0},
+    cell("W.mds", R, "linear_wf", "mds", 2500, 2500, single=wf)
+    cell("W.gauss.nodrift", R, "linear_wf", "mds", 2500, 2500, params={**gauss, "drift": 0.0},
          single=wf, note="minimal reproduction: Gaussian, constant volatility, zero drift")
-    cell("W.regime", R, "linear_wf_attribution", "drift_regime", 2500, 2000, params={"rho": 0.9},
+    cell("W.regime", R, "linear_wf_attribution", "drift_regime", 2500, 2500, params={"rho": 0.9},
          single=wf, note="N2: the fitted intercept follows the drift regime; features are noise")
     for tag, rows, p in (("common0.9", 2500, {"common": 0.9, "rho": 0.9}),
                          ("hard.rows700", 700, {"common": 0.9, "rho": 0.98})):
@@ -650,6 +667,15 @@ def report():
              params={"regime_len": length, "rho": rho, "drift_regime": 0.003},
              pipeline={"level48": H.level_family()}, nominal=stages(["level48"]),
              note="slow drift regimes; the reserve is the last 700 rows of the same world")
+    cell("Z.pipeline.trend", R, "pipeline", "drift_shift", 3200, 3000, custom="pipeline",
+         explore_end=2500, params={"drift_break": 0.002, "trend": 3.0, "rho": 0.9},
+         pipeline={"level48": H.level_family()}, nominal=stages(["level48"]),
+         note="failure 2 end to end; the shift of the mean always falls in the exploration rows")
+    cell("Z.pipeline.minret", R, "pipeline", "mds", 3200, 3000, custom="pipeline",
+         explore_end=2500, params={"vol": "break", "vol_break": 4.0, "trend": 1.0},
+         pipeline={"raw_min": H.raw_family(mr, 1, (28, 90))}, nominal=stages(["raw_min"]),
+         note="failure 3 end to end; the volatility change always falls in the exploration "
+              "rows, and 90-bar rules have too few reserve windows to be checked")
     plug = {"select_1_of_1": plugin_spec(1), "select_1_of_6": plugin_spec(6)}
     for tag, p in (("garch_t5", {}), ("gauss", gauss)):
         cell(f"Y.plugin.{tag}", R, "plugins", "mds", 2500, 2000, params=p, custom="plugin",
