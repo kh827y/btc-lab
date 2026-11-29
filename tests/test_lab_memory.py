@@ -36,8 +36,8 @@ class Lab(unittest.TestCase):
         materialize(ds, zones, "evaluate", self.root / "protected")
         return ds.id
 
-    def engines(self, name="ledger.jsonl"):
-        ledger = Ledger(self.root / name, fsync=False)
+    def engines(self, name="ledger.jsonl", clock=None):
+        ledger = Ledger(self.root / name, fsync=False, clock=clock)
         self.addCleanup(ledger.close)
         return (G.Engine(ledger, Broker(self.root / "explore", "explore")),
                 G.Engine(ledger, Broker(self.root / "protected", "evaluate")))
@@ -158,6 +158,86 @@ class DeclarationGuardTest(Lab):
         self.assertIn("without a declaration guard", C._guard_block(None))
         with self.assertRaises(ValueError):
             C.open_family(explorer, "Y", "t", "q?", WHO, "fixed")     # no universe listed
+
+
+@unittest.skipUnless(HAVE, "lab statistics need: pip install -r requirements-lab.txt")
+class CampaignTest(Lab):
+    BUDGET = {"families": 2, "trials": 30, "promotion_alpha": 0.10}
+
+    def test_budget_is_declared_once_and_enforced_when_families_open(self):
+        ds_id = self.world()
+        explorer, _ = self.engines()
+        ledger = explorer.ledger
+        for bad in ({"families": 2}, {**self.BUDGET, "trials": 0},
+                    {**self.BUDGET, "promotion_alpha": 1.5}):
+            with self.assertRaises(ValueError):
+                C.open_campaign(ledger, "CAMP", "t", "q?", bad)
+        with self.assertRaises(ValueError):
+            C.open_campaign(ledger, "bad id", "t", "q?", self.BUDGET)
+        body = C.open_campaign(ledger, "CAMP", "t", "q?", self.BUDGET)
+        self.assertEqual(C.open_campaign(ledger, "CAMP", "t", "q?", self.BUDGET), body)
+        with self.assertRaises(ValueError):
+            C.open_campaign(ledger, "CAMP", "t", "q?", {**self.BUDGET, "trials": 31})
+        one = search.grid("ONE", ds_id, ("f1",), (7,))
+        two = search.grid("TWO", ds_id, ("f2",), (7,))
+        opened = C.open_family(explorer, "ONE", "t", "q?", WHO, "fixed", one, campaign="CAMP",
+                               alpha=0.05)
+        self.assertEqual((opened["campaign"], opened["alpha"]), ("CAMP", 0.05))
+        with self.assertRaises(ValueError):                 # 0.05 + the policy level 0.10 > 0.10
+            C.open_family(explorer, "TWO", "t", "q?", WHO, "fixed", two, campaign="CAMP")
+        C.open_family(explorer, "TWO", "t", "q?", WHO, "fixed", two, campaign="CAMP", alpha=0.05)
+        with self.assertRaises(ValueError):
+            C.open_family(explorer, "THREE", "t", "q?", WHO, "adaptive", campaign="CAMP")
+        with self.assertRaises(ValueError):
+            C.open_family(explorer, "Z", "t", "q?", WHO, "adaptive", campaign="NOPE")
+        with self.assertRaises(ValueError):                 # above the policy level
+            C.open_family(explorer, "Z", "t", "q?", WHO, "fixed", one, alpha=0.5)
+        C.open_campaign(ledger, "SMALL", "t", "q?", {"families": 5, "trials": 8,
+                                                     "promotion_alpha": 0.2})
+        C.open_family(explorer, "S1", "t", "q?", WHO, "fixed", self.renamed(one, "S1"),
+                      campaign="SMALL")
+        with self.assertRaises(ValueError):                 # 6 declared + 6 more > 8
+            C.open_family(explorer, "S2", "t", "q?", WHO, "fixed", self.renamed(two, "S2"),
+                          campaign="SMALL")
+        self.assertEqual([(r["body"]["note"], r["body"]["family"], r["body"]["reason"])
+                          for r in ledger.records("memory_note")],
+                         [("refusal", "TWO", "campaign: promotion level exhausted"),
+                          ("refusal", "THREE", "campaign: family budget exhausted"),
+                          ("refusal", "S2", "campaign: trial budget exhausted")])
+        self.assertNotIn("S2", ledger.families)
+        explorer.run_all(one + two)
+        state = C.campaign_state(ledger, "CAMP")
+        self.assertEqual(
+            (state["families"], state["quantified_families"], state["trials_declared"],
+             state["trials_attempted"], state["alpha_allocated"], state["false_promotion_bound"],
+             state["over_budget"]), (["ONE", "TWO"], 2, 12, 12, 0.10, 0.10, False))
+
+    def test_family_level_and_campaign_budget_govern_promotion(self):
+        ds_id = self.world("linear", beta=0.2)
+        explorer, _ = self.engines()
+        ledger = explorer.ledger
+        C.open_campaign(ledger, "CAMP", "t", "q?", {"families": 3, "trials": 13,
+                                                    "promotion_alpha": 0.10})
+        strict = search.grid("STRICT", ds_id, ("f2",), (7,))
+        loose = self.renamed(strict, "LOOSE", step=2)       # other computations, same rows
+        C.open_family(explorer, "STRICT", "t", "q?", WHO, "fixed", strict, campaign="CAMP",
+                      alpha=1e-4)                           # below the smallest attainable p
+        C.open_family(explorer, "LOOSE", "t", "q?", WHO, "fixed", loose, campaign="CAMP",
+                      alpha=0.05)
+        C.open_family(explorer, "GROW", "t", "q?", WHO, "adaptive", campaign="CAMP")
+        explorer.run_all(strict + loose)
+        held_back, promoted = self.screen(explorer, "STRICT"), self.screen(explorer, "LOOSE")
+        self.assertEqual((held_back["promoted"], held_back["held"], held_back["rule"]["alpha"]),
+                         ([], [], 1e-4))
+        self.assertTrue(promoted["promoted"])
+        self.assertEqual((promoted["rule"]["alpha"], promoted["campaign"]), (0.05, "CAMP"))
+        # The adaptive family outgrows the campaign: nothing more is promoted in it.
+        for s in search.grid("GROW", ds_id, ("f1",), (7,))[:2]:
+            explorer.run(s)
+        self.assertTrue(C.campaign_state(ledger, "CAMP")["over_budget"])
+        blocked = self.screen(explorer, "LOOSE")
+        self.assertEqual(blocked["promoted"], [])
+        self.assertEqual({h["reason"] for h in blocked["held"]}, {"campaign: budget exceeded"})
 
 
 if __name__ == "__main__":

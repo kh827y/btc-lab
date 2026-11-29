@@ -38,7 +38,7 @@ class View:
         self.n = 0
         self.campaigns, self.closed, self.shards = {}, {}, {}
         self.notes, self.outcomes, self.reserved = [], [], {}
-        self.measured, self.merge_conflicts, self.family_conflicts = {}, {}, set()
+        self.measured, self.merge_conflicts, self.family_conflicts = {}, {}, {}
 
     def add(self, rec):
         kind, b = rec["kind"], rec["body"]
@@ -69,7 +69,7 @@ class View:
                 if "trial_key" in c:
                     self.merge_conflicts.setdefault(c["trial_key"], set()).update(c["results"])
                 else:
-                    self.family_conflicts.add(c["family"])
+                    self.family_conflicts.setdefault(c["family"], set()).update(c["declarations"])
 
 
 _VIEWS = weakref.WeakKeyDictionary()

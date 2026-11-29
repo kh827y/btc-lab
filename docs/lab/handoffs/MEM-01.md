@@ -11,7 +11,7 @@
 |---|---|
 | Baseline checks at B1 | done |
 | M1 family guard and probe C test | done (new files only; the engine still uses the old rule until the core patch) |
-| M2 campaign level and merge | not started |
+| M2 campaign level and merge | done (new files only) |
 | M3 fingerprints and null records | fingerprint and similarity functions written (used by the promotion rule); clusters, measurements and null records not started |
 | M4 context packs | not started |
 | Core patch commit | not started |
@@ -40,20 +40,39 @@ the family test to be valid, because relatives of an examined rule are informed 
 count of exact repeats is still recorded as `guard.prior_exact`. Measured comparison of the
 three candidate rules is part of the acceptance report (not run yet).
 
+## M2: what was built
+
+- `lab/campaign.py`: `open_campaign`, `campaign_state`, budget checks in `open_family`, the
+  family's own promotion level and the campaign budget in `decide`; refusals are recorded as
+  `memory_note` records before the error is raised.
+- `lab/ledger_merge.py`: `merge`, `merge_all`, `state_digest`, `python -m lab.ledger_merge`.
+  The merge reconciles states per trial key instead of copying lines. Families are declared
+  with authority only in the target ledger; a family first seen in a shard is recorded with
+  guard status `unverified`.
+- `tests/test_lab_memory.py` (campaign), `tests/test_lab_memory_merge.py` (six merge tests).
+
+"Independent of shard order" is defined on `state_digest` (trials, outcomes, conflicts,
+memberships, family declarations, guard status, counts, reserve accesses). The bytes of an
+append-only target necessarily depend on arrival order; `merge_all` sorts shards by identity
+so that one call writes the same bytes for any argument order (tested with a fixed clock).
+
 ## Commands and results so far
 
 | Command | Result |
 |---|---|
-| `python -m unittest tests.test_lab_memory` | 6 tests, OK |
-| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 56 tests, OK (50 existing + 6) |
+| `python -m unittest tests.test_lab_memory` | 8 tests, OK |
+| `python -m unittest tests.test_lab_memory_merge` | 6 tests, OK |
+| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 64 tests, OK (50 existing + 14) |
 
 ## Assumptions
 
 - One dataset identifier keeps one time axis across snapshots. Outcomes on a dataset with another identifier are not seen by the guard (needs data lineage from DATA-01).
 - Workers cannot see outcomes that are not yet in the ledger they declare in.
+- A shard is identified by the hash of its genesis record. Two ledgers created in the same microsecond would share an identity; the second is then refused as "does not extend", not merged wrongly.
+- A reserve look taken inside a shard cannot be undone. The merge counts and reports it; preventing it is the job of role and snapshot separation, which this task does not change.
 
 ## Next step
 
-M2: test the campaign functions already in `lab/campaign.py`, then write `lab/ledger_merge.py`
-(state-based reconciliation per trial key, `shard_merged` records, conflict report) with tests
-for determinism, order independence, idempotence and reserve budgets.
+M3: clusters over fingerprints with precision and recall on synthetic spec sets (threshold
+chosen on tuning seeds only), exposure index, null records with data-quality and code
+provenance, `family_closed`, automatic reopening through `memory_note` records.
