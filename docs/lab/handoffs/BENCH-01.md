@@ -10,7 +10,7 @@ SHAs: wave 1 builds on B1 alone.
 | Milestone | State |
 |---|---|
 | M1 interface document and trap worlds | done |
-| M2 generators with stylized-fact tests | not started |
+| M2 generators with stylized-fact tests | done |
 | M3 effect library and tournament | harness exists; effects, decoys, full suite and results not started |
 | M4 governance document | not started |
 
@@ -29,6 +29,25 @@ SHAs: wave 1 builds on B1 alone.
   acceptance criteria fixed before any development-seed run (§6).
 - `tests/test_lab_markets.py`: 14 tests.
 
+## Completed (M2)
+
+- `lab/markets/process.py`: `market` world — latent regimes, three-scale log-volatility with
+  exact normalisation, leverage effect, jumps; feature classes `flow`, `lev`, `val`, `slow`,
+  `macro` / `macro_r1` (publication lag and one revision as declared availability lags),
+  `event`, `late`, `brk`, `rvol`, price-derived `regime`.
+- `lab/markets/params_v1.json`: process and feature parameters and 23 stylized-fact targets,
+  each labelled `assumption` with its reasoning; `status: assumed`, `calibrated_to: null`.
+- `lab/markets/stylized.py`: pooled statistics with jackknife intervals;
+  `python -m lab.markets.stylized --suite tune|dev`.
+- `tests/test_lab_markets_stylized.py`: 11 tests (structure, point-in-time macro columns,
+  causality of price-derived columns, exact volatility normalisation, all targets on the
+  tuning block, longer volatility memory than v1).
+
+Tuning record: target bands were written before the generator ran. Parameters were derived
+analytically; the first measurement on the tuning block (`python -m lab.markets.stylized
+--suite tune`, 4.3 s) had all 23 targets inside their bands, intervals included, so nothing was
+adjusted after looking at output. Development seeds have still not been used.
+
 ## Commands and results
 
 | Command | Result |
@@ -37,6 +56,8 @@ SHAs: wave 1 builds on B1 alone.
 | `pip install -r requirements-lab.txt` | scipy 1.18.1, statsmodels 0.15.0, arch 9.0.0; Python 3.12.3, numpy 2.5.5, pandas 3.1.1 |
 | `python -m unittest discover -s tests` at B1 | 443 tests, OK, 26.5 s |
 | `python -m unittest tests.test_lab_markets` | 14 tests, OK, 20 s |
+| `python -m unittest tests.test_lab_markets_stylized` | 11 tests, OK, 3.5 s |
+| `python -m lab.markets.stylized --suite tune` | 23 of 23 targets `pass` (tuning block) |
 | compute fingerprint | `113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0`, equal to `docs/lab/benchmark_dev.json` |
 
 Cross-checks made while building (all in the unit tests now):
@@ -87,14 +108,13 @@ passed on the tuning block.
 
 ## Remaining
 
-M2: `lab/markets/process.py` (regimes, multi-scale log-volatility, jumps, leverage effect,
-feature classes), `params_v1.json` with stylized-fact targets labelled as assumptions,
-`stylized.py`, tests. M3: `effects.py` (six effect types in ideal Sharpe units, oracle rule),
+M3: `effects.py` (six effect types in ideal Sharpe units, oracle rule),
 `decoys.py`, market / effect / decoy cells, expected-capture labelling for pipelines that bring
 their own search, the full development run and the tables in BENCHMARK_V2.md §7. M4:
 `governance.py` and §8.
 
 ## Next step
 
-Write `lab/markets/process.py` and the parameter file with target bands fixed before tuning,
-tune on seeds 0–999 only, add the stylized-fact tests, commit M2.
+Write `lab/markets/effects.py` (driver scaling from the ideal Sharpe ratio, oracle rule through
+`engine.compute`) and `decoys.py`, add the market, effect and decoy cells and the instrument
+checks to the tournament, test on the tuning block, then run the development suite once.

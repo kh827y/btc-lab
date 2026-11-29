@@ -63,8 +63,8 @@ def head(ds, rows):
 
 
 def kinds():
-    from . import traps
-    return {"trap_price": traps.trap_price, "trap_slow": traps.trap_slow}
+    from . import process, traps
+    return {"trap_price": traps.trap_price, "trap_slow": traps.trap_slow, "market": process.market}
 
 
 def make(kind, seed, n=3200, **params):

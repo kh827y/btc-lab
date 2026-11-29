@@ -12,7 +12,7 @@ is not in the repository yet; `docs/lab/handoffs/BENCH-01.md` states exactly wha
 | Milestone | Content | State |
 |---|---|---|
 | M1 | Interfaces (§2), trap worlds (§3.1), harness, acceptance criteria fixed in advance (§6) | done |
-| M2 | Market generator, feature classes, parameter file, stylized-fact tests (§3.2–3.4) | pending |
+| M2 | Market generator, feature classes, parameter file, stylized-fact tests (§3.2–3.4) | done |
 | M3 | Effect library, decoys, full development suite and results (§3.5, §3.6, §7) | pending |
 | M4 | Governance: protected seeds, evaluation budget, blind world families (§8) | pending |
 
@@ -147,9 +147,95 @@ the probe's own worlds and seeds (`lab.worlds` `null_garch`, seeds 50000 upward)
 reproduce the committed counts exactly; that shows the harness measures what the probe
 measured.
 
-### 3.2–3.6 Market generator, feature classes, parameter file, effects, decoys
+### 3.2 Market generator (`lab/markets/process.py`)
 
-*Pending (M2, M3).*
+`make("market", seed, n, **overrides)`. Daily bars; a burn-in of 2 010 bars is simulated and
+dropped, so every state is stationary at the first row.
+
+| Component | Construction | Why |
+|---|---|---|
+| Regimes | A latent two-state process with geometric durations of mean `regime_len` (550 bars) and a random initial state. The expected return is `drift + regime_drift × regime`. `regime_drift` is **0 by default** | With drift regimes returns are predictable from the price itself. The default null world must be the null the lab's inference assumes; the regime world is a separate, explicitly different cell (§3.3) |
+| Volatility | Log-volatility is the sum of three AR(1) components with time constants 4, 40 and 400 bars (variance shares 0.2, 0.4, 0.4), standard deviation 0.5. The normalisation is exact, so the unconditional variance is the stated one | A GARCH(1,1) forgets within months. Three scales give the slow, hyperbolic-looking decay of the autocorrelation of absolute returns |
+| Leverage effect | Yesterday's return shock enters every volatility component with weight −0.4 | Negative returns raise later volatility |
+| Jumps | With probability 0.8% a day a jump N(−2%, 10%) is added, mean-compensated | Crash and squeeze days that a diffusion does not produce |
+| Shocks | Gaussian; heavy tails come from stochastic volatility and jumps | Keeps every moment finite and the normalisation exact |
+
+Volatility is a function of past shocks only, so it is independent of the current shock and
+the generator is vectorised. Each component has its own random stream: a null world and its
+regime or planted twin with the same seed share noise, volatility and features.
+
+### 3.3 Feature classes
+
+| Column | Class | Construction | Null when returns are unpredictable | Null with drift regimes |
+|---|---|---|---|---|
+| `flow` | Flow-like, contemporaneous feedback | AR(1), persistence 0.8; its shock is correlated 0.5 with the same day's return shock | yes | yes |
+| `lev` | Leverage-like, responds to past returns | AR(1), persistence 0.97; 70% of its shock is yesterday's standardised return | yes | **no** (entangled) |
+| `val` | Slow valuation-like | Log price minus its own exponential average over 365 bars | yes | **no** |
+| `slow` | Slow, exogenous | AR(1), persistence 0.995 | yes | yes |
+| `macro` | Macro-like, publication lag | Monthly step series (30 bars), first print, stamped on its reference month with `availability_lag` 43 = 29 + 14, which makes the engine see each value from the 14th bar after month end and not before | yes | yes |
+| `macro_r1` | Macro-like, revised | The same months after one revision, `availability_lag` 73 | yes | yes |
+| `event` | Sparse events | Independent 0/1, 2% of bars | yes | yes |
+| `late` | Late-starting series | AR(1), missing for the first 40% of the sample | yes | yes |
+| `brk` | Definition break | AR(1) whose scale (×2.5) and level (+1.5) change at mid-sample | yes | yes |
+| `rvol` | Price-derived volatility | Log of trailing 30-bar realised volatility | yes | **no** |
+| `regime` | Observable trend state | +1 when the close is above its 200-bar mean, else −1. Read by the grid's regime-conditional variants | yes | **no** |
+| `close` | Price | Rules computed from it (trend, momentum, dip) are price-derived | yes | **no** |
+
+"Null" means: carries no information about future returns by construction. In a world with
+drift regimes the price-derived and return-driven columns are genuinely predictive (trend
+following works there), so a claim on them is neither a false nor a planted discovery; they
+are listed in `truth["entangled"]` and such claims are excluded from both counts. Cells with
+drift regimes therefore declare families on the exogenous columns only.
+
+The true latent regime is **not** a column. `lab.worlds` exposes its regime as a feature; no
+real panel contains one, so here the only regime information a pipeline gets is the
+price-derived trend state. `trap_slow` keeps the v1 convention because it reproduces probe B.
+
+Revisions are represented under the frozen `Dataset` interface as two honestly declared
+columns. The revised-history error (final values served with the first-release lag) is not
+built here: PLAN-01 assigns revision worlds to DATA-01.
+
+### 3.4 Parameter file and stylized-fact targets (`lab/markets/params_v1.json`)
+
+The file holds the process and feature parameters, and a list of targets, each with a
+statistic, a band `[low, high]`, `basis` and `reasoning`. **Every target is an assumption.**
+`status` is `assumed` and `calibrated_to` is `null`. None of the values was measured on market
+data; where a band cites the literature it cites a qualitative stylized fact, not a number for
+Bitcoin.
+
+A later calibration, if the owner approves the use of exploration-zone data for it, fills the
+same file: measured intervals replace `low`/`high`, `basis` becomes `measured`,
+`calibrated_to` records the snapshot hash, `process` is refitted on the tuning seed block
+only, and `lab.markets.VERSION` is raised so that old and new worlds are never confused.
+
+| Target | Band | Reasoning (abridged) |
+|---|---|---|
+| Daily volatility | 0.027–0.033 | 3%, as `lab.worlds`, so v1 and v2 effects are comparable |
+| Days with a move above 9% | 1.0–2.2% | Heavy tails; Gaussian 0.27%, v1's Student-t(5) about 1.2% |
+| Days with a move above 15% | 0.05–0.5% | Jump days between once in five years and twice a year |
+| Lag-1 autocorrelation of returns | ±0.03 | Linearly unpredictable in the null world |
+| Lag-1 autocorrelation of absolute returns | 0.15–0.40 | Volatility clustering (Cont 2001) |
+| Lag-250 autocorrelation of absolute returns | 0.02–0.15 | Long memory (Ding, Granger and Engle 1993) |
+| Ratio of lag-100 to lag-10 of the same | 0.25–0.80 | Slow decay; GARCH(1,1) at 0.98 gives 0.16 |
+| Leverage: mean corr(return, later absolute return), lags 1–10 | −0.10 to −0.02 | Cont 2001; sign disputed for Bitcoin, parameter can be zero |
+| Mean regime length (regime world) | 495–605 bars | PLAN-01 §11.2, midpoint of 400–700 |
+| Bull minus bear mean daily return (regime world) | 0.54–0.66% | PLAN-01 §11.2, ±0.3% a day |
+| 3 200-bar paths with a drawdown above 70% (regime world) | 60–100% | Regimes of that size must produce cycle-scale drawdowns |
+| Twelve feature-structure targets | see file | Feedback, response to past returns, persistence, step rate, revision size, event rate, late start, break size, and that none of them makes returns predictable |
+
+Statistics are computed from sums pooled over independent paths (60 paths of 20 000 rows for
+dependence, 400 paths of 3 200 rows for drawdowns), with a delete-one-path jackknife interval.
+
+**Tuning record.** The bands were written first. The process parameters were then derived on
+paper (the closed-form autocorrelation of absolute returns of a log-normal volatility model,
+and the exact variance normalisation) and measured once on the tuning block: all 23 targets
+were inside their bands with intervals inside as well, so no parameter was changed after
+looking at output. On the same statistic the v1 `null_garch` world gives a lag-250
+autocorrelation of 0.003 [−0.001, 0.007] against 0.050 [0.044, 0.055] here (tuning block).
+
+### 3.5–3.6 Effect library, decoys
+
+*Pending (M3).*
 
 ## 4. Cells, suites and seeds
 
@@ -283,4 +369,5 @@ in §7.
 pip install -r requirements-lab.txt
 python -m unittest discover -s tests
 python -m lab.tournament --suite tune --pipeline baseline --cells trap control --scale 0.3 --workers 2
+python -m lab.markets.stylized --suite tune
 ```
