@@ -85,3 +85,61 @@ class CoinMetricsCommunityTest(unittest.TestCase):
             self.assertEqual(cov["overlap_mismatch_dates"],["2026-05-21"])
             self.assertFalse(audit["research_eligible"])
             self.assertEqual(len(list(dst.glob("snapshot-*.json"))),1)
+
+class IndependentOnchainSourceTest(unittest.TestCase):
+    def fixture(self,metric="bitcoin-realized-cap"):
+        from collect_explore21 import METRICS,CHART
+        return {"metric":{"id":metric,"columns":["date",*METRICS[metric]],
+                          "chart_url":CHART+metric,"method_version":1},
+                "chart_url":CHART+metric,"license":"CC BY 4.0",
+                "attribution":"Data: Explore21, CC BY 4.0","as_of_block":978106,
+                "data":[{"date":"2023-12-31","realized_cap_usd":1.25,"market_cap_usd":2},
+                        {"date":"2024-01-02","realized_cap_usd":3,"market_cap_usd":None}]}
+    def test_independent_source_provenance_and_zones(self):
+        import json,tempfile
+        from pathlib import Path
+        from unittest.mock import Mock,patch
+        from collect_explore21 import run
+        raw=json.dumps(self.fixture()).encode()
+        getter=Mock(return_value=raw)
+        with tempfile.TemporaryDirectory() as d,patch("builtins.print"):
+            root=Path(d)
+            reports=run(root,date(2024,1,3),("bitcoin-realized-cap",),getter)
+            self.assertEqual(len(reports),2)
+            self.assertEqual(getter.call_count,1)
+            self.assertEqual(reports[1]["coverage"]["realized_cap_usd"]["valid"],1)
+            self.assertEqual(reports[1]["coverage"]["market_cap_usd"]["valid"],0)
+            self.assertFalse(reports[1]["research_eligible"])
+            self.assertFalse(reports[1]["availability_time_verified"])
+            self.assertEqual(reports[1]["source"]["as_of_block"],978106)
+            self.assertEqual(next(root.glob("acquisition_sources/explore21_v1/*/source-*.json")).read_bytes(),raw)
+            snap=json.loads(next(root.glob("acquisition_post2023/explore21_v1/*/snapshot-*.json")).read_bytes())
+            self.assertEqual(snap["series"]["realized_cap_usd"],{"2024-01-02":"3"})
+            audit=json.loads(next(root.glob("acquisition_post2023/explore21_v1/*/audit-*.json")).read_bytes())
+            self.assertEqual(audit["coverage"]["realized_cap_usd"]["missing_dates"],["2024-01-01","2024-01-03"])
+    def test_independent_source_schema_and_order(self):
+        import json
+        from collect_explore21 import parse
+        m="bitcoin-realized-cap"
+        for edit in ("duplicate","bad_date","negative","nonfinite","wrong_license","wrong_id","missing_block","wrong_column","wrong_chart"):
+            obj=self.fixture()
+            if edit=="duplicate": obj["data"].append(obj["data"][-1])
+            elif edit=="bad_date": obj["data"][1]["date"]="2024-01-04"
+            elif edit=="negative": obj["data"][0]["realized_cap_usd"]=-1
+            elif edit=="nonfinite": obj["data"][0]["realized_cap_usd"]=float("nan")
+            elif edit=="wrong_license": obj["license"]="unknown"
+            elif edit=="wrong_id": obj["metric"]["id"]="other"
+            elif edit=="missing_block": obj["as_of_block"]=None
+            elif edit=="wrong_column": obj["metric"]["columns"].append("unknown")
+            elif edit=="wrong_chart": obj["chart_url"]="https://example.com"
+            with self.subTest(edit=edit),self.assertRaises(ValueError):
+                parse(json.dumps(obj).encode(),m,date(2024,1,3))
+    def test_independent_source_no_retry_on_refusal(self):
+        import tempfile
+        from unittest.mock import Mock
+        from collect_explore21 import run
+        getter=Mock(side_effect=OSError("unavailable"))
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(OSError):
+                run(d,date(2024,1,3),("bitcoin-realized-cap","bitcoin-realized-price"),getter)
+        self.assertEqual(getter.call_count,1)
