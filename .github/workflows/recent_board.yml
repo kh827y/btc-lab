@@ -1,0 +1,30 @@
+name: Recent Board releases
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_recent_board.py'
+      - 'tests/test_recent_board.py'
+      - '.github/workflows/recent_board.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_recent_board.py -v
+      - run: python collect_recent_board.py --root /tmp/recent-board
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recent-board-coverage
+          path: /tmp/recent-board/board-report-*.json
+          retention-days: 14
