@@ -1,0 +1,24 @@
+name: RTDSM growth source pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_rtdsm_growth.py'
+      - 'tests/test_collect_rtdsm_growth.py'
+      - '.github/workflows/rtdsm_growth.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_collect_rtdsm_growth.py -v
+      - run: python collect_rtdsm_growth.py --root /tmp/rtdsm-growth
