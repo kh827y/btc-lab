@@ -14,6 +14,12 @@ class BEAPilotTests(unittest.TestCase):
             parse(raw,"2013-12-23",["2013-Q3"],"second")
         with self.assertRaises(ValueError):
             parse(raw,"2013-12-24",["2013-Q3"],"advance")
+    def test_gdp_stage_table(self):
+        raw=doc("GDP (Second Estimate) and Corporate Profits, 3rd Quarter 2026","<p>Percent change (SAAR) from 2026:Q2 to 2026:Q3</p><table><tr><th></th><th>Advance Estimate</th><th>Second Estimate</th></tr><tr><td>Real GDP</td><td>1.0</td><td>2.0</td></tr></table>","8:30 a.m. EST, Wednesday, November 25, 2026")
+        out=parse(raw,"2026-11-25",["2026-Q3"],"second")
+        self.assertEqual(out["rows"]["2026-Q3"]["real_gdp_qoq_saar_percent"]["value"],"2.0")
+        with self.assertRaises(ValueError):
+            parse(raw.replace(b"SAAR",b"monthly"),"2026-11-25",["2026-Q3"],"second")
     def test_less_than_is_not_zero(self):
         raw=doc("Personal Income and Outlays, November 2013","<p>The price index for PCE increased less than 0.1 percent in November. The PCE price index, excluding food and energy, increased 0.1 percent in November.</p>")
         r=parse(raw,"2013-12-23",["2013-11"],None)["rows"]["2013-11"]
