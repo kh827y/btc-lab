@@ -41,6 +41,7 @@ GROUPS={
         ("collect_okx_funding.py","--month","2026-10-01"),
     ),
 }
+PROVIDER={g:("binance" if g.startswith("binance_") else g) for g in GROUPS}
 MAX_SECONDS=900
 MIN_FREE=512*1024*1024
 
@@ -76,8 +77,8 @@ def run(groups,*,runner=subprocess.run,free=shutil.disk_usage,root=DATA):
     for i,item in enumerate(entries,1):
         group=item["group"]
         row={**item,"exit_code":None}
-        if group in stopped:
-            row["status"]="not_attempted_after_group_failure"
+        if PROVIDER[group] in stopped:
+            row["status"]="not_attempted_after_provider_failure"
         elif free(root).free<MIN_FREE:
             row["status"]="not_attempted_low_disk"
         else:
@@ -91,7 +92,7 @@ def run(groups,*,runner=subprocess.run,free=shutil.disk_usage,root=DATA):
             except (OSError,subprocess.TimeoutExpired) as exc:
                 row.update(status="command_failed",error=type(exc).__name__)
             if row["status"]!="command_finished":
-                stopped.add(group)
+                stopped.add(PROVIDER[group])
             row["local_log"]=log.name
         report["entries"].append(row)
         checkpoint()
