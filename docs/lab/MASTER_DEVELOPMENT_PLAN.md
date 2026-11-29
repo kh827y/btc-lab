@@ -1005,3 +1005,214 @@ after integrations I1 and I2. Wave 1 file ownership is in §6.2 and is not repea
   wrapper is adapted at I1; its logic is independent of that choice.
 - **Checkpoints.** M1 spaces and full-space mode. M2 procedure-level calibration. M3
   validation split and pooled statistics. M4 guidance tables.
+
+### Wave 2 — start from B2 after integration I1
+
+#### CORE-02 — Contract v2 and engine v2
+
+- **Objective.** Merge the accepted wave 1 results into one coherent protected core.
+  (1) Contract v2, additive: decision problems and graded positions (from DEC-01); targets
+  for forward maximum drawdown, realised volatility and probability or quantile forecasts
+  scored by proper rules; transforms for exponentially weighted moments, drawdown from a
+  running high, time since an event, and ratios or spreads of two columns; as-of inputs (from
+  DATA-01); declared search modes (from SEARCH-01); campaign references (from MEM-01).
+  (2) Method admission enforced in `decide` from `admissibility.json`. (3) Plugin hardening:
+  hash over the full source closure, truncation at random cuts including the final rows, no
+  runtime mutation of the registry. (4) The stated sign of a hypothesis becomes part of the
+  declared universe. (5) Explicit handling of non-finite values on every path.
+- **Why a strong model.** Contract fields and record kinds are permanent, and causal
+  correctness of new transforms and targets cannot be established by tests alone.
+- **Inputs.** B2 and the accepted SHAs of STAT-01, DEC-01, DATA-01, MEM-01, SEARCH-01; the
+  VAL-01 report.
+- **Owns.** `lab/spec.py`, `lab/features.py`, `lab/engine.py`, `lab/access.py`,
+  `docs/lab/CONTRACT_AND_LEDGER.md` (v2 edition), tests. Sole owner of these files in wave 2.
+- **Interfaces.** Defines contract v2 and engine v2. Keeps contract v1 specs readable.
+- **Exclusions.** No new inference method, generator or orchestrator. No real data.
+- **Deliverables.** Contract v2 specification and validator, engine v2, migration notes,
+  proposal for `COMPUTE_PATH` and `protected_paths`, tests.
+- **Scientific acceptance.** (a) Both example specs and the 102 grid specs validate under v2
+  and give statistics identical to B2. (b) Every new transform passes a truncation property
+  test; every new target has a truth-known world and an admissibility status. (c) A test
+  shows that promotion is impossible in a cell that is not admitted. (d) A changed callee and
+  a lookahead confined to the final rows are both detected in plugins. (e) Probes A–D exist
+  as permanent tests with fixed expected values and pass. (f) The BENCH-01 baseline
+  tournament runs unchanged on v2.
+- **Verification.** Full test suite; `python -m lab demo`; baseline tournament command.
+- **Integration conflicts.** CONF-01 and GEN-01 run in parallel and must not edit core files;
+  they request hooks in their handoffs.
+- **Checkpoints.** M1 contract v2 document and validator. M2 transforms and targets. M3
+  admission and plugin hardening. M4 migration and regression.
+
+#### CONF-01 — Confirmation, prospective validation and evidence economics
+
+- **Objective.** Define what the lab can ever confirm and build the machinery for it.
+  (1) Power and duration tables for the owner's horizons and plausible effect sizes, on a
+  reserve of given length and on prospective data, for single candidates and pooled streams.
+  (2) Reserve economics: information per query, verdict coarseness, pooled against
+  per-candidate use, generation length, and data domains that exist only after 2024, ending
+  in a quantified recommendation for decision FD-7. (3) Sequential designs: alpha spending,
+  then anytime-valid processes measured on heavy-tailed and regime worlds.
+  (4) Selection-corrected or shrunk estimates for promoted candidates. (5) The evidence
+  ladder: likelihood ratio and positive predictive value of each grade under stated priors.
+  (6) A prospective engine (issue, anchor, settle from own captures) for candidates, decision
+  policies and risk forecasts, exercised on synthetic streams. (7) The risk-forecast track:
+  scoring against simple reference models.
+- **Why a strong model.** Sequential inference under heavy tails, inference after selection,
+  and stating honestly how little some designs can show.
+- **Inputs.** B2 and the accepted SHAs of STAT-01, DEC-01, BENCH-01.
+- **Owns.** `lab/confirm.py`, `lab/prospective.py`, `docs/lab/CONFIRMATION.md`,
+  `docs/lab/results/conf01/`, tests. Owns the record kinds reserved for it in ICD-D.
+- **Exclusions.** No reserve or prospective real data. No change to the BUY or RISK journals.
+  No core file edits.
+- **Scientific acceptance.** (a) Every sequential design holds its level under optional
+  stopping on null worlds, including heavy tails and regime drift. (b) Power tables are
+  reproduced by one command. (c) On tournament worlds, corrected estimates of true promoted
+  candidates are centred near the truth and those of false ones near zero; both are measured.
+  (d) The ladder table is given for priors of 1%, 5% and 20% true candidates. (e) The gain of
+  the pooled stream over single candidates is measured. (f) The zone recommendation states
+  its trade-offs in numbers. (g) A settled prospective record cannot be altered undetected,
+  and settlement uses only data that became knowable after issue.
+- **Checkpoints.** M1 power tables and reserve economics (this alone unblocks the owner's zone
+  decision). M2 sequential designs. M3 estimates and ladder. M4 prospective engine.
+
+#### GEN-01 — Hypothesis grammar, generators and the language-model protocol
+
+- **Objective.** Give the lab something worth searching and a measured way to use inexpensive
+  models. (1) The grammar and mechanism taxonomy as data, covering the owner's themes (trend
+  confirmation, corrections within a trend, deep drawdowns, overheating, regime transition,
+  risk) across data domains. (2) Programmatic universe generators, including combination,
+  hierarchical interaction and residual generators. (3) The language-model protocol: context
+  from MEM-01 packs, output schema (a universe with mechanism, expected sign and falsifier),
+  validation, duplicate check, provenance. (4) A measurement harness on *semantic* synthetic
+  worlds, which carry realistic names but a truth independent of real history, including
+  worlds where the familiar story is false. It reports validity rate, duplicate rate,
+  discovery per unit cost against the programmatic baseline, and the rate of proposals driven
+  by prior belief instead of data. (5) Guidance on which model role is worth paying for.
+- **Why a strong model.** Designing the hypothesis space and an honest test of whether a
+  language model adds anything are open design problems.
+- **Inputs.** B2 and the accepted SHAs of MEM-01, SEARCH-01, BENCH-01; the DEC-01 document.
+  `research_provider.py` may be read for transport and budget patterns.
+- **Owns.** `lab/grammar.py`, `lab/generators/`, `lab/llm_protocol.py`,
+  `docs/lab/GENERATORS.md`, tests.
+- **Exclusions.** No paid or live model call: a dry-run transport with recorded responses
+  only; live runs are launched by the owner. No hypothesis is run on real data. No
+  orchestrator. No core file edits.
+- **Scientific acceptance.** (a) Every generated spec validates and every universe is
+  enumerable and hashed. (b) Each owner theme has at least one universe with its minimum
+  detectable effect stated. (c) The harness runs end to end on the dry-run transport and
+  reports the four measures with intervals. (d) The canary test of MEM-01 passes through the
+  protocol. (e) The semantic-world design is documented, including how names are decoupled
+  from truth. (f) A cost model per thousand specs is given.
+- **Checkpoints.** M1 grammar and programmatic generators. M2 protocol and dry-run harness.
+  M3 semantic worlds and measures.
+
+#### VAL-02 — Blind red team of the integrated core
+
+- **Objective.** Break engine v2 before real data reach it. Starts when CORE-02 delivers, in a
+  workspace that has seen no other task. Attacks: lookahead through data, plugin and target;
+  zone escape; post-hoc families; cluster evasion; ledger tampering and merge inconsistency;
+  admission bypass; non-finite propagation; replay mismatch; revision leaks in the
+  point-in-time store; context-pack leaks. Statistical attacks on the admitted methods with
+  world families written by VAL-02 itself; these become the first blind-authored holdout
+  families for META-01.
+- **Why a strong model.** Adversarial search over a system's assumptions.
+- **Inputs.** B2 plus the CORE-02 SHA. Not the wave 1 reviews or handoffs.
+- **Owns.** `validation/val02/`, `docs/lab/reviews/VAL-02.md`.
+- **Exclusions.** Reports and reproductions only; no fixes in `lab/`.
+- **Scientific acceptance.** An attack matrix with one result per attack; every success has a
+  minimal reproduction and a severity; statistical failures meet the VAL-01 standard.
+  No open critical finding is a condition of gate G2.
+- **Checkpoints.** Each successful attack is committed when found.
+
+### Wave 3 — start from B3 after integration I2
+
+#### ORCH-01 — Orchestrator for autonomous campaigns
+
+- **Objective.** Run campaigns without supervision and without the ability to do harm.
+  A campaign state machine rebuilt from the ledger; the typed tool set of §4.14; budget
+  reservation for compute, tokens, trials, reserve queries and alpha; worker leases; failure
+  classification and bounded retries; pause and resume at budget exhaustion; decoy campaigns
+  interleaved with real ones; a kill switch; a code planner whose allocation rule is a
+  declared procedure. A job specification for the local Docker runner (the coordinator wires
+  it).
+- **Why a strong model.** Result-dependent allocation is itself adaptive selection, and the
+  trust boundaries between model output, tools and budgets must hold under failure.
+- **Inputs.** B3 and the accepted SHAs of CORE-02, GEN-01, CONF-01, MEM-01.
+- **Owns.** `lab/orchestrator/`, `docs/lab/ORCHESTRATION.md`, tests.
+- **Exclusions.** No live model call, no real data, no change to the runner's security
+  settings, no new background service.
+- **Scientific acceptance.** (a) Killed at random points in 200 synthetic campaigns, the final
+  ledger holds the same trial keys and results as an uninterrupted run and no budget is spent
+  twice. (b) A property test shows no budget can be exceeded. (c) Malformed or hostile model
+  output is recorded and never executed. (d) Decoy discoveries are counted and reported.
+  (e) On development tournament worlds the autonomous pipeline stays within its declared
+  false-candidate bound. (f) No tool accepts a path, URL or command.
+- **Checkpoints.** M1 state machine and budgets. M2 tools and dry-run agents. M3 fault
+  injection. M4 tournament run.
+
+#### META-01 — Methodology governance and tournament campaign
+
+- **Objective.** Make improvement of the lab's own methods measurable and hard to fake.
+  A methodology ledger; a preregistered comparison protocol with the two-sided criterion of
+  §4.13; handling of blind-authored world families and the protected-suite budget; a
+  development tournament comparing the baseline pipeline with the wave 2 pipeline; validation
+  of decoys (does the decoy-based estimate track the true false-discovery proportion where
+  the truth is known); a demonstration that a deliberately overfitted method is rejected.
+- **Why a strong model.** Guarding against overfitting the benchmark is a design problem with
+  no checklist.
+- **Inputs.** B3 and the accepted SHAs of BENCH-01, CORE-02, GEN-01, and VAL-02's world
+  families (as opaque inputs).
+- **Owns.** `lab/methodology.py`, `docs/lab/METHODOLOGY_GOVERNANCE.md`,
+  `docs/lab/results/meta01/`.
+- **Scientific acceptance.** (a) The decoy estimate is within a stated tolerance of the true
+  proportion on each world family, or its failure modes are documented. (b) An optimiser
+  tuned on development worlds gains there and is rejected on holdout families. (c) A test
+  shows that automated changes cannot reach protected paths. (d) Tournament tables are
+  reproduced by one command.
+- **Checkpoints.** M1 protocol and ledger. M2 tournament comparison. M3 decoy validation and
+  overfitting trap.
+
+#### VAL-03 — Blind end-to-end audit before autonomy
+
+- **Objective.** In a fresh workspace, run the autonomous lab on world families of its own
+  making, audit every claim in the reports against the ledger, feed hostile model output
+  through the dry-run transport, attempt budget and tool evasion, and check that reports show
+  denominators. Deliver a verdict for gate G4.
+- **Inputs.** B3 plus the ORCH-01 and META-01 SHAs. No earlier reviews.
+- **Owns.** `validation/val03/`, `docs/lab/reviews/VAL-03.md`.
+- **Scientific acceptance.** As VAL-02; in addition, the measured false-candidate rate of the
+  autonomous pipeline on VAL-03's own null worlds, with an interval.
+
+### 7.1 Routine work for the coordinator or inexpensive models
+
+| ID | Task | When | Notes |
+|---|---|---|---|
+| R-01 | Docker jobs: exploration (explore snapshot read-only, ledger folder, no network) and evaluator (plus protected folder and vault); test that the exploration container cannot list the protected path (was C1) | During wave 1 | Needs the lab dependencies in the local image |
+| R-02 | Expose rows, horizons and family size in `lab.benchmark.run` without changing default results; run the missing configurations of `HANDOFF.md` §2 (was C9) | Immediately | Report, do not tune |
+| R-03 | Windows run of the lab tests and demo; compare the compute fingerprint with Linux (was C5) | Immediately | Owner machine |
+| R-04 | Regression guard: lab tests in the local job; a small benchmark whenever a protected file changes (was C7) | After R-01 | |
+| R-05 | Documentation drift: missing `docs/lab/README.md`, test counts, line-by-line check of documents against code | Immediately | |
+| R-06 | Continue acquisition (DATA-23 onward) with same-day raw capture; record licence and permitted use per source | Ongoing | Independent of every wave |
+| R-07 | Adapters from existing archives to the DATA-01 store; daily price first; level 0 measurement only (was C2) | After DATA-01 is accepted | No outcome statistics |
+| R-08 | Create the benchmark key, the vault and protected folders outside the repository; script for publishing ledger heads and freeze hashes | Before G2 | Owner action |
+| R-09 | Integrations I1 and I2: apply core patches in order, update `COMPUTE_PATH` and `protected_paths`, regenerate `benchmark_dev.json` and tables | After each wave | Procedure in §8.3 |
+| R-10 | Turn probes A–D into permanent tests once STAT-01 and MEM-01 are merged | I1 | Expected values from the accepted branches |
+| R-11 | Transport plumbing for GEN-01's harness: dry-run and live transports, cost accounting, reusing `research_provider.py` | Wave 2 | Live runs launched by the owner |
+| R-12 | Ledger summaries and an evidence-map renderer for the owner | Wave 3 | Presentation only |
+| R-13 | Label legacy study modules as closed in `ARCHITECTURE.md`; delete nothing | Any time | |
+
+### 7.2 Earlier task list mapped to this plan
+
+| `HANDOFF.md` | Here |
+|---|---|
+| S1 prospective and sequential design; S2 estimates for promoted candidates | CONF-01 |
+| S3 adaptive and model-driven search | SEARCH-01, GEN-01 |
+| S4 size distortions; S5 batch design and other targets | STAT-01, checked by VAL-01 |
+| S6 reserve economics | MEM-01 (cluster key), CONF-01 (budgets, generations) |
+| S7 decision policies | DEC-01 |
+| S8 benchmark realism and self-improvement | BENCH-01, META-01 |
+| C1, C2, C5, C7, C9 | R-01, R-07, R-03, R-04, R-02 |
+| C3 ledger tooling | Summary and head exist; merge is in MEM-01 |
+| C4 additive contract growth and admission enforcement | CORE-02 |
+| C6 generator context | MEM-01 (packs), GEN-01 (use) |
+| C8 model-generated specs on synthetic worlds | GEN-01 with R-11 |
