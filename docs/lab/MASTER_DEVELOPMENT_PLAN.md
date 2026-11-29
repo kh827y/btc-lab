@@ -1216,3 +1216,142 @@ after integrations I1 and I2. Wave 1 file ownership is in §6.2 and is not repea
 | C4 additive contract growth and admission enforcement | CORE-02 |
 | C6 generator context | MEM-01 (packs), GEN-01 (use) |
 | C8 model-generated specs on synthetic worlds | GEN-01 with R-11 |
+
+### 7.3 Verification, conflicts and continuation for waves 2 and 3
+
+| Task | Reproducible verification | Likely integration conflict | If the session ends early |
+|---|---|---|---|
+| CORE-02 | Full test suite; `python -m lab demo`; baseline tournament; probes A–D as tests | Any other edit to core files in wave 2 (forbidden); fingerprint change forces a benchmark rerun | The contract v2 document and validator (M1) are usable alone; later milestones continue from the handoff |
+| CONF-01 | `python -m lab.confirm --tables --out docs/lab/results/conf01/tables.json`; tests | Needs evaluator hooks from CORE-02: requested in the handoff, applied at I2 | M1 (power and reserve economics) is the priority and unblocks the zone decision |
+| GEN-01 | Tests; `python -m lab.llm_protocol --dry-run --report` | Contract v2 fields land during the task: generators target v1 plus `extensions` and are migrated at I2 | The grammar and programmatic generators (M1) stand alone |
+| VAL-02 | `python validation/val02/run.py --all` | None; reports only | Every confirmed attack is already committed |
+| ORCH-01 | Tests including fault injection; `python -m lab.orchestrator --synthetic-campaign --dry-run` | Memory and prospective APIs must be final: built on B3 only | State machine and budgets (M1) first; agents and decoys later |
+| META-01 | `python -m lab.methodology --tournament dev` | Holdout world families must not reach any development branch | Protocol document first; runs are repeatable by the coordinator |
+| VAL-03 | `python validation/val03/run.py --all` | None; reports only | Findings committed as found |
+
+---
+
+## 8. Staged execution and integration
+
+### 8.1 Stages
+
+| Stage | What happens | Who | Ends with |
+|---|---|---|---|
+| 0 | Owner reads this plan; coordinator imports the branch after review; B1 is fixed. R-02, R-03, R-05, R-06 start. | Owner, coordinator | B1 SHA announced |
+| 1 | Wave 1: seven workspaces in parallel from B1. R-01 in parallel. | Fable workers, coordinator | Seven branches at exact SHAs |
+| 2 | Integration I1. VAL-01's failure worlds and BENCH-01's trap cells are run against the merged core. | Coordinator | **Gate G1**; B2 |
+| 3 | Wave 2: CORE-02, CONF-01, GEN-01 from B2; VAL-02 when CORE-02 delivers. R-07, R-08, R-11 in parallel. | Fable workers, coordinator, owner | Four branches |
+| 4 | Integration I2. Full benchmark and tournament rerun; protected suite run with the owner key. | Coordinator, owner | **Gate G2**; B3 |
+| 5 | Owner decisions on policy, zones and parameters. Real data enter in three steps: measurement, decoy calibration, one supervised campaign. | Owner, coordinator | **Gate G3** |
+| 6 | Wave 3: ORCH-01 and META-01 from B3; VAL-03 when both deliver. | Fable workers | **Gate G4** |
+| 7 | First frozen candidates and risk forecasts enter prospective tracking under a preregistered design. | Owner, coordinator | **Gate G5** applies to each claim |
+
+Stages 5 and 6 may overlap: wave 3 is synthetic-only and does not wait for real data.
+
+### 8.2 What is transferred between workspaces
+
+| From | To | Artifact | Form |
+|---|---|---|---|
+| Coordinator | All wave 1 workspaces | B1 | Sync of `main` at one SHA |
+| Each wave 1 worker | Coordinator | Development branch, handoff file, result JSON | Collected at the exact reported SHA |
+| Coordinator | Wave 2 workspaces | B2, which contains the merged wave 1 work | Sync of `main` |
+| Coordinator | CORE-02 only | VAL-01 report | Part of B2 or a shared branch |
+| CORE-02 | VAL-02 | CORE-02 branch | Shared branch at exact SHA; nothing else |
+| VAL-02 | Coordinator only | Blind-authored world families | Kept with the benchmark key outside the repository; **never merged into the public `main`**, or they stop being a holdout |
+| Coordinator | META-01 | Aggregated results on the holdout families, not their code | Result files |
+| Owner | Nobody | Benchmark key, protected seeds, reserve snapshots, vault | Never leave the owner's machine |
+
+No worker receives another worker's unreviewed branch. A blind validator receives no review,
+handoff or conclusion of the work it validates.
+
+### 8.3 How the coordinator validates and integrates a branch
+
+1. **Collect** the exact SHA and inspect the complete incoming history for secrets, data and
+   protected outcomes, as `docs/HOPLITE_MULTI.md` requires.
+2. **Ownership.** `git diff --name-only <base>..<sha>` must stay inside the task's files. The
+   core patch must be in separate final commits that touch only the named functions.
+3. **Regression.** Full test suite and demo at the commit before the core patch: the compute
+   fingerprint must equal B1's. At the final commit: tests pass and the fingerprint has
+   changed only if a core file changed.
+4. **Reproduce.** Run the task's verification commands. Regenerate a sample of the committed
+   result cells with the same seeds; they must match exactly.
+5. **Challenge.** For every acceptance criterion, find the number in the result JSON and
+   ignore the prose. Re-measure the key rates on seeds the worker did not use; they must agree
+   within Monte Carlo error.
+6. **Merge order at I1.** New-file branches first (DATA-01, BENCH-01, DEC-01, SEARCH-01, the
+   new files of STAT-01 and MEM-01), then the STAT-01 core patch, then the MEM-01 core patch,
+   then `COMPUTE_PATH` and `protected_paths`, then probes A–D as tests (R-10), then the
+   benchmark rerun.
+7. **Cross-check.** Run VAL-01's failure worlds and BENCH-01's trap cells against the merged
+   core. Any world in which an *admitted* cell still fails is a blocker.
+8. **Disagreement** between a developer and a blind validator is settled by a targeted
+   simulation both sides would accept in advance. If that fails, a short adjudication
+   assignment goes to a fresh strong workspace with both reports.
+9. **Record** the integration in `WORKSTREAMS.md`: task, SHA, criteria met and not met,
+   deviations accepted and why.
+
+### 8.4 When a blind review is necessary
+
+| Necessary | Not necessary |
+|---|---|
+| Any change to how evidence is graded: inference, admission, family and campaign accounting (VAL-01, VAL-02) | Data adapters: property tests and the coordinator's check suffice |
+| Before real data reach the engine (VAL-02) | Generators and prompts: untrusted by design, judged by the tournament |
+| Before unsupervised operation (VAL-03) | Reports and renderers |
+| Before the first confirmatory or prospective design is frozen: one blind read of the preregistration | Routine tasks R-01 to R-13 |
+| After G3, any later change to a protected file | Changes confined to `optimizable_paths`, which the methodology protocol governs |
+
+### 8.5 Gates
+
+**G1 — synthetic foundation accepted.**
+- STAT-01's admissibility matrix exists and every admitted cell meets its criterion on seeds
+  chosen by the coordinator.
+- Probes A–D are permanent tests at their accepted values.
+- No VAL-01 failure world breaks an admitted cell; remaining failures are recorded as
+  non-admitted cells.
+- MEM-01's family guard is merged; DEC-01's identities and DATA-01's property tests pass.
+
+**G2 — integrated core accepted.**
+- Engine v2 passes the full suite, the regenerated benchmark and the baseline tournament.
+- VAL-02 reports no open critical finding.
+- One protected-suite run exists and agrees with the development suite within Monte Carlo
+  error.
+- CONF-01 M1 (power and reserve economics) is delivered.
+
+**G3 — controlled real-data exploration.** All of:
+1. G2.
+2. Owner decisions O-1, O-2, O-3 and O-7 of §10 recorded; an amended policy in force.
+3. Physical isolation verified on the owner's machine (R-01, R-08): the exploration
+   environment cannot list protected folders.
+4. Every column used has a point-in-time grade with evidence; restricted sources are excluded
+   by the builder.
+5. Level 0 measurement reports reviewed for each panel.
+6. Decoy calibration passed: on real exploration-zone features with surrogate returns, and on
+   real returns with surrogate features, the full pipeline's false-candidate rate is within
+   its declared bound.
+7. Power-first triage for the first campaign is accepted by the owner: the minimum detectable
+   effects are stated before any outcome is computed.
+8. The first campaign is one small, fully declared universe, run under supervision, with its
+   ledger audited against its report afterwards. It is not autonomous.
+
+**G4 — autonomous research.** All of:
+1. G3 and at least two supervised real campaigns whose ledgers matched their reports.
+2. ORCH-01 passes fault injection; VAL-03 reports no open critical finding and a measured
+   false-candidate rate within the declared bound.
+3. The language-model protocol has been measured on semantic synthetic worlds (GEN-01) and
+   its cost per useful proposal is accepted by the owner.
+4. Decoy campaigns are interleaved and their discoveries are reported with every summary.
+5. Administrative budgets, a kill switch and a fixed review rhythm for the owner are in place.
+6. Operating agents can change nothing in the protected core, zones, budgets or key.
+
+**G5 — confirmatory and prospective claims.** For each claim:
+1. The candidate or policy was frozen and its hash published before the first observation
+   used.
+2. The design was preregistered with primary comparison, admitted method, level, looks,
+   minimum useful effect and power; inadequate power means the test is not opened.
+3. Only observations created after the freeze, taken from own captures, support the word
+   "confirmed". Reserve results are reported as R0 or R1 and never as confirmation.
+4. The declared level is within the running error budget.
+5. A claim of investment usefulness additionally needs the level 4 comparison against the
+   owner's actual alternatives on equal capital, after costs.
+6. The report gives the grade's measured positive predictive value and the denominators: how
+   many candidates were frozen, how many tested, how many failed.
