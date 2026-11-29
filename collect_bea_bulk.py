@@ -31,6 +31,18 @@ RELEASE_DATE_CORRECTIONS={
      "2019-02-19"):"2019-03-01",
 }
 
+# Official dated pages omitted by the archive title filters. These are
+# not invented regular stages; the source text confirms exceptional releases.
+SUPPLEMENTAL={
+    "gdp":[{"title":"Gross Domestic Product, Fourth Quarter and Annual 2018 (Initial Estimate)",
+            "release_date":"2019-02-28",
+            "url":"https://www.bea.gov/news/2019/initial-gross-domestic-product-4th-quarter-and-annual-2018"}],
+    "pce":[{"title":"Personal Income, February 2019; Personal Outlays, January 2019",
+            "release_date":"2019-03-29",
+            "url":"https://www.bea.gov/news/2019/personal-income-february-2019-personal-outlays-january-2019"}],
+}
+COMBINED_2019="https://www.bea.gov/news/2019/personal-income-and-outlays-march-2019"
+
 def actual_release_date(record):
     day=record["release_date"]
     return RELEASE_DATE_CORRECTIONS.get((record["url"],day),day)
@@ -66,6 +78,10 @@ def describe(kind,record):
         return periods,stage[0].lower()
     if kind!="pce":
         raise ValueError("Unknown release family")
+    if record==SUPPLEMENTAL["pce"][0]:
+        return ["2019-01"],None
+    if (url,day.isoformat(),title)==(COMBINED_2019,"2019-04-29","Personal Income and Outlays, March 2019"):
+        return ["2019-02","2019-03"],None
     mpat="|".join(MONTHS)
     m=re.search(r"^Personal Income and Outlays[:,]\s*("+mpat+r")(?:\s+and\s+("+mpat+r"))?\s+(20\d{2})\b",title,re.I)
     if not m:
@@ -93,6 +109,12 @@ def catalog(root,kind,through,getter=fetch):
                 raise ValueError("Current/archive release date conflict")
             records.setdefault(r["url"],r)
         write_once(root/"acquisition_post2023"/"bea_indexes"/("current-"+hashlib.sha256(raw).hexdigest()+".html"),raw)
+    if not recent:
+        for r in SUPPLEMENTAL[kind]:
+            if date.fromisoformat(r["release_date"])<=through:
+                if r["url"] in records and records[r["url"]]!=r:
+                    raise ValueError("Supplement/archive metadata conflict")
+                records.setdefault(r["url"],r)
     return sorted(records.values(),key=lambda r:(r["release_date"],r["url"]))
 
 def acquire(root,kind,record,getter=fetch,*,through=None):
@@ -129,6 +151,8 @@ def acquire(root,kind,record,getter=fetch,*,through=None):
     product["conservative_available_date"]=max(day,actual_day)
     product["source"]=source
     product["index_title"]=record["title"]
+    if record in SUPPLEMENTAL[kind]:
+        product["record_origin"]="official supplemental dated release"
     encoded=json_bytes(product)
     write_once(folder/("release-"+hashlib.sha256(encoded).hexdigest()+".json"),encoded)
     return {"status":"read","release_date":actual_day,"archive_date":day,"periods":periods,"stage":stage,

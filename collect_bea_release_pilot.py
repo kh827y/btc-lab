@@ -73,7 +73,7 @@ def monthly_summary(body,period):
     for offset in range(4,-1,-1):
         y,m=divmod(year*12+month-1-offset,12)
         name=MONTHS[m]
-        months.append((y,r"(?:"+name+"|"+("Sept?" if name=="September" else name[:3])+r"\.?)"))
+        months.append((y,r"(?:"+name+"|"+("Sept?" if name=="September" else name[:3])+r")\.?"))
     header=r"\s+".join(x[1] for x in months)
     year_header=r"\s+".join(str(y) for y in dict.fromkeys(x[0] for x in months))
     number=r"-?\d+(?:\.\d+)?"
@@ -104,7 +104,7 @@ def adjacent_price_prose(body,period):
           r"(?=\s*(?:\.|\(table \d+\)))")
     adjacent=(r"\bReal DPI\s+"+rate+r"\s+in\s+"+name+r",?\s+and\s+real PCE\s+"+rate+
               r"(?:;\s*[^.]{0,180}?)?(?:\s*\(tables? [\d and,]+\))?\s*\.\s*"
-              r"The PCE price index\s+"+rate+r"\s*\.\s*Excluding food and energy,\s*the PCE price index\s+(?:also\s+)?"+rate+
+              r"The PCE price index\s+"+rate+r"(?:\s*\(table \d+\))?\s*\.\s*Excluding food and energy,\s*the PCE price index\s+(?:also\s+)?"+rate+
               r"(?=\s*(?:\.|\(table \d+\)))")
     pairs=[]
     for pattern,indices in ((pair,(1,2,3,4,5,6)),(adjacent,(7,8,9,10,11,12))):
@@ -112,6 +112,15 @@ def adjacent_price_prose(body,period):
             a,b,c,d,e,f=(m[i] for i in indices)
             pairs.append({"pce_price_mom_percent":signed(a,c,b),
                           "core_pce_price_mom_percent":signed(d,f,e)})
+    # Unchanged is an explicit source statement, not an imputed zero.
+    previous=MONTHS[(int(period[5:])-2)%12]
+    unchanged=(r"\bReal DPI\s+"+rate+r"\s+in\s+"+name+r",?\s+and\s+real PCE\s+"+rate+
+               r"(?:\s*\(tables? [\d and,]+\))?\s*\.\s*The PCE price index was unchanged from "+
+               previous+r"\s*\.\s*The PCE price index excluding food and energy was also unchanged"
+               r"(?:\s*\(table \d+\))?\s*\.")
+    for m in re.finditer(unchanged,body,re.I):
+        pairs.append({"pce_price_mom_percent":{"value":"0.0","precision":"source reports unchanged"},
+                      "core_pce_price_mom_percent":{"value":"0.0","precision":"source reports unchanged"}})
     if not pairs:
         return None
     if any(x!=pairs[0] for x in pairs):
@@ -130,7 +139,7 @@ def parse(raw,release_date,periods,stage):
     hour=datetime.strptime(stamp[1]+" "+stamp[2].upper()+"M","%I:%M %p").strftime("%H:%M")
     # Source-stated offset, not assumed from release date.
     time=release_date+"T"+hour+":00"+("-05:00" if stamp[3].upper()=="EST" else "-04:00")
-    title_matches=[h for h in p.headings if re.match(r"(?:Gross Domestic Product|GDP \(|Personal Income and Outlays)",h,re.I)]
+    title_matches=[h for h in p.headings if re.match(r"(?:Gross Domestic Product|GDP \(|Personal Income and Outlays|Personal Income, February 2019; Personal Outlays, January 2019)",h,re.I)]
     if len(title_matches)!=1:
         raise ValueError("Missing or ambiguous release title")
     title=title_matches[0]
@@ -171,13 +180,32 @@ def parse(raw,release_date,periods,stage):
                 raise ValueError("GDP annualized headline/table not found")
         rows[periods[0]]={"real_gdp_qoq_saar_percent":value}
     else:
-        if not title.lower().startswith("personal income and outlays"):
+        jan_special=(title=="Personal Income, February 2019; Personal Outlays, January 2019"
+                     and periods==["2019-01"] and release_date=="2019-03-29")
+        combined_special=(title=="Personal Income and Outlays, March 2019"
+                          and periods==["2019-02","2019-03"] and release_date=="2019-04-29")
+        if not title.lower().startswith("personal income and outlays") and not jan_special:
             raise ValueError("Wrong PCE title")
         names=[MONTHS[int(m[5:])-1] for m in periods]
-        if any(m[:4] not in title or n.lower() not in title.lower() for m,n in zip(periods,names)):
+        if not combined_special and any(m[:4] not in title or n.lower() not in title.lower() for m,n in zip(periods,names)):
             raise ValueError("PCE reference month mismatch")
+        if jan_special:
+            if "February estimates are limited to personal income" not in body or "outlays for February will be available" not in body:
+                raise ValueError("Missing source explanation of delayed February outlays")
+            val=adjacent_price_prose(body,"2019-01")
+            if not val:
+                raise ValueError("January 2019 outlays missing")
+            rows["2019-01"]=val
+        if combined_special:
+            if "new estimates are available for February and March" not in body:
+                raise ValueError("Missing source explanation of combined outlays")
+            for period in periods:
+                val=adjacent_price_prose(body,period)
+                if not val:
+                    raise ValueError("Combined 2019 monthly prose missing")
+                rows[period]=val
         # Modern headline table; select exact labels and target month columns.
-        for table in p.tables:
+        for table in ([] if rows else p.tables):
             if not table or not {"pce price index","pce price index excluding food and energy"} <= {r[0].lower().replace(",","") for r in table if r}:
                 continue
             if not re.search(r"percent change from preceding month",text,re.I):
