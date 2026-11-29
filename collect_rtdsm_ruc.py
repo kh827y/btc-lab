@@ -121,7 +121,7 @@ def normalize(rows,through):
                 raise ValueError("Observation not ended by vintage cutoff")
             v["rows"][period]=str(d)
     if not vintages or not periods or vintages[0]["source_header"].upper()!="RUC65Q4" or periods[0]!="1948-01":
-        raise ValueError("Unexpected history endpoints")
+        raise ValueError("Unexpected history endpoints: "+str((vintages[0]["source_header"] if vintages else None, periods[:1], periods[-1:], len(vintages), len(periods))))
     return {"schema":"rtdsm-ruc-quarterly-vintages-v1","variable":"RUC",
         "units":"percentage points, seasonally adjusted",
         "snapshot_semantics":"Documented mid-quarter cutoff, conservatively usable next calendar day; not exact publication date or clock.",
