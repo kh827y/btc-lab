@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 POLICY_FILE = HERE / "policy_v7_proposed.json"
 # Files whose content determines a trial's numbers. A change here changes every trial key,
 # so results computed by different code are never mistaken for duplicates of each other.
-COMPUTE_PATH = ("canonical.py", "features.py", "spec.py", "access.py", "evaluate.py", "engine.py")
+COMPUTE_PATH = ("canonical.py", "features.py", "spec.py", "access.py", "evaluate.py", "engine.py", "inference.py")
 
 
 def _file_hash(path):
