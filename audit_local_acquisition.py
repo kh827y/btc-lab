@@ -1,0 +1,175 @@
+"""Offline coverage metadata for DATA-29 archives. Never emit market values.
+
+Checks content-addressed report and linked product hashes. Does not establish
+publication times or independently recompute coverage from underlying rows.
+"""
+import argparse
+from datetime import date,datetime,timezone
+import hashlib
+import json
+from pathlib import Path
+import re
+
+DATA=Path(__file__).resolve().parent/"data"
+HEX=re.compile(r"[0-9a-f]{64}")
+METRIC=re.compile(r"[A-Za-z][A-Za-z0-9_]{0,63}")
+MAX_REPORT=2*1024*1024
+MAX_PRODUCT=16*1024*1024
+MAX_REPORTS=500
+EXPLORE=("bitcoin-realized-cap","bitcoin-realized-price","bitcoin-percent-supply-in-profit",
+         "bitcoin-realized-profit-loss","bitcoin-hodl-waves","bitcoin-puell-multiple")
+def digest(path,limit):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>limit:
+        raise ValueError("Missing or oversized file")
+    h=hashlib.sha256()
+    n=0
+    with path.open("rb") as f:
+        for chunk in iter(lambda:f.read(65536),b""):
+            n+=len(chunk)
+            if n>limit: raise ValueError("File cap")
+            h.update(chunk)
+    return h.hexdigest()
+
+def verify(path,h,limit=MAX_PRODUCT):
+    if not isinstance(h,str) or not HEX.fullmatch(h):
+        raise ValueError("Invalid hash")
+    return digest(path,limit)==h
+
+def report_doc(path,pattern):
+    m=re.fullmatch(pattern,path.name)
+    if not m or not verify(path,m.group(1),MAX_REPORT):
+        raise ValueError("Report hash mismatch")
+    d=json.loads(path.read_bytes())
+    if not isinstance(d,dict) or d.get("research_eligible") is not False:
+        raise ValueError("Unexpected report")
+    return d
+
+def count(d,k):
+    n=d[k]
+    if type(n) is not int or not 0<=n<=10000000:
+        raise ValueError("Invalid coverage count")
+    return n
+
+def day(s):
+    if not isinstance(s,str) or date.fromisoformat(s).isoformat()!=s:
+        raise ValueError("Invalid date")
+    return s
+
+def coverage(c):
+    out={}
+    if not isinstance(c,dict) or len(c)>64:
+        raise ValueError("Unexpected metric count")
+    for k,v in c.items():
+        if not METRIC.fullmatch(k): raise ValueError("Invalid metric name")
+        expected,valid=count(v,"expected"),count(v,"valid")
+        if valid>expected: raise ValueError("Coverage exceeds expectation")
+        item={"expected":expected,"valid":valid,"missing":expected-valid}
+        for name in ("first","last"):
+            if name in v: item[name]=day(v[name]) if v[name] is not None else None
+        for name in ("gap_valid","overlap_compared"):
+            if name in v: item[name]=count(v,name)
+        if "overlap_mismatch_dates" in v:
+            item["overlap_mismatch_count"]=len(v["overlap_mismatch_dates"])
+        out[k]=item
+    return out
+
+def snapshot(folder,h):
+    if not isinstance(h,str) or not HEX.fullmatch(h): raise ValueError("Invalid snapshot hash")
+    return verify(folder/("snapshot-"+h+".json"),h)
+
+def inspect(path,kind):
+    d=report_doc(path,r"(?:audit|report)-([0-9a-f]{64})\.json" if kind!="okx" else r"([0-9a-f]{64})\.report\.json")
+    if kind in ("coinmetrics","gap","explore"):
+        return {"snapshot_sha256":d["snapshot_sha256"],
+                "snapshot_verified":snapshot(path.parent,d["snapshot_sha256"]),
+                "coverage":coverage(d["coverage"])}
+    if kind=="dvol":
+        return {"start":day(d["start"]),"end_exclusive":day(d["end_exclusive"]),
+                "snapshot_sha256":d["snapshot_sha256"],
+                "snapshot_verified":snapshot(path.parent,d["snapshot_sha256"]),
+                "coverage":coverage({"DVOL":d})}
+    if kind=="funding":
+        entries=[]
+        for e in d["entries"]:
+            m=e["month"]
+            day(m+"-01")
+            row={"month":m,"acquired":e["status"]=="acquired"}
+            if row["acquired"]:
+                for k in ("records","eight_hour_grid_expected","eight_hour_grid_covered","off_grid_or_other_interval"):
+                    row[k]=count(e,k)
+                row["product_verified"]=verify(path.parent/m/"funding.json",e["product_sha256"])
+                h=e["source_sha256"]
+                if not HEX.fullmatch(h): raise ValueError("Invalid source hash")
+                row["source_verified"]=verify(path.parent/m/(h+".zip"),h)
+            entries.append(row)
+        return {"entries":entries}
+    if kind=="derivatives":
+        m=d["month"];day(m+"-01")
+        entries=[]
+        for e in d["entries"]:
+            fam=e["family"]
+            if fam not in ("klines","premiumIndexKlines","metrics"): raise ValueError("Unknown family")
+            label=day(e["date"]) if fam=="metrics" else m
+            h=e["source_sha256"]
+            if not HEX.fullmatch(h): raise ValueError("Invalid source hash")
+            row={"family":fam,"period":label,"source_verified":verify(path.parent/fam/label/(h+".zip"),h)}
+            keys=("expected_five_minute_slots","exact_five_minute_slots","occupied_five_minute_slots","conflicts","rejected","unit_or_hour_mismatch") if fam=="metrics" else ("hours","expected_hours")
+            row.update({k:count(e,k) for k in keys})
+            entries.append(row)
+        return {"month":m,"entries":entries,"source_error_reported":d["error"] is not None}
+    if kind=="okx":
+        h=d["source"]["archive_sha256"]
+        if not HEX.fullmatch(h): raise ValueError("Invalid source hash")
+        # OKX report predates the top-level research flag? It is present in obtain().
+        return {"month":day(d["month"]+"-01")[:7],"rows":count(d,"rows"),
+                "source_verified":verify(path.parent/(h+".zip"),h),
+                "source_rates_validated":d["status"]=="source_rates_validated",
+                "realized_rate_verified":d.get("realized_rate_verified") is True}
+    raise ValueError("Unknown report kind")
+
+def scan(root=DATA):
+    root=Path(root)
+    pre=root/"acquisition_pre2024";post=root/"acquisition_post2023"
+    targets=[]
+    for zone,base in (("pre2024",pre),("post2023",post)):
+        targets.append(("coinmetrics/"+zone,base/"coinmetrics_btc_v1","audit-*.json","coinmetrics"))
+        for m in EXPLORE:
+            targets.append(("explore21/"+zone+"/"+m,base/"explore21_v1"/m,"audit-*.json","explore"))
+    targets.extend([("coinmetrics/gap",post/"coinmetrics_community_gap_v1","audit-*.json","gap"),
+                    ("dvol",post/"dvol_v1","report-*.json","dvol"),
+                    ("binance_funding",post/"binance_funding_v1","report-*.json","funding"),
+                    ("binance_derivatives",post/"binance_derivatives_v1","report-*.json","derivatives"),
+                    ("okx_funding",post/"okx_funding_v1","*/*.report.json","okx")])
+    result={}
+    n=0
+    for label,folder,pattern,kind in targets:
+        items=[]
+        for p in sorted(folder.glob(pattern)):
+            n+=1
+            if n>MAX_REPORTS: raise ValueError("Report inventory cap")
+            try:
+                # Prevent escape from the fixed data tree through symlinked directories.
+                p.resolve().relative_to(root.resolve())
+                items.append({"report_sha256":digest(p,MAX_REPORT),**inspect(p,kind)})
+            except (OSError,ValueError,KeyError,TypeError,AttributeError):
+                items.append({"status":"invalid_or_unreadable"})
+        result[label]={"status":"reports_present" if items else "not_seen","reports":items}
+    return {"schema":"local-acquisition-coverage-v1","created_utc":datetime.now(timezone.utc).isoformat(),
+            "research_eligible":False,"groups":result,
+            "limitations":["All report vintages listed separately; never sum overlapping reports.",
+                           "Coverage is collector-reported, not independently recomputed.",
+                           "Hash checks establish local file identity, not source truth or PIT availability.",
+                           "Missing report is not proof of missing market data. No market values emitted."]}
+
+def main():
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    report=scan()
+    folder=DATA/"local_acquisition_coverage"
+    folder.mkdir(parents=True,exist_ok=True)
+    path=folder/("report-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+".json")
+    with path.open("x",encoding="utf-8") as f:
+        json.dump(report,f,indent=2);f.write("\n")
+    print("Coverage metadata:",path)
+    return 0
+if __name__=="__main__":
+    raise SystemExit(main())
