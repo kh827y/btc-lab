@@ -8,6 +8,7 @@ from batch_binance_spot_hourly import plan as spot_plan,run as spot_run,LIMIT as
 from batch_recent_derivatives import plan as deriv_plan,run as deriv_run
 from collect_recent_derivatives import LIMIT as DERIV_LIMIT
 from binance_minute_hourly import run as minute_run
+from binance_minute import next_month
 from audit_local_acquisition import scan
 from spot_hourly_archive import write_once,json_bytes
 
@@ -38,18 +39,46 @@ def plan(compare=False):
         add("minute_compare",date(2025,1,1),date(2025,2,1))
     return rows
 
+def oi_plan(start,months=6):
+    """Explicit recent OI backfill; October pilot already acquired."""
+    if type(start) is not date or start.day!=1 or start<SPLIT:
+        raise ValueError("OI start must be a month start from 2024")
+    if type(months) is not int or not 1<=months<=6:
+        raise ValueError("Use one to six months per owner invocation")
+    rows=[]
+    a=start
+    for _ in range(months):
+        b=next_month(a)
+        if b>date(2026,10,1):
+            raise ValueError("Backfill ends before existing October 2026 pilot")
+        files=sum(2+len(ds) for _,ds in deriv_plan(a,b,True))
+        rows.append({"kind":"oi","start":a.isoformat(),"end_exclusive":b.isoformat(),
+                     "max_requests":2*files,"max_response_bytes":files*(DERIV_LIMIT+4096)})
+        a=b
+    return rows
+
+def stages_for(compare=False,oi_start=None,oi_months=6):
+    if oi_start is None:
+        if oi_months!=6:
+            raise ValueError("OI month count requires --oi-start")
+        return plan(compare)
+    if compare:
+        raise ValueError("OI-only backfill does not run minute comparisons")
+    return oi_plan(oi_start,oi_months)
+
 def run(compare=False,*,root=DATA,spot=spot_run,deriv=deriv_run,minute=minute_run,
-        inventory=scan,wait=sleep):
+        inventory=scan,wait=sleep,oi_start=None,oi_months=6):
     root=Path(root)
-    stages=plan(compare)
+    stages=stages_for(compare,oi_start,oi_months)
     folder=root/"market_history_batch"/datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     folder.mkdir(parents=True,exist_ok=False)
     result={"schema":"market-history-local-v1","research_eligible":False,
-            "cutoff":"2026-11-28","stages":[],
+            "cutoff":"2026-11-28","mode":"oi_backfill" if oi_start is not None else "market_history","stages":[],
             "max_requests":sum(s["max_requests"] for s in stages),
             "max_response_bytes":sum(s["max_response_bytes"] for s in stages),
             "limitations":["One provider; stop network stages after first source failure, not mere grid gaps.",
-                           "OI only October 2026; derivatives through October 2026.",
+                           ("OI-only backfill of selected completed months; no spot download." if oi_start is not None else
+                            "OI only October 2026; derivatives through October 2026."),
                            "No minute downloads, optional two offline comparison months only.",
                            "No market values in summary, no PIT proof or research eligibility."]}
     def checkpoint():
@@ -113,14 +142,16 @@ def run(compare=False,*,root=DATA,spot=spot_run,deriv=deriv_run,minute=minute_ru
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--download",action="store_true")
+    p.add_argument("--oi-start",type=date.fromisoformat,help="OI-only backfill start (month start, before October 2026)")
+    p.add_argument("--oi-months",type=int,default=6,help="One to six months; requires --oi-start")
     p.add_argument("--compare-minutes",action="store_true",help="Also compare two months from existing minute archives, offline")
     a=p.parse_args()
     if not a.download:
-        stages=plan(a.compare_minutes)
+        stages=stages_for(a.compare_minutes,a.oi_start,a.oi_months)
         print(json.dumps({"stages":stages,"max_requests":sum(s["max_requests"] for s in stages),
                           "max_response_bytes":sum(s["max_response_bytes"] for s in stages)},indent=2))
         return 0
-    r=run(a.compare_minutes)
+    r=run(a.compare_minutes,oi_start=a.oi_start,oi_months=a.oi_months)
     return int("coverage_error" in r or any(s["status"] not in ("complete_grid","offline_measured") for s in r["stages"]))
 if __name__=="__main__":
     raise SystemExit(main())
