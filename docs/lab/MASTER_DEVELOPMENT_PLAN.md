@@ -241,3 +241,339 @@ owner chooses.
 Order of resolution: FD-1 and FD-3 first (they are defects in what exists), FD-2 and FD-4 in
 parallel (they are missing foundations), then FD-5, which consumes all four. FD-6 to FD-10 are
 needed before real data, not before synthetic development.
+
+---
+
+## 4. Target research system
+
+Everything in this section is a proposal [P] unless labelled otherwise.
+
+### 4.0 Shape
+
+Three rules organise the design.
+
+1. **Code computes, models propose.** Generators of any kind emit data that a protected core
+   validates, executes, records and grades. This is the existing principle and it is right.
+2. **Every claim has a measured error rate on worlds where the truth is known, for the class of
+   hypothesis it belongs to.** Admission is per cell of an explicit matrix (feature class ×
+   target × horizon × sample size), not per method name.
+3. **The lab's whole process is measured, not only its tests.** Generator, search, promotion and
+   reporting are run end to end on synthetic and decoy data, and the false-discovery rate of the
+   process is an observed quantity.
+
+```mermaid
+flowchart TB
+  subgraph TRUSTED["Trusted, owner side"]
+    RAW[Raw captures, content-addressed] --> PIT[Bitemporal store]
+    PIT --> SNAP[Snapshot builder: as-of panels, zone manifests]
+    SNAP --> EXV[(Explore snapshots)]
+    SNAP --> PRV[(Reserve and prospective snapshots)]
+    KEY[Benchmark key, vault, anchors]
+  end
+  subgraph CORE["Protected core"]
+    CONTRACT[Contract v2: specs, policies, targets]
+    ENGINE[Engine: causal compute, truncation checks]
+    INF[Inference registry and admissibility matrix]
+    LEDGER[Ledger: trials, families, campaigns]
+    EVAL[Evaluator: reserve and prospective]
+  end
+  subgraph OPT["Optimisable, untrusted"]
+    GEN[Generators: programmatic, model-driven, language-model]
+    SEARCH[Search procedures with declared spaces]
+    ORCH[Orchestrator: campaigns, budgets, recovery]
+  end
+  subgraph META["Measurement of the lab itself"]
+    WORLDS[Synthetic and decoy markets]
+    TOUR[Whole-pipeline tournament, protected suite]
+    METHODS[Methodology ledger]
+  end
+  MEM[Research memory: derived, exploration-safe]
+  EXV --> ENGINE
+  PRV --> EVAL
+  GEN --> CONTRACT --> ENGINE --> INF --> LEDGER
+  SEARCH --> GEN
+  ORCH --> SEARCH
+  LEDGER --> MEM --> GEN
+  LEDGER --> EVAL
+  WORLDS --> TOUR --> INF
+  TOUR --> METHODS --> ORCH
+  EVAL --> REPORT[Evidence map and decision sheet, graded]
+  LEDGER --> REPORT
+```
+
+### 4.1 Historical data and point-in-time features
+
+- **Raw layer.** Immutable source bytes addressed by SHA-256 with retrieval time, source URL and
+  licence flag. The collectors and `data_catalog.py` already work this way [D].
+- **Bitemporal store.** Every observation carries the time it describes and the time it became
+  knowable. A revision is a new row, never an overwrite. Knowledge time is evidence-graded:
+  `verified` (primary release timestamp or own capture), `assumed` (rule with a stated margin),
+  `unknown`.
+- **As-of materialisation.** A snapshot builder joins sources onto a decision calendar using only
+  rows whose knowledge time is at or before each decision bar, without filling gaps, and emits a
+  `lab.access.Dataset` whose columns carry lag 0 and the evidence grade. The constant-lag field
+  remains for sources that truly have a constant lag.
+- **Permissions.** A source registry records what each source may be used for. A source on hold
+  (FRED/ALFRED today) cannot enter an exploration snapshot or a model context; the builder
+  refuses it.
+- **Own captures from now on.** History reconstructed later may be revised history. Values
+  captured on the day are the only certain point-in-time record, and prospective evaluation uses
+  those only.
+- **Measurement before outcomes.** Each new panel gets a level 0 report (coverage, gaps,
+  definition breaks, venue composition, revision frequency) before any spec may reference it.
+
+Data need not be complete before the rest is built: the engine, benchmark and generators
+develop on synthetic panels with the same interface. Late-starting series are part of the design:
+a missing early history is NaN and the trial reports the usable sample.
+
+### 4.2 Hypothesis generation and combination
+
+A **hypothesis space** is a typed grammar: feature concept (mechanism group, source, definition)
+× transform chain × condition × position rule × target × horizon. A **universe** is a finite,
+enumerable subset of the grammar, declared with a hash before any member is computed.
+Generators differ in how they choose universes, not in what they are allowed to emit:
+
+- programmatic enumerators over the grammar (successors of `search.grid`);
+- combination generators that build conditions and interactions from members of earlier
+  universes;
+- residual generators that look for structure left after declared controls;
+- literature and human proposals, entered as specs with their origin recorded;
+- language-model generators that propose *universes with a stated mechanism*, not single
+  winners.
+
+Mechanism groups follow policy v5: price and realised volatility; spot executed flow and ETF;
+derivatives quantity and price of leverage; options; holders and supply; macro and events;
+news. Dependence is counted per group, not per indicator.
+
+### 4.3 Systematic exploration of large spaces
+
+Computation is cheap and evidence is scarce, so the design spends computation to protect
+evidence.
+
+- **Compute whole universes.** A trial takes milliseconds. When the whole declared universe is
+  computed, adaptivity inside it disappears as a statistical problem.
+- **Power-first triage.** Before a universe runs, the minimum detectable effect for its size,
+  horizon and usable sample is computed from the data's coverage alone, without outcomes.
+  Universes that cannot detect an effect of a stated plausible size are recorded as untestable
+  and not run. Probe E shows why: the critical value of a maximum grows slowly with universe
+  size, but the baseline detectable effect is already large.
+- **Pooled statistics for weak, dense effects.** A maximum over configurations finds one strong
+  effect. A sum-type statistic over a mechanism group finds many weak ones. Both use the same
+  null resampling; which one a universe uses is declared in advance.
+- **Coverage map.** Research memory records which regions of the grammar have been searched, at
+  what power, so the next universe goes where information is highest and not where a model's
+  attention drifts.
+
+### 4.4 Adaptive and model-driven research
+
+Three admissible modes, in order of preference:
+
+1. **Full-space accounting.** The search may visit configurations in any order; the adjustment
+   covers the whole declared space, which is computed in full. Valid whatever the search does.
+2. **Procedure-level calibration.** A deterministic search procedure whose decisions depend on
+   the data only through statistics that can be recomputed under the null resampling is re-run
+   under each resample. This covers successive halving, greedy forward selection and bandit
+   allocation. [D] shows it works for a two-stage toy search.
+3. **Internal validation split.** A search that cannot be re-run (a language model in the loop,
+   a person) explores a discovery part of the exploration zone and submits a short frozen list
+   to a validation part, where the list is a fixed family. Costs power; makes no assumption
+   about the search.
+
+A language model that knows market history carries selection that no split removes. Its
+candidates keep the `llm` origin and its historical ceiling (R0) regardless of mode.
+
+### 4.5 Statistical validity and multiple-testing control
+
+- **Inference registry.** Each method is a named entry with its required inputs and an
+  admissibility predicate. The engine consults a committed admissibility matrix; a trial whose
+  cell is not admitted can be computed and recorded but cannot be promoted. This implements
+  policy §5.6, which is currently prose.
+- **Bias-free statistic for return-driven rules.** Candidates for STAT-01 to measure, not
+  conclusions: causal (expanding) centring of positions and returns, a fixed design exposure,
+  or a bias correction estimated under the null. The acceptance test is probe A returning
+  nominal rates in both tails.
+- **Levels of control.** Inside a universe: family-wise control by joint resampling, with strong
+  control established or the claim limited to the global null. Across universes in a campaign:
+  a declared alpha split or a hierarchical gate. Across campaigns and time: no exploratory
+  control is claimed; error control sits at confirmation, where every test declares its level
+  and levels add.
+- **Estimates.** A promoted candidate reports a selection-corrected or shrunk effect and the
+  measured positive predictive value of its grade for its cell, never the raw in-sample
+  estimate.
+
+### 4.6 Temporal dependence and changing regimes
+
+- **Regime-robust inference.** Candidates: a batch-length ladder (the statistic must survive as
+  batches lengthen toward regime scale), cycle-level clustering, residualising returns on a
+  causal trend state so that a slow feature is tested for information beyond the price regime,
+  and regime-preserving surrogates. Probe B is the acceptance test.
+- **Effective sample is stated.** Every result carries the number of non-overlapping windows,
+  on-episodes and distinct regimes, and a leave-one-regime-out range.
+- **Instability is a result.** An effect that exists in one cycle is recorded as such. Break
+  detection and recency of the last supporting evidence are part of the candidate record.
+- **Decay.** A relationship that becomes known can weaken. Candidates are tracked forward from
+  the freeze and their evidence is dated.
+
+### 4.7 Experiment execution and reproducibility
+
+Keep the present model: pure function of spec, snapshot hash and code fingerprint; reserved
+before computed; replayable. Add: per-worker ledger shards with a deterministic merge; a job
+queue with leases in place of the manual lock; resource accounting per campaign; pinned
+environment recorded with each shard; explicit failure for non-finite inputs instead of silent
+propagation; plugin hashes over the full source closure; truncation tests at random cut points
+including the final rows.
+
+### 4.8 Negative-result memory and redundancy prevention
+
+Research memory is a **derived, rebuildable index over the ledger**, never a second source of
+truth.
+
+- **Null records** state what was excluded: concept, target, horizon, sample, interval, minimum
+  detectable effect, code fingerprint and data-quality flags. "Not detected at low power" and
+  "a useful effect is excluded" are different records and only the second discourages retries.
+- **Behavioural fingerprints.** Two specs are near-duplicates when their position series
+  correlate strongly on a reference panel, whatever their text. Clusters, not specs, are the
+  unit for promotion, reserve budgets and the count of independent ideas.
+- **Reopening** follows the conditions of proposed policy §10, checked by code where possible.
+  A negative result produced by a code version later found defective is automatically
+  reopenable. Probe D is the reason: a bug manufactures nulls.
+- **Context packs** for generators are built only from exploration-zone records and contain no
+  reserve verdicts or post-boundary summaries. A canary test enforces this.
+
+### 4.9 Discovery of interactions
+
+Interactions multiply the space and the present grid finds a planted one in about one search
+in five even at a very large effect size [D]. The design:
+
+- test an interaction as *incremental* to its main effects, so that a strong main effect is not
+  counted again;
+- search hierarchically: within and between mechanism groups first, then inside pairs whose
+  marginal or group statistic justified it, with full-space accounting;
+- allow fitted models (trees, boosted ensembles) only as hash-pinned plugins with walk-forward
+  training and a resampling-based importance test, admitted per cell like any other method;
+- benchmark on worlds with planted conditional and multiplicative effects of plausible size.
+
+### 4.10 Investment decision evaluation and what may be claimed
+
+- **Decision problems as contract objects.** A decision problem fixes a capital budget, a set
+  of deployment schedules (all now, all at +k days, split, reserve retained), a deadline and a
+  common terminal date. A policy maps the information state at origin to a schedule.
+- **Two quantities, never merged.** *Skill*: does the policy's timing covary with the outcome
+  beyond its average exposure. *Value against the owner's default*: terminal BTC and wealth
+  against buying at once, including the cost of being out of a drifting market, fees and cash
+  yield. For schedules that deploy fully by a deadline the value depends only on prices inside
+  the deferral window, so "wait or buy" is a statement about the next *k*-day return. The
+  second quantity depends on future drift, which history does not determine; it is reported as
+  a break-even drift, not as a point estimate.
+- **Path risk.** Drawdown of wealth, further decline after entry and time to recovery with
+  censoring are reported as distributions over fixed illustrative fractions. No optimum is
+  computed without owner tolerances.
+- **Claim ceilings by question.**
+
+  | Question | Independent evidence available | Ceiling |
+  |---|---|---|
+  | Risk state: volatility, drawdown probability, regime transition | Many, high signal-to-noise | Prospectively confirmable within months, scored with proper scoring rules against the RISK-journal references |
+  | Timing at 1–4 weeks | Tens of non-overlapping windows per year | Exploratory candidates with shrunk estimates; prospective confirmation only for large effects or pooled candidate streams |
+  | Trend confirmation and dips within trends | A few dozen episodes | Descriptive base rates and candidates; confirmation over years |
+  | Deep drawdowns | A handful of episodes in the whole history | Descriptive only. No test has power; the lab says so. |
+
+### 4.11 Protected confirmation and prospective validation
+
+- **Freeze and anchor.** As designed: a frozen record whose hash is published before any
+  confirmatory observation exists.
+- **Prospective engine.** A generalisation of the journal pattern (issue before outcome, anchor,
+  settle from own captures) for frozen candidates and decision policies. The BUY and RISK
+  journals are not touched or absorbed.
+- **Sequential design.** Planned looks with alpha spending first; anytime-valid processes after
+  benchmark study. Each test states its minimum useful effect and power before it starts, and
+  is not opened if power is inadequate.
+- **Pooled candidate stream.** The primary prospective test of the *lab* is one preregistered
+  test of a fixed-rule composite of all frozen candidates. It has more power than any single
+  candidate and answers the question that matters first: does the process produce anything.
+- **Reserve.** Used sparingly and preferably for pooled or batch checks. It detects selection
+  noise and decay. It does not detect a point-in-time error, which repeats in the reserve; only
+  own-captured prospective data does.
+- **Evidence ladder with measured likelihood ratios.** Each grade carries the positive
+  predictive value measured on the benchmark for its cell and effect-size prior, so a grade is
+  a quantity and not a word.
+
+### 4.12 Scientific benchmarking and synthetic markets
+
+- **Market-like generators.** Long regimes, volatility clustering with long memory, jumps,
+  leverage effect; features with realistic structure: price-derived, flow-like (contemporaneous
+  feedback), leverage-like (responding to past returns), slow valuation-like, macro-like (step
+  series with publication lags and revisions), sparse events, late-starting series, definition
+  breaks.
+- **Effect library at plausible sizes** (ideal Sharpe 0.2–1.0), conditional, decaying and
+  regime-bound, together with **trap worlds** built to reproduce probes A and B. A benchmark
+  that the present engine passes on the trap worlds is defective.
+- **Decoys from real panels.** Real exploration-zone features with surrogate returns, and real
+  returns with surrogate features. Null by construction, with the real dependence structure on
+  one side. Needs owner approval because real exploration-zone data are involved (§10, O-7).
+- **Whole-pipeline tournament.** A lab configuration (generator, search, promotion, reporting)
+  is scored on false-candidate rate, true-discovery rate by effect size, calibration of
+  reported effects and cost.
+- **Admission is worst-case over world families**, not an average, and is repeated on a
+  protected suite whose seeds derive from an owner key and whose evaluations are budgeted.
+
+### 4.13 Autonomous improvement of methodology
+
+A method change is an experiment on the lab and is treated like one.
+
+- **Methodology ledger.** Every change to a generator, search procedure, allocation rule or
+  threshold is a versioned record with a preregistered comparison.
+- **Two-sided criterion.** No loss of size control in any admitted cell; a gain in discovery at
+  plausible effect sizes or in cost.
+- **Three holdouts.** Protected seeds; *world families* written by a blind party that method
+  developers never see; and the forward record of the lab's own frozen candidates.
+- **Scope.** Automated optimisation may change `optimizable_paths` only. The protected core,
+  budgets, zones and the benchmark key change by reviewed human decision.
+- **Decoy campaigns in operation.** The orchestrator periodically runs the full pipeline on
+  decoy panels. Any discovery there is a counted false discovery. The ratio of decoy to real
+  discoveries is a running estimate of the process's false-discovery rate that includes
+  language-model behaviour, which no closed-form adjustment covers.
+
+### 4.14 Agent orchestration, resource allocation and controlled tools
+
+- **Developing agents and operating agents are different populations.** Fable workspaces and the
+  coordinator build and review the lab. The operating lab runs code under an orchestrator and
+  calls inexpensive models (DeepSeek) for bounded tasks through typed tools.
+- **Operating roles.** Proposer (universes with mechanisms), critic (duplicates against memory,
+  mechanism plausibility, data validity), analyst (notes on results, written to memory). The
+  planner that allocates budget is code first; a model may advise.
+- **Tools.** `memory.query`, `catalog.describe`, `spec.validate`, `universe.declare`,
+  `universe.run`, `universe.evaluate`, `notes.append`, `budget.status`. No file, shell, network
+  or raw-row access. Model output is schema-validated data and is never executed.
+- **Budgets.** A campaign holds explicit budgets for compute, model tokens, trials, reserve
+  queries and confirmation alpha. Reservation precedes spending, as in the existing provider
+  transport [D].
+- **Allocation.** Fixed proportional shares first. Result-dependent allocation is an adaptive
+  procedure at campaign level and is declared as one.
+
+### 4.15 Recovery
+
+- The ledger is the source of truth; orchestrator state is rebuilt from it and from a campaign
+  journal. Trial keys make re-execution idempotent [V].
+- Leases with heartbeats replace the manual lock for workers; the evaluator stays single-writer.
+- Budget exhaustion writes a pause record with the exact resumable frontier.
+- Failures are classified (data, numeric, timeout, policy, provider) with bounded retries; a
+  repeated numeric failure quarantines the universe instead of producing nulls.
+- Fault injection (kill during write, torn ledger, malformed model output, provider outage,
+  clock skew) is part of the acceptance test for autonomous operation.
+
+### 4.16 Verdict on the existing foundation
+
+| Part | Verdict |
+|---|---|
+| Contract, canonical hashing, identifiers | Keep. Extend to v2 additively. |
+| Ledger | Keep. Add campaign level, shards and merge, family guard. |
+| Zones and snapshots | Keep the mechanism. Revisit the boundary design (FD-7). Feed from the bitemporal store. |
+| Per-bar series for overlap | Keep. |
+| Full-sample centring in `tranche_weights` and `differential` | **Replace** or correct; biased for return-driven rules. |
+| Batch means with 40 batches as the only design | **Extend**; invalid when dependence spans batches. |
+| `sign_flip_max_t` | Keep as one admitted method for its measured cells; add pooled statistics. |
+| Concept key | **Replace** by behavioural clusters; the present key is trivially evaded. |
+| Promotion rule | Keep the structure. Enforce admission and the family guard. |
+| Benchmark | Keep the harness idea. Parametrise it; add trap worlds, plausible effect sizes and the whole-pipeline tournament. |
+| `search.grid` | Keep as a regression fixture. It is not a generator for real research. |
+| Agent harness (`research_controller.py`) | Reuse transport, budget and validation patterns. Do not extend the three-call controller. |
