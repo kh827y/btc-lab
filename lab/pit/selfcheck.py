@@ -71,7 +71,7 @@ def _control(rows, times, max_age, lag=0):
 
 def check_truncation(root, registry, trials, stream=X.STREAM_REPORT):
     """(a) and the random part of (b): one fresh random store and one random cut per trial."""
-    a = {"trials": trials, "bars_compared": 0, "violations": 0, "hash_mismatches": 0}
+    a = {"trials": trials, "bars_compared": 0, "violations": 0, "hash_comparisons": 0, "hash_mismatches": 0}
     b = {"trials": trials, "differs_from_as_of": 0, "fails_truncation": 0, "constant_lag_fails_truncation": 0}
     for seed in range(trials):
         store, spec, plan = X.random_store(root / f"r{seed}", seed, stream)
@@ -87,8 +87,11 @@ def check_truncation(root, registry, trials, stream=X.STREAM_REPORT):
         for view in ("explore", "evaluate"):
             try:
                 one = build(store, registry, prefix, plan, view)[0].content_sha256
-            except ValueError:                                   # the view has no bar before the cut
+            except ValueError as e:
+                if "is empty" not in str(e):                     # only: the view has no bar before the cut
+                    raise
                 continue
+            a["hash_comparisons"] += 1
             a["hash_mismatches"] += one != build(store.truncated(cut), registry, prefix, plan, view)[0].content_sha256
         differs = fails = lag_fails = False
         for c in spec["columns"]:

@@ -2,6 +2,7 @@
  "checks": {
   "a_truncation": {
    "bars_compared": 165895,
+   "hash_comparisons": 4000,
    "hash_mismatches": 0,
    "pass": true,
    "trials": 2000,
@@ -88,7 +89,7 @@
    "value_relabelling_changed_report": 0
   }
  },
- "code_sha256": "e14ab0f156236bde5b7ef647d7d338368a6e8014b86b207c2c1eb0b0edc2dbad",
+ "code_sha256": "7462a18701b1f721f6f629188f9bf9305c1f2c90db2bd8aadf491df1a558bbd1",
  "environment": {
   "byteorder": "little",
   "machine": "x86_64",

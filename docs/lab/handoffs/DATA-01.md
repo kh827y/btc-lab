@@ -3,7 +3,7 @@
 - Branch: `dev/data-01`
 - Base (B1): `a818d4bf8a99e5ffc3c3da8649e2413171f32c94`, verified as `HEAD`, `main` and `origin/main` of the workspace before branching. `main` was not modified.
 - Dependencies on other assignments: none.
-- Checkpoints: M1 `d21b111`, M2 `f864ecf`, M3 the commit titled "DATA-01 M3" (its SHA is in the final report and in `git log`).
+- Checkpoints: M1 `d21b111`, M2 `f864ecf`, M3 `b441506`; the commit after it only adds the count of hash comparisons to the selfcheck output and brings this file up to date (final SHA: see `git log` and the final report).
 - Environment of every result below: Linux x86-64, Python 3.12.3, numpy 2.5.5, scipy 1.18.1, statsmodels 0.15.0, arch 9.0.0, pandas 3.1.1 (`pip install -r requirements-lab.txt`). `lab/pit/` itself imports numpy and the standard library only.
 - Synthetic data only. No download, no real file, no collector change, no new service or background process, no outcome statistic, no paid or model call, no change to policy, protocols, journals or monitoring.
 - Files touched, all inside the DATA-01 ownership of plan section 6.2: `lab/pit/`, `tests/test_lab_pit*.py`, `docs/lab/PIT_DATA_MODEL.md`, this file. `lab/access.py` is unchanged; ICD-A is emitted as it is.
@@ -63,7 +63,7 @@ The demo prints four run-specific fields (`ledger.head`, `output_dir`, two `anch
 
 | Criterion | Measured | Result |
 |---|---|---|
-| (a) | 500 independent trials (fresh random store, one random cut), 45,235 cells: 0 violations, interval [0, 0.76%]; 0 hash mismatches between snapshots from the full and the cut store | pass |
+| (a) | 500 independent trials (fresh random store, one random cut), 45,235 cells: 0 violations, interval [0, 0.76%]; 0 hash mismatches in 1,000 comparisons of snapshots from the full and the cut store | pass |
 | (b) | Latest-value control on the same trials: differs from as-of in 498/500 [98.6%, 99.9%]; fails (a) in 367/500 [69.4%, 77.1%]; with the most favourable constant lag still fails in 124/500 [21.2%, 28.8%]. Fixture with planted revisions and rebasing, every bar as the cut: as-of 0 violations in 2,160 cuts; control differs and fails in 12/12 fixtures [75.8%, 100%] | pass |
 | (c) | 6/6 attempts refused (source on hold, unchecked terms, unknown source; both views), before any record is read; nothing written | pass |
 | (d) | Three recorded snapshot hashes reproduced; unchanged under other hash seeds, time zones, directories and file write orders | pass on Linux only |
@@ -78,7 +78,7 @@ Confirmation on a stream nothing had used before, four times larger, run once af
 python -m lab.pit.selfcheck --stream 3 --trials 2000 --markets 24 --out lab/pit/selfcheck_stream3.json     # exit 0; 19 s
 ```
 
-(a) 0 violations in 2,000 trials, 165,895 cells, interval [0, 0.19%], 0 hash mismatches. (b) control differs 1,996/2,000 [99.5%, 99.9%], fails 1,431/2,000 [69.5%, 73.5%], constant lag fails 454/2,000 [20.9%, 24.6%]; revised fixture: as-of 0 violations in 4,320 cuts, control fails in 24/24 fixtures [86.2%, 100%]. (c) 6/6 refused. (e) 0 disagreements in 17,280 cells. (f) 0 changed reports on 24 fixtures. The rates agree with stream 2 within Monte Carlo error.
+(a) 0 violations in 2,000 trials, 165,895 cells, interval [0, 0.19%], 0 hash mismatches in 4,000 comparisons. (b) control differs 1,996/2,000 [99.5%, 99.9%], fails 1,431/2,000 [69.5%, 73.5%], constant lag fails 454/2,000 [20.9%, 24.6%]; revised fixture: as-of 0 violations in 4,320 cuts, control fails in 24/24 fixtures [86.2%, 100%]. (c) 6/6 refused. (e) 0 disagreements in 17,280 cells. (f) 0 changed reports on 24 fixtures. The rates agree with stream 2 within Monte Carlo error.
 
 Development-seed counts seen while writing the tests (stream 1, seeds 1000–1599; not the reported rates): as-of 0/600; latest-value control differs 595/600, fails 253/600; constant-lag control fails 49/600.
 

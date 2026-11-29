@@ -405,7 +405,7 @@ Wilson intervals. Environment: Linux x86-64, Python 3.12.3, numpy 2.5.5.
 
 | Criterion | Measured | Result |
 |---|---|---|
-| (a) truncation | 500 independent trials (one fresh adversarial random store and one random cut each), 45,235 cells compared: 0 violations, rate interval [0, 0.76%]; 0 hash mismatches between snapshots built from the full and the cut store | pass |
+| (a) truncation | 500 independent trials (one fresh adversarial random store and one random cut each), 45,235 cells compared: 0 violations, rate interval [0, 0.76%]; 0 hash mismatches in 1,000 comparisons of snapshots built from the full and the cut store (both views) | pass |
 | (b) latest-value control, random stores | same 500 trials: differs from the as-of panel in 498 (99.6%, [98.6%, 99.9%]); fails (a) in 367 (73.4%, [69.4%, 77.1%]); with the most favourable constant lag fails (a) in 124 (24.8%, [21.2%, 28.8%]) | control fails |
 | (b) fixture with planted revisions and rebasing | 12 fixtures, every bar tried as the cut (2,160 cuts): as-of 0 violations; control differs in 12 of 12 and fails in 12 of 12 fixtures ([75.8%, 100%]); 1,779 of 2,160 cuts violated (cuts within a fixture are not independent) | pass |
 | (c) restricted source | 6 of 6 attempts refused (source on hold, source with unchecked terms, unknown source; both views); nothing written; a permitted snapshot is written | pass |
@@ -416,7 +416,7 @@ Wilson intervals. Environment: Linux x86-64, Python 3.12.3, numpy 2.5.5.
 A second run on a stream that nothing had used before, four times larger
 (`--stream 3 --trials 2000 --markets 24`, committed as `lab/pit/selfcheck_stream3.json`),
 agrees: (a) 0 violations in 2,000 trials and 165,895 cells, interval [0, 0.19%], 0 hash
-mismatches; the control differs in 1,996 (99.8%, [99.5%, 99.9%]), fails (a) in 1,431 (71.6%,
+mismatches in 4,000 comparisons; the control differs in 1,996 (99.8%, [99.5%, 99.9%]), fails (a) in 1,431 (71.6%,
 [69.5%, 73.5%]) and with the most favourable constant lag in 454 (22.7%, [20.9%, 24.6%]);
 revised fixture: as-of 0 violations in 4,320 cuts, control fails in 24 of 24 fixtures
 ([86.2%, 100%]); (c) 6 of 6 refused; (e) 0 disagreements in 17,280 cells; (f) 0 changed
