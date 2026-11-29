@@ -1,4 +1,4 @@
-"""Bounded compact Binance spot archive acquisition, with optional offline comparison.
+"""Bounded compact Binance spot archive acquisition; offline comparison is separate.
 No minute downloads, market outcomes, live signals, or automatic retries.
 """
 import argparse
