@@ -246,6 +246,9 @@ def methods(mode):
 FAMILY_DESIGNS = {"present": ("present",), "report": ("present", "causal_block"),
                   "tune": ("present", "true_drift", "kappa1/12", "kappa2/12", "stress0.05/12",
                            "stress0.10/12", "stress0.20/12", "stress0.10/8", "stress0.10/20")}
+# The family of the stress map mixes fast and slow rules; fewer designs are tuned on it.
+MAP_DESIGNS = {**FAMILY_DESIGNS, "tune": ("present", "kappa1/12", "stress0.05/12", "stress0.10/12",
+                                          "stress0.10/20")}
 
 
 def family_matrix(design, specs, series, trials):
@@ -284,7 +287,7 @@ def single_chunk(task):
     """
     source, kind, seeds, beta, mode, specset, rows_list, n_total, with_family = task
     specs, meth = SPECSETS[specset](), methods(mode)
-    designs = FAMILY_DESIGNS[mode] if with_family else ()
+    designs = MAP_DESIGNS[mode] if with_family else ()
     out = np.full((len(seeds), len(specs), len(rows_list), len(meth), 3), np.nan, dtype=np.float32)
     tau = np.full((len(seeds), len(specs), len(rows_list), 2), np.nan, dtype=np.float32)
     fam = np.full((len(seeds), len(rows_list), len(designs), 3), np.nan, dtype=np.float32)
@@ -544,6 +547,164 @@ def design_sweep(cells, power=None, floor=200):
     return out
 
 
+# -- acceptance criterion, admissibility matrix and tables --------------------------------------
+MIN_REPORT_SIMS = 2000
+BOUND = 1.5 * NOMINAL
+
+
+def meets(c, min_sims=MIN_REPORT_SIMS):
+    """Criterion (b) of the STAT-01 assignment for one `COMPACT` list.
+
+    Both one-sided rejection rates have a 95% upper bound at or below 1.5 x nominal on at least
+    `min_sims` admitted simulations, and the mean null t-statistic is within +-0.1.
+    """
+    if c[1] < min_sims or c[2] is None:
+        return False
+    return (E.wilson(c[5], c[1])[1] <= BOUND and E.wilson(c[6], c[1])[1] <= BOUND and abs(c[2]) <= 0.1)
+
+
+def cell_status(cell, method, min_sims=MIN_REPORT_SIMS):
+    """Status of one method in one cell of a size map.
+
+    not_applicable  the rule cannot be computed in this cell (too few rows or no such feature);
+    not_a_null      the rule has a real effect in this world, so the rates are not error rates;
+    not_admitted    the method's predicate rejects the trial in at least 95% of simulations;
+    admitted        at least `min_sims` admitted simulations and criterion (b) holds;
+    failed          at least `min_sims` admitted simulations and criterion (b) does not hold;
+    incomplete      the predicate admits some trials but fewer than `min_sims` simulations.
+    """
+    c = cell["methods"].get(method)
+    if c is None or c[0] == 0:
+        return "not_applicable"
+    if not cell["true_null"]:
+        return "not_a_null"
+    if c[1] < 0.05 * c[0]:
+        return "not_admitted"
+    if c[1] < min_sims:
+        return "incomplete"
+    return "admitted" if meets(c, min_sims) else "failed"
+
+
+def admissibility(report):
+    """The matrix cell -> method -> status, rates, simulations, seeds, from a `report` suite.
+
+    A cell is world | rule | horizon | rows. `family_any_false` is the family test of the same
+    world and rows over the rules of the map that are true nulls there. A cell of the adopted
+    method is admitted only if its own rates and that family rate meet the criterion.
+    """
+    out = {"format": "btc-lab/stat01-admissibility/1", "source_suite": report["suite"],
+           "code_sha256": report["code_sha256"], "design": report["design"], "nominal": NOMINAL,
+           "criterion": {"upper_bound_95_at_most": BOUND, "abs_mean_t_at_most": 0.1,
+                         "min_admitted_simulations": MIN_REPORT_SIMS,
+                         "family_any_false_upper_bound_at_most": {"0.05": 0.075, "0.10": 0.15}},
+           "predicate": {"adopted_method": "causal_block",
+                         "engine_evaluable": ["target.kind == forward_log_return", "baseline.kind == exposure_matched",
+                                              "signal.kind in (feature, product)",
+                                              "batches of lab.inference.batch_need(weight memory) bars: "
+                                              f"at least {report['design']['Q_MIN']} (single test), "
+                                              f"{report['design']['Q_FAMILY']} (family member)"]},
+           "cells": {}}
+    counts = {}
+    for section in ("stress_map", "probe_a"):
+        sec = report.get(section)
+        if not sec:
+            continue
+        fams = sec.get("families", {})
+        for key, cell in sec["cells"].items():
+            world, _, _, rows = key.split("|")
+            fam = fams.get(f"{world}|{rows}", {})
+            entry = {"class": cell["class"], "true_null": cell["true_null"], "section": section,
+                     "seeds": [sec["seeds"]["first_seed"], sec["seeds"]["last_seed"]], "methods": {}}
+            for method, c in cell["methods"].items():
+                status = cell_status(cell, method)
+                f = fam.get({"fullsample_batch_t": "present", "causal_block": "causal_block"}.get(method))
+                if status == "admitted" and f is not None:
+                    ok = (f["any_false_at_0.05"]["ci95"][1] <= 0.075 and f["any_false_at_0.10"]["ci95"][1] <= 0.15)
+                    status = status if ok else "failed"
+                if method != "causal_block" and status == "admitted":
+                    status = "meets_criterion_not_adopted"
+                entry["methods"][method] = {"status": status, **expand(c)}
+                if f is not None:
+                    entry["methods"][method]["family_any_false"] = {k: f[k] for k in ("any_false_at_0.05",
+                                                                                     "any_false_at_0.10")}
+                counts.setdefault(method, {}).setdefault(status, 0)
+                counts[method][status] += 1
+            out["cells"][key] = entry
+    out["status_counts"] = counts
+    return out
+
+
+def _fmt(c):
+    if c is None or c[0] == 0:
+        return "—"
+    if c[2] is None:
+        return f"0/{c[0]}"
+    share = "" if c[1] == c[0] else f" [{100 * c[1] / c[0]:.0f}%]"
+    return f"{100 * c[5] / c[1]:.1f} / {100 * c[6] / c[1]:.1f} ({c[2]:+.2f}){share}"
+
+
+def tables(report, method, section="stress_map"):
+    """Markdown tables of one method: per world, rule x horizon against rows.
+
+    Entry: rejected as favourable % / as unfavourable % (mean t) at a one-sided nominal 5%, over
+    the admitted simulations; [x%] is the share admitted when it is not all; `*` marks a cell in
+    which the rule is not a true null; `—` a cell that cannot be computed.
+    """
+    sec = report[section]
+    lines = []
+    worlds_ = sorted({k.split("|")[0] for k in sec["cells"]}, key=lambda w: (SW.NULLS + ("null_iid", "null_garch", "linear")).index(w))
+    rows_ = sorted({int(k.split("|")[3].split("rows")[1].split("|")[0]) for k in sec["cells"]})
+    suffix = sorted({k.split("|", 4)[4] if k.count("|") > 3 else "" for k in sec["cells"]})
+    for world in worlds_:
+        for suf in suffix:
+            lines += ["", f"**{world}{' ' + suf if suf else ''}** — `{method}`, {sec['seeds']['sims']} simulations "
+                          f"per cell, seeds {sec['seeds']['first_seed']}–{sec['seeds']['last_seed']}", "",
+                      "| Rule | Horizon | " + " | ".join(f"{r} rows" for r in rows_) + " |",
+                      "|---|---|" + "---|" * len(rows_)]
+            seen = []
+            for key in sec["cells"]:
+                w, rule, h = key.split("|")[:3]
+                if w == world and (rule, h) not in seen:
+                    seen.append((rule, h))
+            for rule, h in seen:
+                cols = []
+                for r in rows_:
+                    key = f"{world}|{rule}|{h}|rows{r}" + (f"|{suf}" if suf else "")
+                    cell = sec["cells"].get(key)
+                    c = cell and cell["methods"].get(method if "per_decision" not in cell["methods"] else "per_decision")
+                    cols.append(_fmt(c) + ("" if cell is None or cell["true_null"] else " *"))
+                lines.append(f"| {rule} | {h[1:]} | " + " | ".join(cols) + " |")
+    return "\n".join(lines) + "\n"
+
+
+def summary(report, method, section="stress_map", min_sims=MIN_REPORT_SIMS):
+    """Markdown: per feature class and kind of world, how many true-null cells meet criterion (b)."""
+    groups = (("unpredictable returns", ("indep", "garch", "null_iid", "null_garch")), ("autocorrelated", ("ar",)),
+              ("drift regimes 100–400", ("drift100", "drift400")), ("drift regimes 700–1400", ("drift700", "drift1400")))
+    cells = report[section]["cells"]
+    classes = []
+    for c in cells.values():
+        if c["class"] not in classes:
+            classes.append(c["class"])
+    lines = ["| Feature class | " + " | ".join(g for g, _ in groups) + " |", "|---|" + "---|" * len(groups)]
+    for cls in classes:
+        cols = []
+        for _, kinds in groups:
+            sel = [c for k, c in cells.items() if c["class"] == cls and k.split("|")[0] in kinds]
+            sel = [(c, c["methods"].get(method) or c["methods"].get("per_decision")) for c in sel]
+            null = [(c, m) for c, m in sel if c["true_null"] and m and m[0]]
+            if not null:
+                cols.append("not a null" if sel and any(m and m[0] for _, m in sel) else "—")
+                continue
+            judged = [m for _, m in null if m[1] >= min_sims]
+            good = sum(meets(m, min_sims) for m in judged)
+            worst = max((max(m[5], m[6]) / m[1] for m in judged), default=float("nan"))
+            cols.append(f"{good}/{len(judged)} of {len(null)}; worst tail {100 * worst:.1f}%" if judged
+                        else f"0/0 of {len(null)}")
+        lines.append(f"| {cls} | " + " | ".join(cols) + " |")
+    return "\n".join(lines) + "\n"
+
+
 # -- analytic bound for the batch t-test ------------------------------------------------------------
 def t_test_worst_case(alpha=NOMINAL, qs=range(4, 41)):
     """Largest one-sided size of the t-test on q independent Gaussian batch means of unequal variance.
@@ -640,7 +801,7 @@ class Runner:
             return {k: np.concatenate([p[i] for p in parts]) for i, k in enumerate(("stats", "tau", "fam", "scan"))}
         arrays = self.cached(name, build)
         labels = [m[0] for m in methods(self.mode)]
-        designs = FAMILY_DESIGNS[self.mode] if with_family else ()
+        designs = MAP_DESIGNS[self.mode] if with_family else ()
         cells, families = summarise_single(SPECSETS[specset](), rows_list, labels, kind, arrays, designs)
         return cells, families, {"first_seed": first, "last_seed": first + sims - 1, "sims": sims}
 
@@ -662,7 +823,7 @@ PROBE_B = ((2500, 100, 0.003, 0.9), (2500, 400, 0.003, 0.98), (2500, 400, 0.003,
 # Simulations per cell at scale 1: (stress map, probe A cells, single-test power, probe B
 # families, family on null worlds, family power, dense effects).
 PLAN = {"present": (1000, 0, 500, 0, 0, 0, 0),
-        "tune": (1000, 1000, 500, 400, 1000, 400, 400),
+        "tune": (600, 600, 300, 300, 600, 300, 300),
         "report": (3000, 3000, 1000, 2000, 4000, 1000, 1000)}
 
 
@@ -732,20 +893,34 @@ def run(suite, workers=2, scale=1.0, work="data/stat01/work", sections=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m lab.sizemap", description=__doc__.split("\n")[0])
-    ap.add_argument("--suite", choices=("present", "tune", "report", "bound"), required=True)
+    ap.add_argument("--suite", choices=("present", "tune", "report", "bound"))
     ap.add_argument("--out", help="write the JSON report here")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--scale", type=float, default=1.0, help="multiplies every simulation count (min 20)")
     ap.add_argument("--work", default="data/stat01/work", help="local directory for resumable cell results")
     ap.add_argument("--sections", nargs="*", help="run only these sections")
+    ap.add_argument("--admissibility", metavar="REPORT", help="write the admissibility matrix of a saved report")
+    ap.add_argument("--tables", metavar="REPORT", help="print markdown tables of a saved report")
+    ap.add_argument("--method", default="causal_block", help="method shown by --tables")
+    ap.add_argument("--section", default="stress_map", help="section shown by --tables")
     a = ap.parse_args(argv)
-    report = run(a.suite, a.workers, a.scale, a.work, a.sections)
-    text = json.dumps(report, sort_keys=True, separators=(",", ":"))
+    if a.tables:
+        saved = json.loads(Path(a.tables).read_text(encoding="utf-8"))
+        min_sims = MIN_REPORT_SIMS if saved["suite"] == "report" else saved[a.section]["seeds"]["sims"]
+        text = summary(saved, a.method, a.section, min_sims) + tables(saved, a.method, a.section)
+    elif a.admissibility:
+        text = json.dumps(admissibility(json.loads(Path(a.admissibility).read_text(encoding="utf-8"))),
+                          sort_keys=True, separators=(",", ":")) + "\n"
+    elif a.suite:
+        text = json.dumps(run(a.suite, a.workers, a.scale, a.work, a.sections), sort_keys=True,
+                          separators=(",", ":")) + "\n"
+    else:
+        ap.error("one of --suite, --admissibility, --tables is required")
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.out).write_text(text + "\n", encoding="utf-8", newline="\n")
+        Path(a.out).write_text(text, encoding="utf-8", newline="\n")
     else:
-        print(text)
+        print(text, end="")
 
 
 if __name__ == "__main__":

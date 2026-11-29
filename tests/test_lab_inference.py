@@ -273,6 +273,28 @@ class SizeMapTest(unittest.TestCase):
         self.assertEqual(S.expand(cell["methods"]["causal_block"])["usable"], 2)
         self.assertIn("causal_block", fams["indep|rows2500"])
         self.assertIn("per_decision", cells["indep|x90_z90_minret|h28|rows2500"]["methods"])
+        rep = {"suite": "report", "code_sha256": "x", "design": {"Q_MIN": I.Q_MIN, "Q_FAMILY": I.Q_FAMILY},
+               "stress_map": {"cells": cells, "families": fams,
+                              "seeds": {"first_seed": 3, "last_seed": 4, "sims": 2}}}
+        matrix = S.admissibility(rep)
+        entry = matrix["cells"]["indep|x90_z90|h28|rows2500"]["methods"]["causal_block"]
+        self.assertEqual(entry["status"], "incomplete")                    # two simulations admit nothing
+        self.assertEqual(matrix["cells"]["indep|vol_raw|h28|rows2500"]["methods"]["causal_block"]["status"],
+                         "not_applicable")
+        self.assertIn("| x90_z90 | 28 |", S.tables(rep, "causal_block"))
+        self.assertIn("exogenous_z90", S.summary(rep, "causal_block", min_sims=2))
+
+    def test_criterion_b(self):
+        ok = [3000, 3000, 0.02, 0.02, 40, 160, 150, 150]                  # 5.3% and 5.0%
+        self.assertTrue(S.meets(ok))
+        self.assertFalse(S.meets([3000, 3000, 0.02, 0.02, 40, 215, 150, 150]))   # 7.2%: bound above 7.5%
+        self.assertFalse(S.meets([3000, 3000, 0.12, 0.02, 40, 160, 150, 150]))   # mean t
+        self.assertFalse(S.meets([3000, 1500, 0.02, 0.02, 40, 80, 75, 75]))      # too few simulations
+        cell = {"true_null": True, "methods": {"m": ok, "few": [3000, 100, 0.0, 0.02, 6, 5, 5, 5],
+                                               "some": [3000, 900, 0.0, 0.02, 6, 45, 45, 45]}}
+        self.assertEqual([S.cell_status(cell, m) for m in ("m", "few", "some", "none")],
+                         ["admitted", "not_admitted", "incomplete", "not_applicable"])
+        self.assertEqual(S.cell_status({**cell, "true_null": False}, "m"), "not_a_null")
 
     def test_tuning_scan_reproduces_the_adopted_statistic(self):
         task = ("stress", "garch", [8], 0.0, "tune", "stress", (2500,), 2500, False)
