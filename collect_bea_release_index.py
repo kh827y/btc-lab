@@ -8,6 +8,7 @@ import re
 from urllib.parse import urlencode, urljoin, urlsplit
 from html.parser import HTMLParser
 
+from acquisition_dates import DEVELOPMENT_END, last_completed_utc_date
 from collect_treasury import fetch
 from spot_hourly_archive import write_once, json_bytes
 
@@ -53,7 +54,11 @@ def address(kind,page):
                                "title":"" if kind=="pce" else "Gross Domestic Product","page":page})
 
 
-def parse_page(raw,kind):
+def parse_page(raw,kind,*,through=None):
+    if through is not None and not DEVELOPMENT_END<through<=last_completed_utc_date():
+        raise ValueError("Invalid recent cutoff")
+    lower=START if through is None else END
+    upper=DEVELOPMENT_END if through is None else through
     p=Rows()
     p.feed(raw.decode("utf-8-sig"))
     p.close()
@@ -68,7 +73,7 @@ def parse_page(raw,kind):
         except ValueError:
             continue
         dates.append(d)
-        if not START<=d<END:
+        if not lower<=d<=upper:
             continue
         low=title.lower()
         if kind=="pce":
@@ -96,19 +101,22 @@ def parse_page(raw,kind):
     return dates,records
 
 
-def run(root,kind,getter=fetch):
+def run(root,kind,getter=fetch,*,through=None):
+    if through is not None and not DEVELOPMENT_END<through<=last_completed_utc_date():
+        raise ValueError("Invalid recent cutoff")
+    lower=START if through is None else END
     rows={}
     sources=[]
     previous=None
     for page in range(MAX_PAGES):
         url=address(kind,page)
         raw=getter(url)
-        dates,records=parse_page(raw,kind)
+        dates,records=parse_page(raw,kind,through=through)
         if previous is not None and dates[0]>previous:
             raise ValueError("Nonmonotone pagination")
         previous=dates[-1]
         digest=hashlib.sha256(raw).hexdigest()
-        # Only persist development-period release metadata, not later releases.
+        # Persist only metadata in the explicitly selected release window.
         sources.append({"url":url,"sha256":digest,"bytes":len(raw),
                         "retrieved_utc":datetime.now(timezone.utc).isoformat()})
         for record in records:
@@ -116,7 +124,7 @@ def run(root,kind,getter=fetch):
             if key in rows:
                 raise ValueError("Duplicate release across pages")
             rows[key]=record
-        if dates[-1]<START:
+        if dates[-1]<lower:
             break
     else:
         raise ValueError("Pagination cap reached before development start")
@@ -124,6 +132,7 @@ def run(root,kind,getter=fetch):
         raise ValueError("No eligible releases")
     ordered=sorted(rows.values(),key=lambda r:(r["release_date"],r["url"]))
     product={"schema":"btc-lab/bea-release-index-v1","kind":kind,"sources":sources,"rows":ordered,
+             **({"research_eligible":False,"through":through.isoformat()} if through is not None else {}),
              "limitations":["Archive metadata only; content, estimate vintage, and exact release time unverified.",
                             "No claim of complete coverage from index alone."]}
     encoded=json_bytes(product)
