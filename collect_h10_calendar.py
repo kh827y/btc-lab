@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from acquisition_dates import year_end
 from collect_h41_calendar import dates_from_index, checked_year
 from collect_board_policy_dollar import ROOT, H10, POLICY, parse_policy, parse_h10, h10_url, acquire
 from collect_treasury import fetch
@@ -14,11 +15,10 @@ from spot_hourly_archive import write_once, json_bytes
 INDEX=H10+"releaseDates.json"
 
 
-def run(root, year, getter=fetch, index_only=False):
-    if type(year) is not int or not 2013<=year<=2023:
-        raise ValueError("Development years only")
+def run(root, year, getter=fetch, index_only=False, *, through=None):
+    year_end(year,through)
     raw=getter(INDEX)
-    dates=checked_year(dates_from_index(raw),year)
+    dates=checked_year(dates_from_index(raw,through),year,through)
     digest=hashlib.sha256(raw).hexdigest()
     write_once(root/"indexes"/(digest+".json"),raw)
     report={"schema":"btc-lab/h10-calendar-v1","year":year,"listed":len(dates),
@@ -32,8 +32,8 @@ def run(root, year, getter=fetch, index_only=False):
         for d in dates:
             day=d.isoformat()
             try:
-                product=acquire(root,"h10/"+day+".json",h10_url(day),
-                                lambda raw:parse_h10(raw,day),getter)
+                product=acquire(root,"h10/"+day+".json",h10_url(day,through),
+                                lambda raw:parse_h10(raw,day,through),getter)
                 for series, rows in product["series"].items():
                     key=series+"/"+product["regime"]
                     for ts,value in rows.items():

@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 
+from acquisition_dates import year_end
 from collect_treasury import fetch
 from spot_hourly_archive import write_once, json_bytes
 
@@ -18,7 +19,7 @@ ROOT = Path(__file__).resolve().parent / "data" / "board_h41_v1"
 BASE = "https://www.federalreserve.gov/releases/h41/"
 PILOT = ("2018-01-04", "2020-03-19", "2022-06-16", "2023-01-05", "2023-12-28")
 ARCHIVE_DATE_CORRECTIONS = {"2016-11-18": "2016-11-17", "2019-11-28": "2019-11-29"}
-HOLIDAY_OBSERVATIONS = {"2014-12-29": "2014-12-24", "2020-12-28": "2020-12-23"}
+HOLIDAY_OBSERVATIONS = {"2014-12-29": "2014-12-24", "2020-12-28": "2020-12-23", "2025-12-29": "2025-12-24"}
 FIELDS = {"Total assets": "total_assets",
           "U.S. Treasury, General Account": "treasury_general_account",
           "Reverse repurchase agreements": "reverse_repo_total",
@@ -76,16 +77,18 @@ class Tables(HTMLParser):
             self.tables.append(self.stack.pop()["rows"])
 
 
-def address(day):
+def address(day, through=None):
     d = date.fromisoformat(day)
-    if d.isoformat() != day or not date(2013,1,1) <= d < date(2024,1,1):
-        raise ValueError("Release outside development date range")
+    if d.isoformat() != day or not date(2013,1,1) <= d <= year_end(d.year,through):
+        raise ValueError("Release outside acquisition date range")
     return BASE + d.strftime("%Y%m%d") + "/h41.htm"
 
 
-def parse(raw, day):
-    address(day)
+def parse(raw, day, through=None):
+    address(day,through)
     release = date.fromisoformat(ARCHIVE_DATE_CORRECTIONS.get(day, day))
+    if release>year_end(release.year,through):
+        raise ValueError("Release date after acquisition cutoff")
     p = Tables()
     p.feed(raw.decode("utf-8", errors="strict"))
     p.close()
@@ -141,8 +144,8 @@ def parse(raw, day):
             "reverse_repo_scope":"total reverse repos, not daily ON RRP facility usage"}
 
 
-def acquire(root, day, getter=fetch):
-    url=address(day)
+def acquire(root, day, getter=fetch, *, through=None):
+    url=address(day,through)
     folder=Path(root)/day
     receipt=folder/"source.json"
     if receipt.exists():
@@ -160,12 +163,12 @@ def acquire(root, day, getter=fetch):
         raw=getter(url)
         if len(raw)>4*1024*1024:
             raise ValueError("Archive too large")
-        parse(raw,day)
+        parse(raw,day,through)
         h=hashlib.sha256(raw).hexdigest()
         meta={"url":url,"sha256":h,"bytes":len(raw),"retrieved_utc":datetime.now(timezone.utc).isoformat()}
         write_once(folder/(h+".html"),raw)
         write_once(receipt,json_bytes(meta))
-    result=parse(raw,day)
+    result=parse(raw,day,through)
     write_once(folder/"stocks.json",json_bytes({**result,"source":meta}))
     return {"status":"read","source":meta,"release_date":result["release_date"],
             **({"archive_date":day,"conservative_available_date":result["conservative_available_date"]} if day in ARCHIVE_DATE_CORRECTIONS else {}),

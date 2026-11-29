@@ -6,13 +6,16 @@ import json
 from pathlib import Path
 import re
 
+from acquisition_dates import DEVELOPMENT_END, year_end
 from collect_board_h41 import ROOT, BASE, acquire, fetch
 from spot_hourly_archive import write_once, json_bytes
 
 INDEX = BASE + "releaseDates.json"
 
 
-def dates_from_index(raw):
+def dates_from_index(raw, through=None):
+    limit=DEVELOPMENT_END if through is None else through
+    year_end(limit.year,through)
     doc=json.loads(raw)
     if not isinstance(doc,list):
         raise ValueError("Unexpected calendar structure")
@@ -20,7 +23,7 @@ def dates_from_index(raw):
     years=set()
     for year in doc:
         y=int(year["yearValue"])
-        if not 2013<=y<=2023:
+        if not 2013<=y<=limit.year:
             continue
         if y in years or not isinstance(year["Months"],list):
             raise ValueError("Duplicate or invalid year")
@@ -39,28 +42,34 @@ def dates_from_index(raw):
                 d=datetime.strptime(stamp,"%Y%m%d").date()
                 if d in days:
                     raise ValueError("Duplicate release date")
-                days.add(d)
-        if len(months)!=12:
+                if d<=limit:
+                    days.add(d)
+        end=year_end(y,through)
+        required={f"{y}{m:02d}" for m in range(1,end.month+(1 if end.day>=28 else 0))}
+        if not required.issubset(months):
             raise ValueError("Incomplete release-year calendar")
     if not days:
         raise ValueError("No development release dates")
     return sorted(days)
 
 
-def checked_year(days, year):
-    rows = [d for d in days if d.year == year]
-    if len(set(rows)) != len(rows) or not 50 <= len(rows) <= 54:
+def checked_year(days, year, through=None):
+    end=year_end(year,through)
+    rows = [d for d in days if d.year == year and d<=end]
+    weeks=((end-date(year,1,1)).days+1)//7
+    minimum,maximum=(50,54) if end==date(year,12,31) else (max(1,weeks-2),weeks+3)
+    if len(set(rows)) != len(rows) or not minimum <= len(rows) <= maximum:
         raise ValueError(f"{year}: unexpected index count {len(rows)}")
-    if rows != sorted(rows) or (rows[0]-date(year,1,1)).days > 8 or (date(year,12,31)-rows[-1]).days > 8:
+    if rows != sorted(rows) or (rows[0]-date(year,1,1)).days > 8 or (end-rows[-1]).days > (8 if end==date(year,12,31) else 10):
         raise ValueError("Incomplete or unordered calendar")
     return rows
 
 
-def run(root, years, getter=fetch, collector=acquire, index_only=False):
+def run(root, years, getter=fetch, collector=acquire, index_only=False, *, through=None):
     raw = getter(INDEX)
     digest = hashlib.sha256(raw).hexdigest()
-    days = dates_from_index(raw)
-    selected = {str(y):checked_year(days,y) for y in years}
+    days = dates_from_index(raw,through)
+    selected = {str(y):checked_year(days,y,through) for y in years}
     write_once(root/"indexes"/(digest+".json"), raw)
     report = {"schema":"btc-lab/h41-calendar-v1",
               "index":{"url":INDEX,"sha256":digest,"retrieved_utc":datetime.now(timezone.utc).isoformat()},
@@ -76,7 +85,7 @@ def run(root, years, getter=fetch, collector=acquire, index_only=False):
             for d in ds:
                 day=d.isoformat()
                 try:
-                    r=collector(root,day,getter)
+                    r=collector(root,day,getter) if through is None else collector(root,day,getter,through=through)
                     if r["status"]!="read":
                         raise ValueError("Release not read")
                     result["read"]+=1

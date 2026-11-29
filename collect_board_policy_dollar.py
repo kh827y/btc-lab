@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import re
 
+from acquisition_dates import year_end
 from collect_board_h41 import Tables, norm
 from collect_treasury import fetch
 from spot_hourly_archive import write_once, json_bytes
@@ -84,15 +85,15 @@ def parse_policy(raw):
             "rows":rows}
 
 
-def h10_url(day):
+def h10_url(day, through=None):
     d=date.fromisoformat(day)
-    if d.isoformat()!=day or not START<=d<END:
-        raise ValueError("Outside development date range")
+    if d.isoformat()!=day or not START<=d<=year_end(d.year,through):
+        raise ValueError("Outside acquisition date range")
     return H10+d.strftime("%Y%m%d")+"/"
 
 
-def parse_h10(raw, day):
-    h10_url(day)
+def parse_h10(raw, day, through=None):
+    h10_url(day,through)
     release=date.fromisoformat(day)
     p=html(raw)
     page=norm(" ".join(p.page))
@@ -104,9 +105,9 @@ def parse_h10(raw, day):
     corrected = day in corrected_weeks and actual.isoformat()=="2020-01-30"
     if corrected and "were corrected" not in page:
         raise ValueError("Expected explicit correction notice")
-    known_archive_mismatch = (day, actual.isoformat()) in {("2019-02-25", "2019-02-27"), ("2016-05-31", "2016-06-02")} or corrected
+    known_archive_mismatch = (day, actual.isoformat()) in {("2019-02-25", "2019-02-27"), ("2016-05-31", "2016-06-02"), ("2024-08-07", "2024-08-05")} or corrected
     anchor=release if corrected else actual
-    if (abs((actual-release).days)>1 and not known_archive_mismatch) or actual>=END:
+    if (abs((actual-release).days)>1 and not known_archive_mismatch) or actual>year_end(actual.year,through):
         raise ValueError("Unexpected archive/release date")
     candidates=[]
     for table in p.tables:

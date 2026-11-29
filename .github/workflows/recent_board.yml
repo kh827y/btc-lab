@@ -1,0 +1,50 @@
+name: Recent Board releases
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_recent_board.py'
+      - 'tests/test_recent_board.py'
+      - '.github/workflows/recent_board.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_recent_board.py -v
+      - name: Verify recent source exceptions
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from datetime import date
+          import json
+          import collect_board_h41 as h41
+          import collect_board_policy_dollar as h10
+          from acquisition_dates import last_completed_utc_date
+          from spot_hourly_archive import write_once,json_bytes
+          cutoff=last_completed_utc_date()
+          root=Path('/tmp/recent-board')
+          a=h41.acquire(root/'h41','2025-12-29',through=cutoff)
+          b=h10.acquire(root/'h10','h10/2024-08-07.json',h10.h10_url('2024-08-07',cutoff),lambda raw:h10.parse_h10(raw,'2024-08-07',cutoff))
+          report={'h41':a,'h10':{'release_date':b['release_date'],'archive_date':b['archive_date'],'conservative_available_date':b['conservative_available_date'],'series_counts':{k:len(v) for k,v in b['series'].items()},'source':b['source']}}
+          print(json.dumps(report))
+          write_once(root/'board-report-exceptions.json',json_bytes(report))
+          PY
+      - name: Full archive coverage (manual only)
+        if: github.event_name == 'workflow_dispatch'
+        run: python collect_recent_board.py --root /tmp/recent-board
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recent-board-coverage
+          path: /tmp/recent-board/board-report-*.json
+          retention-days: 14
