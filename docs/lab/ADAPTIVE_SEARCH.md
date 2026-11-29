@@ -286,7 +286,8 @@ calibration therefore costs what full-space accounting costs.
 
 A true member promoted at 10%, in %, 1 000 searches per cell. In brackets: members the
 observed search computes. The fixed grid computes the same number of members, allocated round
-robin over the arms in the declared pull order instead of adaptively.
+robin over the arms in the declared pull order instead of adaptively (for `pairs12`: every
+one-column rule, then an even spread over the two-column rules).
 
 | `toy432` | delayed 0.06 | delayed 0.12 | linear 0.06 | linear 0.12 |
 |---|---|---|---|---|

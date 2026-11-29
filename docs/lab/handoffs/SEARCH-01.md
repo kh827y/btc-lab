@@ -9,7 +9,7 @@ changes the active policy, the registry, the journals, the monitor or any protec
 | Branch | `dev/search-01` |
 | Base (B1) | `a818d4bf8a99e5ffc3c3da8649e2413171f32c94` (verified with `git rev-parse HEAD` before branching) |
 | Dependency SHAs | none (wave 1) |
-| Final SHA | the head of `dev/search-01`: the commit that contains this file (documentation and handoff on top of `ae445c4`) |
+| Final SHA | the head of `dev/search-01`: the commit that contains this version of the file, on top of `56de84d4de5870fa5bf6a8fd8ec18c5a2306f050` (document, tables, tests) and `ae445c4` (results). `lab/` has not changed since `646f92c`. |
 | Environment | Python 3.12.3, numpy 2.5.5, scipy 1.18.1, statsmodels 0.15.0, pandas 3.1.1, arch 9.0.0; Linux, 2 cores, 8 GB |
 
 ## Files
