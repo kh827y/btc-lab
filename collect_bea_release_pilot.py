@@ -86,7 +86,7 @@ def parse(raw,release_date,periods,stage):
         year,q=periods[0].split("-Q")
         if not re.search(r"\b"+re.escape(stage)+r"\s+estimate\b",title,re.I) or year not in title:
             raise ValueError("GDP estimate stage/year mismatch")
-        if not re.search(r"\b"+q+r"\s*(?:st|nd|rd|th)?\s+quarter\b",title,re.I):
+        if not re.search(r"\b(?:"+q+r"\s*(?:st|nd|rd|th)?|"+ORDINALS[int(q)-1]+r")\s+quarter\b",title,re.I):
             raise ValueError("GDP title quarter mismatch")
         match=re.search(r"Real gross domestic product\s*(?:\(\s*GDP\s*\)|--.*?--|—.*?—)?\s*(increased|decreased)\s+at an annual rate of\s+"+NUM+r"\s*percent\s+in the\s+"+ORDINALS[int(q)-1]+r"\s+quarter",body[:3000],re.I)
         # New linked headline HTML can split tokens; modern releases also
@@ -104,7 +104,7 @@ def parse(raw,release_date,periods,stage):
                 values=[r[col] for r in table if len(r)==len(header) and r[0].lower()=="real gdp"]
                 if len(values)!=1 or not re.fullmatch(r"-?\d+(?:\.\d+)?",values[0]):
                     continue
-                if not re.search(r"Percent change\s*\(SAAR\)\s*from\s+"+year+r":?\s*Q"+str(int(q)-1)+r"\s+to\s+"+year+r":?\s*Q"+q,text,re.I):
+                if not re.search(r"Percent change\s*\(SAAR\)\s*from\s+"+str(int(year)-(int(q)==1))+r":?\s*Q"+str(4 if int(q)==1 else int(q)-1)+r"\s+to\s+"+year+r":?\s*Q"+q,text,re.I):
                     continue
                 if value is not None or abs(Decimal(values[0]))>=100:
                     raise ValueError("Ambiguous GDP stage table")
