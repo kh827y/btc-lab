@@ -66,7 +66,7 @@ def parse(raw,release_date,periods,stage):
     p.close()
     text=norm(" ".join(p.page))
     d=date.fromisoformat(release_date)
-    stamp=re.search(r"EMBARGOED UNTIL RELEASE AT\s+(\d{1,2}:\d{2})\s*([AP])\.?M\.?\s+(EST|EDT),\s*[A-Za-z]+,\s*([A-Za-z]+ \d{1,2}, \d{4})",text,re.I)
+    stamp=re.search(r"EMBARGOED UNTIL RELEASE AT\s+(\d{1,2}:\d{2})\s*([AP])\.?M\.?\s+(EST|EDT),\s*[A-Za-z]+,?\s+([A-Za-z]+ \d{1,2}, \d{4})",text,re.I)
     if not stamp or datetime.strptime(stamp[4],"%B %d, %Y").date()!=d:
         raise ValueError("Embargo date mismatch")
     hour=datetime.strptime(stamp[1]+" "+stamp[2].upper()+"M","%I:%M %p").strftime("%H:%M")
@@ -208,10 +208,7 @@ def parse(raw,release_date,periods,stage):
                 raise ValueError("Missing or ambiguous historical PCE headline pce_price_mom_percent")
             m=matches[0]
             tail=body[m.end():m.end()+320]
-            core=re.match(r"[^.]*\.\s*(?:The )?PCE price index,?\s*excluding food and energy,?\s+"+rate+r"(?=\s*(?:,|\.|in\s+"+names[0]+r"\b))",tail,re.I)
-            if not core:
-                # Decimal points in the preceding-month comparison are not sentence endings.
-                core=re.match(r"(?:(?:[^.]|\d\.\d)*?)\.\s*(?:The )?PCE price index,?\s*excluding food and energy,?\s+"+rate+r"(?=\s*(?:,|\.|in\s+"+names[0]+r"\b))",tail,re.I)
+            core=re.match(r"(?:[^.]|\.(?=\d))*?\.\s*(?:The )?PCE price index,?\s*excluding food and energy,?\s+"+rate+r"(?=\s*(?:,|\.|in\s+"+names[0]+r"\b))",tail,re.I)
             if not core:
                 raise ValueError("Missing or ambiguous historical PCE headline core_pce_price_mom_percent")
             rows[periods[0]]={"pce_price_mom_percent":signed(m[1],m[3],m[2]),
