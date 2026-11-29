@@ -164,7 +164,7 @@ def run(root,years,through,getter=fetch):
         raise ValueError("Invalid acquisition years/cutoff")
     report={"schema":"btc-lab/bea-bulk-coverage-v1","through":through.isoformat(),"research_eligible":False,
             "years":{},"limitations":["Indexed release coverage, not proof of full calendar or unchanged vintage.",
-                                        "Revisions captured as raw workbooks are separate from numeric release coverage.",
+                                        "Revisions are separate from ordinary numeric release coverage; check normalization status.",
                                         "Separate storage is not physical isolation; no research access authorized."]}
     for kind in ("gdp","pce"):
         records=[]
@@ -194,7 +194,7 @@ def run(root,years,through,getter=fetch):
             entry["coverage"]=dict(sorted(counts.items()))
             entry["status"]="partial"
             if selected and not entry["errors"] and entry["read"]+len(entry["revisions"])==len(selected):
-                entry["status"]="read_with_revision_raw" if entry["revisions"] else "read"
+                entry["status"]=("read_with_revision" if all(x["numeric_values_validated"] for x in entry["revisions"]) else "read_with_revision_raw") if entry["revisions"] else "read"
             report["years"][f"{kind}/{year}"]=entry
             print(kind,year,json.dumps({k:v for k,v in entry.items() if k!="releases"}),flush=True)
     write_once(root/("bea-bulk-report-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+".json"),json_bytes(report))
@@ -203,10 +203,11 @@ def run(root,years,through,getter=fetch):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,default=ROOT)
-    p.add_argument("--years",nargs="+",type=int,required=True)
+    p.add_argument("--years",nargs="+",type=int,help="Default: all release years from 2013 through cutoff year")
     p.add_argument("--through",type=date.fromisoformat,default=last_completed_utc_date())
     a=p.parse_args()
-    r=run(a.root,a.years,a.through)
-    return int(any(v["status"]!="read" for v in r["years"].values()))
+    years=a.years if a.years is not None else list(range(2013,a.through.year+1))
+    r=run(a.root,years,a.through)
+    return int(any(v["status"]=="partial" for v in r["years"].values()))
 if __name__=="__main__":
     raise SystemExit(main())

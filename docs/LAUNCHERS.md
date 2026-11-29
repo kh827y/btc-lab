@@ -2,7 +2,7 @@
 
 Start with `btc_lab.bat` for the common actions. The menu calls existing launchers; no automatic jobs, journal issuance, paid calls, or research execution. Close the panel before updating. Use the specific script only when requested; a listed file is not permission to run it.
 
-All 67 existing launchers are retained at their original paths to preserve compatibility with existing instructions, tests, imports, protocols and owner workflows. The additional menu is the preferred entry point. DATA-22 acquisition is paused; source permission checks remain in force. Data-only tools may use network and local storage; never send keys or private archives.
+All 67 original launchers are retained at their original paths to preserve compatibility with existing instructions, tests, imports, protocols and owner workflows. The additional menu is the preferred entry point. DATA-22 acquisition is paused; source permission checks remain in force. Data-only tools may use network and local storage; never send keys or private archives.
 
 ## Daily navigation / transport
 
@@ -15,6 +15,8 @@ All 67 existing launchers are retained at their original paths to preserve compa
 - `refresh_local_bridge.bat`
 
 ## Data-only tools (check current DATA.md and ROADMAP first)
+
+- `run_bea_archive.bat` — complete BEA GDP/PCE archive acquisition, cache reuse and coverage report; no research authorization.
 
 - `download_daily_usd.bat`
 - `download_history.bat`
