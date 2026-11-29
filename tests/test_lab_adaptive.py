@@ -3,8 +3,11 @@
 These tests establish that the code computes what it claims. Measured error rates and power
 are in docs/lab/results/search01/ and say nothing about any market.
 """
+import contextlib
 import copy
 import importlib.util
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -260,9 +263,10 @@ class FullSpaceTest(unittest.TestCase):
         self.assertEqual(AD.search_world(task), AD.search_world(task))
         cells = {"size": [("toy432", "null_iid", 0.0)]}
         with mock.patch.dict(AD.CELLS, cells, clear=True):
-            r = AD.report("tune", 0.0, 1)
-            again = AD.report("tune", 0.0, 1, previous=r)
+            r = AD.report("tune", 0.0, 1, only=["size"])
+            again = AD.report("tune", 0.0, 1, only=["size"], previous=r)
         self.assertEqual(again["sections"], r["sections"])
+        self.assertEqual((again["result_sha256"], r["suite"]), (r["result_sha256"], "tune"))
         cell = r["sections"]["size"]["toy432/null_iid@0"]
         self.assertEqual((cell["sims"], cell["size"], cell["first_seed"]), (20, 432, AD.SEEDS["tune"]))
         rate = cell["analyses"]["full_space"]["alpha_0.10"]["any"]
@@ -468,6 +472,118 @@ class PooledTest(unittest.TestCase):
                                   AD.full_space(np.abs(T)).min() <= 0.10])
         self.assertTrue((null < 0.14 * n).all() and (null > 0.06 * n).all(), null)
         self.assertTrue(dense[0] > dense[2] and dense[1] > dense[0], dense)   # sums beat the maximum
+
+
+SMALL = {"groups": 1, "features": (1, 6), "variants": (1, 6, 48), "betas": (0.15, 0.3)}
+
+
+@unittest.skipUnless(HAVE, SKIP)
+class GuidanceTest(unittest.TestCase):
+    def test_nested_universes_are_prefixes_of_the_declared_order(self):
+        specs = S.members(AD.universe("panel1"))
+        self.assertEqual([specs[i]["title"] for i in (0, 1, 5, 6, 48)], [
+            "x000 zscore90 >0 h7", "x000 zscore90 >0 h28", "x000 zscore90 >0.5 h28",
+            "x000 zscore90|lag5 >0 h7", "x001 zscore90 >0 h7"])
+        with mock.patch.dict(AD.MDE, SMALL):
+            seed = AD.SEEDS["tune"]
+            rows, batches, t_ref = AD.mde_world((0.3, seed))
+            ds = AD.head(AD.make("panel_sparse", seed, beta=0.3, groups=1)[0], AD.N_EXPLORE)
+            st = AD.null_statistics(specs, ds, AD.REPS, seed)
+        self.assertEqual((len(rows), batches, t_ref), (6, 40, float(st["T"][0, 0])))
+        A = np.abs(st["T"])
+        one = rows[0]                                          # one feature, one variant: one test
+        self.assertEqual(one[:2], [float(np.quantile(A[:, 0], 1 - a)) for a in AD.ALPHAS])
+        self.assertEqual(one[2:], [int(AD.tail(A[:, 0], A[0, 0]) <= a) for a in AD.ALPHAS] * 2)
+        whole = rows[-1]                                       # six features, 48 variants: everything
+        self.assertEqual(whole[2:4], [int(AD.full_space(A).min() <= a) for a in AD.ALPHAS])
+        crit = [r[1] for r in rows]
+        self.assertTrue(crit[0] < crit[1] < crit[2] and crit[3] < crit[4] < crit[5] and crit[2] < crit[5])
+        self.assertTrue(t_ref > 4 and whole[4:] == [1, 1])     # a large planted effect is found
+
+    def test_the_size_effect_table_follows_from_the_two_sections(self):
+        with mock.patch.dict(AD.MDE, SMALL):
+            null = AD.run_mde("mde_null", "tune", 0.0, 1)
+            power = AD.run_mde("mde_power", "tune", 0.0, 1)
+        self.assertEqual((null["sims"], list(null["betas"]), list(power["betas"]), null["batches"]),
+                         (20, ["0"], ["0.15", "0.3"], 40))
+        table = AD.mde_table(null, power)
+        rows = {(u["features"], u["variants"]): u["alpha_0.10"] for u in table["universes"]}
+        self.assertEqual(sorted(rows), [(1, 1), (1, 6), (1, 48), (6, 1), (6, 6), (6, 48)])
+        self.assertTrue(0.6 < rows[(1, 1)]["effective_tests"] < 1.6)        # one test counts as one
+        self.assertGreater(rows[(6, 48)]["effective_tests"], 6)             # but far fewer than 288
+        self.assertLess(rows[(6, 48)]["effective_tests"], 288)
+        self.assertLess(rows[(1, 1)]["mde_beta_formula"], rows[(6, 48)]["mde_beta_formula"])
+        self.assertTrue(20 < table["reference_t_per_beta"] < 60)
+        for u in rows.values():
+            self.assertEqual(list(u["power"]), ["0.15", "0.3"])
+            self.assertGreater(u["power"]["0.3"], 0.9)
+            self.assertTrue(0.0 < u["mde_beta_simulated"] <= 0.3)
+            self.assertAlmostEqual(u["mde_sharpe_simulated"], u["mde_beta_simulated"] * 365 ** 0.5)
+
+    def test_acceptance_is_read_mechanically_off_the_null_cells(self):
+        rate = lambda k: {"alpha_0.05": {"any": AD._rate(k, 2000)},
+                          "alpha_0.10": {"any": AD._rate(2 * k, 2000)}}
+        sections = {"size": {"toy/null@0": {"analyses": {
+            "full_space": rate(100), "two_stage/procedure_level": rate(108),
+            "bandit/procedure_level": rate(135), "two_stage/visited_only": rate(280),
+            "bandit/visited_only": rate(104), "validation_split": rate(95),
+            "pooled/all_sum_sq": rate(110), "two_stage/union": {"patterns_20": 300.0},
+            "two_stage/procedure_level_vs_fixed_grid": {"alpha_0.05": {"difference": 0.0}}}}}}
+        a = AD.acceptance(sections)
+        self.assertEqual({m: v["all"] for m, v in a["criterion_a"].items()},
+                         {"full_space": True, "procedure_level": False, "validation_split": True})
+        worst = a["criterion_a"]["procedure_level"]["extreme"]
+        self.assertEqual((worst["analysis"], worst["rate"], worst["holds"]),
+                         ("bandit/procedure_level", 135 / 2000, False))    # 6.75% [5.7, 7.9] > 7.5%
+        self.assertEqual(a["criterion_a"]["full_space"]["searches_min"], 2000)
+        b = a["criterion_b"]["visited_only"]
+        self.assertEqual((b["all"], b["extreme"]["analysis"]), (False, "bandit/visited_only"))
+        self.assertEqual(a["other"], {"pooled": {"holds": True, "exceeds_nominal": False}})
+        self.assertEqual(len(a["rows"]), 14)
+
+    def test_paired_comparisons_use_the_discordant_searches(self):
+        lab = np.array(["true", "false", "true", "ambiguous"])
+        p, q = np.array([0.04, 0.01, 0.5, 0.01]), np.array([0.5, 0.01, 0.08, 0.01])
+        self.assertEqual(AD._wins(p, q, lab), [1, 0, 0, 0])     # at 5% only p; at 10% both
+        self.assertEqual(AD._wins(q, p, lab), [0, 1, 0, 0])
+        rows = [{"a_vs_b": [1, 0, 1, 0]}] * 30 + [{"a_vs_b": [0, 1, 0, 0]}] * 10 \
+            + [{"a_vs_b": [0, 0, 0, 0]}] * 60
+        d = AD._summarise(rows)["a_vs_b"]
+        self.assertEqual((d["alpha_0.05"]["first_only"], d["alpha_0.05"]["second_only"],
+                          d["alpha_0.05"]["difference"], d["alpha_0.10"]["difference"]),
+                         (30, 10, 0.2, 0.3))
+        half = 1.96 * (40 - 20 ** 2 / 100) ** 0.5 / 100
+        self.assertAlmostEqual(d["alpha_0.05"]["ci95"][0], 0.2 - half)
+        self.assertAlmostEqual(d["alpha_0.05"]["ci95"][1], 0.2 + half)
+
+    def test_report_tables_cost_and_command_line(self):
+        cells = {"size": [("toy432", "null_iid", 0.0)], "power": [("toy432", "linear", 0.12)]}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(AD.CELLS, cells, clear=True), \
+                mock.patch.dict(AD.MDE, SMALL):
+            out = Path(tmp) / "r.json"
+            base = ["--report", "--suite", "tune", "--scale", "0", "--out", str(out)]
+            self.assertEqual(AD.main(base + ["--only", "size", "cost"]), 0)
+            first = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(AD.main(base + ["--resume"]), 0)       # keeps what the same code produced
+            full = json.loads(out.read_text(encoding="utf-8"))
+            text = AD.tables(full)
+        self.assertEqual(sorted(full["sections"]), sorted(AD.SECTIONS))
+        self.assertEqual(full["sections"]["size"], first["sections"]["size"])
+        self.assertEqual(full["sections"]["cost"], first["sections"]["cost"])
+        self.assertEqual(full["parameters"]["split"], AD.SPLIT)
+        self.assertEqual(set(full["summary"]), {"acceptance", "mde"})
+        self.assertEqual(set(full["summary"]["acceptance"]["criterion_a"]), set(AD.MODES))
+        cost = full["sections"]["cost"]
+        self.assertEqual([cost[u]["size"] for u in ("toy432", "panel4", "panel1")], [432, 1152, 288])
+        self.assertTrue(all(cost[u]["trials_per_second"] > 100 for u in ("toy432", "panel4", "panel1")))
+        for needle in ("False rejection on null worlds, nominal 5%", "A true member (or part) promoted",
+                       "Difference in promoting a true member on the same searches",
+                       "Members a calibrated search computes", "Universe size against detectable effect",
+                       "Cost of computing a whole universe", "Acceptance on null worlds",
+                       "`two_stage/visited_only`"):
+            self.assertIn(needle, text)
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            AD.main([])
 
 
 if __name__ == "__main__":

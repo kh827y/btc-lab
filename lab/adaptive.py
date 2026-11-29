@@ -555,6 +555,13 @@ def _parts(lab, part):
                      for g in range(part.max() + 1)])
 
 
+def _wins(p, q, lab):
+    """Per level: does p promote a true member where q does not, and the reverse. Both analyses
+    see the same world, so their difference is judged on these discordant searches."""
+    found = [[((x <= a) & (lab == "true")).any() for x in (p, q)] for a in ALPHAS]
+    return [int(v) for x, y in found for v in (x and not y, y and not x)]
+
+
 def search_world(task):
     """Every analysis of one simulated search. Returns small plain numbers only."""
     name, kind, beta, seed = task
@@ -564,12 +571,15 @@ def search_world(task):
     T = null_statistics(specs, ex, REPS, seed)["T"]
     A, k = np.abs(T), len(specs)
     lab = np.array([label(n, truth) for n in specs])
-    out = {"full_space": _outcome(full_space(A), lab) + [k]}
+    full = full_space(A)
+    out = {"full_space": _outcome(full, lab) + [k]}
     for proc, visited, grid in _searches(name, A):
-        n = int(visited[0].sum())
-        out[f"{proc}/procedure_level"] = _outcome(procedure_level(A, visited), lab) + [n]
+        n, calibrated, fixed = int(visited[0].sum()), procedure_level(A, visited), fixed_family(A, grid)
+        out[f"{proc}/procedure_level"] = _outcome(calibrated, lab) + [n]
         out[f"{proc}/visited_only"] = _outcome(visited_only(A, visited), lab) + [n]
-        out[f"{proc}/fixed_grid"] = _outcome(fixed_family(A, grid), lab) + [len(grid)]
+        out[f"{proc}/fixed_grid"] = _outcome(fixed, lab) + [len(grid)]
+        out[f"{proc}/procedure_level_vs_fixed_grid"] = _wins(calibrated, fixed, lab)
+        out[f"{proc}/procedure_level_vs_full_space"] = _wins(calibrated, full, lab)
         # Members reached under the first R patterns: what calibrating with R resamples computes.
         out[f"{proc}/union"] = [int(visited[:r].any(axis=0).sum()) for r in UNION_AT]
     out["post_hoc_top5/visited_only"] = _outcome(visited_only(A, top_k(A, 5)), lab) + [k]
@@ -584,6 +594,7 @@ def search_world(task):
         if j == 0:
             first[chunk] = every[chunk]
     out["validation_split"] = _outcome(first, lab) + [k]
+    out["validation_split_vs_full_space"] = _wins(first, full, lab)
     out["validation_split/resubmit_same_level"] = _outcome(every, lab) + [k]
     out["validation_split/resubmit_shared_level"] = _outcome(
         np.minimum(1.0, RESUBMISSIONS * every), lab) + [k]
@@ -610,17 +621,27 @@ def _map(fn, tasks, workers, chunk=4):
 
 
 def _summarise(rows):
-    """Rates of one cell with Wilson intervals; `computed` is member computations per search."""
-    out = {}
+    """Rates of one cell with Wilson intervals; `computed` is member computations per search.
+    Paired entries give the difference in the rate of promoting a true member, first analysis
+    minus second, with a normal interval from the discordant searches."""
+    out, n = {}, len(rows)
     for name in rows[0]:
         x = np.array([r[name] for r in rows])
         if name.endswith("/union"):
             out[name] = {f"patterns_{r}": float(x[:, i].mean()) for i, r in enumerate(UNION_AT)}
-            continue
-        out[name] = {"computed": float(x[:, 6].mean()), **{
-            f"alpha_{a:.2f}": {key: _rate(x[:, 3 * i + j].sum(), len(x))
-                               for j, key in enumerate(("any", "any_true", "any_false"))}
-            for i, a in enumerate(ALPHAS)}}
+        elif "_vs_" in name:
+            out[name] = {}
+            for i, a in enumerate(ALPHAS):
+                b, c = int(x[:, 2 * i].sum()), int(x[:, 2 * i + 1].sum())
+                half = 1.96 * math.sqrt(max(b + c - (b - c) ** 2 / n, 0.0)) / n
+                out[name][f"alpha_{a:.2f}"] = {
+                    "first_only": b, "second_only": c, "n": n, "difference": (b - c) / n,
+                    "ci95": [(b - c) / n - half, (b - c) / n + half]}
+        else:
+            out[name] = {"computed": float(x[:, 6].mean()), **{
+                f"alpha_{a:.2f}": {key: _rate(x[:, 3 * i + j].sum(), n)
+                                   for j, key in enumerate(("any", "any_true", "any_false"))}
+                for i, a in enumerate(ALPHAS)}}
     return out
 
 
@@ -633,7 +654,7 @@ CELLS = {
                                          ("pairs12", ("panel_nested", "panel_pair")))
               for k in kinds for b in BETAS],
 }
-SIMS = {"size": 2000, "power": 1000}
+SIMS = {"size": 4000, "power": 1000}
 TUNE_GRID = {"fraction": (0.4, 0.5, 0.6, 0.7), "list": (1, 3, 5, 10)}
 
 
@@ -662,7 +683,7 @@ def tune(scale=1.0, workers=1):
     sims = max(20, int(300 * scale))
     seeds = range(SEEDS["tune"], SEEDS["tune"] + sims)
     grid = [(f, m) for f in TUNE_GRID["fraction"] for m in TUNE_GRID["list"]]
-    cells = {}
+    cells, code = {}, code_fingerprint()
     for name, kind, beta in CELLS["power"]:
         x = np.array(_map(tune_world, [(name, kind, beta, s) for s in seeds], workers))
         cells[f"{name}/{kind}@{beta:g}"] = {
@@ -673,7 +694,7 @@ def tune(scale=1.0, workers=1):
     return {"tuning": "btc-lab/search01-tuning/1", "suite": "tune", "sims": sims,
             "first_seed": seeds[0], "alpha": 0.10, "grid": TUNE_GRID, "cells": cells,
             "mean_true_promotion": mean, "selected": {"fraction": f, "list": m},
-            "code": code_fingerprint()}
+            "code": code}
 
 
 def run_cells(section, suite, scale, workers):
@@ -689,20 +710,278 @@ def run_cells(section, suite, scale, workers):
     return out
 
 
+# -- guidance: universe size against detectable effect, and what computing a universe costs --------
+# One large universe on the sparse world; every smaller universe is its first features and the
+# first variants of each, so all sizes are read from the same searches.
+MDE = {"groups": 16, "features": (1, 6, 24, 96), "variants": (1, 6, 48),
+       "betas": (0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.24)}
+SIMS.update(mde_null=4000, mde_power=250)
+
+
+def mde_world(task):
+    """Nested universes on one world. For each: the critical values of the maximum under the
+    sign patterns, then per level whether anything is promoted and whether a true member is.
+    Also returns the batch count and the t of the reference rule (x000, first variant)."""
+    beta, seed = task
+    specs = _members(f"panel{MDE['groups']}")
+    ds, _ = make("panel_sparse", seed, N_TOTAL, beta, MDE["groups"])
+    st = null_statistics(specs, head(ds, N_EXPLORE), REPS, seed)
+    A = np.abs(st["T"])
+    feature, variant = np.divmod(np.arange(len(specs)), len(specs) // (MDE["groups"] * PER_GROUP))
+    out = []
+    for m in MDE["features"]:
+        for v in MDE["variants"]:
+            cols = np.flatnonzero((feature < m) & (variant < v))
+            null = A[:, cols].max(axis=1)
+            p = (tail(null, A[0, cols].max()), tail(null, A[0, cols[feature[cols] == 0]].max()))
+            out.append([float(np.quantile(null, 1 - a)) for a in ALPHAS]
+                       + [int(x <= a) for x in p for a in ALPHAS])
+    return out, st["batches"], float(st["T"][0, 0])
+
+
+def run_mde(section, suite, scale, workers):
+    sims = max(20, int(SIMS[section] * scale))
+    seeds = range(SEEDS[suite], SEEDS[suite] + sims)
+    out = {"universe": f"panel{MDE['groups']}", "world": "panel_sparse", "sims": sims,
+           "first_seed": seeds[0], "betas": {}}
+    for beta in (0.0,) if section == "mde_null" else MDE["betas"]:
+        rows = _map(mde_world, [(beta, s) for s in seeds], workers, 2)
+        x, t = np.array([r[0] for r in rows]), np.array([r[2] for r in rows])
+        cell = {"reference_t_mean": float(t.mean()), "reference_t_sd": float(t.std(ddof=1)),
+                "universes": {}}
+        for i, (m, v) in enumerate((m, v) for m in MDE["features"] for v in MDE["variants"]):
+            cell["universes"][f"{m}x{v}"] = {
+                "features": m, "variants": v, "size": m * v,
+                **{f"alpha_{a:.2f}": {"critical_t": float(x[:, i, j].mean()),
+                                      "any": _rate(x[:, i, 2 + j].sum(), sims),
+                                      "any_true": _rate(x[:, i, 4 + j].sum(), sims)}
+                   for j, a in enumerate(ALPHAS)}}
+        out["batches"] = int(rows[0][1])
+        out["betas"][f"{beta:g}"] = cell
+    return out
+
+
+def mde_table(null, power, target=0.8):
+    """Universe size against the smallest effect found with probability `target`.
+
+    Simulated: the planted beta at which a true member is promoted in `target` of the
+    searches, by linear interpolation between the simulated betas (None beyond the largest).
+    Formula, for triage without outcomes: the non-centrality at which a t-statistic with
+    batches - 1 degrees of freedom exceeds the universe's critical value with probability
+    `target`, divided by the t per unit beta of the reference rule. Sharpe is beta * sqrt(365),
+    the annual Sharpe ratio of a position proportional to the true signal (PLAN-01 probe E).
+    """
+    from scipy import optimize, stats
+    df = null["batches"] - 1
+    betas = sorted(float(b) for b in power["betas"])
+    per_beta = float(np.mean([power["betas"][f"{b:g}"]["reference_t_mean"] / b for b in betas]))
+    rows = []
+    for key, u in null["betas"]["0"]["universes"].items():
+        row = {k: u[k] for k in ("features", "variants", "size")}
+        for a in ALPHAS:
+            name = f"alpha_{a:.2f}"
+            crit = u[name]["critical_t"]
+            xs = [0.0] + betas
+            ys = [u[name]["any_true"]["rate"]] + [
+                power["betas"][f"{b:g}"]["universes"][key][name]["any_true"]["rate"] for b in betas]
+            i = next((i for i, y in enumerate(ys) if y >= target), None)
+            simulated = None if i is None else xs[i] if i == 0 else \
+                xs[i - 1] + (target - ys[i - 1]) * (xs[i] - xs[i - 1]) / (ys[i] - ys[i - 1])
+            # Mass below -crit is negligible at these sizes, so the upper tail alone is solved for.
+            delta = optimize.brentq(lambda d: stats.nct.sf(crit, df, d) - target, 0.0, 15.0)
+            row[name] = {
+                "critical_t": crit, "false_rejection": u[name]["any"],
+                "effective_tests": float(math.log(1 - a) / math.log1p(-2 * stats.t.sf(crit, df))),
+                "power": dict(zip((f"{b:g}" for b in betas), ys[1:])),
+                "mde_beta_simulated": simulated, "mde_beta_formula": float(delta / per_beta),
+                "mde_sharpe_simulated": None if simulated is None else simulated * math.sqrt(365)}
+        rows.append(row)
+    return {"target_power": target, "batches": null["batches"], "reference_t_per_beta": per_beta,
+            "sims_null": null["sims"], "sims_power": power["sims"], "universes": rows}
+
+
+def cost(repeats=3):
+    """Seconds to declare and to compute whole universes on this machine, one process, best of
+    `repeats`. Machine dependent, so excluded from `result_sha256`."""
+    def best(fn):
+        times = []
+        for _ in range(repeats):
+            started = time.perf_counter()
+            fn()
+            times.append(time.perf_counter() - started)
+        return min(times)
+
+    out = {}
+    for name in ("toy432", "panel4", f"panel{MDE['groups']}"):
+        spec, specs = universe(name), _members(name)
+        kind = "null_garch" if name == "toy432" else "panel_null"
+        ds = head(_world(name, kind, SEEDS["tune"], 0.0)[0], N_EXPLORE)
+        enumerate_s = best(lambda: S.members(spec))
+        statistics_s = best(lambda: null_statistics(specs, ds, 0, 0))
+        resampled_s = best(lambda: null_statistics(specs, ds, REPS, 0))
+        out[name] = {"size": len(specs), "declare_and_enumerate_s": enumerate_s,
+                     "statistics_s": statistics_s, "statistics_with_patterns_s": resampled_s,
+                     "trials_per_second": len(specs) / resampled_s}
+    try:
+        import resource
+        out["peak_rss_mb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    except ImportError:                                     # not available on Windows
+        out["peak_rss_mb"] = None
+    return out
+
+
+def _kind(name):
+    """Kind of an analysis: the three modes, the comparators and the pooled statistics."""
+    return "pooled" if name.startswith("pooled/") else name if name in MODES else name.rsplit("/", 1)[-1]
+
+
+def acceptance(sections):
+    """PLAN-01 acceptance for SEARCH-01, read mechanically off the null worlds.
+
+    (a) each mode: the upper end of the 95% Wilson interval of its false-rejection rate is at
+        most 1.5 x nominal in every null cell, at both levels;
+    (b) the visited-only shortcut: the lower end is above nominal on the same searches.
+    Other analyses are listed with the same two flags and no verdict.
+    """
+    rows = []
+    for cell, c in sections.get("size", {}).items():
+        for name, a in c["analyses"].items():
+            if not name.endswith("/union") and "_vs_" not in name:
+                rows += [(cell, name, alpha, a[f"alpha_{alpha:.2f}"]["any"]) for alpha in ALPHAS]
+    null = sections.get("mde_null")
+    if null:
+        for key, u in null["betas"]["0"]["universes"].items():
+            rows += [(f"{null['universe']}[{key}]/{null['world']}@0", "full_space", alpha,
+                      u[f"alpha_{alpha:.2f}"]["any"]) for alpha in ALPHAS]
+    groups = {}
+    for cell, name, alpha, r in rows:
+        groups.setdefault(_kind(name), []).append({
+            "cell": cell, "analysis": name, "alpha": alpha, "rate": r["rate"], "ci95": r["ci95"],
+            "n": r["n"], "holds": r["ci95"][1] <= 1.5 * alpha, "exceeds_nominal": r["ci95"][0] > alpha})
+
+    def verdict(entries, flag):
+        worst = max(entries, key=lambda e: e["ci95"][1] / e["alpha"]) if flag == "holds" \
+            else min(entries, key=lambda e: e["ci95"][0] / e["alpha"])
+        return {"all": all(e[flag] for e in entries), "cells": len(entries),
+                "searches_min": min(e["n"] for e in entries), "extreme": worst}
+
+    out = {"criterion_a": {m: verdict(groups[m], "holds") for m in MODES if m in groups},
+           "criterion_b": {"visited_only": verdict(groups["visited_only"], "exceeds_nominal")}
+           if "visited_only" in groups else {},
+           "other": {m: {"holds": verdict(e, "holds")["all"],
+                         "exceeds_nominal": verdict(e, "exceeds_nominal")["all"]}
+                     for m, e in groups.items() if m not in MODES and m != "visited_only"}}
+    out["rows"] = [e for entries in groups.values() for e in entries]
+    return out
+
+
+SECTIONS = ("size", "power", "mde_null", "mde_power", "cost")
+
+
 def report(suite="report", scale=1.0, workers=1, only=None, previous=None):
-    """The measurements behind docs/lab/ADAPTIVE_SEARCH.md. Deterministic except `elapsed_s`."""
+    """The measurements behind docs/lab/ADAPTIVE_SEARCH.md. Everything except `cost` and
+    `elapsed_s` is deterministic; `result_sha256` covers the deterministic sections."""
     head_ = {"report": "btc-lab/search01/1", "suite": suite, "scale": scale, "reps": REPS,
              "rows_explore": N_EXPLORE, "code": code_fingerprint(),
+             "parameters": {"procedures": PROCEDURES, "split": SPLIT,
+                            "resubmissions": RESUBMISSIONS, "betas": list(BETAS),
+                            "mde": {k: v if isinstance(v, int) else list(v) for k, v in MDE.items()}},
              "versions": {"python": sys.version.split()[0], "numpy": np.__version__}}
     out = {**head_, "sections": {}, "elapsed_s": {}}
-    if previous and all(previous.get(k) == v for k, v in head_.items()):
+    if previous and all(previous.get(k) == v for k, v in plain(head_).items()):
         out["sections"], out["elapsed_s"] = previous["sections"], previous["elapsed_s"]
-    for section in only or list(CELLS):
+    for section in only or SECTIONS:
         if section not in out["sections"]:
             started = time.time()
-            out["sections"][section] = run_cells(section, suite, scale, workers)
+            out["sections"][section] = cost() if section == "cost" \
+                else run_mde(section, suite, scale, workers) if section.startswith("mde") \
+                else run_cells(section, suite, scale, workers)
             out["elapsed_s"][section] = round(time.time() - started, 1)
+    done = out["sections"]
+    out["summary"] = {"acceptance": acceptance(done)}
+    if "mde_null" in done and "mde_power" in done:
+        out["summary"]["mde"] = mde_table(done["mde_null"], done["mde_power"])
+    out = plain(out)
+    out["result_sha256"] = digest({k: v for k, v in out["sections"].items() if k != "cost"})
     return out
+
+
+# -- presentation: markdown tables of a saved report -------------------------------------------------
+def tables(saved):
+    """Markdown for docs/lab/ADAPTIVE_SEARCH.md. Rates are percentages with 95% Wilson
+    intervals for the Monte Carlo error."""
+    from .report import _cell, _table
+    sec, text = saved["sections"], []
+    for title, section, field in (
+            ("False rejection on null worlds", "size", "any"),
+            ("A true member (or part) promoted", "power", "any_true"),
+            ("A false member (or part) promoted, effect present", "power", "any_false")):
+        cells = sec.get(section, {})
+        if not cells:
+            continue
+        names = list(dict.fromkeys(n for c in cells.values() for n in c["analyses"]
+                                   if not n.endswith("/union") and "_vs_" not in n))
+        for alpha in ALPHAS:
+            rows = [[f"`{n}`"] + [_cell(c["analyses"][n][f"alpha_{alpha:.2f}"][field])
+                                  if n in c["analyses"] else "–" for c in cells.values()]
+                    for n in names]
+            sims = sorted({c["sims"] for c in cells.values()})
+            text.append(f"**{title}, nominal {alpha:.0%}** ({sims} searches per cell)\n\n"
+                        + _table(["Analysis"] + [f"`{k}`" for k in cells], rows))
+    if "power" in sec:
+        cells = sec["power"]
+        names = list(dict.fromkeys(n for c in cells.values() for n in c["analyses"] if "_vs_" in n))
+        diff = lambda d: (f"{100 * d['difference']:+.1f} "
+                          f"[{100 * d['ci95'][0]:+.1f}, {100 * d['ci95'][1]:+.1f}]")
+        for alpha in ALPHAS:
+            rows = [[f"`{n}`"] + [diff(c["analyses"][n][f"alpha_{alpha:.2f}"])
+                                  if n in c["analyses"] else "–" for c in cells.values()]
+                    for n in names]
+            text.append(f"**Difference in promoting a true member on the same searches, nominal "
+                        f"{alpha:.0%}** (percentage points, first minus second, 95% interval)\n\n"
+                        + _table(["Comparison"] + [f"`{k}`" for k in cells], rows))
+    if "size" in sec:
+        rows = [[f"`{cell}`", f"`{n[:-6]}`",
+                 f"{c['analyses'][n[:-6] + '/procedure_level']['computed']:.0f}"]
+                + [f"{c['analyses'][n][f'patterns_{r}']:.0f}" for r in UNION_AT] + [c["size"]]
+                for cell, c in sec["size"].items() for n in c["analyses"] if n.endswith("/union")]
+        text.append("**Members a calibrated search computes** (mean over null searches)\n\n" + _table(
+            ["Cell", "Procedure", "Observed search"] + [f"{r} patterns" for r in UNION_AT]
+            + ["Universe"], rows))
+    mde = saved.get("summary", {}).get("mde")
+    if mde:
+        num = lambda x, d=3: "–" if x is None else f"{x:.{d}f}"
+        for alpha in ALPHAS:
+            name = f"alpha_{alpha:.2f}"
+            rows = [[u["features"], u["variants"], u["size"], num(u[name]["critical_t"], 2),
+                     num(u[name]["effective_tests"], 0), _cell(u[name]["false_rejection"]),
+                     num(u[name]["mde_beta_simulated"]), num(u[name]["mde_beta_formula"]),
+                     num(u[name]["mde_sharpe_simulated"], 2)] for u in mde["universes"]]
+            text.append(
+                f"**Universe size against detectable effect, nominal {alpha:.0%}** "
+                f"({mde['sims_null']} null searches; {mde['sims_power']} per effect size; "
+                f"{mde['target_power']:.0%} power)\n\n" + _table(
+                    ["Features", "Variants each", "Members", "Critical abs t", "Effective tests",
+                     "False rejection", "Detectable beta (simulated)", "Detectable beta (formula)",
+                     "Annual Sharpe of the true signal"], rows))
+    if "cost" in sec:
+        rows = [[f"`{k}`", v["size"], f"{v['declare_and_enumerate_s']:.3f}",
+                 f"{v['statistics_s']:.3f}", f"{v['statistics_with_patterns_s']:.3f}",
+                 f"{v['trials_per_second']:.0f}"] for k, v in sec["cost"].items() if isinstance(v, dict)]
+        text.append("**Cost of computing a whole universe** (one process, this machine)\n\n" + _table(
+            ["Universe", "Members", "Declare and enumerate, s", "Statistics, s",
+             f"Statistics with {REPS} patterns, s", "Members per second"], rows))
+    acc = saved.get("summary", {}).get("acceptance", {})
+    rows = [[f"({k[-1]}) `{m}`", "yes" if v["all"] else "**no**", v["cells"], v["searches_min"],
+             f"`{v['extreme']['analysis']}` on `{v['extreme']['cell']}` at {v['extreme']['alpha']:.0%}: "
+             + _cell({"k": round(v["extreme"]["rate"] * v["extreme"]["n"]), "n": v["extreme"]["n"]})]
+            for k in ("criterion_a", "criterion_b") for m, v in acc.get(k, {}).items()]
+    if rows:
+        text.append("**Acceptance on null worlds** ((a) upper bound at most 1.5 × nominal in every "
+                    "cell; (b) lower bound above nominal in every cell)\n\n" + _table(
+                        ["Criterion", "Met in every cell", "Cells × levels", "Fewest searches",
+                         "Extreme cell"], rows))
+    return "\n\n".join(text)
 
 
 def main(argv=None):
@@ -710,26 +989,33 @@ def main(argv=None):
     ap.add_argument("--report", action="store_true", help="run the measurements")
     ap.add_argument("--tune", action="store_true",
                     help="choose the validation split on tuning seeds (never on reporting seeds)")
+    ap.add_argument("--tables", metavar="REPORT", help="print markdown tables of a saved report")
     ap.add_argument("--out", help="write the JSON here")
     ap.add_argument("--suite", choices=tuple(SEEDS), default="report")
     ap.add_argument("--scale", type=float, default=1.0, help="fraction of the simulation counts")
     ap.add_argument("--workers", type=int, default=1)
-    ap.add_argument("--only", nargs="*", help="sections to run (default: all)")
+    ap.add_argument("--only", nargs="*", choices=SECTIONS, help="sections to run (default: all)")
     ap.add_argument("--resume", action="store_true",
                     help="keep sections of --out that the same code already produced")
     a = ap.parse_args(argv)
+    if a.tables:
+        saved = json.loads(Path(a.tables).read_text(encoding="utf-8"))
+        sys.stdout.buffer.write((tables(saved) + "\n").encode("utf-8"))
+        return 0
     if a.report == a.tune:
-        ap.error("pass exactly one of --report and --tune")
+        ap.error("pass exactly one of --report, --tune and --tables")
     path = Path(a.out) if a.out else None
-    previous = json.loads(path.read_text(encoding="utf-8")) \
+    result = json.loads(path.read_text(encoding="utf-8")) \
         if a.resume and path and path.exists() else None
-    result = tune(a.scale, a.workers) if a.tune \
-        else report(a.suite, a.scale, a.workers, a.only, previous)
-    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
-    if path:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8", newline="\n")
-    else:
+    # One section at a time, saved after each, so an interrupted run keeps what it finished.
+    for step in [None] if a.tune else [[s] for s in a.only or SECTIONS]:
+        result = tune(a.scale, a.workers) if a.tune \
+            else report(a.suite, a.scale, a.workers, step, result)
+        text = json.dumps(result, indent=1, sort_keys=True) + "\n"
+        if path:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8", newline="\n")
+    if not path:
         sys.stdout.write(text)
     return 0
 

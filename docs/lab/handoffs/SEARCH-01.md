@@ -99,15 +99,30 @@ Checks:
 
 ## Remaining
 
-- M4 guidance: universe size against minimum detectable effect, compute cost model, the
-  reporting run, `docs/lab/ADAPTIVE_SEARCH.md`, committed results.
+- M4 guidance (code frozen, reporting run not finished): `python -m lab.adaptive --report`
+  on reporting seeds, `docs/lab/ADAPTIVE_SEARCH.md` written from it, committed results.
+
+### M4 so far
+
+- Sections `mde_null` and `mde_power`: nested sub-universes (1 to 4 608 members) of the
+  `panel16` universe on the sparse world: critical values, false rejection and power against
+  effect size; `mde_table` derives the size–effect table; `cost` times whole universes.
+- Paired comparison on the same searches (procedure against fixed grid and against the full
+  space; split against the full space).
+- `acceptance` reads criteria (a) and (b) mechanically off the null cells; `--tables` prints
+  the markdown tables; the report is saved after every section and `--resume` keeps sections
+  the same code produced.
+- Simulation counts fixed before any reporting run: 4 000 searches per null cell (the
+  criterion asks for at least 2 000; more searches make the verdict less dependent on chance
+  in either direction), 1 000 per power cell, 250 per effect size in `mde_power`.
+- 5 more tests (27 in total).
 
 ## Commands and results so far
 
 | Command | Result |
 |---|---|
-| `python -m unittest tests.test_lab_adaptive` | 22 tests pass (7 s) |
-| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 72 tests pass (50 at B1 + 22) |
+| `python -m unittest tests.test_lab_adaptive` | 27 tests pass (21 s) |
+| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 77 tests pass (50 at B1 + 27) |
 | `python -m lab.adaptive --report --suite tune --scale 0.1 --workers 2 --out <tmp>` (at M1) | development preview on **tuning** seeds, 173 s; full-space false rejection at 5% / 10% over 200 null searches per cell: toy432 `null_iid` 11 / 22, `null_garch` 13 / 22, panel4 9 / 18, pairs12 11 / 26. Too few searches to judge the level; not a reported result. |
 | `python -m lab.adaptive --report --suite tune --scale 0.15 --workers 2 --only size --out <tmp>` (at M2) | development preview on **tuning** seeds, 136 s, 300 null searches per cell. False rejection at 5% across the four cells: procedure-level 4.0–6.0%, visited-only 11.3–22.0%, post-hoc top-5 74–98%, full space 4.3–5.0%. Calibrating with 100 or more sign patterns reached nearly every member of every universe. Not a reported result. |
 | `python -m lab.adaptive --tune --workers 2 --out docs/lab/results/search01/tuning.json` (code at `b94e0fb`) | 13 min; selected fraction 0.5, list 3; committed |
@@ -140,7 +155,9 @@ used only by the final report after every method and parameter is frozen.
 
 ## Next step
 
-Implement M4 in `lab/adaptive.py`: the `mde_null` and `mde_power` sections (nested
-sub-universes of a 9 216-member universe: critical values, size and power against effect
-size), the `cost` section (trials per second), the acceptance summary and `--tables`; then run
-the report once on reporting seeds, write `docs/lab/ADAPTIVE_SEARCH.md` from it, commit.
+The reporting run is `python -m lab.adaptive --report --workers 2 --out
+docs/lab/results/search01/report.json` (about two and a half hours on two cores; add
+`--resume` to continue an interrupted run with the same code). When it finishes: print the
+tables with `python -m lab.adaptive --tables docs/lab/results/search01/report.json`, write
+`docs/lab/ADAPTIVE_SEARCH.md` from them without changing `lab/adaptive.py` or `lab/spaces.py`
+(their hashes are in the report), state every acceptance verdict as measured, commit.
