@@ -88,10 +88,30 @@ def parse(raw,release_date,periods,stage):
             raise ValueError("GDP estimate stage/year mismatch")
         if not re.search(r"\b"+q+r"\s*(?:st|nd|rd|th)?\s+quarter\b",title,re.I):
             raise ValueError("GDP title quarter mismatch")
-        match=re.search(r"Real gross domestic product\s*(?:\(GDP\)|--.*?--|—.*?—)?\s*(increased|decreased)\s+at an annual rate of\s+"+NUM+r"\s*percent\s+in the\s+"+ORDINALS[int(q)-1]+r"\s+quarter",body[:3000],re.I)
-        if not match:
-            raise ValueError("GDP annualized headline not found")
-        rows[periods[0]]={"real_gdp_qoq_saar_percent":signed(match[1],match[2])}
+        match=re.search(r"Real gross domestic product\s*(?:\(\s*GDP\s*\)|--.*?--|—.*?—)?\s*(increased|decreased)\s+at an annual rate of\s+"+NUM+r"\s*percent\s+in the\s+"+ORDINALS[int(q)-1]+r"\s+quarter",body[:3000],re.I)
+        # New linked headline HTML can split tokens; modern releases also
+        # publish an explicit estimate-stage table labeled in annual rates.
+        if match:
+            value=signed(match[1],match[2])
+        else:
+            value=None
+            for table in p.tables:
+                headers=[r for r in table if any(c.lower()==stage+" estimate" for c in r)]
+                if len(headers)!=1:
+                    continue
+                header=headers[0]
+                col=[c.lower() for c in header].index(stage+" estimate")
+                values=[r[col] for r in table if len(r)==len(header) and r[0].lower()=="real gdp"]
+                if len(values)!=1 or not re.fullmatch(r"-?\d+(?:\.\d+)?",values[0]):
+                    continue
+                if not re.search(r"Percent change\s*\(SAAR\)\s*from\s+"+year+r":?\s*Q"+str(int(q)-1)+r"\s+to\s+"+year+r":?\s*Q"+q,text,re.I):
+                    continue
+                if value is not None or abs(Decimal(values[0]))>=100:
+                    raise ValueError("Ambiguous GDP stage table")
+                value={"value":str(Decimal(values[0]))}
+            if value is None:
+                raise ValueError("GDP annualized headline/table not found")
+        rows[periods[0]]={"real_gdp_qoq_saar_percent":value}
     else:
         if not title.lower().startswith("personal income and outlays"):
             raise ValueError("Wrong PCE title")
