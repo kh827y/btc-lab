@@ -12,6 +12,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 from scipy import stats
 
 from . import ENGINE
+from . import campaign as campaign_rules
 from . import evaluate as E
 from . import features as F
 from . import policy as P
@@ -287,25 +288,20 @@ class Engine:
             "t_max": manifest["t_max"], "columns": cols})
 
     # -- families -------------------------------------------------------------------------------
-    def open_family(self, family, title, question, generator, search_mode, specs=None):
+    def open_family(self, family, title, question, generator, search_mode, specs=None,
+                    campaign=None, alpha=None, reopens=None):
         """Declare a unit of multiplicity before any of its outcomes exist.
 
         search_mode "fixed": the complete set of computations is listed now, so selection inside
         the family can be quantified. "adaptive": later trials may depend on earlier results;
         enumerated adjustment is then only a lower bound on the selection effect.
+
+        Saying "fixed" is not enough: the declaration records whether any outcome on the
+        family's rows was already in the ledger (`guard`), and only a family declared first is
+        quantified. Campaign budgets, family levels and reopening links are in lab/campaign.py.
         """
-        if search_mode not in ("fixed", "adaptive"):
-            raise ValueError("search_mode must be fixed or adaptive")
-        universe = sorted({compute_id(normalize(s)) for s in specs}) if search_mode == "fixed" else None
-        body = {"family": family, "title": title, "question": question, "generator": generator,
-                "search_mode": search_mode, "universe": universe,
-                "policy": P.policy_id(self.policy)}
-        known = self.ledger.families.get(family)
-        if known:
-            if known["body"] != plain(body):
-                raise ValueError(f"family {family} is already open with a different declaration")
-            return known["body"]
-        return self.ledger.append("family_opened", body)["body"]
+        return campaign_rules.open_family(self, family, title, question, generator, search_mode,
+                                          specs, campaign=campaign, alpha=alpha, reopens=reopens)
 
     # -- trials ---------------------------------------------------------------------------------
     def run(self, spec):
@@ -454,35 +450,13 @@ class Engine:
         return self.ledger.append("family_evaluated", body)["body"]
 
     def decide(self, family):
-        """Apply the promotion rule and record why each candidate was promoted or held."""
-        fam, cfg = self.ledger.families[family], self.policy["exploration"]
-        ev = fam["evaluation"]
-        if ev is None:
-            raise ValueError("evaluate the family first")
-        quantified = ev["search_mode"] == "fixed" and ev["universe_complete"]
-        promoted, held, seen = [], [], set()
-        for row in sorted(ev["trials"], key=lambda r: (r["p_sign_flip"], -abs(r["t_batch"]))):
-            if row["p_sign_flip"] > cfg["promotion_alpha"]:
-                continue
-            flags = self.ledger.trials[row["trial_key"]]["result"]["result"]["flags"]
-            reason = None
-            if not quantified:
-                reason = "selection not quantified: family is adaptive or its universe is incomplete"
-            elif {"suspect_leak", "few_episodes", "pit_unverified"} & set(flags):
-                reason = "flags: " + ", ".join(sorted(flags))
-            elif cfg["one_candidate_per_concept"] and row["concept"] in seen:
-                reason = "redundant: a stronger configuration of the same concept was promoted"
-            if reason:
-                held.append({"trial_key": row["trial_key"], "reason": reason})
-            else:
-                seen.add(row["concept"])
-                promoted.append(row["trial_key"])
-        body = {"family": family, "rule": {"method": cfg["promotion_method"],
-                                           "alpha": cfg["promotion_alpha"]},
-                "promoted": promoted, "held": held, "grade": "E2" if promoted else None,
-                "not_promoted": ev["evaluated"] - len(promoted) - len(held),
-                "decided_by": "policy:auto", "policy": P.policy_id(self.policy)}
-        return self.ledger.append("decision", body)["body"]
+        """Apply the promotion rule and record why each candidate was promoted or held.
+
+        The rule is lab/campaign.py `decide`: a fixed, complete family declared before any
+        outcome on its rows; the family's own level inside its campaign budget; one candidate
+        per concept and per behaviour, across the families of this ledger.
+        """
+        return campaign_rules.decide(self, family)
 
     def freeze(self, trial_key, plan=None):
         """Freeze a promoted candidate. Publish the returned record hash as an external anchor."""

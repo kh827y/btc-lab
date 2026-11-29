@@ -2,7 +2,8 @@
 
 No reserve verdicts, trial results, hypothesis text or data values in the summary.
 A head receipt is not an external timestamp: publish it separately when authorised.
-Parallel-ledger merging is deliberately outside this module.
+Parallel-ledger merging is deliberately outside this module (lab/ledger_merge.py); the summary
+only counts what merges recorded.
 """
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -68,8 +69,13 @@ def summary(path):
             generator = "unknown"
         counts = ledger.family_counts(family)
         resources = by_family[family]
+        declared = ledger.families[family]["body"]
         families[family] = {"generator": generator, "counts": counts,
-                            "actual_completed_resources": resources}
+                            "actual_completed_resources": resources,
+                            "search_mode": declared.get("search_mode"),
+                            "campaign": declared.get("campaign"),
+                            # "clean": declared before any outcome on its rows was recorded.
+                            "guard": (declared.get("guard") or {}).get("status")}
         group = generators.setdefault(generator, {"families": 0, "membership_counts": {},
                                                    "actual_completed_resources": _resources()})
         group["families"] += 1
@@ -78,7 +84,19 @@ def summary(path):
         for key, value in resources.items():
             group["actual_completed_resources"][key] += value
 
+    from .campaign import campaign_state, view      # needs numpy; the rest of this module does not
+    state = view(ledger)
+    merged = list(state.shards.values())
     return {
+        "campaigns": {name: {k: v for k, v in campaign_state(ledger, name).items()
+                             if k not in ("campaign", "resources")}
+                      for name in sorted(state.campaigns)},
+        "merges": {"shards": len(merged),
+                   "trial_conflicts": len(state.merge_conflicts),
+                   "family_conflicts": len(state.family_conflicts),
+                   "violations": sum(len(m.get("violations", []))
+                                     for m in ledger.records("shard_merged"))},
+        "closed_families": sorted(state.closed),
         "format": "btc-lab/ledger-summary/1",
         "receipt": receipt,
         "unique_trial_states": dict(Counter(t["state"] for t in ledger.trials.values())),
