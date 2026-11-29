@@ -143,3 +143,55 @@ class IndependentOnchainSourceTest(unittest.TestCase):
             with self.assertRaises(OSError):
                 run(d,date(2024,1,3),("bitcoin-realized-cap","bitcoin-realized-price"),getter)
         self.assertEqual(getter.call_count,1)
+
+class LocalAcquisitionBatchTest(unittest.TestCase):
+    def test_plan_fixed_and_bounded(self):
+        from collect_local_acquisition import plan,GROUPS
+        entries=plan(list(GROUPS))
+        self.assertEqual(len(entries),10)
+        self.assertEqual(entries[0]["args"],["collect_coinmetrics.py","--through","2026-11-28"])
+        self.assertEqual(entries[1]["args"],["collect_coinmetrics.py","--community-gap"])
+        for invalid in ([],["coinmetrics","coinmetrics"],["arbitrary"]):
+            with self.assertRaises(ValueError):
+                plan(invalid)
+
+    def test_failure_stops_provider_and_keeps_other_sources(self):
+        import json,tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import Mock,patch
+        from collect_local_acquisition import run
+        runner=Mock(side_effect=[SimpleNamespace(returncode=1),SimpleNamespace(returncode=0)])
+        with tempfile.TemporaryDirectory() as d,patch("builtins.print"):
+            root=Path(d)
+            report=run(["binance_funding","binance_derivatives","dvol"],runner=runner,
+                       free=lambda p:SimpleNamespace(free=2**30),root=root)
+            self.assertEqual(runner.call_count,2)
+            self.assertEqual([e["status"] for e in report["entries"]],
+                ["command_failed"]+["not_attempted_after_provider_failure"]*4+["command_finished"])
+            self.assertFalse(report["research_eligible"])
+            folder=next((root/"local_acquisition_batch").iterdir())
+            self.assertEqual(len(list(folder.glob("checkpoint-*.json"))),7)
+            self.assertEqual(json.loads((folder/"summary.json").read_bytes()),report)
+            self.assertEqual(len(list(folder.glob("*.log"))),2)
+            self.assertEqual(runner.call_args_list[1].kwargs["timeout"],900)
+
+    def test_low_disk_and_timeout(self):
+        import subprocess,tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import Mock,patch
+        from collect_local_acquisition import run
+        with tempfile.TemporaryDirectory() as d,patch("builtins.print"):
+            runner=Mock()
+            report=run(["coinmetrics"],runner=runner,
+                       free=lambda p:SimpleNamespace(free=0),root=Path(d))
+            runner.assert_not_called()
+            self.assertTrue(all(x["status"]=="not_attempted_low_disk" for x in report["entries"]))
+        with tempfile.TemporaryDirectory() as d,patch("builtins.print"):
+            runner=Mock(side_effect=subprocess.TimeoutExpired("fixed",900))
+            report=run(["coinmetrics"],runner=runner,
+                       free=lambda p:SimpleNamespace(free=2**30),root=Path(d))
+            self.assertEqual(runner.call_count,1)
+            self.assertEqual(report["entries"][0]["error"],"TimeoutExpired")
+            self.assertEqual(report["entries"][1]["status"],"not_attempted_after_provider_failure")
