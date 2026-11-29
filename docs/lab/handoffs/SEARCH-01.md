@@ -1,176 +1,134 @@
 # SEARCH-01 handoff — search over declared spaces with valid selection accounting
 
-Status: **in progress** (checkpoint M3 of 4). Synthetic data only. Nothing here is market evidence.
+Status: **all four milestones delivered; scientific acceptance (a)–(e) met as measured, with the
+limits listed below.** Synthetic data only. Nothing here is market evidence, and nothing here
+changes the active policy, the registry, the journals, the monitor or any protected core file.
 
 | | |
 |---|---|
 | Branch | `dev/search-01` |
-| Base (B1) | `a818d4bf8a99e5ffc3c3da8649e2413171f32c94` (verified: `git rev-parse HEAD` before branching) |
+| Base (B1) | `a818d4bf8a99e5ffc3c3da8649e2413171f32c94` (verified with `git rev-parse HEAD` before branching) |
 | Dependency SHAs | none (wave 1) |
-| Environment | Python 3.12.3, numpy 2.5.5, scipy 1.18.1, statsmodels 0.15.0, pandas 3.1.1, arch 9.0.0; 2 cores |
+| Final SHA | the head of `dev/search-01`: the commit that contains this file (documentation and handoff on top of `ae445c4`) |
+| Environment | Python 3.12.3, numpy 2.5.5, scipy 1.18.1, statsmodels 0.15.0, pandas 3.1.1, arch 9.0.0; Linux, 2 cores, 8 GB |
 
-## Baseline checks at B1 (before any change)
+## Files
+
+| File | Content |
+|---|---|
+| `lab/spaces.py` | Declared universes: data-only declarations over the experiment grammar, validated through contract v1, hashed, enumerable, with partitions and pull order |
+| `lab/adaptive.py` | Panel worlds (namespace 106); the ICD-B wrapper; the three modes; pooled statistics; `procedure_declared` / `procedure_calibrated` bodies; measurement, tuning, tables, CLI |
+| `tests/test_lab_adaptive.py` | 29 tests |
+| `docs/lab/ADAPTIVE_SEARCH.md` | Method, measurements, guidance, model-in-the-loop statement, FD-3 statistics, limits |
+| `docs/lab/results/search01/report.json` | Reporting run (reporting seeds), with code hashes and `result_sha256` |
+| `docs/lab/results/search01/tables.md` | Every table, generated from the report |
+| `docs/lab/results/search01/tuning.json` | Tuning of the validation split (tuning seeds) |
+
+Nothing else is touched. `lab/search.py` is unchanged; there is no core patch commit.
+
+## Checkpoints
+
+| Milestone | Commit | Content |
+|---|---|---|
+| M1 | `346fed82608606f65a44a9449527a830517350d9` | spaces and full-space mode |
+| M2 | `030cb149ecb9de18a32f7d03c90b34a5a8555c8a` | procedure-level calibration |
+| M3 (code before tuning) | `b94e0fb9886e22ab3f46f4ec6f39e9ed25bc2994` | validation split and pooled statistics; the tuning run used exactly this code |
+| M3 | `483947e8c607b036ba2551c57757057c408bbf5e` | tests, tuning result, handoff |
+| M4 (code frozen) | `6154555b8852a049eecfb8aa8e5acec51717aa48` | guidance sections |
+| M4 (final code) | `646f92ce4c4c97edfdcb02ab777158ef30ddc213` | one more analysis (list chosen knowing the later rows); the reporting run used exactly this code |
+| M4 (partial results) | `e55511b5bd3732af75409b4d3293d38c882fb1de` | `size` section only |
+| M4 (complete results) | `ae445c442836065ff0d2e4dd48a296397d1f34b4` | all five sections of `report.json` |
+| M4 (document) | head of the branch | `ADAPTIVE_SEARCH.md`, `tables.md`, two more tests, this file |
+
+## Commands and results
 
 | Command | Result |
 |---|---|
-| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 50 tests, all pass |
-| `python -m lab demo --out <tmp>` | matches PLAN-01 §2.1: null world 29 naive hits, nothing promoted; planted world two candidates promoted, both `replicated`, R1; 434 ledger records; replay matches |
+| At B1: `python -m unittest discover -s tests -p 'test_lab_*.py'` | 50 tests pass |
+| At B1: `python -m lab demo --out <tmp>` | matches PLAN-01 §2.1: null world 29 naive hits, nothing promoted; planted world two candidates promoted, both `replicated`, R1; 434 ledger records; replay matches |
+| `python -m unittest tests.test_lab_adaptive` | 29 tests pass, none skipped (21 s) |
+| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 79 tests pass (50 at B1 + 29), none skipped |
+| `python -m unittest discover -s tests` | 472 tests pass (443 at B1 + 29), none skipped |
+| `python -m lab demo --out <tmp>` on the final code | every reported number equal to B1; only the time-dependent ledger head and anchor hashes differ |
+| `python -m lab.adaptive --tune --workers 2 --out docs/lab/results/search01/tuning.json` (code at `b94e0fb`) | 13 min; tuning seeds; selected fraction 0.5, list of 3 |
+| `python -m lab.adaptive --report --workers 2 --only size mde_null power mde_power cost --out docs/lab/results/search01/report.json` (code at `646f92c`) | 2 h 13 min; reporting seeds; `result_sha256` `e74c7556d1505501981e2bb3135ecce3cb8806badcb82f12204cba6af3911cce`. `--only` changes the order of sections, not their content; the plain command `python -m lab.adaptive --report --out docs/lab/results/search01/report.json` computes the same sections. |
+| `python -m lab.adaptive --tables docs/lab/results/search01/report.json > docs/lab/results/search01/tables.md` | committed; a test checks that the file equals the generated text |
 
-## Completed
+Development previews on tuning seeds at M1–M3 are in the Git history of this file; none is a
+reported result.
 
-### M1 — spaces and full-space mode
+## Scientific acceptance (PLAN-01 §7, SEARCH-01)
 
-- `lab/spaces.py`: a universe is a data-only declaration (union of blocks; each block a product of
-  feature concept × transform chain × condition × position rule × horizon for one target).
-  `declare` validates strictly through the experiment contract without touching data;
-  `space_hash` / `describe` pin the declaration and the list of member computations; `members`
-  emits contract-v1 specs with coordinates under `extensions["SEARCH-01"]` (ICD-E); `labels`,
-  `arms`, `pull_order`, `hierarchy` give the partitions a search may use.
-- `lab/adaptive.py`: panel worlds in namespace 106 (ICD-C); `null_statistics` (the only code
-  that calls ICD-B); `full_space` and `fixed_family`; `declaration` / `calibrate` (bodies of
-  `procedure_declared` / `procedure_calibrated`, ICD-D); measurement harness and
-  `python -m lab.adaptive --report`.
-- `tests/test_lab_adaptive.py`: 11 tests.
+All rates are from the reporting run; intervals are 95% Wilson; details in
+`docs/lab/ADAPTIVE_SEARCH.md` §4.
 
-Checks that tie the new code to the existing lab:
-
-- `spaces` reproduces the 432-member space of `BENCHMARK.md` §3.4 and the 102-member
-  `search.grid` exactly (equal sets of `compute_id`).
-- `full_space(|T|)` equals `evaluate.sign_flip_max_t(...)["p_adj"]` bit for bit.
-- The two new record kinds append to an unmodified `Ledger` and the chain verifies.
-
-Commit: `346fed82608606f65a44a9449527a830517350d9`.
-
-### M2 — procedure-level calibration
-
-- A procedure is a function of the pattern-by-member matrix of |t| that returns what the
-  search computes under each sign pattern. `staged` (with the `two_stage` and `halving`
-  schedules), `bandit`, `greedy_forward`; `top_k` writes the post-hoc family of probe C as a
-  visited set. `procedure_level` calibrates any of them; `visited_only` is the invalid
-  shortcut kept as a comparator; `run_procedure` and `calibrate` run a declared procedure.
-- Parameters are fixed a priori in `adaptive.PROCEDURES` (two-stage keep 2 as in the
-  demonstration; halving eta 3; bandit c = 1 with the two-stage budget; greedy beam 2). None
-  was tuned.
-- Every analysis of a cell runs on the same worlds, including a fixed grid with the same
-  number of member computations as each search (round robin over arms in pull order).
-- 5 more tests (16 in total).
-
-Checks:
-
-- The generic two-stage procedure on the `spaces` universe returns exactly what
-  `benchmark.adaptive_world` returns on development worlds 1001, 1002, 1014.
-- Every procedure returns the same visited sets when the statistics it did not visit are
-  replaced by huge values (it reads only what it visits), and spends a fixed budget.
-- On symmetric noise with correlated arms (600 matrices, nominal 10%): calibrated procedures
-  reject at about 10%, the visited-only shortcut at about 22%, a post-hoc top-5 family at about
-  80%. With independent members the shortcut does no harm: the damage comes from choosing
-  arms whose members move together, which is the normal case for variants of one feature.
-
-Commit: `030cb149ecb9de18a32f7d03c90b34a5a8555c8a`.
-
-### M3 — validation split and pooled statistics
-
-- `discover` (statistics on a truncated dataset), `shortlist` (the most selective search: the
-  largest |t|, one per source set, with their signs), `validate` (the frozen list as a
-  one-sided fixed family on later rows, through `evaluate.sign_flip_max_t`); `calibrate`
-  accepts a frozen list for a declared split.
-- `pooled` (sum of squared t, or |sum of t| for members oriented alike) and `min_p` (single-step
-  min-p across mechanism groups or feature concepts).
-- New world kind `panel_dense_mixed` (six weak effects of alternating sign), so the cost of
-  the oriented sum when directions disagree is measured, not asserted.
-- The measurement adds, on the same worlds: the validation split, three lists submitted one
-  after another at the same level and at a shared level, and four pooled statistics.
-- Split fraction and list length were tuned on **tuning** seeds only
-  (`docs/lab/results/search01/tuning.json`, 300 worlds per power cell, code at commit
-  `b94e0fb9886e22ab3f46f4ec6f39e9ed25bc2994`). Rule fixed in advance: highest mean rate of
-  promoting a true member at 10%. Selected: fraction 0.5, list of 3 (mean 22.6%). The surface
-  is flat: fraction 0.4–0.5 with 3–10 members gives 21.9–22.6%; a long discovery part with a
-  long list is worse (fraction 0.7, list 10: 16.3%).
-- 6 more tests (22 in total).
-
-Checks:
-
-- Discovery statistics do not change when every later row is redrawn; validation p-values do
-  not change when every row more than 200 bars before the cut is redrawn.
-- `validate` equals `evaluate.sign_flip_max_t` on the same batch means with the frozen sides;
-  a list frozen with the wrong direction gets p near 1.
-- Pooled tests reject at about 10% on symmetric noise and beat the maximum when ten members of
-  one group carry a small common shift.
-
-## Remaining
-
-- M4 guidance (code frozen at `646f92ce4c4c97edfdcb02ab777158ef30ddc213`, reporting run in
-  progress): `docs/lab/results/search01/report.json` currently holds the `size` section only
-  (4 000 null searches per cell, 40 min). Sections `mde_null`, `power`, `mde_power` and `cost`
-  are still to come; `docs/lab/ADAPTIVE_SEARCH.md` is not written yet.
-- Interim reading of the `size` section, reporting seeds, to be confirmed against the complete
-  report: criterion (a) met in every size cell for all three modes (worst cells at a nominal
-  5%: full space 5.45% [4.79, 6.20], procedure level 5.80% [5.12, 6.57], validation split
-  5.55% [4.88, 6.30]); criterion (b) met in every cell (least extreme: greedy forward at 10%,
-  19.65% [18.45, 20.91]).
-
-### M4 so far
-
-- Sections `mde_null` and `mde_power`: nested sub-universes (1 to 4 608 members) of the
-  `panel16` universe on the sparse world: critical values, false rejection and power against
-  effect size; `mde_table` derives the size–effect table; `cost` times whole universes.
-- Paired comparison on the same searches (procedure against fixed grid and against the full
-  space; split against the full space).
-- `validation_split/informed_list`: a list chosen with knowledge of the validation rows (the
-  best of the whole sample), "validated" on those rows. An invalid use of the split, measured
-  to show what a split cannot remove when the proposer already knows the later period.
-  Added after the reporting run had first been launched from `6154555` and before any section
-  of it had finished: that run was stopped after about three minutes, wrote no file and showed
-  no result. The run that produced the committed report started from the next commit.
-- `acceptance` reads criteria (a) and (b) mechanically off the null cells; `--tables` prints
-  the markdown tables; the report is saved after every section and `--resume` keeps sections
-  the same code produced.
-- Simulation counts fixed before any reporting run: 4 000 searches per null cell (the
-  criterion asks for at least 2 000; more searches make the verdict less dependent on chance
-  in either direction), 1 000 per power cell, 250 per effect size in `mde_power`.
-- 5 more tests (27 in total).
-
-## Commands and results so far
-
-| Command | Result |
+| Criterion | Result |
 |---|---|
-| `python -m unittest tests.test_lab_adaptive` | 27 tests pass (21 s) |
-| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 77 tests pass (50 at B1 + 27) |
-| `python -m lab.adaptive --report --suite tune --scale 0.1 --workers 2 --out <tmp>` (at M1) | development preview on **tuning** seeds, 173 s; full-space false rejection at 5% / 10% over 200 null searches per cell: toy432 `null_iid` 11 / 22, `null_garch` 13 / 22, panel4 9 / 18, pairs12 11 / 26. Too few searches to judge the level; not a reported result. |
-| `python -m lab.adaptive --report --suite tune --scale 0.15 --workers 2 --only size --out <tmp>` (at M2) | development preview on **tuning** seeds, 136 s, 300 null searches per cell. False rejection at 5% across the four cells: procedure-level 4.0–6.0%, visited-only 11.3–22.0%, post-hoc top-5 74–98%, full space 4.3–5.0%. Calibrating with 100 or more sign patterns reached nearly every member of every universe. Not a reported result. |
-| `python -m lab.adaptive --tune --workers 2 --out docs/lab/results/search01/tuning.json` (code at `b94e0fb`) | 13 min; selected fraction 0.5, list 3; committed |
-| `python -m lab.adaptive --report --suite tune --scale 0.15 --workers 2 --only size --out <tmp>` (at M3) | development preview on **tuning** seeds, 181 s, 300 null searches per cell. At 5% / 10%: validation split 4.0–5.0% / 9.0–11.0%; three lists at the same level 8.3–14.0% / 16.7–24.7%; three lists at a shared level 3.0–4.3% / 5.0–8.7%; pooled statistics on panel4 3.7–6.7% / 10.0–14.0%. Not a reported result. |
+| (a) each mode holds its level, 95% upper bound ≤ 1.5 × nominal, ≥ 2 000 searches | **Met**, 4 000 searches per cell, both levels. Full space: 32 cell-levels (universes of 1 to 4 608 members), extreme 5.5% [4.8, 6.2] at 5%. Procedure level: 20 cell-levels, extreme 5.8% [5.1, 6.6]. Validation split: 8 cell-levels, extreme 5.5% [4.9, 6.3]. One procedure-level cell-level is statistically above nominal; it is inside the criterion and equals the known half-point excess of the base test. |
+| (b) the visited-only shortcut fails on the same searches | **Met**: above nominal in all 28 cell-levels. 10.4–21.5% at a nominal 5%; a family declared from the best five members 73.5–97.3%. |
+| (c) power compared at equal compute against the fixed grid | **Done**. Calibrated adaptive search against a fixed grid of the same size, paired on the same searches, 34 comparisons at 10%: −4.6 to +2.1 points, significantly worse in 10, better in 1. |
+| (d) the size–effect table is reproduced by a command | **Met**: `--report --only mde_null mde_power`, printed by `--tables`. Detectable daily signal-to-noise ratio at 80% power and 10%: 0.084 for one rule, 0.155 for 4 608 members. |
+| (e) the model-in-the-loop recommendation follows from measurements and states residual assumptions | **Done**: `ADAPTIVE_SEARCH.md` §6. |
 
-No reporting-seed simulation has been run yet. Reporting seeds start at 106 500 000 and are
-used only by the final report after every method and parameter is frozen.
-
-## Assumptions and decisions so far
+## Assumptions
 
 1. Measurement stays inside the cell where the present inference was measured as near
    nominal: exogenous features with the persistences of `lab.worlds`, z-score windows of at
    most 120 bars, unpredictable returns, 2 500 exploration rows, forward log returns against
-   matched exposure (the per-bar path). Every mode inherits whatever excess the base test has
-   (`BENCHMARK.md` §3.1: about half a point at 5%).
-2. A member with too little data keeps a zero column: it is never selected and still counts
-   in the universe size.
-3. Axis values are declared most plausible first; that order fixes each slice's base member
-   and the order in which a search pulls the others.
-4. `lab/search.py` is not changed. No core patch commit is planned.
-5. "Statistic-closed" is implemented as: a procedure sees only the |t| of members it has
-   visited, on the full exploration rows. Successive halving and the bandit therefore allocate
-   member computations across arms (feature concept × horizon), not rows of data: a trial is
-   the unit of compute in this lab, and partial-row statistics would need a resampling
-   interface that ICD-B does not offer.
-6. Procedure-level calibration is exact for the global null. It needs every member the search
-   reaches under any sign pattern, which in practice is the whole universe, so it saves no
-   computation over full-space accounting at the pattern counts the lab uses. This is a
-   finding to report, not an assumption; the final run measures it.
+   matched exposure (the per-bar path). Every mode inherits whatever excess the base test has.
+2. A member with too little data keeps a zero column: never selected, still counted.
+3. Axis values are declared most plausible first; that order fixes base members and the order
+   in which a search pulls the others.
+4. "Statistic-closed" means: a procedure sees only the |t| of members it has visited, on the
+   full exploration rows. Halving and the bandit allocate member computations over arms, not
+   rows of data.
+5. The acceptance bound is the upper end of the two-sided 95% Wilson interval.
+6. Truth labels count a member as false only if it reads no column the planted signal uses.
+
+## Unresolved, unvalidated, incomplete
+
+- Not run: price-derived features, slow level rules under drift, a missing price bar,
+  autocorrelated returns, `null_ar`, `null_persistent`, `null_feedback`, `null_drift`, other
+  sample sizes and horizons, the per-decision inference path, one-sided universes.
+- Strong control for procedure-level calibration is measured (conservative in 34 cells), not
+  proven.
+- Min-p with randomly drawn patterns is an approximation; one of eight pooled cell-levels is
+  statistically above nominal (11.0% [10.0, 12.0] at 10%).
+- One validation-split cell with an effect present is statistically above nominal at 5%
+  (6.5% [5.1, 8.2], one interval in 28); reported, not explained.
+- Pooled statistics only on `panel4`; greedy forward selection only on `pairs12`; universes
+  above 4 608 members not run (larger sizes in the size–effect table are a formula).
+- Procedure-level calibration of a language model's loop was not attempted (no model call is
+  authorised).
+- No protected-suite run. No Windows run.
+- The first reporting launch (code at `6154555`) was stopped after about three minutes, before
+  any section had finished, to add one analysis. It wrote no file and showed no result.
+- `lab/adaptive.py` is about 1 000 lines because wave 1 gives this task two files in `lab/`.
+
+## Deviations from the plan and disagreements with it
+
+`ADAPTIVE_SEARCH.md` §8. In short: procedure-level calibration is valid but bought neither
+compute nor power here and should not rank second; universe size is not free even when the
+whole universe is computed; the validation split does assume the list is independent of the
+validation rows; acceptance at 1.5 × nominal is loose; a sum-type rejection cannot promote a
+member.
+
+## Requests for integration I1
+
+`ADAPTIVE_SEARCH.md` §11: a family matrix on a stated calendar; if STAT-01 changes batch
+formation or the resampled statistic, adapt `adaptive.null_statistics` and the call in
+`adaptive.validate`, then re-run the report (a test is skipped with a message when the compute
+path differs from the one in the report, and fails when `adaptive.py` or `spaces.py` differ);
+declared search modes and record bodies for CORE-02; enforcement of declaration order and of
+submissions per validation part for MEM-01.
 
 ## Next step
 
-The reporting run is `python -m lab.adaptive --report --workers 2 --out
-docs/lab/results/search01/report.json` (about two and a half hours on two cores; add
-`--resume` to continue an interrupted run with the same code). When it finishes: print the
-tables with `python -m lab.adaptive --tables docs/lab/results/search01/report.json`, write
-`docs/lab/ADAPTIVE_SEARCH.md` from them without changing `lab/adaptive.py` or `lab/spaces.py`
-(their hashes are in the report), state every acceptance verdict as measured, commit.
+Nothing remains inside SEARCH-01's scope. For the coordinator at I1: review the branch
+history from B1, run `python -m unittest discover -s tests`, and decide whether the
+recommendation in `ADAPTIVE_SEARCH.md` §5–§7 is adopted. After STAT-01's core patch, re-run
+`python -m lab.adaptive --report --workers 2 --out docs/lab/results/search01/report.json`
+(about two and a quarter hours on two cores, `--resume` continues an interrupted run),
+regenerate `tables.md` with `--tables`, and compare the acceptance summary with the one
+recorded here. GEN-01 can build on `lab.spaces` declarations and on full-space accounting,
+which a test shows already runs through the unmodified engine as a `fixed` family.

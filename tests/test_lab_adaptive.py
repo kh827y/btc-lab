@@ -22,7 +22,9 @@ if HAVE:
     from lab import evaluate as E
     from lab import spaces as S
     from lab import worlds
-    from lab.canonical import canonical, digest
+    from lab.access import Broker, materialize, zone_manifest
+    from lab.canonical import canonical, digest, plain
+    from lab.engine import Engine
     from lab.ledger import Ledger
     from lab.spec import compute_id
 
@@ -258,6 +260,33 @@ class FullSpaceTest(unittest.TestCase):
                 self.assertEqual(ledger.records("procedure_declared")[0]["body"], d)
                 self.assertEqual(ledger.verify()["records"], 3)
 
+    def test_a_declared_universe_runs_through_the_unmodified_engine_as_a_fixed_family(self):
+        # Mode 1 needs nothing new from the engine: the members of a universe are the complete
+        # list a `fixed` family declares, and the engine's family test is full-space accounting.
+        ds, _ = worlds.make_world("linear", 1000, 3200, 0.12)
+        u = AD.universe("toy432")
+        u.update(id="U1", dataset=ds.id)
+        u["blocks"][0].update(transforms=[AD._z(90), AD._z(30)], positions=AD._gt(0.0))
+        specs = S.members(u)
+        with tempfile.TemporaryDirectory() as tmp:
+            materialize(ds, zone_manifest(ds.id, 2500, 3200), "explore", Path(tmp) / "explore")
+            with Ledger(Path(tmp) / "ledger.jsonl", fsync=False) as ledger:
+                engine = Engine(ledger, Broker(Path(tmp) / "explore", "explore"))
+                engine.open_family("U1", "declared universe", "q", {
+                    "kind": "programmatic", "id": S.SPACE, "params": S.describe(u, specs)}, "fixed", specs)
+                self.assertEqual({engine.run(n)["status"] for n in specs}, {"completed"})
+                ev = engine.evaluate_family("U1", seed=5)
+                promoted = engine.decide("U1")["promoted"]
+                ledger.append("procedure_declared", AD.declaration(u, "full_space", 0.10))
+            st = AD.null_statistics(specs, AD.head(ds, 2500), ev["sign_flip"]["patterns"] - 1, 5)
+            ours = AD.full_space(np.abs(st["T"]))
+            by_id = {compute_id(n): p for n, p in zip(specs, ours)}
+            for row in ev["trials"]:
+                trial = ledger.trials[row["trial_key"]]
+                self.assertEqual(row["p_sign_flip"], by_id[trial["compute_id"]])
+            self.assertEqual((ev["universe_complete"], ev["evaluated"]), (True, len(specs)))
+            self.assertTrue(promoted)
+
     def test_measurement_is_deterministic_and_reports_intervals(self):
         task = ("toy432", "linear", 0.12, AD.SEEDS["tune"])
         self.assertEqual(AD.search_world(task), AD.search_world(task))
@@ -338,7 +367,7 @@ class ProcedureLevelTest(unittest.TestCase):
         # choice of arms says nothing about their other members and the shortcut does no harm.
         rng = np.random.default_rng([AD.NAMESPACE, 97, 0])
         arms, n = np.arange(120).reshape(12, 10), 600
-        hits = np.zeros(7, dtype=int)
+        hits, loose = np.zeros(7, dtype=int), np.zeros(2, dtype=int)
         for i in range(n):
             Bm = np.sqrt(0.7) * np.repeat(rng.standard_t(4, (16, 12)), 10, axis=1) \
                 + np.sqrt(0.3) * rng.standard_t(4, (16, 120))
@@ -349,9 +378,14 @@ class ProcedureLevelTest(unittest.TestCase):
                 row += [AD.procedure_level(A, visited).min() <= 0.10,
                         AD.visited_only(A, visited).min() <= 0.10]
             hits += np.array(row + [AD.visited_only(A, AD.top_k(A, 5)).min() <= 0.10])
+            A = np.abs(E.sign_flip_t(rng.standard_t(4, (16, 120)), 199, i))    # independent members
+            visited = AD.staged(A, arms, AD.two_stage(arms))
+            loose += np.array([AD.procedure_level(A, visited).min() <= 0.10,
+                               AD.visited_only(A, visited).min() <= 0.10])
         self.assertTrue((hits[[0, 2, 4]] < 0.14 * n).all(), hits)      # nominal 10%
         self.assertTrue((hits[[1, 3, 5]] > 0.17 * n).all(), hits)      # about 22%
         self.assertGreater(hits[6], 0.7 * n)                           # post-hoc family: about 80%
+        self.assertTrue((loose < 0.14 * n).all() and (loose > 0.06 * n).all(), loose)
 
     def test_a_declared_procedure_is_calibrated_into_a_record(self):
         toy = AD.universe("toy432")
@@ -591,6 +625,44 @@ class GuidanceTest(unittest.TestCase):
             self.assertIn(needle, text)
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             AD.main([])
+
+    def test_committed_results_were_produced_by_this_code(self):
+        root = Path(__file__).resolve().parents[1] / "docs" / "lab" / "results" / "search01"
+        report = json.loads((root / "report.json").read_text(encoding="utf-8"))
+        tuning = json.loads((root / "tuning.json").read_text(encoding="utf-8"))
+        code = AD.code_fingerprint()
+        if report["code"]["compute_fingerprint"] != code["compute_fingerprint"]:
+            self.skipTest("the compute path changed after the SEARCH-01 report was produced: "
+                          "re-run python -m lab.adaptive --report before relying on it")
+        self.assertEqual(report["code"], code, "lab/adaptive.py or lab/spaces.py changed: "
+                                               "re-run python -m lab.adaptive --report")
+        self.assertEqual((report["suite"], report["scale"], sorted(report["sections"])),
+                         ("report", 1.0, sorted(AD.SECTIONS)))
+        self.assertEqual((report["parameters"]["split"], tuning["selected"], tuning["suite"]),
+                         (AD.SPLIT, AD.SPLIT, "tune"))
+        self.assertEqual(report["parameters"]["procedures"], AD.PROCEDURES)
+        sections = report["sections"]
+        self.assertEqual(report["result_sha256"],
+                         digest({k: v for k, v in sections.items() if k != "cost"}))
+        def ordered(summary):       # list order follows the order sections were computed in
+            summary = copy.deepcopy(summary)
+            summary["acceptance"]["rows"].sort(key=lambda e: (e["cell"], e["analysis"], e["alpha"]))
+            summary["mde"]["universes"].sort(key=lambda u: (u["features"], u["variants"]))
+            return summary
+
+        self.assertEqual(ordered(report["summary"]), ordered(plain({
+            "acceptance": AD.acceptance(sections),
+            "mde": AD.mde_table(sections["mde_null"], sections["mde_power"])})))
+        self.assertEqual((root / "tables.md").read_text(encoding="utf-8"), AD.tables(report) + "\n")
+        first = {c["first_seed"] for s in ("size", "power") for c in sections[s].values()} \
+            | {sections[s]["first_seed"] for s in ("mde_null", "mde_power")}
+        self.assertEqual((first, tuning["first_seed"]), ({AD.SEEDS["report"]}, AD.SEEDS["tune"]))
+        # PLAN-01 acceptance (a) and (b), as the committed report states them.
+        acceptance = report["summary"]["acceptance"]
+        self.assertEqual(set(acceptance["criterion_a"]), set(AD.MODES))
+        for verdict in acceptance["criterion_a"].values():
+            self.assertTrue(verdict["all"] and verdict["searches_min"] >= 2000, verdict)
+        self.assertTrue(acceptance["criterion_b"]["visited_only"]["all"])
 
 
 if __name__ == "__main__":
