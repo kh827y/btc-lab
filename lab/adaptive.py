@@ -41,8 +41,9 @@ N_TOTAL, N_EXPLORE = 3200, 2500    # as lab.benchmark: rows generated, rows a se
 PER_GROUP = 6
 # Random stream of each panel kind. Frozen: a new kind takes the next free number.
 _STREAM = {"panel_null": 0, "panel_sparse": 1, "panel_dense": 2, "panel_nested": 3,
-           "panel_pair": 4}
-LINEAR = ("panel_sparse", "panel_dense", "linear", "delayed")     # one column, monotone effect
+           "panel_pair": 4, "panel_dense_mixed": 5}
+# Effects that are monotone in single columns: a rule on one of them is true.
+LINEAR = ("panel_sparse", "panel_dense", "panel_dense_mixed", "linear", "delayed")
 
 
 # -- worlds: a panel of exogenous features in mechanism groups (ICD-C) ------------------------------
@@ -59,6 +60,7 @@ def make(kind, seed, n=N_TOTAL, beta=0.0, groups=4):
     lab.worlds, so `beta` is the total daily signal-to-noise ratio in every kind:
       panel_sparse  x000 alone                              (one strong effect)
       panel_dense   (x000 + ... + x005) / sqrt(6)           (six weak effects in one group)
+      panel_dense_mixed  the same with alternating signs    (weak effects that disagree in sign)
       panel_nested  sqrt(2) * x000 where x001 > 0           (a main effect and a condition)
       panel_pair    sign(x000) * sign(x001)                 (an interaction with no main effect)
     """
@@ -72,8 +74,10 @@ def make(kind, seed, n=N_TOTAL, beta=0.0, groups=4):
     for t in range(1, n):
         var[t] = worlds.DAILY_VOL ** 2 * (1 - a - b) + a * var[t - 1] * eps[t - 1] ** 2 \
             + b * var[t - 1]
+    group, signs = f[:, :PER_GROUP], np.where(np.arange(PER_GROUP) % 2, -1.0, 1.0)
     signal = {"panel_null": None, "panel_sparse": f[:, 0],
-              "panel_dense": f[:, :PER_GROUP].sum(axis=1) / np.sqrt(PER_GROUP),
+              "panel_dense": group.sum(axis=1) / np.sqrt(PER_GROUP),
+              "panel_dense_mixed": group @ signs / np.sqrt(PER_GROUP),
               "panel_nested": np.sqrt(2.0) * f[:, 0] * (f[:, 1] > 0),
               "panel_pair": np.sign(f[:, 0]) * np.sign(f[:, 1])}[kind]
     planted = signal is not None and beta != 0
@@ -84,7 +88,7 @@ def make(kind, seed, n=N_TOTAL, beta=0.0, groups=4):
     cols.update({f"x{j:03d}": np.ascontiguousarray(f[:, j]) for j in range(f.shape[1])})
     meta = {k: {"availability_lag": 0, "pit": "synthetic",
                 "role": "price" if k == "close" else "feature"} for k in cols}
-    used = {"panel_sparse": 1, "panel_dense": PER_GROUP}.get(kind, 2)
+    used = {"panel_sparse": 1, "panel_dense": PER_GROUP, "panel_dense_mixed": PER_GROUP}.get(kind, 2)
     ds = Dataset(f"{kind.replace('_', '-')}-{seed}", np.arange(n, dtype=np.int64), cols,
                  {"columns": meta, "frequency": "1D", "source": f"lab.adaptive/{VERSION}"})
     return ds, {"kind": kind, "beta": float(beta) if planted else 0.0,
@@ -308,6 +312,67 @@ def run_procedure(name, params, A, specs):
     return staged(A, arms, schedule)
 
 
+# -- mode 3: internal validation split -------------------------------------------------------------
+# For a search that cannot be re-run (a person, a language model). It may do anything with the
+# first rows; what it submits is a short list of members with directions, frozen before the later
+# rows are read. Under unpredictable returns the later per-bar terms have mean zero given
+# everything earlier, so the list is a fixed family there however it was found.
+def discover(specs, ds, fraction):
+    """What the search may look at: (cut row, t-statistics on the rows before it). The later
+    rows are cut off before anything is computed."""
+    cut = int(len(ds.t) * fraction)
+    return cut, null_statistics(specs, head(ds, cut), 0)["T"][0]
+
+
+def shortlist(t, m, concept=None):
+    """Stand-in for an arbitrary search at its most selective: the m largest |t| on the
+    discovery rows, at most one per concept, with the sign each showed there.
+    Returns (member indices, sides)."""
+    picks, seen = [], set()
+    for i in np.argsort(-np.abs(t), kind="stable"):
+        if len(picks) == m or t[i] == 0:
+            break
+        if concept is None or concept[i] not in seen:
+            picks.append(int(i))
+            seen.add(None if concept is None else concept[i])
+    return picks, [int(np.sign(t[i])) for i in picks]
+
+
+def validate(specs, ds, cut, picks, sides, reps=1999, seed=0):
+    """Test a frozen list as a fixed family on decisions made after row `cut` (plus one label
+    maturity). sides: +1 or -1 for the direction frozen with a member, 0 for two-sided.
+    Returns the inference details with "p_adj" and "t" in the order of `picks`."""
+    st = null_statistics([specs[i] for i in picks], ds, 0, seed, start=cut)
+    return {**st, **E.sign_flip_max_t(st["Bm"], reps, seed, sides)}
+
+
+# Split fraction and list length, chosen on tuning seeds by `python -m lab.adaptive --tune`
+# (docs/lab/results/search01/tuning.json) before any reporting simulation was run.
+SPLIT = {"fraction": 0.5, "list": 3}
+RESUBMISSIONS = 3
+
+
+# -- pooled statistics: many weak effects instead of one strong one ---------------------------------
+def pooled(T, groups=None, signed=False):
+    """Sum-type statistics under the same sign patterns: (patterns, groups), or (patterns, 1)
+    for the whole universe. Default: sum of squared t, which needs no direction. `signed`:
+    |sum of t|, which is only meaningful when the members are oriented alike."""
+    X = T if signed else T * T
+    if groups is None:
+        return np.abs(X.sum(axis=1, keepdims=True))
+    order = np.argsort(groups, kind="stable")
+    starts = np.searchsorted(groups[order], np.arange(groups.max() + 1))
+    return np.abs(np.add.reduceat(X[:, order], starts, axis=1))
+
+
+def min_p(stat):
+    """Adjusted p-values for statistics on different scales, one column each: single-step min-p
+    over the same patterns (Westfall and Young, 1993). With randomly drawn patterns this is the
+    usual one-layer approximation, not an exact test; its size is measured."""
+    p = np.column_stack([tail(c, c) for c in stat.T])
+    return tail(-p.min(axis=1), -p[0])
+
+
 # -- records (ICD-D): bodies of `procedure_declared` and `procedure_calibrated` ----------------------
 CLAIMS = {
     "full_space": "family-wise error over every member of the declared universe, whatever the "
@@ -342,31 +407,42 @@ def declaration(universe, mode, alpha, procedure=None, params=None, reps=1999, s
         "claim": CLAIMS[mode], "code": code_fingerprint()})
 
 
-def calibrate(declared, universe, ds, seed=0):
-    """Run a declared search on one dataset: the body of a `procedure_calibrated` record."""
+def calibrate(declared, universe, ds, seed=0, frozen=None):
+    """Run a declared search on one dataset: the body of a `procedure_calibrated` record.
+
+    For a validation split, `frozen` is the list the search submits after looking only at
+    head(ds, cut): [(member index, side), ...] with side +1, -1 or 0.
+    """
     specs = S.members(universe)
     if S.describe(universe, specs) != declared["universe"]:
         raise ValueError("the universe is not the one that was declared")
-    st = null_statistics(specs, ds, declared["resampling"]["patterns"], seed)
-    A = np.abs(st["T"])
-    if declared["mode"] == "full_space":
-        p, computed = full_space(A), [len(specs)] * 2
-    elif declared["mode"] == "procedure_level":
-        visited = run_procedure(declared["procedure"]["name"], declared["procedure"]["params"],
-                                A, specs)
-        # Calibration needs every member the search reaches under any pattern.
-        p, computed = procedure_level(A, visited), [visited[0].sum(), visited.any(axis=0).sum()]
+    reps, p, t = declared["resampling"]["patterns"], np.ones(len(specs)), np.zeros(len(specs))
+    if declared["mode"] == "validation_split":
+        picks = [int(i) for i, _ in frozen or ()]
+        if not 0 < len(set(picks)) == len(picks) <= declared["split"]["list"]:
+            raise ValueError("a frozen list of distinct members, no longer than declared, required")
+        st = validate(specs, ds, int(len(ds.t) * declared["split"]["fraction"]), picks,
+                      [int(s) for _, s in frozen], reps, seed)
+        p[picks], t[picks], computed, patterns = st["p_adj"], st["t"], [len(picks)] * 2, st["patterns"]
     else:
-        raise ValueError(f"mode {declared['mode']} is not implemented")
+        st = null_statistics(specs, ds, reps, seed)
+        A, t, patterns = np.abs(st["T"]), st["T"][0], len(st["T"])
+        if declared["mode"] == "full_space":
+            p, computed = full_space(A), [len(specs)] * 2
+        else:
+            visited = run_procedure(declared["procedure"]["name"],
+                                    declared["procedure"]["params"], A, specs)
+            # Calibration needs every member the search reaches under any pattern.
+            p, computed = procedure_level(A, visited), [visited[0].sum(), visited.any(axis=0).sum()]
     hits = np.flatnonzero(p <= declared["alpha"])
     return plain({
         "record": "btc-lab/calibration/1", "declaration_sha256": digest(declared),
-        "dataset_sha256": ds.content_sha256, "seed": seed, "patterns": len(A),
+        "dataset_sha256": ds.content_sha256, "seed": seed, "patterns": patterns,
         **{k: st[k] for k in ("batches", "purge_gap", "rows", "live", "inference")},
         "computed": int(computed[0]), "computed_for_calibration": int(computed[1]),
         "p_global": float(p.min()),
         "rejected": [{"index": int(i), "compute_id": compute_id(specs[i]),
-                      "title": specs[i]["title"], "t": float(st["T"][0, i]),
+                      "title": specs[i]["title"], "t": float(t[i]),
                       "p_adj": float(p[i])} for i in hits[np.argsort(p[hits], kind="stable")]]})
 
 
@@ -440,7 +516,9 @@ def _structure(name):
         specs = _members(name)
         arms = None if name.startswith("pairs") \
             else S.arms(specs, tuple(PROCEDURES["two_stage"]["by"]))[0]
-        _CACHE[key] = {"hierarchy": S.hierarchy(specs), "arms": arms}
+        _CACHE[key] = {"hierarchy": S.hierarchy(specs), "arms": arms,
+                       "group": S.labels(specs, ("groups",))[0],
+                       "concept": S.labels(specs, ("signal",))[0]}
     return _CACHE[key]
 
 
@@ -469,15 +547,24 @@ def _outcome(p, lab):
             for m in (True, lab == "true", lab == "false")]
 
 
+def _parts(lab, part):
+    """Truth of a claim about a part of the universe: true if it holds a true member, false if
+    every member is false."""
+    return np.array(["true" if (lab[part == g] == "true").any() else
+                     "false" if (lab[part == g] == "false").all() else "ambiguous"
+                     for g in range(part.max() + 1)])
+
+
 def search_world(task):
     """Every analysis of one simulated search. Returns small plain numbers only."""
     name, kind, beta, seed = task
-    specs = _members(name)
+    specs, st = _members(name), _structure(name)
     ds, truth = _world(name, kind, seed, beta)
-    st = null_statistics(specs, head(ds, N_EXPLORE), REPS, seed)
-    A = np.abs(st["T"])
+    ex = head(ds, N_EXPLORE)
+    T = null_statistics(specs, ex, REPS, seed)["T"]
+    A, k = np.abs(T), len(specs)
     lab = np.array([label(n, truth) for n in specs])
-    out = {"full_space": _outcome(full_space(A), lab) + [len(specs)]}
+    out = {"full_space": _outcome(full_space(A), lab) + [k]}
     for proc, visited, grid in _searches(name, A):
         n = int(visited[0].sum())
         out[f"{proc}/procedure_level"] = _outcome(procedure_level(A, visited), lab) + [n]
@@ -485,7 +572,28 @@ def search_world(task):
         out[f"{proc}/fixed_grid"] = _outcome(fixed_family(A, grid), lab) + [len(grid)]
         # Members reached under the first R patterns: what calibrating with R resamples computes.
         out[f"{proc}/union"] = [int(visited[:r].any(axis=0).sum()) for r in UNION_AT]
-    out["post_hoc_top5/visited_only"] = _outcome(visited_only(A, top_k(A, 5)), lab) + [len(specs)]
+    out["post_hoc_top5/visited_only"] = _outcome(visited_only(A, top_k(A, 5)), lab) + [k]
+
+    # Validation split: the first list, then two more after each failure, on the same later rows.
+    cut, t = discover(specs, ex, SPLIT["fraction"])
+    picks, sides = shortlist(t, SPLIT["list"] * RESUBMISSIONS, st["hierarchy"][0])
+    first, every = np.ones(k), np.ones(k)
+    for j in range(0, len(picks), SPLIT["list"]):
+        chunk = picks[j:j + SPLIT["list"]]
+        every[chunk] = validate(specs, ex, cut, chunk, sides[j:j + SPLIT["list"]], REPS, seed)["p_adj"]
+        if j == 0:
+            first[chunk] = every[chunk]
+    out["validation_split"] = _outcome(first, lab) + [k]
+    out["validation_split/resubmit_same_level"] = _outcome(every, lab) + [k]
+    out["validation_split/resubmit_shared_level"] = _outcome(
+        np.minimum(1.0, RESUBMISSIONS * every), lab) + [k]
+
+    if name.startswith("panel"):    # pooled statistics: claims about parts, not members
+        whole = np.zeros(k, dtype=int)
+        for key, part, signed in (("all_sum_sq", whole, False), ("group_sum_sq", st["group"], False),
+                                  ("group_sum", st["group"], True),
+                                  ("concept_sum_sq", st["concept"], False)):
+            out[f"pooled/{key}"] = _outcome(min_p(pooled(T, part, signed)), _parts(lab, part)) + [k]
     return out
 
 
@@ -520,11 +628,52 @@ CELLS = {
     "size": [("toy432", "null_iid", 0.0), ("toy432", "null_garch", 0.0),
              ("panel4", "panel_null", 0.0), ("pairs12", "panel_null", 0.0)],
     "power": [(u, k, b) for u, kinds in (("toy432", ("linear", "delayed")),
-                                         ("panel4", ("panel_sparse", "panel_dense")),
+                                         ("panel4", ("panel_sparse", "panel_dense",
+                                                     "panel_dense_mixed")),
                                          ("pairs12", ("panel_nested", "panel_pair")))
               for k in kinds for b in BETAS],
 }
 SIMS = {"size": 2000, "power": 1000}
+TUNE_GRID = {"fraction": (0.4, 0.5, 0.6, 0.7), "list": (1, 3, 5, 10)}
+
+
+def tune_world(task):
+    """Validation split on one world for every split fraction and list length: was a true
+    member promoted, per level?"""
+    name, kind, beta, seed = task
+    specs = _members(name)
+    ds, truth = _world(name, kind, seed, beta)
+    ex = head(ds, N_EXPLORE)
+    lab = np.array([label(n, truth) for n in specs])
+    out = []
+    for fraction in TUNE_GRID["fraction"]:
+        cut, t = discover(specs, ex, fraction)
+        for m in TUNE_GRID["list"]:
+            picks, sides = shortlist(t, m, _structure(name)["hierarchy"][0])
+            p = validate(specs, ex, cut, picks, sides, REPS, seed)["p_adj"]
+            out.append([int(((p <= a) & (lab[picks] == "true")).any()) for a in ALPHAS])
+    return out
+
+
+def tune(scale=1.0, workers=1):
+    """Choose the split fraction and list length on tuning seeds only. Rule, fixed in advance:
+    the highest mean rate, over the power cells, of promoting a true member at 10%; ties go to
+    the shorter list, then to the fraction nearer one half."""
+    sims = max(20, int(300 * scale))
+    seeds = range(SEEDS["tune"], SEEDS["tune"] + sims)
+    grid = [(f, m) for f in TUNE_GRID["fraction"] for m in TUNE_GRID["list"]]
+    cells = {}
+    for name, kind, beta in CELLS["power"]:
+        x = np.array(_map(tune_world, [(name, kind, beta, s) for s in seeds], workers))
+        cells[f"{name}/{kind}@{beta:g}"] = {
+            f"{f:g}/{m}": _rate(x[:, i, 1].sum(), sims) for i, (f, m) in enumerate(grid)}
+    mean = {f"{f:g}/{m}": float(np.mean([c[f"{f:g}/{m}"]["rate"] for c in cells.values()]))
+            for f, m in grid}
+    f, m = min(grid, key=lambda g: (-mean[f"{g[0]:g}/{g[1]}"], g[1], abs(g[0] - 0.5)))
+    return {"tuning": "btc-lab/search01-tuning/1", "suite": "tune", "sims": sims,
+            "first_seed": seeds[0], "alpha": 0.10, "grid": TUNE_GRID, "cells": cells,
+            "mean_true_promotion": mean, "selected": {"fraction": f, "list": m},
+            "code": code_fingerprint()}
 
 
 def run_cells(section, suite, scale, workers):
@@ -559,7 +708,9 @@ def report(suite="report", scale=1.0, workers=1, only=None, previous=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m lab.adaptive", description=__doc__.split("\n")[0])
     ap.add_argument("--report", action="store_true", help="run the measurements")
-    ap.add_argument("--out", help="write the JSON report here")
+    ap.add_argument("--tune", action="store_true",
+                    help="choose the validation split on tuning seeds (never on reporting seeds)")
+    ap.add_argument("--out", help="write the JSON here")
     ap.add_argument("--suite", choices=tuple(SEEDS), default="report")
     ap.add_argument("--scale", type=float, default=1.0, help="fraction of the simulation counts")
     ap.add_argument("--workers", type=int, default=1)
@@ -567,12 +718,13 @@ def main(argv=None):
     ap.add_argument("--resume", action="store_true",
                     help="keep sections of --out that the same code already produced")
     a = ap.parse_args(argv)
-    if not a.report:
-        ap.error("nothing to do: pass --report")
+    if a.report == a.tune:
+        ap.error("pass exactly one of --report and --tune")
     path = Path(a.out) if a.out else None
     previous = json.loads(path.read_text(encoding="utf-8")) \
         if a.resume and path and path.exists() else None
-    result = report(a.suite, a.scale, a.workers, a.only, previous)
+    result = tune(a.scale, a.workers) if a.tune \
+        else report(a.suite, a.scale, a.workers, a.only, previous)
     text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if path:
         path.parent.mkdir(parents=True, exist_ok=True)
