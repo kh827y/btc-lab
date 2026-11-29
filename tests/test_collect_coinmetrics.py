@@ -259,3 +259,73 @@ class LocalCoverageAuditTest(unittest.TestCase):
         for v in ({"expected":2,"valid":3},{"expected":2,"valid":True},{"expected":2,"valid":1,"first":"bad"}):
             with self.assertRaises(ValueError):
                 coverage({"metric":v})
+
+
+class MarketHistoryBatchTest(unittest.TestCase):
+    def test_fixed_plan_covers_spot_and_bounds_oi(self):
+        from collect_market_history import plan
+        rows=plan()
+        self.assertEqual(len(rows),14)
+        spots=sorted((r for r in rows if r["kind"]=="spot"),key=lambda r:r["start"])
+        self.assertEqual(spots[0]["start"],"2017-08-17")
+        self.assertEqual(spots[-1]["end_exclusive"],"2026-11-29")
+        self.assertTrue(all(a["end_exclusive"]==b["start"] for a,b in zip(spots,spots[1:])))
+        oi=[r for r in rows if r["kind"]=="oi"]
+        self.assertEqual([(r["start"],r["end_exclusive"]) for r in oi],[("2026-10-01","2026-11-01")])
+        self.assertEqual(len(plan(True)),16)
+
+    def test_partial_grid_continues_source_failure_stops_and_offline_runs(self):
+        from collect_market_history import run
+        from unittest.mock import Mock,patch
+        import tempfile,json
+        from pathlib import Path
+        spot=Mock(return_value={"entries":[{"status":"partial_grid","market_value":123456789}],
+                                "expected":24,"valid":23,"requests":2,"charged_bytes":100})
+        deriv=Mock(return_value={"months":[{"status":"failed","error":{"http_status":429}}],
+                                  "requests":1,"charged_bytes":4096})
+        minute=Mock(return_value={"complete_hours":23,"expected_hours":24,
+                                  "entries":[{"comparison":{"common_hours":23,"mismatch_hour_ms":[1]}}]})
+        inventory=Mock(return_value={"research_eligible":False,"groups":{}})
+        with tempfile.TemporaryDirectory() as t,patch("builtins.print"):
+            root=Path(t)
+            result=run(True,root=root,spot=spot,deriv=deriv,minute=minute,inventory=inventory,wait=lambda _:None)
+            self.assertEqual(result["stages"][0]["status"],"partial_grid")
+            self.assertEqual(result["stages"][1]["status"],"source_failed")
+            self.assertEqual(result["stages"][1]["http_status"],429)
+            self.assertTrue(all(r["status"]=="not_attempted_after_provider_failure" for r in result["stages"][2:-2]))
+            self.assertEqual(spot.call_count,1)
+            self.assertEqual(deriv.call_count,1)
+            self.assertEqual(minute.call_count,2)
+            self.assertEqual(result["stages"][-1]["mismatch_hours"],1)
+            inventory.assert_called_once_with(root)
+            self.assertNotIn("123456789",json.dumps(result))
+            folder=next((root/"market_history_batch").iterdir())
+            self.assertEqual(len(list(folder.glob("checkpoint-*.json"))),17)
+            self.assertEqual(json.loads((folder/"summary.json").read_bytes()),result)
+
+    def test_compact_inventory_checks_source_and_product(self):
+        from audit_local_acquisition import scan
+        import hashlib,json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            base=root/"binance_spot_hourly_v1"
+            folder=base/"monthly"/"2023-06"
+            folder.mkdir(parents=True)
+            raw=b"zip fixture"
+            product=b"product fixture"
+            h=hashlib.sha256(raw).hexdigest()
+            (folder/(h+".zip")).write_bytes(raw)
+            (folder/"hourly.json").write_bytes(product)
+            report={"research_eligible":False,"start":"2023-06-01","end_exclusive":"2023-07-01",
+                    "expected":720,"valid":719,"entries":[{"kind":"monthly","label":"2023-06",
+                    "status":"partial_grid","expected":720,"rows":719,"source_sha256":h,
+                    "hourly_sha256":hashlib.sha256(product).hexdigest()}]}
+            b=json.dumps(report).encode()
+            (base/("batch-"+hashlib.sha256(b).hexdigest()+".json")).write_bytes(b)
+            got=scan(root)["groups"]["binance_spot/pre2024"]["reports"][0]
+            self.assertEqual(got["missing"],1)
+            self.assertTrue(got["entries"][0]["source_verified"])
+            self.assertTrue(got["entries"][0]["product_verified"])
+            (folder/"hourly.json").write_bytes(b"changed")
+            self.assertFalse(scan(root)["groups"]["binance_spot/pre2024"]["reports"][0]["entries"][0]["product_verified"])
