@@ -1,0 +1,43 @@
+name: Binance minute hourly offline pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'binance_minute_hourly.py'
+      - 'tests/test_binance_minute_hourly.py'
+      - '.github/workflows/binance_minute_hourly.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_binance_minute_hourly.py -v
+      - name: Bounded early-gap source sample, then offline derivation
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from datetime import date
+          import json
+          from binance_minute import ensure_archive
+          from binance_spot_hourly import obtain
+          from binance_minute_hourly import run
+          a,b=date(2018,6,1),date(2018,7,1)
+          minute=Path('/tmp/minute-ref')
+          compact=Path('/tmp/hour-ref')
+          m=ensure_archive(minute,'monthly','2018-06',a,b)
+          _,h=obtain(compact,'monthly','2018-06',a,b)
+          r=run(a,b,minute_root=minute,root=Path('/tmp/offline-flow'),compact_root=compact)
+          assert len(r['entries'])==1 and r['entries'][0]['status']=='derived'
+          c=r['entries'][0]['comparison']
+          assert 'error' not in c and c['common_hours']>0
+          print(json.dumps({'minute_rows':m['rows'],'minute_missing':m['missing'],'minute_rejected':m['rejected_rows'],'minute_sha256':m['sha256'],'compact_source':h,'offline_report':r}))
+          PY
