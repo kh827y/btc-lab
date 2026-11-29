@@ -1,0 +1,98 @@
+# Windows launcher index
+
+Start with `btc_lab.bat` for the common actions. The menu calls existing launchers; no automatic jobs, journal issuance, paid calls, or research execution. Close the panel before updating. Use the specific script only when requested; a listed file is not permission to run it.
+
+All 67 existing launchers are retained at their original paths to preserve compatibility with existing instructions, tests, imports, protocols and owner workflows. The additional menu is the preferred entry point. DATA-22 acquisition is paused; source permission checks remain in force. Data-only tools may use network and local storage; never send keys or private archives.
+
+## Daily navigation / transport
+
+- `update.bat`
+- `start_windows.bat`
+- `hoplite_multi.bat`
+- `sync_hoplite.bat`
+- `import_hoplite.bat`
+- `setup_local_runner.bat`
+- `refresh_local_bridge.bat`
+
+## Data-only tools (check current DATA.md and ROADMAP first)
+
+- `download_daily_usd.bat`
+- `download_history.bat`
+- `download_minutes.bat`
+- `run_data_catalog.bat`
+- `run_data_recovery.bat`
+- `run_derivative_panel.bat`
+- `run_derivative_sources.bat`
+- `run_dvol_data.bat`
+- `run_early_history.bat`
+- `run_effr_data.bat`
+- `run_h10_data.bat`
+- `run_h41_data.bat`
+- `run_live_derivatives.bat`
+- `run_market_state.bat`
+- `run_recent_board.bat`
+- `run_recent_macro.bat`
+- `run_recent_policy.bat`
+- `run_spot_hourly_pilot.bat`
+- `run_treasury_data.bat`
+
+## Synthetic-only demonstration
+
+- `run_lab_demo.bat`
+
+## Independent journals (existing protocols only; no duplicate issuance)
+
+- `run_buy_journal.bat`
+- `run_risk_journal.bat`
+- `run_forecast_journal.bat`
+
+## Suspended source — DO NOT RUN
+
+- `run_alfred.bat`
+
+## Prior paid agent pilots — DO NOT RUN without new owner authorization
+
+- `run_agent_protocol.bat`
+- `run_agent_review.bat`
+- `run_agent_smoke.bat`
+
+## Retired one-off import
+
+- `import_panel.bat`
+
+## Legacy study launchers — retain for reproducibility; no reruns unless specifically authorized by the active policy and registry
+
+- `prepare_cpi.bat`
+- `run_absorb_outcomes.bat`
+- `run_absorb_preflight.bat`
+- `run_buy_audit.bat`
+- `run_buy_development.bat`
+- `run_buy_final.bat`
+- `run_buy_risk.bat`
+- `run_comb_development.bat`
+- `run_cpi_calendar.bat`
+- `run_cpi_coinbase.bat`
+- `run_cpi_development.bat`
+- `run_cpi_diagnostics.bat`
+- `run_cpi_final.bat`
+- `run_delever_outcomes.bat`
+- `run_delever_preflight.bat`
+- `run_drawdown.bat`
+- `run_dvol.bat`
+- `run_dvol_context.bat`
+- `run_extended_description.bat`
+- `run_flow_development.bat`
+- `run_fomc_packages.bat`
+- `run_fund_development.bat`
+- `run_macro_development.bat`
+- `run_oi_development.bat`
+- `run_oi_gate.bat`
+- `run_oi_readiness.bat`
+- `run_risk_reference.bat`
+- `run_synthetic_gate.bat`
+- `run_trend_break_comparison.bat`
+- `run_trend_break_preflight.bat`
+- `run_trend_recovery.bat`
+- `run_value_development.bat`
+
+See [README](../README.md), [DATA](../DATA.md), [policy](../RESEARCH_POLICY.md), [registry](../RESEARCH_REGISTRY.json), [local runner](../LOCAL_RUNNER.md) and [transport](HOPLITE_MULTI.md). Historical usage is at the [original README](https://github.com/kh827y/btc-lab/blob/966725bcc783fc6108a1b7ee42069047bda70844/README.md). Before removing or relocating any launcher, inspect all path dependencies and frozen study locks and run a dedicated compatibility check.
