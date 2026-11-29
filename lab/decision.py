@@ -376,7 +376,8 @@ def frame(n, ds, series=None):
     ok = usable(M, need)
     wait = W["off"].copy()
     wait[-1] -= 1.0
-    canonical = bool(full and ok.all() and W["on"][0] == 1.0 and not np.abs(wait).any()
+    canonical = bool(full and ok.all() and np.isfinite(M).all() and usable(M).all()
+                     and W["on"][0] == 1.0 and not np.abs(wait).any()
                      and np.array_equal(W["default"], W["on"]) and span > 0
                      and tgt["kind"] == "forward_log_return" and tgt["horizon"] == span)
     return {"problem": prob, "names": names, "W": W, "rows": rows[ok], "p": p[ok], "M": M[ok],
@@ -388,8 +389,9 @@ def reading(n, ds, series=None, trial=None):
 
     The engine's position is the budget share following the policy's `on` schedule. For the
     canonical deferral (on: all now; off: all at the deadline; default: now; forward log return
-    over the same window) the log-form skill is the engine's timing_cov exactly, and inference
-    on it is the engine's (ICD-B). Other policies report the per-decision series to be purged.
+    over the same window) the descriptive log-form skill equals timing_cov_sample, not the
+    corrected causal-block estimand timing_cov. Its interval cannot be transferred to the
+    descriptive value or break-even drift. Other policies remain descriptive.
     """
     f = frame(n, ds, series)
     prob, p, M, W, span = f["problem"], f["p"], f["M"], f["W"], f["span"]
@@ -415,16 +417,16 @@ def reading(n, ds, series=None, trial=None):
     out["sign_depends_on_summary"] = bool(out["log"]["value"] * out["ratio"]["value"] < 0)
     if f["canonical"]:
         trial = G.trial_statistics(n, ds, f["series"], P.load()) if trial is None else trial
-        inf = {"estimand": "skill (log form) = engine timing_cov", "verdict": trial["verdict"]}
+        inf = {"estimand": "corrected engine timing statistic, not descriptive log-form skill",
+               "verdict": trial["verdict"], "diagnostic_only": True,
+               "admitted_for_decision_skill": False,
+               "note": "No validated interval for economic skill, value or break-even drift."}
         if "timing_cov" in trial:
             inf.update({k: trial[k] for k in ("inference", "t", "p_two", "se", "ci95", "batches",
                                               "purge_gap", "mde80")})
-            deferred, be = (1.0 - out["log"]["exposure"]) * span, out["log"]["break_even_drift_per_bar"]
-            if out["all_or_nothing"] and be is not None:
-                # Log form, all-or-nothing: value is linear in the shift, so the interval of the
-                # skill maps onto the break-even drift by the factor 1 / (deferred share * k).
-                inf["break_even_drift_ci95_per_bar"] = [be + (x - out["log"]["skill"]) / deferred
-                                                        for x in trial["ci95"]]
+            inf.update(estimate=trial["timing_cov"],
+                       sample_covariance=trial["timing_cov_sample"],
+                       runtime_admitted=trial["admitted"])
     else:
         inf = {"estimand": "skill (log form), per-decision products", "inference": "per_decision_purged",
                "purge_gap": max(0, math.ceil(span / n["data"]["step"]) - 1),
@@ -434,11 +436,11 @@ def reading(n, ds, series=None, trial=None):
 
 
 def skill_series(n, ds, series=None):
-    """(values, purge gap, kind): the series on which the log-form skill is to be tested.
+    """(values, purge gap, kind): diagnostic series, not an admitted economic skill test.
 
-    Canonical deferral: the engine's per-bar tranche series (engine.differential), unchanged.
-    Anything else: per-decision products of centred position and centred log outcome spread,
-    to be purged by the overlap of the windows.
+    Canonical deferral: the corrected engine series, which sums to its timing statistic,
+    not the descriptive sample covariance. Other policies retain per-decision products
+    of centred position and centred log outcome spread for descriptive accounting.
     """
     f = frame(n, ds, series)
     if f["canonical"]:
@@ -722,12 +724,14 @@ def _rule(cell):
 
 
 def skill_test(n, series, hurdle=0.0):
-    """Engine batch-means t-statistic (ICD-B, unchanged) for 'skill exceeds the hurdle'. The
-    hurdle only moves the null value; hurdle 0 is the engine's own test."""
+    """Synthetic diagnostic for the corrected timing statistic, with a numerical null shift.
+
+    Not a validated test of economic skill or its hurdle; report power only as a diagnostic."""
     d, gap, _ = G.differential(n, series)
     shift = hurdle * int(series["valid"].sum()) / len(d) if series["additive"] else hurdle
     bm = E.batch_means(d - shift, E.batches(len(d), gap), gap)
-    return {"t": bm["t"], "p_one": float(stats.t.sf(bm["t"], bm["q"] - 1)), "batches": bm["q"]}
+    return {"t": bm["t"], "p_one": float(stats.t.sf(bm["t"], bm["q"] - 1)), "batches": bm["q"],
+            "diagnostic_only": True, "admitted_for_decision_skill": False}
 
 
 def _gauss_mean(fn, mean, sd, nodes=120):
@@ -888,6 +892,7 @@ def _header(kind, suite, **counts):
     import scipy
     return {"task": TASK, "kind": kind, "suite": suite, "seed_base": SEEDS[suite], **counts,
             "illustrative": True, "synthetic_only": True, "code_sha256": code_sha256(),
+            "decision_inference_status": "diagnostic_only_unvalidated_after_STAT-01",
             "compute_fingerprint": P.compute_fingerprint(),
             "versions": {"python": sys.version.split()[0], "numpy": np.__version__,
                          "scipy": scipy.__version__}}
@@ -947,9 +952,9 @@ def selfcheck(sims=150, risk_sims=40, workers=1):
     spec = normalize(deferral_spec(ds.id, "f2", prob))
     series = G.compute(spec, ds)
     read, trial = reading(spec, ds, series), G.trial_statistics(spec, ds, series, P.load())
-    gap = abs(read["log"]["skill"] - trial["timing_cov"])
+    gap = abs(read["log"]["skill"] - trial["timing_cov_sample"])
     closed = 0.0003 + read["log"]["skill"] / ((1 - read["log"]["exposure"]) * 7)
-    checks["a_skill_equals_engine_timing_cov"] = {"abs_diff": gap, "passed": gap < 1e-14}
+    checks["a_skill_equals_engine_sample_covariance"] = {"abs_diff": gap, "passed": gap < 1e-14}
     checks["a_break_even_closed_form"] = {
         "abs_diff": abs(read["log"]["break_even_drift_per_bar"] - closed),
         "passed": abs(read["log"]["break_even_drift_per_bar"] - closed) < 1e-10}
@@ -1081,7 +1086,7 @@ def _state(task):
                "episodes": seen.get("distinct", seen["entries"]),
                # unbiased for the population skill whatever the rule: centred at the true drift
                "skill_true_drift": float(((1.0 - p) * (truth["drift_per_bar"] * k - y)).mean()),
-               "skill_sample": trial.get("timing_cov", float("nan"))}
+               "skill_sample": trial.get("timing_cov_sample", float("nan"))}
         if row["testable"]:
             t = skill_test(spec, series)
             row.update(favourable=float(t["p_one"] < 0.05), unfavourable=float(t["p_one"] > 0.95))

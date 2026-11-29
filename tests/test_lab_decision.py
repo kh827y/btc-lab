@@ -233,31 +233,34 @@ class EngineBridgeTest(unittest.TestCase):
         series = G.compute(n, self.ds)
         return n, series, D.reading(n, self.ds, series)
 
-    def test_log_skill_is_the_engine_timing_covariance(self):
+    def test_log_skill_is_the_engine_sample_covariance(self):
         """I2 on the engine's own arrays, for a threshold rule and for a graded position."""
         for k in (7, 28):
             n, series, r = self.read(k, cash_yield=0.0003, fee_bps=10.0)
             trial = G.trial_statistics(n, self.ds, series, self.policy)
             self.assertTrue(r["canonical_deferral"] and r["all_or_nothing"])
-            self.assertAlmostEqual(r["log"]["skill"], trial["timing_cov"], delta=1e-15)
+            self.assertAlmostEqual(r["log"]["skill"], trial["timing_cov_sample"], delta=1e-15)
             self.assertAlmostEqual(r["log"]["exposure"], trial["exposure"], delta=1e-15)
             self.assertEqual(r["origins"], trial["rows"])
             y = series["y"][series["valid"]]
             # value = timing_cov - (1 - exposure) * (mean k-bar log return - cash yield * k)
             drift_cost = (1 - trial["exposure"]) * (y.mean() - 0.0003 * k)
             self.assertAlmostEqual(r["log"]["static"], -drift_cost, delta=TOL)
-            self.assertAlmostEqual(r["log"]["value"], trial["timing_cov"] - drift_cost, delta=TOL)
+            self.assertAlmostEqual(r["log"]["value"], trial["timing_cov_sample"] - drift_cost, delta=TOL)
             self.assertEqual(r["log"]["mix"], 0.0)
             self.assertAlmostEqual(r["sample_drift_per_bar"], y.mean() / k, delta=TOL)
             self.assertEqual(r["inference"]["inference"], "per_bar_tranche_series")
             self.assertEqual(r["inference"]["ci95"], trial["ci95"])
+            self.assertEqual(r["inference"]["estimate"], trial["timing_cov"])
+            self.assertFalse(r["inference"]["admitted_for_decision_skill"])
+            self.assertNotIn("break_even_drift_ci95_per_bar", r["inference"])
         graded = D.deferral_spec(self.ds.id, "f2", D.deferral_problem(7), transforms=[{"op": "rank", "w": 250}])
         graded["position"] = {"kind": "score"}
         n = normalize(graded)
         series = G.compute(n, self.ds)
         r = D.reading(n, self.ds, series)
         self.assertFalse(r["all_or_nothing"])
-        self.assertAlmostEqual(r["log"]["skill"], G.trial_statistics(n, self.ds, series, self.policy)["timing_cov"],
+        self.assertAlmostEqual(r["log"]["skill"], G.trial_statistics(n, self.ds, series, self.policy)["timing_cov_sample"],
                                delta=1e-15)
         self.assertGreater(r["log"]["mix"], 0.0)
         self.assertAlmostEqual(r["ratio"]["mix"], 0.0, delta=TOL)
@@ -265,12 +268,14 @@ class EngineBridgeTest(unittest.TestCase):
             d = r[form]
             self.assertAlmostEqual(d["value"], d["skill"] + d["static"] + d["mix"], delta=TOL)
 
-    def test_inference_series_sums_to_the_skill(self):
+    def test_inference_series_and_descriptive_skill_are_distinct(self):
         n, series, r = self.read(28)
         values, gap, kind = D.skill_series(n, self.ds, series)
         self.assertEqual((gap, kind), (0, "per_bar_tranche_series"))
         np.testing.assert_array_equal(values, G.differential(n, series)[0])
-        self.assertAlmostEqual(values.sum() / r["origins"], r["log"]["skill"], delta=TOL)
+        self.assertAlmostEqual(values.sum() / r["origins"], r["inference"]["estimate"], delta=TOL)
+        self.assertAlmostEqual(r["log"]["skill"], r["inference"]["sample_covariance"], delta=TOL)
+        self.assertGreater(abs(r["inference"]["estimate"] - r["log"]["skill"]), TOL)
         n, series, r = self.read(28, off="split")                      # now or half-and-half
         values, gap, kind = D.skill_series(n, self.ds, series)
         self.assertEqual((gap, kind), (27, "per_decision_purged"))
@@ -286,9 +291,8 @@ class EngineBridgeTest(unittest.TestCase):
             lg = r["log"]
             self.assertAlmostEqual(lg["break_even_drift_per_bar"], c + lg["skill"] / ((1 - lg["exposure"]) * 7),
                                    delta=1e-11)
-            lo, hi = r["inference"]["break_even_drift_ci95_per_bar"]
-            ci = r["inference"]["ci95"]
-            self.assertAlmostEqual(hi - lo, (ci[1] - ci[0]) / ((1 - lg["exposure"]) * 7), delta=1e-11)
+            self.assertNotIn("break_even_drift_ci95_per_bar", r["inference"])
+            self.assertFalse(r["inference"]["admitted_for_decision_skill"])
             for form in ("log", "ratio"):
                 shift = r[form]["break_even_shift_per_bar"]
                 cols = dict(self.ds.columns)
