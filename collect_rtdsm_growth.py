@@ -53,7 +53,8 @@ def normalize(raw,key,through):
     if unit!=rows[2].get("A2"):
         raise ValueError("Workbook unit disagreement")
     # Exact approved semantics; fail closed on unknown spelling or units.
-    if unit not in ("M/M Growth (Annualized Percentage Points)",
+    if unit not in ("M/M Growth (Annual Rate, Percentage Points)",
+                    "M/M Growth (Annualized Percentage Points)",
                     "M/M Growth Rate (Annualized Percentage Points)",
                     "M/M Growth Rates (Annualized Percentage Points)"):
         raise ValueError("Unrecognized units: "+unit)
