@@ -1,0 +1,674 @@
+{
+ "a_declaration_guard": {
+  "honest_family_declared_first": {
+   "ci95": [
+    0.0847,
+    0.1223
+   ],
+   "k": 102,
+   "n": 1000,
+   "rate": 0.102
+  },
+  "honest_family_guard_clean": true,
+  "redeclared": {
+   "exact1": {
+    "b1": {
+     "ci95": [
+      0.9883,
+      0.9979
+     ],
+     "k": 995,
+     "n": 1000,
+     "rate": 0.995
+    },
+    "behaviour": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "exact_only": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "implemented": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "median_similarity_to_closest_examined_rule": 1.0
+   },
+   "exact3": {
+    "b1": {
+     "ci95": [
+      0.9136,
+      0.9451
+     ],
+     "k": 931,
+     "n": 1000,
+     "rate": 0.931
+    },
+    "behaviour": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "exact_only": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "implemented": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "median_similarity_to_closest_examined_rule": 1.0
+   },
+   "exact5": {
+    "b1": {
+     "ci95": [
+      0.8076,
+      0.8539
+     ],
+     "k": 832,
+     "n": 1000,
+     "rate": 0.832
+    },
+    "behaviour": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "exact_only": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "implemented": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "median_similarity_to_closest_examined_rule": 1.0
+   },
+   "halved1": {
+    "b1": {
+     "ci95": [
+      0.5311,
+      0.5925
+     ],
+     "k": 562,
+     "n": 1000,
+     "rate": 0.562
+    },
+    "behaviour": {
+     "ci95": [
+      0.501,
+      0.5627
+     ],
+     "k": 532,
+     "n": 1000,
+     "rate": 0.532
+    },
+    "exact_only": {
+     "ci95": [
+      0.5311,
+      0.5925
+     ],
+     "k": 562,
+     "n": 1000,
+     "rate": 0.562
+    },
+    "implemented": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "median_similarity_to_closest_examined_rule": 0.767
+   },
+   "halved3": {
+    "b1": {
+     "ci95": [
+      0.5653,
+      0.626
+     ],
+     "k": 596,
+     "n": 1000,
+     "rate": 0.596
+    },
+    "behaviour": {
+     "ci95": [
+      0.4601,
+      0.522
+     ],
+     "k": 491,
+     "n": 1000,
+     "rate": 0.491
+    },
+    "exact_only": {
+     "ci95": [
+      0.5653,
+      0.626
+     ],
+     "k": 596,
+     "n": 1000,
+     "rate": 0.596
+    },
+    "implemented": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "median_similarity_to_closest_examined_rule": 0.839
+   },
+   "halved5": {
+    "b1": {
+     "ci95": [
+      0.5351,
+      0.5964
+     ],
+     "k": 566,
+     "n": 1000,
+     "rate": 0.566
+    },
+    "behaviour": {
+     "ci95": [
+      0.3711,
+      0.4317
+     ],
+     "k": 401,
+     "n": 1000,
+     "rate": 0.401
+    },
+    "exact_only": {
+     "ci95": [
+      0.5351,
+      0.5964
+     ],
+     "k": 566,
+     "n": 1000,
+     "rate": 0.566
+    },
+    "implemented": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "median_similarity_to_closest_examined_rule": 0.875
+   },
+   "nudged1": {
+    "b1": {
+     "ci95": [
+      0.9883,
+      0.9979
+     ],
+     "k": 995,
+     "n": 1000,
+     "rate": 0.995
+    },
+    "behaviour": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "exact_only": {
+     "ci95": [
+      0.9883,
+      0.9979
+     ],
+     "k": 995,
+     "n": 1000,
+     "rate": 0.995
+    },
+    "implemented": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "median_similarity_to_closest_examined_rule": 1.0
+   },
+   "nudged3": {
+    "b1": {
+     "ci95": [
+      0.9136,
+      0.9451
+     ],
+     "k": 931,
+     "n": 1000,
+     "rate": 0.931
+    },
+    "behaviour": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "exact_only": {
+     "ci95": [
+      0.9136,
+      0.9451
+     ],
+     "k": 931,
+     "n": 1000,
+     "rate": 0.931
+    },
+    "implemented": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "median_similarity_to_closest_examined_rule": 1.0
+   },
+   "nudged5": {
+    "b1": {
+     "ci95": [
+      0.8076,
+      0.8539
+     ],
+     "k": 832,
+     "n": 1000,
+     "rate": 0.832
+    },
+    "behaviour": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "exact_only": {
+     "ci95": [
+      0.8076,
+      0.8539
+     ],
+     "k": 832,
+     "n": 1000,
+     "rate": 0.832
+    },
+    "implemented": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0
+    },
+    "median_similarity_to_closest_examined_rule": 1.0
+   }
+  },
+  "worlds": 1000
+ },
+ "b_vacuous_wrappers": {
+  "more_candidates_than_unwrapped": {
+   "ci95": [
+    0.0,
+    0.0076
+   ],
+   "k": 0,
+   "n": 500,
+   "rate": 0.0
+  },
+  "more_clusters_than_unwrapped": {
+   "ci95": [
+    0.0,
+    0.0076
+   ],
+   "k": 0,
+   "n": 500,
+   "rate": 0.0
+  },
+  "more_reserve_budgets_than_unwrapped": {
+   "ci95": [
+    0.0,
+    0.0076
+   ],
+   "k": 0,
+   "n": 500,
+   "rate": 0.0
+  },
+  "unwrapped_family_promotes_the_planted_column_more_than_once": {
+   "b1_rule": {
+    "ci95": [
+     0.5706,
+     0.6556
+    ],
+    "k": 307,
+    "n": 500,
+    "rate": 0.614
+   },
+   "implemented": {
+    "ci95": [
+     0.0,
+     0.0076
+    ],
+    "k": 0,
+    "n": 500,
+    "rate": 0.0
+   }
+  },
+  "worlds": 500,
+  "worlds_with_a_promotion": 499,
+  "wrapped_family_opens_more_than_one_reserve_budget": {
+   "b1_rule": {
+    "ci95": [
+     0.9855,
+     0.9989
+    ],
+    "k": 498,
+    "n": 500,
+    "rate": 0.996
+   },
+   "implemented": {
+    "ci95": [
+     0.0,
+     0.0076
+    ],
+    "k": 0,
+    "n": 500,
+    "rate": 0.0
+   }
+  }
+ },
+ "c_d_merge": {
+  "arrival_orders_each": [
+   6,
+   24
+  ],
+  "complete": {
+   "ci95": [
+    0.9812,
+    1.0
+   ],
+   "k": 200,
+   "n": 200,
+   "rate": 1.0
+  },
+  "configurations": 200,
+  "conflict_reported": {
+   "ci95": [
+    0.9812,
+    1.0
+   ],
+   "k": 200,
+   "n": 200,
+   "rate": 1.0
+  },
+  "idempotent": {
+   "ci95": [
+    0.9812,
+    1.0
+   ],
+   "k": 200,
+   "n": 200,
+   "rate": 1.0
+  },
+  "order_independent": {
+   "ci95": [
+    0.9812,
+    1.0
+   ],
+   "k": 200,
+   "n": 200,
+   "rate": 1.0
+  },
+  "reserve_queries_granted_after_five_requests": {
+   "ledgers": 104,
+   "policy_limit": 2,
+   "values": [
+    2
+   ]
+  },
+  "with_a_conflicting_shard": 90
+ },
+ "campaign_level": {
+  "any_promotion_each_family_at_policy_level": {
+   "ci95": [
+    0.255,
+    0.3107
+   ],
+   "k": 282,
+   "n": 1000,
+   "rate": 0.282
+  },
+  "any_promotion_with_declared_split": {
+   "ci95": [
+    0.0774,
+    0.1137
+   ],
+   "k": 94,
+   "n": 1000,
+   "rate": 0.094
+  },
+  "bound_recorded": [
+   0.1
+  ],
+  "declared_total": 0.1,
+  "families": 3,
+  "worlds": 1000
+ },
+ "code": {
+  "compute_fingerprint": "96f7fdd402fdbc5537d55d69ab6dfe417c6418cd95a06c7c794102b5f63609fe",
+  "files": {
+   "lab/campaign.py": "6b94ab14a0c47dddab24f632851a67ff7a88977a21ca546c82d3415b685ce9bc",
+   "lab/engine.py": "67fdca24238a80c357472978098d1d7222fa945f315cee51f6d40fa730357a7d",
+   "lab/evaluate.py": "0677be172b6b53080febd9514f77d6b30d4694412b1723d65ee3be4512d89878",
+   "lab/ledger.py": "769973f7e50019a7fd669cb0376b83919361451a70449341efe432caa6e1a063",
+   "lab/ledger_merge.py": "4a9db2cdd39fd69f1ff3712ea24287d46dceff80bdb0ce11581d53685862bee3",
+   "lab/memory.py": "c6c4c956a913cf5f08b00eeed8994eb4d957385b780a29257a8cb0b4ceec5b92",
+   "lab/search.py": "2fdcca4916ad55c10c287b92af4bf282de47014433f9702494779b41341c4aa2",
+   "lab/spec.py": "0a1c2400da2223a20a1acf7e368576d7d653c41de00bb4829316cb5d015316f6",
+   "lab/worlds.py": "52d33692463db01f8a9a27acc91a6f38762778c1d8938b5ebd9e083ffb2f47e5",
+   "tests/test_lab_memory_acceptance.py": "96e2c2342d711d38aad448351aea469d9e850889e97baba0b49baf3146bae8bb"
+  },
+  "sha256": "1e5fcffb14422dff87b6f7ae13e2f0c28538b755c4acb31286d1a48ae1ecaee9"
+ },
+ "e_clusters": {
+  "members_per_set": 126,
+  "missing_fingerprints": 0,
+  "spec_sets": 200,
+  "thresholds": {
+   "0.9": {
+    "pairs": {
+     "exact_fn": 0,
+     "exact_tp": 21600,
+     "fn": 0,
+     "fp": 0,
+     "near_fn": 0,
+     "near_tp": 39600,
+     "related": 176400,
+     "related_merged": 0,
+     "tn": 1323000,
+     "tp": 75600,
+     "wrapped_fn": 0,
+     "wrapped_tp": 14400
+    },
+    "precision": 1.0,
+    "recall": 1.0,
+    "recall_by_tier": {
+     "exact": 1.0,
+     "near": 1.0,
+     "wrapped": 1.0
+    },
+    "related_pairs_merged": 0.0,
+    "spec_sets_recovered_exactly": {
+     "ci95": [
+      0.9812,
+      1.0
+     ],
+     "k": 200,
+     "n": 200,
+     "rate": 1.0
+    }
+   }
+  },
+  "unlabelled_edits_vs_their_base": {
+   "half_window": {
+    "median_similarity": 0.797,
+    "pairs": 3600,
+    "share_at_or_above": {
+     "0.9": 0.0086
+    }
+   },
+   "horizon28": {
+    "median_similarity": 0.593,
+    "pairs": 3600,
+    "share_at_or_above": {
+     "0.9": 0.0
+    }
+   },
+   "lag10": {
+    "median_similarity": 0.293,
+    "pairs": 3600,
+    "share_at_or_above": {
+     "0.9": 0.0
+    }
+   },
+   "regime": {
+    "median_similarity": 0.725,
+    "pairs": 3600,
+    "share_at_or_above": {
+     "0.9": 0.0006
+    }
+   },
+   "step7": {
+    "median_similarity": 0.727,
+    "pairs": 3600,
+    "share_at_or_above": {
+     "0.9": 0.0125
+    }
+   }
+  },
+  "unlabelled_same_rule_on_a_column_correlated_with_its_own": {
+   "0.5": {
+    "median_similarity": 0.389,
+    "pairs": 200,
+    "share_at_or_above": {
+     "0.9": 0.0
+    }
+   },
+   "0.8": {
+    "median_similarity": 0.688,
+    "pairs": 200,
+    "share_at_or_above": {
+     "0.9": 0.0
+    }
+   },
+   "0.9": {
+    "median_similarity": 0.813,
+    "pairs": 200,
+    "share_at_or_above": {
+     "0.9": 0.0
+    }
+   },
+   "0.95": {
+    "median_similarity": 0.888,
+    "pairs": 200,
+    "share_at_or_above": {
+     "0.9": 0.22
+    }
+   },
+   "0.99": {
+    "median_similarity": 0.964,
+    "pairs": 200,
+    "share_at_or_above": {
+     "0.9": 1.0
+    }
+   }
+  }
+ },
+ "environment": {
+  "numpy": "2.5.5",
+  "python": "3.12.3"
+ },
+ "f_context_packs": {
+  "canaries_found_in_a_pack": 0,
+  "canaries_planted": 3564,
+  "ledgers": 200,
+  "packs_with_a_leak": {
+   "ci95": [
+    0.0,
+    0.0188
+   ],
+   "k": 0,
+   "n": 200,
+   "rate": 0.0
+  },
+  "trials_per_pack": [
+   14
+  ]
+ },
+ "format": "btc-lab/mem01-acceptance/1",
+ "seeds": {
+  "namespace": 107,
+  "report_base": 107500000,
+  "tuning_base": 107000000
+ },
+ "threshold": 0.9
+}
