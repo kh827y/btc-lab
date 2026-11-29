@@ -178,6 +178,136 @@ def fixed_family(A, members):
     return p
 
 
+# -- mode 2: procedure-level calibration -----------------------------------------------------------
+# A procedure is a deterministic function of A that returns what the search computes under each
+# sign pattern: a boolean (patterns, K) matrix. It may read a member's statistic only once it has
+# visited that member ("statistic-closed"); the tests check this for every procedure below. Under
+# the null the batch means keep their joint distribution when their signs change together, so
+# the search re-run on sign-changed data is a draw from the null distribution of the search.
+def procedure_level(A, visited):
+    """Adjusted p-values for the members the observed search visited (1 for the others).
+
+    The reference distribution is the best statistic the same search finds under each sign
+    pattern, so the test of the global null is exact for any procedure, however greedy. Control
+    of false promotions when some members are real is measured, not proven.
+    """
+    best = np.where(visited, A, -np.inf).max(axis=1)
+    return np.where(visited[0], tail(best, A[0]), 1.0)
+
+
+def visited_only(A, visited):
+    """The invalid shortcut, kept as a comparator: adjust over what the observed search visited
+    as if that set had been fixed in advance."""
+    return fixed_family(A, np.flatnonzero(visited[0]))
+
+
+def _pulled(arms, pulls, k):
+    """Members visited when arm a has had its first pulls[., a] members computed."""
+    out = np.zeros((len(pulls), k), dtype=bool)
+    out[:, arms] = np.arange(arms.shape[1])[None, None, :] < pulls[:, :, None]
+    return out
+
+
+def staged(A, arms, schedule):
+    """Successive elimination over equal arms (lab.spaces.arms). An arm is scored by its best
+    member so far. schedule: [(members computed per surviving arm, arms kept afterwards), ...]."""
+    best = np.maximum.accumulate(A[:, arms], axis=2)          # best of an arm's first j+1 members
+    alive = np.ones(best.shape[:2], dtype=bool)
+    pulls = np.zeros(best.shape[:2], dtype=int)
+    for members, keep in schedule:
+        pulls[alive] = members
+        score = np.where(alive, best[:, :, members - 1], -np.inf)
+        alive = np.zeros_like(alive)
+        np.put_along_axis(alive, np.argsort(-score, axis=1, kind="stable")[:, :keep], True, axis=1)
+    return _pulled(arms, pulls, A.shape[1])
+
+
+def two_stage(arms, keep=2):
+    """Schedule of BENCHMARK.md 3.4: every arm's base member, then all of the best `keep` arms."""
+    return [(1, keep), (arms.shape[1], keep)]
+
+
+def halving(arms, eta=3, first=1):
+    """Schedule of successive halving: `first` members of every arm, keep one arm in `eta`,
+    give the survivors `eta` times more, until whole arms are computed."""
+    out, members, alive = [], first, len(arms)
+    while True:
+        alive = max(1, math.ceil(alive / eta))
+        out.append((min(members, arms.shape[1]), alive))
+        if members >= arms.shape[1]:
+            return out
+        members *= eta
+
+
+def bandit(A, arms, budget, c=1.0):
+    """Optimistic allocation of `budget` member computations. Every arm starts with its base
+    member; each further pull goes to the arm with the largest index
+    best member so far + c * sqrt(log(pulls made) / pulls of the arm)."""
+    best = np.maximum.accumulate(A[:, arms], axis=2)
+    pulls = np.ones(best.shape[:2], dtype=int)
+    rows = np.arange(len(A))
+    for made in range(len(arms), min(budget, arms.size)):
+        index = np.take_along_axis(best, pulls[:, :, None] - 1, axis=2)[:, :, 0] \
+            + c * np.sqrt(math.log(made) / pulls)
+        index[pulls >= arms.shape[1]] = -np.inf
+        pulls[rows, index.argmax(axis=1)] += 1
+    return _pulled(arms, pulls, A.shape[1])
+
+
+def greedy_forward(A, lab, level, child, beam=2):
+    """Greedy forward selection over source sets (lab.spaces.hierarchy).
+
+    Every rule that reads one column is computed. The `beam` best columns are kept, and a rule
+    that reads a further column is computed only if it extends a kept set; and so on. A set is
+    scored by its best member.
+    """
+    order = np.argsort(lab, kind="stable")
+    score = np.maximum.reduceat(A[:, order], np.searchsorted(lab[order], np.arange(len(level))),
+                                axis=1)
+    opened = np.tile(level == 1, (len(A), 1))
+    for lv in range(1, int(level.max())):
+        s = np.where(opened & (level == lv), score, -np.inf)
+        top = np.argsort(-s, axis=1, kind="stable")[:, :beam]
+        kept = np.zeros_like(opened)
+        np.put_along_axis(kept, top, np.take_along_axis(s, top, axis=1) > -np.inf, axis=1)
+        opened |= (kept.astype(int) @ child.T.astype(int)) > 0
+    return opened[:, lab]
+
+
+def top_k(A, k):
+    """Not a search but a declaration made after a full look: the best k members. This is the
+    post-hoc "fixed" family of PLAN-01 probe C, written as a visited set."""
+    out = np.zeros(A.shape, dtype=bool)
+    np.put_along_axis(out, np.argpartition(-A, k - 1, axis=1)[:, :k], True, axis=1)
+    return out
+
+
+# Parameters of the declared procedures, fixed before any reporting simulation. `by` names the
+# partition into arms (lab.spaces.labels); the bandit's budget is what two_stage computes.
+PROCEDURES = {
+    "two_stage": {"by": ["signal", "horizon"], "keep": 2},
+    "successive_halving": {"by": ["signal", "horizon"], "eta": 3, "first": 1},
+    "bandit": {"by": ["signal", "horizon"], "c": 1.0},
+    "greedy_forward": {"beam": 2},
+}
+
+
+def run_procedure(name, params, A, specs):
+    """What a declared procedure visits under each pattern, from its name and parameters."""
+    if name == "greedy_forward":
+        return greedy_forward(A, *S.hierarchy(specs), beam=params["beam"])
+    if name not in PROCEDURES:
+        raise ValueError(f"unknown procedure {name!r}")
+    arms = S.arms(specs, tuple(params["by"]))[0]
+    if name == "bandit":
+        budget = params.get("budget", len(arms) + PROCEDURES["two_stage"]["keep"]
+                            * (arms.shape[1] - 1))
+        return bandit(A, arms, budget, params["c"])
+    schedule = two_stage(arms, params["keep"]) if name == "two_stage" \
+        else halving(arms, params["eta"], params["first"])
+    return staged(A, arms, schedule)
+
+
 # -- records (ICD-D): bodies of `procedure_declared` and `procedure_calibrated` ----------------------
 CLAIMS = {
     "full_space": "family-wise error over every member of the declared universe, whatever the "
@@ -219,15 +349,22 @@ def calibrate(declared, universe, ds, seed=0):
         raise ValueError("the universe is not the one that was declared")
     st = null_statistics(specs, ds, declared["resampling"]["patterns"], seed)
     A = np.abs(st["T"])
-    if declared["mode"] != "full_space":
+    if declared["mode"] == "full_space":
+        p, computed = full_space(A), [len(specs)] * 2
+    elif declared["mode"] == "procedure_level":
+        visited = run_procedure(declared["procedure"]["name"], declared["procedure"]["params"],
+                                A, specs)
+        # Calibration needs every member the search reaches under any pattern.
+        p, computed = procedure_level(A, visited), [visited[0].sum(), visited.any(axis=0).sum()]
+    else:
         raise ValueError(f"mode {declared['mode']} is not implemented")
-    p, computed = full_space(A), len(specs)
     hits = np.flatnonzero(p <= declared["alpha"])
     return plain({
         "record": "btc-lab/calibration/1", "declaration_sha256": digest(declared),
         "dataset_sha256": ds.content_sha256, "seed": seed, "patterns": len(A),
         **{k: st[k] for k in ("batches", "purge_gap", "rows", "live", "inference")},
-        "computed": computed, "p_global": float(p.min()),
+        "computed": int(computed[0]), "computed_for_calibration": int(computed[1]),
+        "p_global": float(p.min()),
         "rejected": [{"index": int(i), "compute_id": compute_id(specs[i]),
                       "title": specs[i]["title"], "t": float(st["T"][0, i]),
                       "p_adj": float(p[i])} for i in hits[np.argsort(p[hits], kind="stable")]]})
@@ -238,6 +375,7 @@ def calibrate(declared, universe, ds, seed=0):
 # are disjoint from each other and from every seed lab.benchmark and the PLAN-01 probes use.
 SEEDS = {"tune": 106_000_000, "report": 106_500_000}
 REPS = 1999
+UNION_AT = (20, 100, 500, 2000)    # numbers of sign patterns at which calibration cost is read
 BETAS = (0.06, 0.12)               # as BENCHMARK.md: large effects; plausible ones are in `mde`
 _TARGET = {"source": "close", "kind": "forward_log_return", "execution_lag": 1}
 _CACHE = {}
@@ -295,6 +433,36 @@ def _world(name, kind, seed, beta):
     return make(kind, seed, N_TOTAL, beta, groups)
 
 
+def _structure(name):
+    """Partitions of a universe that the procedures use (cached per process)."""
+    key = ("structure", name)
+    if key not in _CACHE:
+        specs = _members(name)
+        arms = None if name.startswith("pairs") \
+            else S.arms(specs, tuple(PROCEDURES["two_stage"]["by"]))[0]
+        _CACHE[key] = {"hierarchy": S.hierarchy(specs), "arms": arms}
+    return _CACHE[key]
+
+
+def _searches(name, A):
+    """(procedure, visited, fixed grid) for every procedure a universe supports. The fixed grid
+    has as many members as the search computes, chosen without looking at any outcome."""
+    st, par = _structure(name), PROCEDURES
+    arms, (lab, level, child) = st["arms"], st["hierarchy"]
+    if arms is None:                # level 1 in full, then an even spread over the deeper members
+        visited = greedy_forward(A, lab, level, child, par["greedy_forward"]["beam"])
+        roots, deep = np.flatnonzero(level[lab] == 1), np.flatnonzero(level[lab] > 1)
+        spread = deep[np.sort(S.pull_order(len(deep))[:visited[0].sum() - len(roots)])]
+        return [("greedy_forward", visited, np.concatenate([roots, spread]))]
+    budget = len(arms) + par["two_stage"]["keep"] * (arms.shape[1] - 1)
+    found = [("two_stage", staged(A, arms, two_stage(arms, par["two_stage"]["keep"]))),
+             ("successive_halving", staged(A, arms, halving(
+                 arms, par["successive_halving"]["eta"], par["successive_halving"]["first"]))),
+             ("bandit", bandit(A, arms, budget, par["bandit"]["c"]))]
+    # Round robin over the arms in pull order: uniform instead of adaptive allocation.
+    return [(proc, visited, arms.T.ravel()[:visited[0].sum()]) for proc, visited in found]
+
+
 def _outcome(p, lab):
     """Per level: anything promoted, something true promoted, something false promoted."""
     return [int(((p <= a) & m).any()) for a in ALPHAS
@@ -309,7 +477,16 @@ def search_world(task):
     st = null_statistics(specs, head(ds, N_EXPLORE), REPS, seed)
     A = np.abs(st["T"])
     lab = np.array([label(n, truth) for n in specs])
-    return {"full_space": _outcome(full_space(A), lab) + [len(specs)]}
+    out = {"full_space": _outcome(full_space(A), lab) + [len(specs)]}
+    for proc, visited, grid in _searches(name, A):
+        n = int(visited[0].sum())
+        out[f"{proc}/procedure_level"] = _outcome(procedure_level(A, visited), lab) + [n]
+        out[f"{proc}/visited_only"] = _outcome(visited_only(A, visited), lab) + [n]
+        out[f"{proc}/fixed_grid"] = _outcome(fixed_family(A, grid), lab) + [len(grid)]
+        # Members reached under the first R patterns: what calibrating with R resamples computes.
+        out[f"{proc}/union"] = [int(visited[:r].any(axis=0).sum()) for r in UNION_AT]
+    out["post_hoc_top5/visited_only"] = _outcome(visited_only(A, top_k(A, 5)), lab) + [len(specs)]
+    return out
 
 
 def _rate(k, n):
@@ -329,6 +506,9 @@ def _summarise(rows):
     out = {}
     for name in rows[0]:
         x = np.array([r[name] for r in rows])
+        if name.endswith("/union"):
+            out[name] = {f"patterns_{r}": float(x[:, i].mean()) for i, r in enumerate(UNION_AT)}
+            continue
         out[name] = {"computed": float(x[:, 6].mean()), **{
             f"alpha_{a:.2f}": {key: _rate(x[:, 3 * i + j].sum(), len(x))
                                for j, key in enumerate(("any", "any_true", "any_false"))}

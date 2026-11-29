@@ -1,6 +1,6 @@
 # SEARCH-01 handoff — search over declared spaces with valid selection accounting
 
-Status: **in progress** (checkpoint M1 of 4). Synthetic data only. Nothing here is market evidence.
+Status: **in progress** (checkpoint M2 of 4). Synthetic data only. Nothing here is market evidence.
 
 | | |
 |---|---|
@@ -39,10 +39,35 @@ Checks that tie the new code to the existing lab:
 - `full_space(|T|)` equals `evaluate.sign_flip_max_t(...)["p_adj"]` bit for bit.
 - The two new record kinds append to an unmodified `Ledger` and the chain verifies.
 
+Commit: `346fed82608606f65a44a9449527a830517350d9`.
+
+### M2 — procedure-level calibration
+
+- A procedure is a function of the pattern-by-member matrix of |t| that returns what the
+  search computes under each sign pattern. `staged` (with the `two_stage` and `halving`
+  schedules), `bandit`, `greedy_forward`; `top_k` writes the post-hoc family of probe C as a
+  visited set. `procedure_level` calibrates any of them; `visited_only` is the invalid
+  shortcut kept as a comparator; `run_procedure` and `calibrate` run a declared procedure.
+- Parameters are fixed a priori in `adaptive.PROCEDURES` (two-stage keep 2 as in the
+  demonstration; halving eta 3; bandit c = 1 with the two-stage budget; greedy beam 2). None
+  was tuned.
+- Every analysis of a cell runs on the same worlds, including a fixed grid with the same
+  number of member computations as each search (round robin over arms in pull order).
+- 5 more tests (16 in total).
+
+Checks:
+
+- The generic two-stage procedure on the `spaces` universe returns exactly what
+  `benchmark.adaptive_world` returns on development worlds 1001, 1002, 1014.
+- Every procedure returns the same visited sets when the statistics it did not visit are
+  replaced by huge values (it reads only what it visits), and spends a fixed budget.
+- On symmetric noise with correlated arms (600 matrices, nominal 10%): calibrated procedures
+  reject at about 10%, the visited-only shortcut at about 22%, a post-hoc top-5 family at about
+  80%. With independent members the shortcut does no harm: the damage comes from choosing
+  arms whose members move together, which is the normal case for variants of one feature.
+
 ## Remaining
 
-- M2 procedure-level calibration (successive halving, greedy forward selection, bandit
-  allocation), with the visited-only comparator on the same searches.
 - M3 validation split and pooled statistics.
 - M4 guidance: universe size against minimum detectable effect, compute cost model, the
   reporting run, `docs/lab/ADAPTIVE_SEARCH.md`, committed results.
@@ -51,9 +76,10 @@ Checks that tie the new code to the existing lab:
 
 | Command | Result |
 |---|---|
-| `python -m unittest tests.test_lab_adaptive` | 11 tests pass (3 s) |
-| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 61 tests pass (50 at B1 + 11) |
-| `python -m lab.adaptive --report --suite tune --scale 0.1 --workers 2 --out <tmp>` | development preview on **tuning** seeds, 173 s; full-space false rejection at 5% / 10% over 200 null searches per cell: toy432 `null_iid` 11 / 22, `null_garch` 13 / 22, panel4 9 / 18, pairs12 11 / 26. Too few searches to judge the level; not a reported result. |
+| `python -m unittest tests.test_lab_adaptive` | 16 tests pass (7 s) |
+| `python -m unittest discover -s tests -p 'test_lab_*.py'` | 66 tests pass (50 at B1 + 16) |
+| `python -m lab.adaptive --report --suite tune --scale 0.1 --workers 2 --out <tmp>` (at M1) | development preview on **tuning** seeds, 173 s; full-space false rejection at 5% / 10% over 200 null searches per cell: toy432 `null_iid` 11 / 22, `null_garch` 13 / 22, panel4 9 / 18, pairs12 11 / 26. Too few searches to judge the level; not a reported result. |
+| `python -m lab.adaptive --report --suite tune --scale 0.15 --workers 2 --only size --out <tmp>` (at M2) | development preview on **tuning** seeds, 136 s, 300 null searches per cell. False rejection at 5% across the four cells: procedure-level 4.0–6.0%, visited-only 11.3–22.0%, post-hoc top-5 74–98%, full space 4.3–5.0%. Calibrating with 100 or more sign patterns reached nearly every member of every universe. Not a reported result. |
 
 No reporting-seed simulation has been run yet. Reporting seeds start at 106 500 000 and are
 used only by the final report after every method and parameter is frozen.
@@ -70,10 +96,19 @@ used only by the final report after every method and parameter is frozen.
 3. Axis values are declared most plausible first; that order fixes each slice's base member
    and the order in which a search pulls the others.
 4. `lab/search.py` is not changed. No core patch commit is planned.
+5. "Statistic-closed" is implemented as: a procedure sees only the |t| of members it has
+   visited, on the full exploration rows. Successive halving and the bandit therefore allocate
+   member computations across arms (feature concept × horizon), not rows of data: a trial is
+   the unit of compute in this lab, and partial-row statistics would need a resampling
+   interface that ICD-B does not offer.
+6. Procedure-level calibration is exact for the global null. It needs every member the search
+   reaches under any sign pattern, which in practice is the whole universe, so it saves no
+   computation over full-space accounting at the pattern counts the lab uses. This is a
+   finding to report, not an assumption; the final run measures it.
 
 ## Next step
 
-Implement M2 in `lab/adaptive.py`: procedures as functions of the pattern-by-member matrix of
-|t| that return what the search visits under each pattern; `procedure_level` and the invalid
-`visited_only` comparator; reproduce `benchmark.adaptive_world` exactly with the generic
-two-stage procedure; extend `search_world`; preview on tuning seeds; commit.
+Implement M3 in `lab/adaptive.py`: `shortlist` and `validate` for the validation split
+(discovery on a truncated dataset, frozen list tested one-sided on later rows), the effect of
+resubmitting lists, and pooled sum-type statistics with a min-p combination across mechanism
+groups; tune the split fraction and list length on tuning seeds only and freeze them; commit.

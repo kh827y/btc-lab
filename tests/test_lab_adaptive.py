@@ -271,5 +271,96 @@ class FullSpaceTest(unittest.TestCase):
         self.assertEqual(set(AD.SEEDS.values()) & set(range(1000, 100_000)), set())
 
 
+@unittest.skipUnless(HAVE, SKIP)
+class ProcedureLevelTest(unittest.TestCase):
+    def test_the_two_stage_procedure_reproduces_the_benchmark_demonstration(self):
+        specs = S.members(AD.universe("toy432"))
+        arms = S.arms(specs, ("signal", "horizon"))[0]
+        for seed in (1001, 1002, 1014):                       # development worlds of BENCHMARK.md 3.4
+            ds = AD.head(worlds.make_world("null_garch", seed, 3200, 0.0)[0], 2500)
+            A = np.abs(AD.null_statistics(specs, ds, 1999, seed)["T"])
+            visited = AD.staged(A, arms, AD.two_stage(arms))
+            ours = [int(p.min() <= a) for a in (0.05, 0.10) for p in (
+                AD.visited_only(A, visited), AD.procedure_level(A, visited), AD.full_space(A))]
+            self.assertEqual(ours + [int(visited[0].sum())], B.adaptive_world(("null_garch", seed)))
+
+    def test_procedures_spend_a_fixed_budget_and_read_only_what_they_visit(self):
+        rng = np.random.default_rng([AD.NAMESPACE, 98, 1])
+        expected = {"toy432": {"two_stage": 82, "successive_halving": 59, "bandit": 82},
+                    "panel4": {"two_stage": 94, "successive_halving": 146, "bandit": 94},
+                    "pairs12": {"greedy_forward": 234}}
+        for name, counts in expected.items():
+            A = np.abs(rng.standard_normal((60, S.size(AD.universe(name)))))
+            found = AD._searches(name, A)
+            self.assertEqual({proc: int(v[0].sum()) for proc, v, _ in found}, counts)
+            for proc, visited, grid in found:
+                self.assertTrue((visited.sum(axis=1) == counts[proc]).all(), proc)
+                self.assertEqual((len(grid), len(set(grid.tolist()))), (counts[proc],) * 2, proc)
+                # Unvisited statistics become huge: a procedure that peeked would move.
+                peek = AD.run_procedure(proc, AD.PROCEDURES[proc], np.where(visited, A, 50.0 + A),
+                                        AD._members(name))
+                self.assertTrue(np.array_equal(peek, visited), proc)
+        arms = AD._structure("toy432")["arms"]
+        self.assertEqual(AD.halving(arms), [(1, 4), (3, 2), (9, 1), (27, 1), (36, 1)])
+        self.assertEqual(AD.two_stage(arms), [(1, 2), (36, 2)])
+        self.assertTrue((AD.top_k(A, 5).sum(axis=1) == 5).all())
+        with self.assertRaisesRegex(ValueError, "unknown procedure"):
+            AD.run_procedure("hill_climb", {"by": ["signal"]}, A, AD._members("pairs12"))
+
+    def test_procedure_level_reduces_to_the_known_cases(self):
+        A = np.abs(np.random.default_rng([AD.NAMESPACE, 98, 2]).standard_normal((300, 40)))
+        everything = np.ones(A.shape, dtype=bool)
+        self.assertTrue(np.array_equal(AD.procedure_level(A, everything), AD.full_space(A)))
+        fixed = np.zeros(A.shape, dtype=bool)
+        fixed[:, ::3] = True                                  # the same set under every pattern
+        self.assertTrue(np.array_equal(AD.procedure_level(A, fixed), AD.fixed_family(A, np.arange(0, 40, 3))))
+        self.assertTrue(np.array_equal(AD.visited_only(A, fixed), AD.procedure_level(A, fixed)))
+        visited = AD.top_k(A, 4)
+        p = AD.procedure_level(A, visited)
+        self.assertTrue((p[~visited[0]] == 1.0).all())
+        # The best of the best four is the best of all: calibrated, a post-hoc family gains nothing.
+        self.assertTrue(np.array_equal(p[visited[0]], AD.full_space(A)[visited[0]]))
+        self.assertTrue((AD.visited_only(A, visited)[visited[0]] < p[visited[0]]).all())
+
+    def test_calibration_is_exact_on_symmetric_noise_and_the_visited_only_shortcut_is_not(self):
+        # Members of an arm are correlated, as variants of one feature are. Without that, the
+        # choice of arms says nothing about their other members and the shortcut does no harm.
+        rng = np.random.default_rng([AD.NAMESPACE, 97, 0])
+        arms, n = np.arange(120).reshape(12, 10), 600
+        hits = np.zeros(7, dtype=int)
+        for i in range(n):
+            Bm = np.sqrt(0.7) * np.repeat(rng.standard_t(4, (16, 12)), 10, axis=1) \
+                + np.sqrt(0.3) * rng.standard_t(4, (16, 120))
+            A = np.abs(E.sign_flip_t(Bm, 199, i))
+            row = []
+            for visited in (AD.staged(A, arms, AD.two_stage(arms)),
+                            AD.staged(A, arms, AD.halving(arms)), AD.bandit(A, arms, 30)):
+                row += [AD.procedure_level(A, visited).min() <= 0.10,
+                        AD.visited_only(A, visited).min() <= 0.10]
+            hits += np.array(row + [AD.visited_only(A, AD.top_k(A, 5)).min() <= 0.10])
+        self.assertTrue((hits[[0, 2, 4]] < 0.14 * n).all(), hits)      # nominal 10%
+        self.assertTrue((hits[[1, 3, 5]] > 0.17 * n).all(), hits)      # about 22%
+        self.assertGreater(hits[6], 0.7 * n)                           # post-hoc family: about 80%
+
+    def test_a_declared_procedure_is_calibrated_into_a_record(self):
+        toy = AD.universe("toy432")
+        d = AD.declaration(toy, "procedure_level", 0.10, "two_stage", AD.PROCEDURES["two_stage"])
+        self.assertEqual(d["procedure"], {"name": "two_stage",
+                                          "params": {"by": ["signal", "horizon"], "keep": 2}})
+        ds = AD.head(worlds.make_world("linear", 1000, 3200, 0.12)[0], 2500)
+        c = AD.calibrate(d, toy, ds, 1000)
+        self.assertEqual((c["computed"], c["computed_for_calibration"], c["declaration_sha256"]),
+                         (82, 432, digest(d)))
+        A = np.abs(AD.null_statistics(S.members(toy), ds, 1999, 1000)["T"])
+        visited = AD.run_procedure("two_stage", AD.PROCEDURES["two_stage"], A, S.members(toy))
+        p = AD.procedure_level(A, visited)
+        self.assertEqual(c["p_global"], float(p.min()))
+        self.assertEqual([r["index"] for r in c["rejected"]],
+                         [int(i) for i in np.argsort(p, kind="stable") if p[i] <= 0.10])
+        self.assertTrue(c["rejected"] and all("f2" in r["title"] for r in c["rejected"]))
+        self.assertTrue((p[visited[0]] <= AD.full_space(A)[visited[0]]).all())
+        canonical(c)
+
+
 if __name__ == "__main__":
     unittest.main()
