@@ -62,7 +62,7 @@ def select(raw,month):
             url=f["url"]
             p=urlsplit(url)
             if p.scheme!="https" or p.netloc!="static.okx.com" or not p.path.startswith("/cdn/okex/") or p.path.split("/")[-1]!=name or p.query or p.fragment or ".." in p.path:
-                raise ValueError("Unexpected archive destination")
+                raise ValueError("Unexpected archive destination: "+json.dumps({"scheme":p.scheme,"host":p.hostname,"path":p.path[:220],"filename":name,"has_query":bool(p.query),"has_fragment":bool(p.fragment)}))
             if not 0<=Decimal(f["sizeMB"])<=1:
                 raise ValueError("Archive exceeds declared cap")
             matches.append((name,url))
