@@ -20,4 +20,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p test_collect_okx_funding.py -v
-      - run: python collect_okx_funding.py --month 2026-10-01 --root /tmp/okx-funding
+      - run: python collect_okx_funding.py --month 2026-10-01 --root /tmp/okx-funding --crosscheck
+      - run: python collect_okx_funding.py --month 2022-03-01 --root /tmp/okx-legacy

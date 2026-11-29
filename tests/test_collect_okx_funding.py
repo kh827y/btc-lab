@@ -34,3 +34,13 @@ class FundingArchiveTest(unittest.TestCase):
             next(root.rglob("*.zip")).write_bytes(b"bad")
             with self.assertRaises(ValueError):
                 obtain(root,D)
+
+    def test_realized_vs_predicted(self):
+        from decimal import Decimal
+        from collect_okx_funding import compare_rates
+        r={"instId":"BTC-USDT-SWAP","instType":"SWAP","fundingTime":"100",
+           "realizedRate":"0.001","fundingRate":"0.002"}
+        raw=json.dumps({"code":"0","data":[r]}).encode()
+        self.assertTrue(compare_rates({100:Decimal("0.001")},raw)["realized_rate_verified_for_sample"])
+        self.assertFalse(compare_rates({100:Decimal("0.002")},raw)["realized_rate_verified_for_sample"])
+        self.assertFalse(compare_rates({100:Decimal("0.001"),200:Decimal("0.001")},raw)["realized_rate_verified_for_sample"])
