@@ -15,7 +15,7 @@
 | M1 schema and as-of join with property tests | Done |
 | M2 builder, zones, permissions | Done |
 | M3 measurement report and adapter specification | Done |
-| Acceptance (d) on a second operating system | **Not run** (Linux only; see Unresolved) |
+| Acceptance (d) on a second operating system | Done for Windows (CI run 46290560140 at `ec864e5`); macOS not run |
 
 ## Completed
 
@@ -66,7 +66,7 @@ The demo prints four run-specific fields (`ledger.head`, `output_dir`, two `anch
 | (a) | 500 independent trials (fresh random store, one random cut), 45,235 cells: 0 violations, interval [0, 0.76%]; 0 hash mismatches in 1,000 comparisons of snapshots from the full and the cut store | pass |
 | (b) | Latest-value control on the same trials: differs from as-of in 498/500 [98.6%, 99.9%]; fails (a) in 367/500 [69.4%, 77.1%]; with the most favourable constant lag still fails in 124/500 [21.2%, 28.8%]. Fixture with planted revisions and rebasing, every bar as the cut: as-of 0 violations in 2,160 cuts; control differs and fails in 12/12 fixtures [75.8%, 100%] | pass |
 | (c) | 6/6 attempts refused (source on hold, unchecked terms, unknown source; both views), before any record is read; nothing written | pass |
-| (d) | Three recorded snapshot hashes reproduced; unchanged under other hash seeds, time zones, directories and file write orders | pass on Linux only |
+| (d) | Three recorded snapshot hashes reproduced; unchanged under other hash seeds, time zones, directories and file write orders | pass on Linux and Windows; macOS not run |
 | (e) | 8,640 cells on 12 fixtures: 0 disagreements with the written-out rule; 2,254 late-start bars, none filled; 0 cells that are not copies of stored values | pass |
 | (f) | 12 fixtures: replacing every value changes 0 reports; removing everything knowable after `as_of` changes 0 reports; the module never receives a value | pass |
 
@@ -110,7 +110,7 @@ Listed in full in `docs/lab/PIT_DATA_MODEL.md` section 10. The ones a reader mus
 
 ## Unresolved
 
-- **(d) on Windows or macOS was not executed.** Nothing in this workspace can run another operating system. The anchors are in the tests; `.github/workflows/lab_tests.yml` (unchanged) runs `tests/test_lab_pit*.py` on `windows-latest` for a pull request to main, or by manual dispatch. Until one such run is green, (d) is verified on one platform only. A mismatch of the seeded market hash with matching literal hashes would point at numpy's random stream, not at the builder.
+- **(d) is verified on Linux and Windows, not on macOS.** With the owner's approval the unchanged workflow `.github/workflows/lab_tests.yml` was dispatched once on `dev/data-01` at `ec864e5` (`gh workflow run lab_tests.yml --ref dev/data-01`, run 46290560140). Both jobs succeeded: `ubuntu-latest` 529 tests, `windows-latest` 136 lab tests, no skipped lab test. On Windows the three hash anchors, the hash-seed and time-zone test and "the committed result is what this code produces" all passed, so the seeded counts are the same there too. The commit after `ec864e5` changes only this file and the data model document. No existing job covers macOS or a big-endian machine.
 - Per-domain zone manifests record the owner's choice for domains that exist only after 2024; they cannot make that choice safe (D5 in the document; FD-7, O-3).
 - No real adapter, no registry of real sources, no zone plan for real data: R-07, O-8, O-3.
 - Unsupported, by design or for lack of need so far: aggregation across frequencies, vintage-consistent changes, splicing of definitions, values announced in advance, several datasets per spec, value diagnostics in the level 0 report, minute-scale stores (not measured).
@@ -127,8 +127,8 @@ Listed in full in `docs/lab/PIT_DATA_MODEL.md` section 10. The ones a reader mus
 
 ## Remaining
 
-Nothing inside the assignment except the second-platform run of (d). Follow-on work belongs to other tasks: the ICD-A extension to CORE-02; adapters to R-07; zone and permission decisions to the owner.
+Nothing inside the assignment. Follow-on work belongs to other tasks: the ICD-A extension to CORE-02; adapters to R-07; zone and permission decisions to the owner.
 
 ## Next step
 
-Open the branch for integration as a new-file branch (plan section 8.3, step 6) and let the existing `lab_tests.yml` matrix run on it: a green Windows job closes criterion (d). The coordinator can re-measure (a), (b), (e) and (f) on seeds of their own choice with `python -m lab.pit.selfcheck --stream <n> --trials <n> --markets <n>` (streams 1, 2 and 3 are used), and then write the first R-07 adapter (daily price) against `docs/lab/PIT_DATA_MODEL.md` section 7, starting with a level 0 report and no outcome.
+Open the branch for integration as a new-file branch (plan section 8.3, step 6) (the `lab_tests.yml` matrix will run again on the pull request). The coordinator can re-measure (a), (b), (e) and (f) on seeds of their own choice with `python -m lab.pit.selfcheck --stream <n> --trials <n> --markets <n>` (streams 1, 2 and 3 are used), and then write the first R-07 adapter (daily price) against `docs/lab/PIT_DATA_MODEL.md` section 7, starting with a level 0 report and no outcome.

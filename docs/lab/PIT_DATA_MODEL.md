@@ -385,10 +385,12 @@ Unsupported:
 
 Incomplete or not run:
 
-- **Criterion (d) on a second operating system was not run.** All results are from Linux,
-  x86-64, little-endian. The anchors are fixed hashes in the tests; the existing workflow
-  `lab_tests.yml` runs `tests/test_lab_pit*.py` on `windows-latest` for a pull request to main.
-  macOS and big-endian machines are not covered by any existing job.
+- **Criterion (d) was run on two systems only.** The selfcheck numbers are from Linux,
+  x86-64, little-endian. The anchors are fixed hashes in the tests; one owner-approved manual
+  dispatch of the unchanged workflow `lab_tests.yml` at commit `ec864e5` (run 46290560140)
+  passed on `ubuntu-latest` and `windows-latest`, including the three hash anchors and the
+  equality of the committed selfcheck result. macOS and big-endian machines are not covered
+  by any existing job and were not run.
 - No real adapter exists (R-07), so no statement is made about any real source.
 - No registry of real sources, no zone plan for real data (O-3, O-8).
 - Performance is measured only at fixture size (a 240-day store with about 6,500 records
