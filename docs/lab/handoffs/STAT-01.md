@@ -8,9 +8,12 @@ synthetic data only. Policy v6 stays active; nothing here authorises real-outcom
 | Milestone | State | Commit |
 |---|---|---|
 | M1 diagnosis reproduced, present-core map committed | **done** | `4abada5` |
-| M2 candidates measured on tuning seeds | **done** (this commit) | code `2a90f62`, results in this commit |
-| M3 design chosen, reporting-seed results and matrix | design chosen (below); reporting run not started | — |
-| M4 core patch and tests | drafted outside the tree, not applied | — |
+| M2 candidates measured on tuning seeds | **done** | code `2a90f62`, results `d9755ab` |
+| M3 design chosen, reporting-seed results and matrix | design chosen and coded (`4420dec`); **reporting run in progress, no reporting-seed result yet** | code `4420dec` |
+| M4 core patch and tests | drafted outside the tree (scratch copy: 87 lab tests pass), **not applied** | — |
+
+`docs/lab/INFERENCE_VALIDITY.md` is committed as a **draft**: its §5 (results on reporting seeds)
+is empty and every number in it is from tuning seeds or the present-core map.
 
 ## Completed
 
@@ -141,15 +144,45 @@ the max statistic at 0.10.
 - Valuation-like ratios are represented by one column (`val`, log close over its 365-bar mean).
 - `linear_wf`, the controls baseline and `forward_min_return` are measured on a reduced grid.
 
+## M3 so far
+
+- **Code** (`4420dec`): `lab/inference.py` holds the chosen design (return-driven screen
+  `return_driven`, expanding centre from eligible rows before the first valid one, `causal_block`,
+  `family_blocks`, `sign_flip_pooled`, registry); `lab/sizemap.py` has the `report` suite
+  (stress map 3 000 simulations per world, probe-A cells 2 000, single-test power 1 000, probe-B
+  families 2 000, family on null worlds 3 000, family power 600, dense 600) and writes a
+  `.partial` file after each section.
+- `python -m unittest discover -s tests -p 'test_lab_*.py'` at `4420dec`: 80 tests, all pass.
+- A dry run of the pipeline on **tuning** seeds (`--suite check`, local output only) finished
+  before the last two small edits of `4420dec` (report simulation counts; diagnostics recorded
+  for every trial they can compute). It is a smoke test, not a result.
+- **Report run.** `python -m lab.sizemap --suite report --out docs/lab/results/stat01/report.json`
+  was started on the clean tree of `4420dec` (reporting seeds: stress worlds 50000–52999,
+  `lab.worlds` and probe-B worlds 300000+). Estimated 3.5–4 hours on two cores. Finished cells are
+  kept in `data/stat01/work/report/*.npz` (ignored, local); rerunning the same command resumes
+  from them. **The cached cells are only valid for the code of `4420dec`**: `report.json` records
+  `code_sha256`, and none of `lab/inference.py`, `stress_worlds.py`, `sizemap.py`, `evaluate.py`,
+  `engine.py`, `worlds.py`, `features.py`, `spec.py` may change before it has finished. If the
+  local cache is lost, the run has to be repeated from the start with the same command.
+
 ## Remaining
 
-M3: apply the chosen design to `lab/inference.py` (scripts drafted: return-driven screen, centring
-from eligible rows before the first valid one, report sections), commit, run
-`python -m lab.sizemap --suite report --out docs/lab/results/stat01/report.json` (reporting seeds
-50000+ and 300000+; about two and a half hours on two cores; resumable from
-`data/stat01/work/report/`), write `admissibility.json` and `docs/lab/INFERENCE_VALIDITY.md`.
-M4: core patch in a separate last commit, probes after the patch, tests.
+1. M3: when `report.json` exists, check its `code_sha256` against
+   `python -c "from lab import sizemap; print(sizemap.code_sha256())"` at `4420dec`, then
+   `python -m lab.sizemap --admissibility docs/lab/results/stat01/report.json --out docs/lab/results/stat01/admissibility.json`
+   and `python -m lab.sizemap --tables docs/lab/results/stat01/report.json --method causal_block`.
+   Fill §5 of `docs/lab/INFERENCE_VALIDITY.md` from the file, revise its §1 and §4.2 where they
+   quote tuning numbers, and report criterion (b)–(d) cell by cell **as measured**: a cell that
+   fails or has fewer than 2 000 admitted simulations is listed as failed or incomplete; the
+   design is not retuned on reporting seeds. Commit and push.
+2. M4: core patch in a separate last commit (`lab/engine.py`: `tranche_weights`, `differential`,
+   `trial_statistics`, `family_matrix`, statistical lines of `reserve_check`; one existing engine
+   test that asserts the B1 identities; new `tests/test_lab_inference_core.py`). Then the lab
+   tests, `python -m unittest discover -s tests`, `python -m lab demo`, and
+   `python docs/lab/plan01/probes.py A B D --scale 1.5 --out docs/lab/results/stat01/probes_after.json`.
+   The draft patch and its tests are local scratch files (`data/stat01/core_patch.py`,
+   `data/stat01/test_lab_inference_core.py`), not on the branch.
 
 ## Next step
 
-Apply the M3 code, check it once on tuning seeds (`--suite check`), commit, launch the report suite.
+Wait for the report run; do not edit the hashed code files until `report.json` is written.
