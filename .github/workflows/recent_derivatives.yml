@@ -1,0 +1,25 @@
+name: Recent Binance derivative source pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'collect_recent_derivatives.py'
+      - 'tests/test_collect_recent_derivatives.py'
+      - '.github/workflows/recent_derivatives.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.2.6
+      - run: python -m unittest discover -s tests -p test_collect_recent_derivatives.py -v
+      - run: python collect_recent_derivatives.py --month 2024-01-01 --root /tmp/derivatives
+      - run: python collect_recent_derivatives.py --month 2026-10-01 --day 2026-10-01 --day 2026-10-02 --root /tmp/derivatives
