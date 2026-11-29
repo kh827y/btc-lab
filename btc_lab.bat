@@ -52,7 +52,8 @@ if not exist .venv\Scripts\python.exe (
 echo This downloads only the listed archives into local data folders.
 echo Some sources may fail or return incomplete data.
 choice /c YN /n /m "Start download? [Y/N] "
-if not errorlevel 2 (
+if errorlevel 2 goto menu
+if errorlevel 1 (
   .venv\Scripts\python.exe -B collect_local_acquisition.py --download
   pause
 )
