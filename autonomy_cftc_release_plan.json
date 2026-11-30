@@ -1,0 +1,47 @@
+{
+  "version": "public-acquire-v1",
+  "items": [
+    {
+      "id": "cftc-cot-special-announcements",
+      "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm",
+      "revision": "20261130-v1",
+      "max_bytes": 2097152,
+      "sha256": null
+    },
+    {
+      "id": "cftc-cot-2019-backlog",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/7864-19",
+      "revision": "20261130-v1",
+      "max_bytes": 2097152,
+      "sha256": null
+    },
+    {
+      "id": "cftc-cot-2025-backlog-revised",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/9147-25",
+      "revision": "20261130-v1",
+      "max_bytes": 2097152,
+      "sha256": null
+    },
+    {
+      "id": "cftc-cot-2025-backlog-original",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/9138-25",
+      "revision": "20261130-v1",
+      "max_bytes": 2097152,
+      "sha256": null
+    },
+    {
+      "id": "cftc-cot-2026-release-schedule",
+      "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+      "revision": "20261130-v1",
+      "max_bytes": 2097152,
+      "sha256": null
+    },
+    {
+      "id": "cftc-cot-2026-semiweekly-announcement",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/9316-26",
+      "revision": "20261130-v1",
+      "max_bytes": 2097152,
+      "sha256": null
+    }
+  ]
+}
