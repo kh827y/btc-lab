@@ -653,16 +653,22 @@ def main(argv=None):
                                                    for p in c["pipelines"].values()), 1)
         report["elapsed_s"] = round(report["elapsed_s"] + report["timing"]["tournament"], 1)
         report["tournament_seeds"] = {"first": TOUR[a.suite][0], "step": TOUR[a.suite][1]}
+    dump = lambda path, obj: path.write_text(json.dumps(obj, indent=1, sort_keys=True) + "\n",
+                                             encoding="utf-8", newline="\n")
+    report["protocol_commit"] = a.protocol_commit
     if not report["complete"]:
+        if a.out:
+            # What is finished so far, marked incomplete, beside the place of the result. The result
+            # itself is written only by the invocation that completes the plan.
+            out = Path(a.out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            dump(out.with_name(out.stem + ".partial.json"), report)
         print(json.dumps({"suite": a.suite, "complete": False, "units": report["units"],
                           "tournament_cells": len(report.get("tournament", {}))}))
         return 3
-    report["protocol_commit"] = a.protocol_commit
     if a.out:
         out = Path(a.out)
         out.parent.mkdir(parents=True, exist_ok=True)
-        dump = lambda path, obj: path.write_text(json.dumps(obj, indent=1, sort_keys=True) + "\n",
-                                                 encoding="utf-8", newline="\n")
         dump(out, report)
         for label in report["variants"]:
             name = "measurements.json" if label == report["primary"] else f"measurements_{label}.json"

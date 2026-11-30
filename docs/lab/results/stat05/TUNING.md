@@ -24,7 +24,8 @@ simulations), `experiments/` (development and paired experiments).
 variance is its own (not explained by current and past returns), and only rules that
 `lab.stat02.classify` assigns to class `exogenous` are judged. Everything else is refused with
 `eligible: false`. Statistic: per-bar timing covariance over its own realised variation; 99
-surrogate columns for a single test and 99 surrogate datasets for a family (max-statistic step-down).
+surrogate columns for a single test and 99 surrogate datasets for a family (single-step maximum
+statistic).
 
 ## 2. Variants measured and set aside
 
