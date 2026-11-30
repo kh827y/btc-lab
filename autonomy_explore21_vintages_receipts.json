@@ -1,0 +1,167 @@
+{
+  "manifest_sha256": "d6daaaa4ff3d3b48c25cb0174d84d36797849514b2210232ab6e13ac91067cc6",
+  "items": [
+    {
+      "id": "explore21-vintage-manifest-2026-11-18",
+      "cache_key": "79b13decdadf0029f737351764259c6af01c06a919c5094497beb7fb23f2352a",
+      "sha256": "2c28ea5a247405da9229553725c0dbc824a9463f391bec4e84f6824da7141670",
+      "bytes": 92673
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-18",
+      "cache_key": "d224e6984d915d765b2f8df957be03cdb7dcaf073f84781287350ec11fe40569",
+      "sha256": "506b3761a178b1d0080d1ab8112557dcf52839367fd9aeb9063459f45fbb2d55",
+      "bytes": 154296
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-19",
+      "cache_key": "0b926bdf60081b7b76f3d29aa0523837620353b6493375c68754586ae714ddbf",
+      "sha256": "675a94843efe02d165051e613f2c3cdf3d6e9d1fe9909b43cc0d0471584cf244",
+      "bytes": 92794
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-19",
+      "cache_key": "a4a33ea686385dc2d5eb289c4de1782613516dd698352921ce0a38360b5c4efb",
+      "sha256": "506b3761a178b1d0080d1ab8112557dcf52839367fd9aeb9063459f45fbb2d55",
+      "bytes": 154296
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-20",
+      "cache_key": "ebd243e703f6826b1718a24e7253ebf8c749d19c55701471087b22904087c28e",
+      "sha256": "71346569f5859ef973a9ff516adfe7631f13ac6c3558bbe5a4b87af432448eb3",
+      "bytes": 93114
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-20",
+      "cache_key": "e5f5be417469198e33c8c3ef80f480a5486bc4a121d11f96faf82445f000526b",
+      "sha256": "06f6c46a64d8bdbee2aeb45004084150f0d9107786bcfbf457ec280ccb4de232",
+      "bytes": 154356
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-21",
+      "cache_key": "84bd108b335ba93d5bb159e2ef83c1bfa403f8a1048199925e2579a820036425",
+      "sha256": "29902d5e01741a0a8f8c3d5e24655372dacee692a0de0723377ff311b3ff2a4e",
+      "bytes": 93114
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-21",
+      "cache_key": "4162222d6326b1f3e4fe813a09f5565f8c83d171ec7be41a85af3dc3ebc45d8f",
+      "sha256": "06f6c46a64d8bdbee2aeb45004084150f0d9107786bcfbf457ec280ccb4de232",
+      "bytes": 154356
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-22",
+      "cache_key": "3bdacb90100e0065e0b1ae4c8234eb955163cf9ed67d4dd73ab841d01360a519",
+      "sha256": "51b61a391f83d3838b7a9c8749dcdefecc129820770a6ceca8a14da4a6cb9d36",
+      "bytes": 93467
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-22",
+      "cache_key": "4be0e8b1f8d8f7f54adbaa21bdda26ba842920631ad1a76c2149b615bff0bab2",
+      "sha256": "860f001f2755fc07dd967f43ea7e22c1d085a3399e3532c24fdbef91da6473c2",
+      "bytes": 154386
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-23",
+      "cache_key": "eda24bafe6f9a66b90b8fde967c457bce1bd8cb83a86e4d96a833777a095de39",
+      "sha256": "17246f43165b8dead0cb72b5b45af9769072da381b643bc8fd8ac60bc8519fa9",
+      "bytes": 94846
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-23",
+      "cache_key": "c189b85f670ffc5186d29e459bcea64f4e27d10b080cea95ec950b6c764cf920",
+      "sha256": "860f001f2755fc07dd967f43ea7e22c1d085a3399e3532c24fdbef91da6473c2",
+      "bytes": 154386
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-24",
+      "cache_key": "2a34fded24a38c6d8d1635bfae09f93d4b3ba5623f1d47fb78f5ed9f7e5ebf26",
+      "sha256": "28d98622724550e6cea0eb7ba8f99fdad9ece3b333be1ed2172a1cfcd60c5f18",
+      "bytes": 94913
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-24",
+      "cache_key": "44e414c991a5de872f0180172b0b50057ca1abc8c61129bd8c50de5d937d9828",
+      "sha256": "0ddd8930bb90fb42813519a1fdc4bb91dc0f15f299ac05a59bf7870e2e98e14b",
+      "bytes": 154476
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-25",
+      "cache_key": "0a78d66834f6128f5e76da627e49870b3df34d4fa8ec69be95b96e133a203f30",
+      "sha256": "68eeb3c2b85d3710cb031061aa2dcda939a3a97c92c8a3b47a9c6c2f59390628",
+      "bytes": 94913
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-25",
+      "cache_key": "27379a33ffe11327881e59f6bc93ecbd3b5ec50567de31a9c440ffc31cea95cd",
+      "sha256": "860f001f2755fc07dd967f43ea7e22c1d085a3399e3532c24fdbef91da6473c2",
+      "bytes": 154386
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-26",
+      "cache_key": "a68b79ff2e49206422be31951ad84f780b6ae553a88f2241039a5796787fec6c",
+      "sha256": "e17662a8064041d8641b2d853769d1d25c76448280d6ace8fe824aa870e17269",
+      "bytes": 94913
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-26",
+      "cache_key": "a274c6f5c11d30ec30f3a88395c93b928fe4d05bbf49e88bd54de29c4fbaed39",
+      "sha256": "a52a1a9e83ca521ae2d30b0a4c11239c6fc34a52aeeb1b89eb641c611732eb5e",
+      "bytes": 154535
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-27",
+      "cache_key": "f8358b7e71c0765729a802e9b7a14c4a01c7216cfb755fef0080cbe3b0e95d5a",
+      "sha256": "15bd70746b0308373f65cf6f852b9026b5eb91160162195c715d6953c7010bcc",
+      "bytes": 94913
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-27",
+      "cache_key": "44854b678b8f4018a05dedfe8f1bf5e2798c161efcff9f4b6c86cd638c713bec",
+      "sha256": "14b88ddb7f3588b2ca62e0f63790e902b216994acf39079ff18b5afbe6be2c5c",
+      "bytes": 154564
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-28",
+      "cache_key": "e2c6f54426e273a3582e89c00cdeb0d9f04c86c4fca165067e8b82703e5c7fab",
+      "sha256": "336a8bbef5b6546b3169334bbb797779924357374ccabd818c8028a315aa8070",
+      "bytes": 94913
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-28",
+      "cache_key": "2cb47e46e8120094851bb31239f3b0032379558c898b00b87ae1ffb762fb7588",
+      "sha256": "65b43cedceda1d3bda17e7797f2dd5765daced3b9d5ef14189e496c1a9b64fa6",
+      "bytes": 154593
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-29",
+      "cache_key": "489e05a6f394e85e52f99fa165ea5358a5109215104d58688000b723ec3b11a6",
+      "sha256": "fb77cde8028a537c409820f84aa562d736fe9e4cabb7cdd80214652e1f76e97d",
+      "bytes": 96650
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-29",
+      "cache_key": "e95ba04b105884b8f34ece9ab71d87a37d5ca39ab94aa9cf15e12a860be15d74",
+      "sha256": "2d6453430091f07b1443b55657001ae6cb33b31057df92bf6898c03058740db1",
+      "bytes": 154623
+    },
+    {
+      "id": "explore21-vintage-ots-2026-11-18",
+      "cache_key": "c8f778006de4c732ce876e5e73790769d7dd79771f4ccf0e52ec4f73bddc8258",
+      "sha256": "bca99e7e7277c4f3651075fed2118e797037d8fe858e70430bb2980e34fc5622",
+      "bytes": 4670
+    },
+    {
+      "id": "explore21-vintage-ots-2026-11-23",
+      "cache_key": "f40515d88691f86b972f74e2eff4a7842d6559d9d86855b382dbc1ebf334bdaa",
+      "sha256": "2ae54ad8ca84fd64848f21cce58185d082b3576d5b37af5cd766105307f30e52",
+      "bytes": 4700
+    },
+    {
+      "id": "explore21-vintage-ots-2026-11-28",
+      "cache_key": "74849567c5bd561d1bb474b44f106059b0ab457dbcd07aeacf70a59063aa4aff",
+      "sha256": "926712c6d944ba853c8f8f3c96547cc26b26dfe1105ca94c734233eb69dd6c5a",
+      "bytes": 5266
+    }
+  ]
+}
