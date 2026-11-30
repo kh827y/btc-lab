@@ -442,6 +442,9 @@ def simplify_chain(transforms):
     out, notes = [dict(t) for t in transforms if not (t["op"] == "lag" and t["k"] == 0)], []
     if len(out) != len(transforms):
         notes.append("lag 0 does nothing")
+    for t in out:
+        if t["op"] == "clip":                      # GEN-01C (C29): minus zero is zero
+            t["lo"], t["hi"] = t["lo"] + 0.0, t["hi"] + 0.0
     changed = True
     while changed:
         changed = False
@@ -482,9 +485,11 @@ def simplify_chain(transforms):
 def _constant(last, op, value):
     """A comparison that the range of the last transform decides without data, or None."""
     name, gt = last.get("op"), op == ">"
-    lo, hi = {"abs": (0.0, None), "sq": (0.0, None), "rstd": (0.0, None), "sign": (-1.0, 1.0),
-              "rank": (1.0 / last.get("w", 1), 1.0),          # a trailing rank counts itself
-              "clip": (last.get("lo"), last.get("hi"))}.get(name, (None, None))
+    # GEN-01C (C37): only a trailing rank has a window here. A declared operator may have a
+    # parameter of the same name, and it may be zero.
+    lo, hi = (1.0 / last["w"], 1.0) if name == "rank" else {          # a trailing rank counts itself
+        "abs": (0.0, None), "sq": (0.0, None), "rstd": (0.0, None), "sign": (-1.0, 1.0),
+        "clip": (last.get("lo"), last.get("hi"))}.get(name, (None, None))
     if gt:
         return _VACUOUS if lo is not None and value < lo else \
             _UNSAT if hi is not None and value >= hi else None
@@ -502,6 +507,10 @@ class _Canon:
             chain, notes = simplify_chain(f["transforms"])
             self.notes += [f"{f['name']}: {x}" for x in notes]
             self.feats[f["name"]] = (f["concept"], chain)
+            # GEN-01C (C28): two clips that survive side by side do not overlap, so the second
+            # returns one of its ends for every input and everything after it is constant.
+            if any(a["op"] == b["op"] == "clip" for a, b in zip(chain, chain[1:])):
+                self.issues.append("degenerate: a feature is constant, two clips that do not overlap")
 
     def alias(self, concept, chain):
         a = "f_" + digest([concept, chain])[:16]
@@ -525,6 +534,15 @@ class _Canon:
                     break
                 # Not exact: the sign of an infinite value is finite, so that row is not missing.
                 chain = _relag(body[:-1], lag)
+            elif last.get("op") == "sign" and ((op == ">" and -1 <= value < 0)
+                                               or (op == "<" and 0 < value <= 1)):
+                # Exact (GEN-01C, C30): the other step of a sign. Every threshold in the range
+                # selects the same rows, so the end of the range stands for all of them.
+                value = -1.0 if op == ">" else 1.0
+                if not self.loose:
+                    break
+                # Not exact: without the sign this is a comparison with zero, which parts at zero.
+                chain, value = _relag(body[:-1], lag), 0.0
             elif self.loose and last.get("op") == "sq" and value > 0:
                 # Not exact: x*x > v and |x| > sqrt(v) differ where rounding moves the threshold.
                 chain, value = _relag(body[:-1] + [{"op": "abs"}], lag), math.sqrt(value)
@@ -584,6 +602,14 @@ class _Canon:
                 return self.join(dual, [self.negate(p) for p in c[kind]])
         if self.loose and "feature" in c and "value" in c:
             return {**c, "op": _FLIP[c["op"]]}      # not exact: `not (x > v)` holds at x == v
+        if "feature" in c and "value" in c:
+            # Exact (GEN-01C, C30): a sign takes three values, so the negation of a comparison
+            # on it is the comparison with its other step and needs no `not`.
+            body, _ = _lagless(self.table[c["feature"]]["transforms"])
+            step = {(">", 0.0): ("<", 1.0), ("<", 1.0): (">", 0.0),
+                    ("<", 0.0): (">", -1.0), (">", -1.0): ("<", 0.0)}.get((c["op"], c["value"]))
+            if body and body[-1]["op"] == "sign" and step:
+                return {**c, "op": step[0], "value": step[1]}
         return {"not": c}
 
     def expr(self, e):
@@ -646,8 +672,14 @@ class _Canon:
         return False
 
     def join(self, kind, parts):
-        """Flattened, deduplicated, sorted `all`/`any`, with bounds on one feature merged."""
-        bounds, rest, flat = {}, {}, []
+        """Flattened, deduplicated, sorted `all`/`any`, with bounds on one feature merged.
+
+        GEN-01C (C27): a negated bound is the closed bound on the other side (`not (x > v)` is
+        x <= v wherever x is known), so it is merged like any other: on each side of a feature
+        one bound is kept, the tightest in `all` and the loosest in `any`, and at one value the
+        strict bound is the tighter of the two. Exact: all the bounds read one feature, so the
+        missing rows are the same."""
+        sides, rest, flat = {}, {}, []
         for c in parts:
             if c in (_VACUOUS, _UNSAT):
                 if (c == _UNSAT) == (kind == "all"):
@@ -655,16 +687,25 @@ class _Canon:
                 continue
             flat += c[kind] if kind in c else [c]
         for c in flat:
+            inner = c.get("not") if isinstance(c.get("not"), dict) else {}
             if "value" in c and "feature" in c:
-                bounds.setdefault((c["feature"], c["op"]), []).append(c["value"])
+                sides.setdefault((c["feature"], c["op"] == ">"), []).append((c["value"], True))
+            elif "value" in inner and "feature" in inner:
+                sides.setdefault((inner["feature"], inner["op"] == "<"), []).append((inner["value"], False))
             else:
                 rest[digest(c)] = c
-        tight = (max, min) if kind == "all" else (min, max)
         kept = {}
-        for (f, op), values in bounds.items():
-            if len(set(values)) > 1:
+        for (f, low), found in sides.items():
+            if len(set(found)) > 1:
                 self.notes.append("a bound implied by another bound on the same feature was dropped")
-            kept[(f, op)] = tight[0 if op == ">" else 1](values)
+            # (value, strict) of the bound that stays; `low` bounds are x > v and x >= v.
+            value, strict = (max(found) if low else min(found, key=lambda b: (b[0], not b[1]))) \
+                if kind == "all" else (min(found) if low else max(found, key=lambda b: (b[0], not b[1])))
+            if strict:
+                kept[(f, ">" if low else "<")] = value
+            else:
+                c = {"not": {"feature": f, "op": "<" if low else ">", "value": value}}
+                rest[digest(c)] = c
         if self._decided(kind, kept, rest):
             return _UNSAT if kind == "all" else _VACUOUS
         out = [{"feature": f, "op": op, "value": x} for (f, op), x in kept.items()] + list(rest.values())
