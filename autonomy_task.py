@@ -210,7 +210,9 @@ def run():
     # Prior OI audit's exact source identities and November pinned receipts.
     old=load(Path("/prior/autonomy-oi-audit-001/oi_source_audit.json"),16*1024*1024)
     if old.get("research_eligible") is not False:raise ValueError("prior flags")
-    hashes={d["date"]:d["source_sha256"] for d in old["days"] if d.get("status")=="inspected"}
+    hashes={d["grid"]["date"]:d["grid"]["source_sha256"] for d in old["days"] if "grid" in d and d["grid"].get("status")=="inspected" and d["grid"]["source_sha256"]==d["units"]["source_sha256"]}
+    if len(hashes)!=(NOV-FIRST).days or old["totals"]["valid_slots"]!=297606:
+        raise ValueError("prior OI audit scope")
     np=pinned("autonomy_oi_november",72)
     for n in range(1,29):
         label=date(2026,11,n).isoformat()
