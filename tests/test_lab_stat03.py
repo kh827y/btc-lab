@@ -152,6 +152,17 @@ class ClassifierTest(unittest.TestCase):
         n = _spec("trend_z200", 28)
         self.assertEqual(S3.classify(n, G.compute(n, ds), S2.sources(n, ds))["class"], "price_path")
 
+    def test_remembering_results_with_a_basis_changes_no_class(self):
+        specs = [n for n in R3.specs_of("resp") if n["target"]["horizon"] in (7, 28)]
+        series = [G.compute(n, self.ds) for n in specs]
+        basis = S3.response_basis(series[0]["r"])
+        plain = [S3.classify(n, s, S2.sources(n, self.ds)) for n, s in zip(specs, series)]
+        for _ in range(2):                                  # the second pass is answered from the memo
+            kept = [S3.classify(n, s, S2.sources(n, self.ds), basis) for n, s in zip(specs, series)]
+            self.assertEqual(kept, plain)
+        self.assertLess(len(basis[5]), 3 * len(specs))      # horizons share their inputs
+        self.assertEqual({c["class"] for c in plain}, {"exogenous", "responsive"})
+
     def test_the_scan_uses_inputs_only(self):
         """Changing the last returns, which no decision of the sample could use, changes nothing
         the scan reads before them."""
@@ -480,7 +491,23 @@ class RunnerTest(unittest.TestCase):
         for u in R3.plan("report"):
             if u["section"] in ("power", "path_power", "family_power") or u["type"] == "tournament":
                 continue
+            if u["section"] in AS.SUPPLEMENT:           # added to the 2 200 simulations of its parent section
+                self.assertEqual(u["sims"], 1200, u["id"])
+                continue
             self.assertGreaterEqual(u["sims"], AS.MIN_SIMS, u["id"])
+
+    def test_every_family_cell_is_judged_by_the_candidate_and_by_stat02_and_the_order_covers_every_section(self):
+        report = R3.plan("report")
+        for u in report:
+            if u["type"] in ("family", "cell"):
+                self.assertTrue({"s3", "tier"} <= set(u["designs"]), u["id"])
+            if u["section"] in ("family_null", "family_power", "cells"):
+                self.assertTrue({"b1", "i1"} <= set(u["designs"]), u["id"])
+        self.assertEqual({u["section"] for u in report}, set(R3.RUN_ORDER))
+        self.assertEqual(len(R3.RUN_ORDER), len(set(R3.RUN_ORDER)))
+        smoke = R3.plan("smoke", 0.01)
+        self.assertEqual([u["id"] for u in smoke], [u["id"] for u in report])     # the reporting plan, on test seeds
+        self.assertTrue(all(S3.block_of(u["first"]) == "test" for u in smoke))
 
     def test_result_file_round_trips_and_a_partial_one_resumes_only_under_the_same_code(self):
         import json
