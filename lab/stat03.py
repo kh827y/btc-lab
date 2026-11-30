@@ -134,7 +134,7 @@ def classify(n, series, raw=None, basis=None):
     `basis` is `response_basis(series["r"])` when the caller already has it.
     """
     first = S2.classify(n, series, raw)
-    out = dict(first, how="linear" if first["class"] == "responsive" else None, window=1)
+    out = dict(first, how="linear" if first["class"] == "responsive" else None, window=1, stage="stat02")
     if first["class"] != "exogenous":
         return out
     r = series["r"]
@@ -145,13 +145,14 @@ def classify(n, series, raw=None, basis=None):
             how, lag, window = label
             where = f"{lag} bars earlier" if window == 1 else f"of the latest {window} bars"
             return {"class": "responsive", "response": corr, "lag": lag, "how": how, "window": window,
-                    "quiet": False,
+                    "quiet": False, "stage": "scan",
                     "reason": f"an input follows the {how} return {where} (correlation {corr:+.2f})"}
     return out
 
 
 # -- volatility known in advance ----------------------------------------------------------------------
 LAMBDA = 0.94                         # decay of the causal variance of returns (per bar)
+_VARIANCE = {}                        # the latest results of `causal_variance`, by content of the returns
 
 
 def causal_variance(r, lam=LAMBDA):
@@ -159,9 +160,22 @@ def causal_variance(r, lam=LAMBDA):
 
     Each return is measured from the mean of the returns before it, so nothing later than bar
     s - 1 enters v[s]. Bars without a return carry no weight. Bar 0 of a series has no return.
-    The first bars, before any return is known, take the first value that exists.
+    The first bars, before any return is known, take the first value that exists. The result
+    is remembered by the content of `r`: every rule of one price path asks for the same one.
     """
     r = np.asarray(r, dtype=float)
+    key = (lam, len(r), hash(r.tobytes()))
+    if key in _VARIANCE:
+        return _VARIANCE[key]
+    v = _causal_variance(r, lam)
+    v.setflags(write=False)
+    if len(_VARIANCE) >= 16:
+        _VARIANCE.clear()
+    _VARIANCE[key] = v
+    return v
+
+
+def _causal_variance(r, lam):
     n = len(r)
     ok = np.isfinite(r)
     ok[:1] = False
@@ -255,7 +269,7 @@ def scaled_weights(tr, mode="sign", vol=True, lam=LAMBDA, lam_w=0.99, centre=Fal
     `centre` the mean of the rescaled weights of the earlier bars is taken off again, so that
     the weights of a batch sum to about zero and the forward means do not tie batches together.
     """
-    w = tr.weights()
+    w = I.Trial.weights(tr)
     if mode == "sign":
         b = np.sign(w)
     elif mode == "norm":
@@ -298,12 +312,40 @@ def scaled_test(tr, mode="sign", vol=True, rule=None, q_min=None, lam=LAMBDA, la
     if q < q_min or length < need:
         reasons.append(f"effective sample: {q} batches of {length} bars fit, {q_min} of {need:.0f} are required")
     return {"t": t, "q": q, "p_upper": up, "p_lower": lo, "p_two": min(1.0, 2.0 * min(up, lo)), "tau": tau,
-            "eligible": not reasons, "reasons": reasons}
+            "batch_bars": length, "sum": float(e.sum()), "eligible": not reasons, "reasons": reasons}
+
+
+# -- the batch statistic of the candidate ---------------------------------------------------------------
+# Chosen on tuning seeds (docs/lab/results/stat03/experiments/e02, e04, e06, e07): tranche weights over
+# the root of the exponentially weighted mean of their own earlier squares, over the causal
+# volatility of the return, with the mean of the earlier rescaled weights taken off again.
+WEIGHTS = {"mode": "norm", "vol": True, "lam": LAMBDA, "lam_w": 0.90, "centre": True}
+
+
+def batch_test(tr, rule=None, q_min=None):
+    """Single test of a rule that is not a function of the price path: `scaled_test` with the
+    weights of the candidate. The same statistic serves exogenous and responsive rules, so a
+    response the classifier does not see meets a statistic that was built for responses."""
+    return scaled_test(tr, rule=rule, q_min=q_min, **WEIGHTS)
+
+
+class ScaledTrial(I.Trial):
+    """A trial whose bar weights are those of the candidate, for functions written for
+    `lab.inference.Trial` (the family test of STAT-02). The memory that sizes the batches stays
+    that of the tranche weights, as in the single test."""
+
+    def weights(self, centre="expanding"):
+        if centre != "expanding":
+            return I.Trial.weights(self, centre)
+        return self.get(("w", "scaled"), lambda: scaled_weights(self, **WEIGHTS))
+
+    def tau(self):
+        return self.get("tau", lambda: I.memory(I.Trial.weights(self)))
 
 
 # -- randomised price paths ---------------------------------------------------------------------------
 MIN_ROWS = 100                        # fewer valid decisions than this: no test (as lab.sizemap)
-SCHEMES = ("flip", "mammen", "perm", "block", "gjr")
+SCHEMES = ("flip", "mammen", "perm", "block", "gjr", "sflip", "lflip")
 BLOCK_BARS = 60                       # scheme "block": standardised returns are permuted inside windows
 GJR_DEFAULT = (0.05, 0.05, 0.90)      # (alpha, gamma, beta) when the fit of scheme "gjr" fails
 
@@ -388,6 +430,22 @@ def random_steps(r, reps, rng, scheme="flip"):
             out[:, t] = np.sqrt(var) * zs[:, t]
             var = omega + (a + g * (zs[:, t] < 0)) * var * zs[:, t] ** 2 + b * var
         return mean + out
+    if scheme in ("sflip", "lflip"):
+        # Signs redrawn, sizes kept in place: every bar keeps |r - mean| and takes a new sign that
+        # is positive with the share of positive signs among the observed bars of like size
+        # ("sflip": five classes of the size relative to the variance path), or of like size and
+        # like size of the next bar ("lflip": five by three classes, which keeps the leverage
+        # effect as far as it shows in the next bar). The sizes, hence the whole volatility
+        # path, stay exactly as observed; the skewness of the shocks stays because large and
+        # small moves keep their own shares of falls.
+        size = np.abs(dev) / np.sqrt(warm_variance(dev))
+        group = np.searchsorted(np.quantile(size, [0.2, 0.4, 0.6, 0.8]), size)
+        if scheme == "lflip":
+            nxt = np.concatenate([size[1:], [np.median(size)]])
+            group = group * 3 + np.searchsorted(np.quantile(nxt, [1 / 3, 2 / 3]), nxt)
+        up = np.bincount(group, weights=(dev > 0).astype(float), minlength=group.max() + 1)
+        share = (up + 0.5) / (np.bincount(group, minlength=group.max() + 1) + 1.0)
+        return mean + np.where(rng.random((reps, n)) < share[group][None, :], 1.0, -1.0) * np.abs(dev)
     raise ValueError(scheme)
 
 
@@ -490,3 +548,166 @@ def recursive_test(specs, ds, seed, reps=99, scheme="flip", stat=bar_stat, round
             z, up, lo = reference_p(obs[k], np.array(ref[k]))
             o.update(t=z, p_upper=up, p_lower=lo, p_two=min(1.0, 2.0 * min(up, lo)), eligible=True)
     return out
+
+
+# -- family -------------------------------------------------------------------------------------------
+def recursive_tier(specs, ds, seed, sides, reps, scheme, stat):
+    """Price-path members of a family judged together: (adjusted p, standardised statistic, member
+    has a test, reason).
+
+    All members are recomputed on the same `reps` randomised paths, so their dependence is kept,
+    and the largest standardised statistic over members gives p-values adjusted for the search
+    (single-step max-T). A member is standardised by its own values on the paths where it has a
+    test and counts as zero on the others: there it could not have been claimed. It takes part
+    if it has a test on the observed path and on at least half of the randomised ones.
+    """
+    k = len(specs)
+    p, z0, admitted, reasons = np.ones(k), np.zeros(k), np.zeros(k, dtype=bool), [None] * k
+    price = np.asarray(ds.columns[specs[0]["target"]["source"]], dtype=float)
+    r = price_returns(price)
+    if r is None:
+        return p, z0, admitted, ["price path: a bar without a price; the rule cannot be recomputed on "
+                                 "randomised paths"] * k
+    obs = path_statistics(specs, ds, [price], stat)[0]
+    T = path_statistics(specs, ds, paths_from(price, random_steps(r, reps, rng("randomise", seed), scheme)), stat)
+    have = np.isfinite(T)
+    count = have.sum(axis=0)
+    filled = np.where(have, T, 0.0)
+    mean = filled.sum(axis=0) / np.maximum(count, 1)
+    var = (np.where(have, (T - mean) ** 2, 0.0)).sum(axis=0) / np.maximum(count - 1, 1)
+    sd = np.sqrt(var)
+    admitted = np.isfinite(obs) & (2 * count >= reps) & (sd > 0)
+    for j in range(k):
+        if not np.isfinite(obs[j]):
+            reasons[j] = "no usable rows"
+        elif not admitted[j]:
+            reasons[j] = (f"reference: the rule has a test on {int(count[j])} of {reps} randomised paths, "
+                          f"{(reps + 1) // 2} are required")
+    if not admitted.any():
+        return p, z0, admitted, reasons
+    m = np.flatnonzero(admitted)
+    Z = np.where(have[:, m], (T[:, m] - mean[m]) / sd[m], 0.0)
+    z_obs = (obs[m] - mean[m]) / sd[m]
+    side = np.asarray(sides, dtype=float)[m]
+    null = np.where(side == 0, np.abs(Z), Z * side).max(axis=1)
+    own = np.where(side == 0, np.abs(z_obs), z_obs * side)
+    p[m] = (1.0 + (null[:, None] >= own[None, :]).sum(axis=0)) / (reps + 1.0)
+    z0[m] = z_obs
+    return p, z0, admitted, reasons
+
+
+def family_test(specs, series, ds=None, reps=1999, seed=0, sides=None, classes=None, exclude=(),
+                two_sided=("responsive", "price_path"), paths=None, scheme=None, stat=None):
+    """Selection-adjusted p-values of a declared family: the result of `lab.stat02.family_test`.
+
+    Members that are not functions of the price path go through the tiered sign-flip test of
+    STAT-02 unchanged, with the batch statistic of this module (`ScaledTrial`) in place of the
+    causal sum. With `paths` > 0 price-path members form a tier of their own that is judged by
+    that many randomised paths (`recursive_tier`); with `paths` = 0 they stay in the batch tiers
+    like every other member. The level is shared between all tiers by their number of members.
+    `two_sided` lists the classes whose members are tested two-sided whatever `sides` says;
+    `exclude` lists classes that take no part. Sign patterns are drawn from [124, 1, seed] and
+    randomised paths from [124, 0, seed].
+    """
+    k_all = len(specs)
+    paths = FAMILY_PATHS if paths is None else paths
+    scheme = SCHEME if scheme is None else scheme
+    stat = PATH_STAT if stat is None else stat
+    trials = [ScaledTrial(n, s) for n, s in zip(specs, series)]
+    if classes is None:
+        bases, classes = {}, []
+        for n, s in zip(specs, series):
+            key = (n["target"]["source"], len(s["r"]))
+            if key not in bases:
+                bases[key] = response_basis(s["r"])
+            classes.append(classify(n, s, S2.sources(n, ds) if ds is not None else None, bases[key]))
+    declared = np.zeros(k_all) if sides is None else np.array(sides, dtype=float)
+    res = S2.family_test(specs, series, ds, reps, [NAMESPACE, STREAMS["family"], int(seed)], declared.copy(),
+                         trials=trials, classes=classes,
+                         exclude=tuple(exclude) + (("price_path",) if paths else ()),
+                         two_sided=two_sided)
+    p_adj, t, admitted = res["p_adj"].copy(), res["t"].copy(), res["admitted"].copy()
+    length, reasons = res["length"].copy(), list(res["reasons"])
+    in_batch = int(admitted.sum())
+    price = [k for k in range(k_all) if classes[k]["class"] == "price_path"]
+    if "price_path" in exclude or not paths:
+        price = []
+    usable = [k for k in price if trials[k].usable and not S2.path_reasons(trials[k])]
+    for k in price:
+        if k not in usable:
+            reasons[k] = S2.path_reasons(trials[k])[0] if trials[k].usable else "no usable rows"
+    tiers = []
+    if usable and ds is None:
+        for k in usable:
+            reasons[k] = "price path: no dataset to recompute the rule on randomised paths"
+    elif usable:
+        for target in sorted({specs[k]["target"]["source"] for k in usable}):
+            members = [k for k in usable if specs[k]["target"]["source"] == target]
+            side = np.zeros(len(members)) if "price_path" in two_sided else declared[members]
+            p, z, ok, why = recursive_tier([specs[k] for k in members], ds, seed, side, paths, scheme, stat)
+            for i, k in enumerate(members):
+                reasons[k] = why[i]
+            tiers.append((members, p, z, ok))
+    total = in_batch + sum(int(ok.sum()) for _, _, _, ok in tiers)
+    if in_batch:
+        p_adj[admitted] = np.minimum(1.0, p_adj[admitted] * total / in_batch)
+    for members, p, z, ok in tiers:
+        got = np.array(members)[ok]
+        if len(got):
+            p_adj[got] = np.minimum(1.0, p[ok] * total / len(got))
+            t[got], admitted[got], length[got] = z[ok], True, -1
+    return {"p_adj": p_adj, "t": t, "admitted": admitted, "length": length, "reasons": reasons,
+            "classes": [c["class"] for c in classes], "tiers": res["tiers"], "members": int(admitted.sum())}
+
+
+# -- constants of the candidate (chosen on tuning seeds; the reporting seeds never informed them) -------
+SCHEME = "flip"                       # randomisation of the price path (see e05, e08)
+PATH_STAT = scaled_stat(**{k: WEIGHTS[k] for k in ("mode", "vol", "lam_w", "centre")})
+SINGLE_PATHS = 99                     # reference paths of the single test of a price-path rule
+FAMILY_PATHS = 199                    # randomised paths of the price-path tier of a family
+
+
+# -- tournament interface (ICD-F) ---------------------------------------------------------------------
+def procedure(alpha=0.10, reps=1999, **options):
+    """`family_test` as a tournament procedure: promoted means admitted and adjusted p <= alpha."""
+    def run(specs, series, ds, seed):
+        res = family_test(specs, series, ds, reps, seed, **options)
+        return {"promoted": res["admitted"] & (res["p_adj"] <= alpha), "p_adj": res["p_adj"], "stat": res["t"]}
+    return run
+
+
+def single(alpha=0.10):
+    """One prespecified hypothesis: the randomisation test for a price-path rule, the batch test
+    for every other rule. A trial that is not eligible gets p = 1 and cannot be claimed."""
+    def run(specs, series, ds, seed):
+        t, p = np.zeros(len(specs)), np.ones(len(specs))
+        for k, (n, s) in enumerate(zip(specs, series)):
+            tr = I.Trial(n, s)
+            if not tr.usable or S2.path_reasons(tr):
+                continue
+            if classify(n, s, S2.sources(n, ds))["class"] == "price_path":
+                res = recursive_test([n], ds, seed, SINGLE_PATHS, SCHEME, PATH_STAT)[0]
+            else:
+                res = batch_test(tr)
+            if res["eligible"]:
+                t[k], p[k] = res["t"], res["p_two"]
+        return {"promoted": p <= alpha, "p_adj": p, "stat": t}
+    return run
+
+
+# Pipelines for `python -m lab.tournament --pipeline lab.stat03:<name>`.
+#   pipeline          every class takes part; undirected families are tested two-sided
+#   pipeline_refuse   members of class responsive take no part (what reading R1 gives while no
+#                     one-sided test of a responsive rule is validated for its cell)
+VARIANTS = {"pipeline": {}, "pipeline_refuse": {"exclude": ("responsive",)}}
+_BUILT = {}
+
+
+def __getattr__(name):
+    if name in VARIANTS:
+        if name not in _BUILT:
+            from . import tournament as T
+            _BUILT[name] = T.family_pipeline(f"stat03_{name}", "stat03-candidate",
+                                             procedure(0.10, **VARIANTS[name]), single(0.10))
+        return _BUILT[name]
+    raise AttributeError(name)
