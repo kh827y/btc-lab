@@ -119,3 +119,54 @@ class RecentDerivativeBatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             b("test",1)
         g.assert_not_called()
+
+
+class OIUnitScreenTests(unittest.TestCase):
+    def test_offline_partition_and_reference_hash(self):
+        from audit_oi_units import audit_units
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            url,name,raw=fixture("klines")
+            def cache(folder,url,name,raw):
+                folder.mkdir(parents=True)
+                h=hashlib.sha256(raw).hexdigest()
+                (folder/(h+".zip")).write_bytes(raw)
+                (folder/(h+".CHECKSUM")).write_text(h+"  "+name)
+                (folder/"source.json").write_text(json.dumps(dict(url=url,sha256=h,bytes=len(raw))))
+                return h
+            ref=cache(root/"klines"/"2024-01",url,name,raw)
+            url,name,_=fixture("metrics")
+            buf=io.BytesIO()
+            with zipfile.ZipFile(buf,"w") as z:
+                z.writestr(name[:-4]+".csv",
+                    "create_time,symbol,sum_open_interest,sum_open_interest_value\n"
+                    "2024-01-01 00:00:00,BTCUSDT,10,1000\n"
+                    "2024-01-01 00:05:00,BTCUSDT,10,2000\n"
+                    "2024-01-01 00:10:00,BTCUSDT,0,1000\n"
+                    "2024-01-01 00:15:00,BTCUSDT,1e-999,1\n"
+                    "2024-01-01 01:00:00,BTCUSDT,10,1000\n")
+            h=cache(root/"metrics"/"2024-01-01",url,name,buf.getvalue())
+            before={str(p):p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            result=audit_units(root,D,date(2024,1,3))
+            self.assertEqual(result["inspected_days"],1)
+            self.assertEqual(result["months"][0]["source_sha256"],ref)
+            self.assertEqual(result["days"][0]["source_sha256"],h)
+            self.assertEqual(result["valid_slots"],4)
+            self.assertEqual([result[k] for k in ("plausible","outside_range","missing_reference","unusable_ratio")],[1,1,1,1])
+            self.assertFalse(result["units_verified"])
+            self.assertFalse(result["pit_verified"])
+            self.assertFalse(result["research_eligible"])
+            self.assertEqual(result["days"][1]["status"],"unavailable")
+            self.assertEqual(before,{str(p):p.read_bytes() for p in root.rglob("*") if p.is_file()})
+            # A corrupt reference must not be treated as an OI mismatch.
+            (root/"klines"/"2024-01"/(ref+".zip")).write_bytes(b"bad")
+            again=audit_units(root,D,date(2024,1,2))
+            self.assertEqual(again["months"][0]["status"],"unavailable")
+            self.assertEqual(again["missing_reference"],4)
+            self.assertEqual(again["outside_range"],0)
+
+    def test_scope_guard(self):
+        from audit_oi_units import audit_units
+        with self.assertRaises(ValueError):
+            audit_units(start=date(2023,12,31))

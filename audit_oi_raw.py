@@ -32,13 +32,11 @@ def read(path, cap):
     return raw
 
 
-def inspect_day(root, day):
-    label = day.isoformat()
-    name = 'BTCUSDT-metrics-' + label + '.zip'
-    folder = root / label
+def read_cached_archive(folder, url, name):
+    """Verify immutable source identity and bytes without any network fallback."""
     meta = json.loads(read(folder / 'source.json', 8192))
     h = meta['sha256']
-    if not isinstance(h, str) or not HEX.fullmatch(h) or meta['url'] != BASE + name:
+    if not isinstance(h, str) or not HEX.fullmatch(h) or meta['url'] != url:
         raise ValueError('receipt identity')
     raw = read(folder / (h + '.zip'), CAP)
     checksum = read(folder / (h + '.CHECKSUM'), 4096).decode('ascii').split()
@@ -46,6 +44,13 @@ def inspect_day(root, day):
             or hashlib.sha256(raw).hexdigest() != h or len(checksum) != 2
             or checksum[0].lower() != h or checksum[1].lstrip('*') != name):
         raise ValueError('checksum or size mismatch')
+    return raw, h
+
+
+def inspect_day(root, day, *, include_samples=False):
+    label = day.isoformat()
+    name = 'BTCUSDT-metrics-' + label + '.zip'
+    raw, h = read_cached_archive(root / label, BASE + name, name)
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         members = z.infolist()
         if len(members) != 1:
@@ -113,9 +118,11 @@ def inspect_day(root, day):
         else:
             seen[slot] = pair
     valid = {s for s, pair in seen.items() if pair is not None and s not in conflicts}
-    return dict(date=label, source_sha256=h, status='inspected', **q,
+    result = dict(date=label, source_sha256=h, status='inspected', **q,
                 conflicting_slots=len(conflicts), valid_slots=len(valid),
                 missing_slots=[s for s in range(288) if s not in valid])
+    # Samples are internal only, never part of the default audit or mailbox report.
+    return (result, {s: seen[s] for s in sorted(valid)}) if include_samples else result
 
 
 def audit(root=ROOT, start=FIRST, end=END):
