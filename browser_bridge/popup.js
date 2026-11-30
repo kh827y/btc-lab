@@ -3,9 +3,10 @@ const resume=document.getElementById("resume"),off=document.getElementById("off"
 const ownerPaused=s=>!s.armed&&(s.pausedByOwner===true||s.status==="Остановлено владельцем");
 const canResume=s=>ownerPaused(s)&&!!s.url&&Number.isInteger(s.tabId)&&
   /^[0-9a-f]{64}$/.test(s.key||"");
+let workerBuild="проверяется";
 async function show(){
   const s=await chrome.storage.local.get(["armed","url","status","pausedByOwner","tabId","key","sent"]);
-  status.textContent=(s.armed?"Включено":"Остановлено")+"\n"+(s.url||"Чат не привязан")+"\n"+(s.status||"");
+  status.textContent="Версия: "+chrome.runtime.getManifest().version+" / модуль: "+workerBuild+"\n"+(s.armed?"Включено":"Остановлено")+"\n"+(s.url||"Чат не привязан")+"\n"+(s.status||"")+"\nОтправлено: "+(s.sent||0)+" (счётчик, без локального лимита)";
   resume.disabled=!canResume(s);
   off.disabled=!s.armed;
 }
@@ -39,4 +40,8 @@ off.onclick=async()=>{
   await show();
 };
 show();
+chrome.runtime.sendMessage({action:"bridge-version"}).then(r=>{
+  workerBuild=r?.build||"не подтверждён";
+  return show();
+}).catch(()=>{workerBuild="не подтверждён";return show();});
 chrome.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&(changes.status||changes.armed||changes.url||changes.pausedByOwner||changes.sent))show();});
