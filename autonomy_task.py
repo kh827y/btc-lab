@@ -1,109 +1,94 @@
-"""Recover the completed local audit after a late report-construction error."""
+"""Offline verification of the final 70 OKX file days, using three pinned original batches."""
 import json
 import sys
 from pathlib import Path
-from datetime import date,timedelta,datetime,timezone
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from autonomy_okx_spring_group import SPECS,APP,CACHE
-from autonomy_okx_verify import pair_days,validate_missing,sha,resource,reconcile,candle_url,url_for,CUTOFF
+from autonomy_okx_verify import okx,pair_days,sha,validate_missing
 from audit_oi_raw import read
 
-PRIOR=Path("/prior/autonomy-okx-spring-verify-001")
+APP=Path(__file__).resolve().parent
 WORK=Path("/work")
+CACHE=Path("/market/autonomous_sources")
+SPECS=(
+    ("winter",36,["okx-trades-2026-01-07","okx-candles-2026-01-07","okx-trades-2026-01-08","okx-candles-2026-01-08","okx-trades-2026-01-09","okx-candles-2026-01-09","okx-trades-2026-01-10","okx-candles-2026-01-10","okx-trades-2026-01-11","okx-candles-2026-01-11","okx-trades-2026-01-12","okx-candles-2026-01-12","okx-trades-2026-01-13","okx-candles-2026-01-13","okx-trades-2026-01-14","okx-candles-2026-01-14","okx-trades-2026-01-15","okx-candles-2026-01-15","okx-trades-2026-01-16","okx-candles-2026-01-16","okx-trades-2026-01-17","okx-candles-2026-01-17","okx-trades-2026-01-18","okx-candles-2026-01-18","okx-trades-2026-01-19","okx-candles-2026-01-19","okx-trades-2026-01-20","okx-candles-2026-01-20","okx-trades-2026-01-21","okx-candles-2026-01-21","okx-trades-2026-01-22","okx-candles-2026-01-22","okx-trades-2026-01-23","okx-candles-2026-01-23","okx-trades-2026-01-24","okx-candles-2026-01-24","okx-trades-2026-01-25","okx-candles-2026-01-25","okx-trades-2026-01-26","okx-candles-2026-01-26","okx-trades-2026-01-27","okx-candles-2026-01-27","okx-trades-2026-01-28","okx-candles-2026-01-28","okx-trades-2026-01-29","okx-candles-2026-01-29","okx-trades-2026-01-30","okx-candles-2026-01-30","okx-trades-2026-01-31","okx-candles-2026-01-31","okx-trades-2026-02-01","okx-candles-2026-02-01","okx-trades-2026-02-02","okx-candles-2026-02-02","okx-trades-2026-02-03","okx-candles-2026-02-03"]),
+    ("janfeb",31,["okx-trades-2026-01-01","okx-candles-2026-01-01","okx-trades-2026-01-02","okx-candles-2026-01-02","okx-trades-2026-01-03","okx-candles-2026-01-03"]),
+    ("janfinal",3,[]),
+)
 
-def recover():
-    previous=json.loads(read(PRIOR/"okx_batch_audit.json",2*1024*1024))
-    if any(previous.get(k) is not False for k in ("research_eligible","sign_verified","pit_verified")):
-        raise ValueError("prior flags")
-    days=previous["days"]
-    by_day={row["day"]:row for row in days}
-    expected=[(date(2026,3,12)+timedelta(days=i)).isoformat() for i in range(111)]
-    if len(days)!=111 or sorted(by_day)!=expected:
-        raise ValueError("prior scope")
-    metrics=dict(okx_expected_days=111,okx_receipt_pairs_verified=0,
-        okx_aggregated_days=0,okx_matched_days=0,okx_hours=0,
-        okx_matched_hours=0,okx_trades=0,okx_failed_days=0,
-        recovered_products=0,original_manifest_missing_items=sum(len(x[2]) for x in SPECS),
-        batches_verified=0)
-    recovered=[]
-    seen=set()
+def summarize(batches,days):
+    combined={}
+    for batch in batches:
+        for k,v in batch["totals"].items():
+            combined[k]=combined.get(k,0)+v
+    if len(days)!=70 or len({row["day"] for row in days})!=70 or combined["okx_expected_days"]!=70:
+        raise ValueError("summary scope")
+    combined["original_manifest_missing_items"]=sum(len(batch["missing_from_original_manifest"]) for batch in batches)
+    combined["batches_verified"]=len(batches)
+    if combined["original_manifest_missing_items"]!=62 or combined["batches_verified"]!=3:
+        raise ValueError("summary manifest scope")
+    return combined
+
+def test_summary():
+    from datetime import date,timedelta
+    batches=[dict(totals=dict(okx_expected_days=count,okx_hours=count*24,okx_matched_hours=count*24,okx_failed_days=0),missing_from_original_manifest=missing) for _,count,missing in SPECS]
+    days=[dict(day=(date(2026,1,1)+timedelta(days=i)).isoformat()) for i in range(70)]
+    got=summarize(batches,days)
+    expected=dict(okx_expected_days=70,okx_hours=1680,okx_matched_hours=1680,okx_failed_days=0,original_manifest_missing_items=62,batches_verified=3)
+    if got!=expected:
+        raise AssertionError("summary self-test")
+    try:
+        summarize(batches,days[:-1])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("summary must reject missing day")
+
+def run():
+    prepared=[]
+    all_labels=[]
     for name,count,missing in SPECS:
-        rawplan=read(APP/("autonomy_okx_"+name+"_plan.json"),262144)
-        plan=json.loads(rawplan)
-        pin=json.loads(read(APP/("autonomy_okx_"+name+"_receipts.json"),262144))
-        if sha(rawplan)!=pin["manifest_sha256"]:
-            raise ValueError("manifest hash")
-        labels=pair_days(plan["items"],pin["items"])
-        entries={x["id"]:x for x in plan["items"]}
-        pins={x["id"]:x for x in pin["items"]}
-        validate_missing(entries,pins,missing)
-        if len(labels)!=count or seen.intersection(labels):
-            raise ValueError("manifest scope")
-        seen.update(labels)
-        for label in labels:
-            row=by_day[label]
-            t,c="okx-trades-"+label,"okx-candles-"+label
-            if entries[t]["url"]!=url_for("okx",label,through=CUTOFF):
-                raise ValueError("archive source")
-            resource(CACHE,entries[t],pins[t])
-            candles=resource(CACHE,entries[c],pins[c])
-            metrics["okx_receipt_pairs_verified"]+=1
-            if row["status"]=="unavailable":
-                metrics["okx_failed_days"]+=1
-                continue
-            body=read(PRIOR/("okx-"+label+"-hourly.json"),2*1024*1024)
-            product=json.loads(body)
-            if (product["day"]!=label or product["venue"]!="okx" or product["market"]!="spot"
-                or product["symbol"]!="BTC-USDT"
-                or any(product.get(k) is not False for k in ("research_eligible","sign_verified","pit_verified"))
-                or product["archive_sha256"]!=pins[t]["sha256"] or product["candle_sha256"]!=pins[c]["sha256"]
-                or row["archive_sha256"]!=pins[t]["sha256"] or row["candle_sha256"]!=pins[c]["sha256"]):
-                raise ValueError("product identity")
-            rows=product["rows"]
-            lo=int(datetime.fromisoformat(label+"T00:00:00+08:00").timestamp())*1000
-            if [r["hour_ms"] for r in rows]!=list(range(lo,lo+86400000,3600000)):
-                raise ValueError("hour grid")
-            trades=sum(r["trades"] for r in rows)
-            if trades!=product["audit"]["rows"] or trades!=row["trades"]:
-                raise ValueError("trade counts")
-            if entries[c]["url"]!=candle_url("okx",rows):
-                raise ValueError("candle identity")
-            check=reconcile("okx",rows,candles)
-            if (check!=product["reconciliation"] or check["status"]!=row["status"]
-                or check["matched"]!=row["matched"] or check["covered"]!=row["covered"]
-                or len(rows)!=row["hours"]):
-                raise ValueError("prior reconciliation")
-            metrics["okx_aggregated_days"]+=1
-            metrics["okx_hours"]+=len(rows)
-            metrics["okx_trades"]+=trades
-            metrics["okx_matched_hours"]+=check["matched"]
-            metrics["okx_matched_days"]+=int(check["status"]=="matched")
-            metrics["recovered_products"]+=1
-            recovered.append(dict(day=label,product_sha256=sha(body)))
-        metrics["batches_verified"]+=1
-    if seen!=set(expected):
-        raise ValueError("combined scope")
-    for k,v in previous["totals"].items():
-        if metrics.get(k)!=v:
-            raise ValueError("prior summary mismatch")
-    if set(previous["totals"])!={"okx_expected_days","okx_receipt_pairs_verified","okx_aggregated_days","okx_matched_days","okx_hours","okx_matched_hours","okx_trades","okx_failed_days"}:
-        raise ValueError("summary keys")
-    with (WORK/"recovered_audit.json").open("x",encoding="utf-8") as f:
-        json.dump(dict(prior_job=PRIOR.name,prior_summary=previous,products=recovered,
-                       metrics=metrics,research_eligible=False),f,indent=2,allow_nan=False)
-    metrics["prior_report_recovered"]=True
-    metrics["trade_tape_reparsed"]=False
-    return metrics
+        plan=APP/("autonomy_okx_"+name+"_plan.json")
+        receipt=APP/("autonomy_okx_"+name+"_receipts.json")
+        body=read(plan,262144)
+        doc=json.loads(body)
+        pin=json.loads(read(receipt,262144))
+        if sha(body)!=pin["manifest_sha256"]:
+            raise ValueError("manifest digest")
+        labels=pair_days(doc["items"],pin["items"])
+        validate_missing({i["id"] for i in doc["items"]},
+                         {i["id"] for i in pin["items"]},missing)
+        if len(labels)!=count:
+            raise ValueError("unexpected pair count")
+        all_labels.extend(labels)
+        prepared.append((name,plan,receipt,missing))
+    from datetime import date,timedelta
+    expected=[(date(2026,1,1)+timedelta(days=i)).isoformat() for i in range(70)]
+    if sorted(all_labels)!=expected:
+        raise ValueError("combined file-day scope")
+    days=[]
+    batches=[]
+    for name,plan,receipt,missing in prepared:
+        totals,rows=okx(CACHE,WORK,plan,receipt,expected_missing=missing)
+        days.extend(rows)
+        batches.append(dict(name=name,totals=totals,missing_from_original_manifest=missing))
+    combined=summarize(batches,days)
+    with (WORK/"okx_batch_audit.json").open("x",encoding="utf-8") as f:
+        json.dump(dict(totals=combined,days=days,batches=batches,
+                       research_eligible=False,sign_verified=False,pit_verified=False),
+                  f,indent=2,allow_nan=False)
+    return dict(version="lab-work-v1",status="ok",metrics=combined,research_eligible=False)
 
 if __name__=="__main__":
-    try:
-        metrics=recover()
-        status="ok"
-    except Exception as exc:
-        metrics=dict(prior_report_recovered=False,
-                     missing_file=isinstance(exc,FileNotFoundError),
-                     validation_error=isinstance(exc,ValueError),
-                     key_error=isinstance(exc,KeyError))
-        status="error"
-    print("BTC_LAB_REPORT "+json.dumps(dict(version="lab-work-v1",status=status,
-          metrics=metrics,research_eligible=False),allow_nan=False),flush=True)
+    import io
+    import unittest
+    suite=unittest.TestLoader().discover(str(APP/"tests"),pattern="test_autonomy_okx_verify*.py")
+    t=unittest.TextTestRunner(stream=io.StringIO()).run(suite)
+    if t.wasSuccessful():
+        test_summary()
+        report=run()
+        report["metrics"].update(tests_run=t.testsRun+1,test_failures=0,test_errors=0)
+    else:
+        report=dict(version="lab-work-v1",status="error",
+                    metrics=dict(tests_run=t.testsRun,test_failures=len(t.failures),test_errors=len(t.errors)),
+                    research_eligible=False)
+    print("BTC_LAB_REPORT "+json.dumps(report,allow_nan=False),flush=True)
