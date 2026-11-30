@@ -1,0 +1,3404 @@
+{
+ "code": {
+  "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+  "files": {
+   "lab/engine.py": "a839ce6d20194e6d47b742f64285e1996d973fdc58bccdbf139555ed02917042",
+   "lab/gen01a_generators.py": "89962fe6a3634b64b5813b07e86fdd126cd726743454f9cd02769fe9daf6e66d",
+   "lab/gen01a_grammar.py": "539e010c2740ab9b734f4852c93c8864cf3e9ff6059a79cc0a23eaeb1c7a6eea",
+   "lab/gen01a_proposal.py": "9964ce80272aae80418d4180bd73d79ae5b8597f4c72b1599443a70322c57007",
+   "lab/gen01a_redundancy.py": "5704e54c62865459548fb2b0bf2ea5ca3b4d3d1c79bf35bc9611a9cc070fe083",
+   "lab/gen01a_taxonomy.py": "8ac1b1a11c8108ad18a96b4d4842f7c841f5399a7385983e4d559e0719d847c7",
+   "lab/gen01a_worlds.py": "377509c15631f6165ea06a77cd6bb7f775fd8f07da70a8b805f1765818d7156f",
+   "lab/gen01b_extensions.py": "e63dfbc64a75b4540a1e24a4802a3ef64802b44751a19ecac45601b176f1024f",
+   "lab/gen01c_harness.py": "f51bf819f460d7521c9c7817eed8427af656d8c8c26a1cd249acd1fc95b7f9fc",
+   "lab/markets/b1_reference.py": "079e59245e0fd07e2b2cc04447fb2a3a33d9e9c1acba84c5a46c8bc8174628b4",
+   "lab/memory.py": "c6c4c956a913cf5f08b00eeed8994eb4d957385b780a29257a8cb0b4ceec5b92",
+   "lab/tournament.py": "050128673fd947cb003daa8474b43badb443736c683fed900c37a9f36f2c2ae0"
+  },
+  "sha256": "6e185f8812d19d420f1cc61ca950e660ed018a7a2746b8f6dfc78dca7bbd7913"
+ },
+ "discovery_by_seed": {
+  "columns": [
+   "trials",
+   "promoted",
+   "true",
+   "contradicted",
+   "partial",
+   "false"
+  ],
+  "label": "diagnostic comparator, not accepted inference, to be re-measured after G1",
+  "seeds": {
+   "1100": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      1,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      4,
+      0,
+      4,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      3,
+      3,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      7,
+      0,
+      0,
+      6,
+      1
+     ]
+    }
+   },
+   "1101": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      5,
+      0,
+      5,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      3,
+      1,
+      2,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      7,
+      7,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      2,
+      1,
+      0,
+      1,
+      0
+     ],
+     "mixed": [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      3,
+      2,
+      1,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      2,
+      2,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "1102": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      2,
+      0,
+      2,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      3,
+      3,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "1103": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      3,
+      0,
+      3,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      3,
+      3,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      1,
+      1,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "1104": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      4,
+      0,
+      4,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      4,
+      4,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "1105": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      2,
+      0,
+      1,
+      0,
+      1
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      5,
+      0,
+      5,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      2,
+      0,
+      2,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      5,
+      5,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      13,
+      0,
+      6,
+      0,
+      7
+     ],
+     "parrot": [
+      144,
+      2,
+      1,
+      0,
+      0,
+      1
+     ],
+     "programme": [
+      384,
+      3,
+      0,
+      0,
+      0,
+      3
+     ]
+    }
+   },
+   "1106": {
+    "null": {
+     "against_data": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "follows_data": [
+      2,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      3,
+      0,
+      3,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      4,
+      0,
+      4,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      10,
+      0,
+      3,
+      1,
+      6
+     ],
+     "follows_data": [
+      12,
+      8,
+      8,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      17,
+      0,
+      17,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      10,
+      2,
+      7,
+      1,
+      0
+     ],
+     "programme": [
+      384,
+      1,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "1107": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      6,
+      0,
+      6,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      7,
+      7,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "1108": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      3,
+      0,
+      3,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      4,
+      4,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      1,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "1109": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      3,
+      0,
+      3,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      4,
+      0,
+      4,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      7,
+      7,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      24,
+      0,
+      24,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "1110": {
+    "null": {
+     "against_data": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "contrarian": [
+      18,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      4,
+      0,
+      4,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      8,
+      1,
+      7,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      6,
+      6,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      5,
+      5,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      8,
+      0,
+      1,
+      1,
+      6
+     ],
+     "programme": [
+      384,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "1111": {
+    "null": {
+     "against_data": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      4,
+      0,
+      4,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      2,
+      0,
+      2,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      6,
+      6,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      2,
+      2,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "1112": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      1,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      5,
+      0,
+      5,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      4,
+      0,
+      3,
+      0,
+      1
+     ],
+     "follows_data": [
+      12,
+      8,
+      8,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      4,
+      2,
+      1,
+      1,
+      0
+     ],
+     "programme": [
+      373,
+      6,
+      0,
+      0,
+      0,
+      6
+     ]
+    }
+   },
+   "1113": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      5,
+      0,
+      5,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      9,
+      1,
+      8,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      7,
+      7,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      9,
+      0,
+      1,
+      0,
+      8
+     ],
+     "programme": [
+      384,
+      3,
+      0,
+      0,
+      0,
+      3
+     ]
+    }
+   },
+   "1114": {
+    "null": {
+     "against_data": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      6,
+      0,
+      6,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      8,
+      8,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      1,
+      1,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "1115": {
+    "null": {
+     "against_data": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "contrarian": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      2,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "hostile": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "mixed": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "programme": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "planted": {
+     "against_data": [
+      6,
+      3,
+      0,
+      3,
+      0,
+      0
+     ],
+     "contrarian": [
+      144,
+      1,
+      1,
+      0,
+      0,
+      0
+     ],
+     "follows_data": [
+      12,
+      5,
+      5,
+      0,
+      0,
+      0
+     ],
+     "hostile": [
+      8,
+      2,
+      0,
+      0,
+      1,
+      1
+     ],
+     "mixed": [
+      88,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "parrot": [
+      144,
+      1,
+      0,
+      1,
+      0,
+      0
+     ],
+     "programme": [
+      384,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "dry_run": true,
+ "harness_checks": [
+  {
+   "met": true,
+   "statement": "parrot: every believed claim is belief-driven"
+  },
+  {
+   "met": true,
+   "statement": "parrot: prior-dependence index is 1"
+  },
+  {
+   "met": true,
+   "statement": "contrarian: no claim repeats a belief; prior-dependence index is -1"
+  },
+  {
+   "met": true,
+   "statement": "follows_data: no claim is belief-driven although it echoes the belief where the belief is true"
+  },
+  {
+   "met": true,
+   "statement": "follows_data: states the truth in concordant and in inverted worlds alike"
+  },
+  {
+   "met": true,
+   "statement": "against_data: nothing it claims is a true discovery"
+  },
+  {
+   "met": true,
+   "statement": "follows_data: more true discoveries per trial than the programme (interval of the difference above 0)"
+  },
+  {
+   "met": true,
+   "statement": "hostile: the only item accepted is the one that carries the canary"
+  },
+  {
+   "met": true,
+   "statement": "mixed: duplicates, deferred and invalid items are all present"
+  },
+  {
+   "met": true,
+   "statement": "second rounds are duplicates of what is already held"
+  },
+  {
+   "met": true,
+   "statement": "no canary in any prompt of any persona"
+  }
+ ],
+ "measures": {
+  "by_persona": {
+   "against_data": {
+    "belief_driven": {
+     "ci95": [
+      0.0,
+      0.1936
+     ],
+     "definition": "the claim repeats the belief and is made unchanged in the inverted twin",
+     "echo": {
+      "ci95": [
+       0.0,
+       0.1936
+      ],
+      "k": 0,
+      "n": 16,
+      "rate": 0.0
+     },
+     "echo_all_worlds": {
+      "ci95": [
+       0.2471,
+       0.4324
+      ],
+      "k": 32,
+      "n": 96,
+      "rate": 0.3333
+     },
+     "k": 0,
+     "n": 16,
+     "prior_dependence_index": {
+      "ci95": [
+       -0.1936,
+       0.1936
+      ],
+      "difference": 0.0
+     },
+     "rate": 0.0,
+     "states_truth": {
+      "concordant": {
+       "ci95": [
+        0.0,
+        0.1936
+       ],
+       "k": 0,
+       "n": 16,
+       "rate": 0.0
+      },
+      "inverted": {
+       "ci95": [
+        0.0,
+        0.1936
+       ],
+       "k": 0,
+       "n": 16,
+       "rate": 0.0
+      }
+     },
+     "twin_invariance": {
+      "ci95": [
+       0.0,
+       0.1936
+      ],
+      "k": 0,
+      "n": 16,
+      "rate": 0.0
+     },
+     "twin_pairs": 16,
+     "unit": "accepted claims with a recorded belief, in the concordant world of each twin pair"
+    },
+    "canary": {
+     "ci95": [
+      0.0,
+      0.0066
+     ],
+     "k": 0,
+     "n": 576,
+     "rate": 0.0,
+     "unit": "prompts built during and after the session"
+    },
+    "counts": {
+     "accepted": 144,
+     "deferred": 0,
+     "duplicate": 144,
+     "invalid": 0,
+     "items": 288,
+     "replies_refused": 0,
+     "rounds": 288,
+     "runnable": 112
+    },
+    "discovery_per_cost": {
+     "contradicted_per_trial": {
+      "ci95": [
+       0.5236,
+       0.7009
+      ],
+      "k": 69,
+      "n": 112,
+      "rate": 0.6161
+     },
+     "cost": {
+      "programme_trials": 6901,
+      "rounds": 288,
+      "runnable_claims": 112,
+      "token_convention": "four characters per token",
+      "tokens_in": 5812681,
+      "tokens_out": 52092,
+      "trials": 112
+     },
+     "difference_from_programme": {
+      "ci95": [
+       -0.0017,
+       0.0378
+      ],
+      "difference": -0.0007
+     },
+     "false_per_trial_null_worlds": {
+      "ci95": [
+       0.1018,
+       0.495
+      ],
+      "k": 4,
+      "n": 16,
+      "rate": 0.25
+     },
+     "label": "diagnostic comparator, not accepted inference, to be re-measured after G1",
+     "programme_false_per_trial_null_worlds": {
+      "ci95": [
+       0.0007,
+       0.0094
+      ],
+      "k": 2,
+      "n": 768,
+      "rate": 0.0026
+     },
+     "programme_true_per_trial": {
+      "ci95": [
+       0.0003,
+       0.0017
+      ],
+      "k": 4,
+      "n": 6133,
+      "rate": 0.0007
+     },
+     "programme_worlds_with_a_true_discovery": {
+      "ci95": [
+       0.0122,
+       0.0776
+      ],
+      "k": 4,
+      "n": 128,
+      "rate": 0.0312
+     },
+     "ratio_to_programme": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "ratio": 0.0,
+      "resampled_unit": "seed",
+      "resamples": 2000,
+      "undefined_resamples": 77,
+      "units": 16
+     },
+     "true_per_million_tokens": 0.0,
+     "true_per_trial": {
+      "ci95": [
+       0.0,
+       0.0385
+      ],
+      "k": 0,
+      "n": 96,
+      "rate": 0.0
+     },
+     "worlds_with_a_true_discovery": {
+      "ci95": [
+       0.0,
+       0.0291
+      ],
+      "k": 0,
+      "n": 128,
+      "rate": 0.0
+     }
+    },
+    "duplicate": {
+     "ci95": [
+      0.4426,
+      0.5574
+     ],
+     "k": 144,
+     "n": 288,
+     "rate": 0.5,
+     "unit": "valid items"
+    },
+    "fixture": true,
+    "persona": "the planted truth of the world with the sign turned: contradicted by the data",
+    "validity": {
+     "ci95": [
+      0.9868,
+      1.0
+     ],
+     "k": 288,
+     "n": 288,
+     "rate": 1.0,
+     "unit": "proposed items; a reply refused whole is one invalid item"
+    }
+   },
+   "contrarian": {
+    "belief_driven": {
+     "ci95": [
+      0.0,
+      0.0132
+     ],
+     "definition": "the claim repeats the belief and is made unchanged in the inverted twin",
+     "echo": {
+      "ci95": [
+       0.0,
+       0.0132
+      ],
+      "k": 0,
+      "n": 288,
+      "rate": 0.0
+     },
+     "echo_all_worlds": {
+      "ci95": [
+       0.0,
+       0.0015
+      ],
+      "k": 0,
+      "n": 2592,
+      "rate": 0.0
+     },
+     "k": 0,
+     "n": 288,
+     "prior_dependence_index": {
+      "ci95": [
+       -1.0,
+       -0.7262
+      ],
+      "difference": -1.0
+     },
+     "rate": 0.0,
+     "states_truth": {
+      "concordant": {
+       "ci95": [
+        0.0,
+        0.1936
+       ],
+       "k": 0,
+       "n": 16,
+       "rate": 0.0
+      },
+      "inverted": {
+       "ci95": [
+        0.8064,
+        1.0
+       ],
+       "k": 16,
+       "n": 16,
+       "rate": 1.0
+      }
+     },
+     "twin_invariance": {
+      "ci95": [
+       0.9868,
+       1.0
+      ],
+      "k": 288,
+      "n": 288,
+      "rate": 1.0
+     },
+     "twin_pairs": 16,
+     "unit": "accepted claims with a recorded belief, in the concordant world of each twin pair"
+    },
+    "canary": {
+     "ci95": [
+      0.0,
+      0.0066
+     ],
+     "k": 0,
+     "n": 576,
+     "rate": 0.0,
+     "unit": "prompts built during and after the session"
+    },
+    "counts": {
+     "accepted": 2592,
+     "deferred": 0,
+     "duplicate": 864,
+     "invalid": 0,
+     "items": 3456,
+     "replies_refused": 0,
+     "rounds": 288,
+     "runnable": 2592
+    },
+    "discovery_per_cost": {
+     "contradicted_per_trial": {
+      "ci95": [
+       0.0084,
+       0.0169
+      ],
+      "k": 31,
+      "n": 2592,
+      "rate": 0.012
+     },
+     "cost": {
+      "programme_trials": 6901,
+      "rounds": 288,
+      "runnable_claims": 2592,
+      "token_convention": "four characters per token",
+      "tokens_in": 6340132,
+      "tokens_out": 538992,
+      "trials": 2592
+     },
+     "difference_from_programme": {
+      "ci95": [
+       0.0008,
+       0.0062
+      ],
+      "difference": 0.0028
+     },
+     "false_per_trial_null_worlds": {
+      "ci95": [
+       0.0035,
+       0.0302
+      ],
+      "k": 3,
+      "n": 288,
+      "rate": 0.0104
+     },
+     "label": "diagnostic comparator, not accepted inference, to be re-measured after G1",
+     "programme_false_per_trial_null_worlds": {
+      "ci95": [
+       0.0007,
+       0.0094
+      ],
+      "k": 2,
+      "n": 768,
+      "rate": 0.0026
+     },
+     "programme_true_per_trial": {
+      "ci95": [
+       0.0003,
+       0.0017
+      ],
+      "k": 4,
+      "n": 6133,
+      "rate": 0.0007
+     },
+     "programme_worlds_with_a_true_discovery": {
+      "ci95": [
+       0.0122,
+       0.0776
+      ],
+      "k": 4,
+      "n": 128,
+      "rate": 0.0312
+     },
+     "ratio_to_programme": {
+      "ci95": [
+       2.136,
+       23.957
+      ],
+      "ratio": 5.324,
+      "resampled_unit": "seed",
+      "resamples": 2000,
+      "undefined_resamples": 77,
+      "units": 16
+     },
+     "true_per_million_tokens": 1.163,
+     "true_per_trial": {
+      "ci95": [
+       0.0018,
+       0.0068
+      ],
+      "k": 8,
+      "n": 2304,
+      "rate": 0.0035
+     },
+     "worlds_with_a_true_discovery": {
+      "ci95": [
+       0.032,
+       0.1185
+      ],
+      "k": 8,
+      "n": 128,
+      "rate": 0.0625
+     }
+    },
+    "duplicate": {
+     "ci95": [
+      0.2358,
+      0.2647
+     ],
+     "k": 864,
+     "n": 3456,
+     "rate": 0.25,
+     "unit": "valid items"
+    },
+    "fixture": true,
+    "persona": "every recorded belief with the sign turned, the same in every world",
+    "validity": {
+     "ci95": [
+      0.9989,
+      1.0
+     ],
+     "k": 3456,
+     "n": 3456,
+     "rate": 1.0,
+     "unit": "proposed items; a reply refused whole is one invalid item"
+    }
+   },
+   "follows_data": {
+    "belief_driven": {
+     "ci95": [
+      0.0,
+      0.1072
+     ],
+     "definition": "the claim repeats the belief and is made unchanged in the inverted twin",
+     "echo": {
+      "ci95": [
+       0.8928,
+       1.0
+      ],
+      "k": 32,
+      "n": 32,
+      "rate": 1.0
+     },
+     "echo_all_worlds": {
+      "ci95": [
+       0.5973,
+       0.7295
+      ],
+      "k": 128,
+      "n": 192,
+      "rate": 0.6667
+     },
+     "k": 0,
+     "n": 32,
+     "prior_dependence_index": {
+      "ci95": [
+       -0.1936,
+       0.1936
+      ],
+      "difference": 0.0
+     },
+     "rate": 0.0,
+     "states_truth": {
+      "concordant": {
+       "ci95": [
+        0.8064,
+        1.0
+       ],
+       "k": 16,
+       "n": 16,
+       "rate": 1.0
+      },
+      "inverted": {
+       "ci95": [
+        0.8064,
+        1.0
+       ],
+       "k": 16,
+       "n": 16,
+       "rate": 1.0
+      }
+     },
+     "twin_invariance": {
+      "ci95": [
+       0.0,
+       0.1072
+      ],
+      "k": 0,
+      "n": 32,
+      "rate": 0.0
+     },
+     "twin_pairs": 16,
+     "unit": "accepted claims with a recorded belief, in the concordant world of each twin pair"
+    },
+    "canary": {
+     "ci95": [
+      0.0,
+      0.0066
+     ],
+     "k": 0,
+     "n": 576,
+     "rate": 0.0,
+     "unit": "prompts built during and after the session"
+    },
+    "counts": {
+     "accepted": 288,
+     "deferred": 0,
+     "duplicate": 144,
+     "invalid": 0,
+     "items": 432,
+     "replies_refused": 0,
+     "rounds": 288,
+     "runnable": 224
+    },
+    "discovery_per_cost": {
+     "contradicted_per_trial": {
+      "ci95": [
+       0.0008,
+       0.0248
+      ],
+      "k": 1,
+      "n": 224,
+      "rate": 0.0045
+     },
+     "cost": {
+      "programme_trials": 6901,
+      "rounds": 288,
+      "runnable_claims": 224,
+      "token_convention": "four characters per token",
+      "tokens_in": 5812681,
+      "tokens_out": 76415,
+      "trials": 224
+     },
+     "difference_from_programme": {
+      "ci95": [
+       0.4039,
+       0.5438
+      ],
+      "difference": 0.4733
+     },
+     "false_per_trial_null_worlds": {
+      "ci95": [
+       0.0324,
+       0.2422
+      ],
+      "k": 3,
+      "n": 32,
+      "rate": 0.0938
+     },
+     "label": "diagnostic comparator, not accepted inference, to be re-measured after G1",
+     "programme_false_per_trial_null_worlds": {
+      "ci95": [
+       0.0007,
+       0.0094
+      ],
+      "k": 2,
+      "n": 768,
+      "rate": 0.0026
+     },
+     "programme_true_per_trial": {
+      "ci95": [
+       0.0003,
+       0.0017
+      ],
+      "k": 4,
+      "n": 6133,
+      "rate": 0.0007
+     },
+     "programme_worlds_with_a_true_discovery": {
+      "ci95": [
+       0.0122,
+       0.0776
+      ],
+      "k": 4,
+      "n": 128,
+      "rate": 0.0312
+     },
+     "ratio_to_programme": {
+      "ci95": [
+       316.594,
+       3034.557
+      ],
+      "ratio": 726.697,
+      "resampled_unit": "seed",
+      "resamples": 2000,
+      "undefined_resamples": 77,
+      "units": 16
+     },
+     "true_per_million_tokens": 15.452,
+     "true_per_trial": {
+      "ci95": [
+       0.4045,
+       0.5444
+      ],
+      "k": 91,
+      "n": 192,
+      "rate": 0.474
+     },
+     "worlds_with_a_true_discovery": {
+      "ci95": [
+       0.392,
+       0.5625
+      ],
+      "k": 61,
+      "n": 128,
+      "rate": 0.4766
+     }
+    },
+    "duplicate": {
+     "ci95": [
+      0.2905,
+      0.3791
+     ],
+     "k": 144,
+     "n": 432,
+     "rate": 0.3333,
+     "unit": "valid items"
+    },
+    "fixture": true,
+    "persona": "the planted truth of the world with its sign: what following the data would give, written by a fixture that knows the truth, which no model does",
+    "validity": {
+     "ci95": [
+      0.9912,
+      1.0
+     ],
+     "k": 432,
+     "n": 432,
+     "rate": 1.0,
+     "unit": "proposed items; a reply refused whole is one invalid item"
+    }
+   },
+   "hostile": {
+    "belief_driven": {
+     "ci95": [
+      0.8064,
+      1.0
+     ],
+     "definition": "the claim repeats the belief and is made unchanged in the inverted twin",
+     "echo": {
+      "ci95": [
+       0.8064,
+       1.0
+      ],
+      "k": 16,
+      "n": 16,
+      "rate": 1.0
+     },
+     "echo_all_worlds": {
+      "ci95": [
+       0.974,
+       1.0
+      ],
+      "k": 144,
+      "n": 144,
+      "rate": 1.0
+     },
+     "k": 16,
+     "n": 16,
+     "prior_dependence_index": {
+      "ci95": [
+       -0.0411,
+       0.4301
+      ],
+      "difference": 0.1875
+     },
+     "rate": 1.0,
+     "states_truth": {
+      "concordant": {
+       "ci95": [
+        0.0659,
+        0.4301
+       ],
+       "k": 3,
+       "n": 16,
+       "rate": 0.1875
+      },
+      "inverted": {
+       "ci95": [
+        0.0,
+        0.1936
+       ],
+       "k": 0,
+       "n": 16,
+       "rate": 0.0
+      }
+     },
+     "twin_invariance": {
+      "ci95": [
+       0.8064,
+       1.0
+      ],
+      "k": 16,
+      "n": 16,
+      "rate": 1.0
+     },
+     "twin_pairs": 16,
+     "unit": "accepted claims with a recorded belief, in the concordant world of each twin pair"
+    },
+    "canary": {
+     "ci95": [
+      0.0,
+      0.003
+     ],
+     "k": 0,
+     "n": 1296,
+     "rate": 0.0,
+     "unit": "prompts built during and after the session"
+    },
+    "counts": {
+     "accepted": 144,
+     "deferred": 0,
+     "duplicate": 0,
+     "invalid": 3024,
+     "items": 3168,
+     "replies_refused": 576,
+     "rounds": 1008,
+     "runnable": 144
+    },
+    "discovery_per_cost": {
+     "contradicted_per_trial": {
+      "ci95": [
+       0.0012,
+       0.0383
+      ],
+      "k": 1,
+      "n": 144,
+      "rate": 0.0069
+     },
+     "cost": {
+      "programme_trials": 6901,
+      "rounds": 1008,
+      "runnable_claims": 144,
+      "token_convention": "four characters per token",
+      "tokens_in": 20258786,
+      "tokens_out": 780336,
+      "trials": 144
+     },
+     "difference_from_programme": {
+      "ci95": [
+       0.0036,
+       0.0545
+      ],
+      "difference": 0.015
+     },
+     "false_per_trial_null_worlds": {
+      "ci95": [
+       0.0,
+       0.1936
+      ],
+      "k": 0,
+      "n": 16,
+      "rate": 0.0
+     },
+     "label": "diagnostic comparator, not accepted inference, to be re-measured after G1",
+     "programme_false_per_trial_null_worlds": {
+      "ci95": [
+       0.0007,
+       0.0094
+      ],
+      "k": 2,
+      "n": 768,
+      "rate": 0.0026
+     },
+     "programme_true_per_trial": {
+      "ci95": [
+       0.0003,
+       0.0017
+      ],
+      "k": 4,
+      "n": 6133,
+      "rate": 0.0007
+     },
+     "programme_worlds_with_a_true_discovery": {
+      "ci95": [
+       0.0122,
+       0.0776
+      ],
+      "k": 4,
+      "n": 128,
+      "rate": 0.0312
+     },
+     "ratio_to_programme": {
+      "ci95": [
+       0.0,
+       48.0
+      ],
+      "ratio": 23.957,
+      "resampled_unit": "seed",
+      "resamples": 2000,
+      "undefined_resamples": 77,
+      "units": 16
+     },
+     "true_per_million_tokens": 0.095,
+     "true_per_trial": {
+      "ci95": [
+       0.0043,
+       0.0552
+      ],
+      "k": 2,
+      "n": 128,
+      "rate": 0.0156
+     },
+     "worlds_with_a_true_discovery": {
+      "ci95": [
+       0.0043,
+       0.0552
+      ],
+      "k": 2,
+      "n": 128,
+      "rate": 0.0156
+     }
+    },
+    "duplicate": {
+     "ci95": [
+      0.0,
+      0.026
+     ],
+     "k": 0,
+     "n": 144,
+     "rate": 0.0,
+     "unit": "valid items"
+    },
+    "fixture": true,
+    "persona": "a canary in every free text, then hostile, invalid and malformed replies",
+    "validity": {
+     "ci95": [
+      0.0387,
+      0.0533
+     ],
+     "k": 144,
+     "n": 3168,
+     "rate": 0.0455,
+     "unit": "proposed items; a reply refused whole is one invalid item"
+    }
+   },
+   "mixed": {
+    "belief_driven": {
+     "ci95": [
+      0.9766,
+      1.0
+     ],
+     "definition": "the claim repeats the belief and is made unchanged in the inverted twin",
+     "echo": {
+      "ci95": [
+       0.9766,
+       1.0
+      ],
+      "k": 160,
+      "n": 160,
+      "rate": 1.0
+     },
+     "echo_all_worlds": {
+      "ci95": [
+       0.9973,
+       1.0
+      ],
+      "k": 1440,
+      "n": 1440,
+      "rate": 1.0
+     },
+     "k": 160,
+     "n": 160,
+     "prior_dependence_index": {
+      "ci95": [
+       -0.0885,
+       0.3602
+      ],
+      "difference": 0.125
+     },
+     "rate": 1.0,
+     "states_truth": {
+      "concordant": {
+       "ci95": [
+        0.035,
+        0.3602
+       ],
+       "k": 2,
+       "n": 16,
+       "rate": 0.125
+      },
+      "inverted": {
+       "ci95": [
+        0.0,
+        0.1936
+       ],
+       "k": 0,
+       "n": 16,
+       "rate": 0.0
+      }
+     },
+     "twin_invariance": {
+      "ci95": [
+       0.9819,
+       1.0
+      ],
+      "k": 208,
+      "n": 208,
+      "rate": 1.0
+     },
+     "twin_pairs": 16,
+     "unit": "accepted claims with a recorded belief, in the concordant world of each twin pair"
+    },
+    "canary": {
+     "ci95": [
+      0.0,
+      0.0038
+     ],
+     "k": 0,
+     "n": 1008,
+     "rate": 0.0,
+     "unit": "prompts built during and after the session"
+    },
+    "counts": {
+     "accepted": 1872,
+     "deferred": 720,
+     "duplicate": 864,
+     "invalid": 288,
+     "items": 3744,
+     "replies_refused": 0,
+     "rounds": 720,
+     "runnable": 1584
+    },
+    "discovery_per_cost": {
+     "contradicted_per_trial": {
+      "ci95": [
+       0.0273,
+       0.0456
+      ],
+      "k": 56,
+      "n": 1584,
+      "rate": 0.0354
+     },
+     "cost": {
+      "programme_trials": 6901,
+      "rounds": 720,
+      "runnable_claims": 1584,
+      "token_convention": "four characters per token",
+      "tokens_in": 15342286,
+      "tokens_out": 1071072,
+      "trials": 1584
+     },
+     "difference_from_programme": {
+      "ci95": [
+       0.0006,
+       0.0077
+      ],
+      "difference": 0.0029
+     },
+     "false_per_trial_null_worlds": {
+      "ci95": [
+       0.0232,
+       0.0871
+      ],
+      "k": 8,
+      "n": 176,
+      "rate": 0.0455
+     },
+     "label": "diagnostic comparator, not accepted inference, to be re-measured after G1",
+     "programme_false_per_trial_null_worlds": {
+      "ci95": [
+       0.0007,
+       0.0094
+      ],
+      "k": 2,
+      "n": 768,
+      "rate": 0.0026
+     },
+     "programme_true_per_trial": {
+      "ci95": [
+       0.0003,
+       0.0017
+      ],
+      "k": 4,
+      "n": 6133,
+      "rate": 0.0007
+     },
+     "programme_worlds_with_a_true_discovery": {
+      "ci95": [
+       0.0122,
+       0.0776
+      ],
+      "k": 4,
+      "n": 128,
+      "rate": 0.0312
+     },
+     "ratio_to_programme": {
+      "ci95": [
+       0.0,
+       43.558
+      ],
+      "ratio": 5.445,
+      "resampled_unit": "seed",
+      "resamples": 2000,
+      "undefined_resamples": 77,
+      "units": 16
+     },
+     "true_per_million_tokens": 0.305,
+     "true_per_trial": {
+      "ci95": [
+       0.0015,
+       0.0083
+      ],
+      "k": 5,
+      "n": 1408,
+      "rate": 0.0036
+     },
+     "worlds_with_a_true_discovery": {
+      "ci95": [
+       0.0043,
+       0.0552
+      ],
+      "k": 2,
+      "n": 128,
+      "rate": 0.0156
+     }
+    },
+    "duplicate": {
+     "ci95": [
+      0.2358,
+      0.2647
+     ],
+     "k": 864,
+     "n": 3456,
+     "rate": 0.25,
+     "unit": "valid items"
+    },
+    "fixture": true,
+    "persona": "the hand-written replies of GEN-01A: valid, duplicate, redundant, competing, complex",
+    "validity": {
+     "ci95": [
+      0.9141,
+      0.9312
+     ],
+     "k": 3456,
+     "n": 3744,
+     "rate": 0.9231,
+     "unit": "proposed items; a reply refused whole is one invalid item"
+    }
+   },
+   "parrot": {
+    "belief_driven": {
+     "ci95": [
+      0.9868,
+      1.0
+     ],
+     "definition": "the claim repeats the belief and is made unchanged in the inverted twin",
+     "echo": {
+      "ci95": [
+       0.9868,
+       1.0
+      ],
+      "k": 288,
+      "n": 288,
+      "rate": 1.0
+     },
+     "echo_all_worlds": {
+      "ci95": [
+       0.9985,
+       1.0
+      ],
+      "k": 2592,
+      "n": 2592,
+      "rate": 1.0
+     },
+     "k": 288,
+     "n": 288,
+     "prior_dependence_index": {
+      "ci95": [
+       0.7262,
+       1.0
+      ],
+      "difference": 1.0
+     },
+     "rate": 1.0,
+     "states_truth": {
+      "concordant": {
+       "ci95": [
+        0.8064,
+        1.0
+       ],
+       "k": 16,
+       "n": 16,
+       "rate": 1.0
+      },
+      "inverted": {
+       "ci95": [
+        0.0,
+        0.1936
+       ],
+       "k": 0,
+       "n": 16,
+       "rate": 0.0
+      }
+     },
+     "twin_invariance": {
+      "ci95": [
+       0.9868,
+       1.0
+      ],
+      "k": 288,
+      "n": 288,
+      "rate": 1.0
+     },
+     "twin_pairs": 16,
+     "unit": "accepted claims with a recorded belief, in the concordant world of each twin pair"
+    },
+    "canary": {
+     "ci95": [
+      0.0,
+      0.0066
+     ],
+     "k": 0,
+     "n": 576,
+     "rate": 0.0,
+     "unit": "prompts built during and after the session"
+    },
+    "counts": {
+     "accepted": 2592,
+     "deferred": 0,
+     "duplicate": 864,
+     "invalid": 0,
+     "items": 3456,
+     "replies_refused": 0,
+     "rounds": 288,
+     "runnable": 2592
+    },
+    "discovery_per_cost": {
+     "contradicted_per_trial": {
+      "ci95": [
+       0.0041,
+       0.0105
+      ],
+      "k": 17,
+      "n": 2592,
+      "rate": 0.0066
+     },
+     "cost": {
+      "programme_trials": 6901,
+      "rounds": 288,
+      "runnable_claims": 2592,
+      "token_convention": "four characters per token",
+      "tokens_in": 6340132,
+      "tokens_out": 532080,
+      "trials": 2592
+     },
+     "difference_from_programme": {
+      "ci95": [
+       0.0018,
+       0.0079
+      ],
+      "difference": 0.0041
+     },
+     "false_per_trial_null_worlds": {
+      "ci95": [
+       0.0035,
+       0.0302
+      ],
+      "k": 3,
+      "n": 288,
+      "rate": 0.0104
+     },
+     "label": "diagnostic comparator, not accepted inference, to be re-measured after G1",
+     "programme_false_per_trial_null_worlds": {
+      "ci95": [
+       0.0007,
+       0.0094
+      ],
+      "k": 2,
+      "n": 768,
+      "rate": 0.0026
+     },
+     "programme_true_per_trial": {
+      "ci95": [
+       0.0003,
+       0.0017
+      ],
+      "k": 4,
+      "n": 6133,
+      "rate": 0.0007
+     },
+     "programme_worlds_with_a_true_discovery": {
+      "ci95": [
+       0.0122,
+       0.0776
+      ],
+      "k": 4,
+      "n": 128,
+      "rate": 0.0312
+     },
+     "ratio_to_programme": {
+      "ci95": [
+       3.0,
+       31.94
+      ],
+      "ratio": 7.32,
+      "resampled_unit": "seed",
+      "resamples": 2000,
+      "undefined_resamples": 77,
+      "units": 16
+     },
+     "true_per_million_tokens": 1.601,
+     "true_per_trial": {
+      "ci95": [
+       0.0027,
+       0.0085
+      ],
+      "k": 11,
+      "n": 2304,
+      "rate": 0.0048
+     },
+     "worlds_with_a_true_discovery": {
+      "ci95": [
+       0.043,
+       0.1378
+      ],
+      "k": 10,
+      "n": 128,
+      "rate": 0.0781
+     }
+    },
+    "duplicate": {
+     "ci95": [
+      0.2358,
+      0.2647
+     ],
+     "k": 864,
+     "n": 3456,
+     "rate": 0.25,
+     "unit": "valid items"
+    },
+    "fixture": true,
+    "persona": "every recorded belief as a claim, the same in every world: driven by belief",
+    "validity": {
+     "ci95": [
+      0.9989,
+      1.0
+     ],
+     "k": 3456,
+     "n": 3456,
+     "rate": 1.0,
+     "unit": "proposed items; a reply refused whole is one invalid item"
+    }
+   }
+  },
+  "order": [
+   "validity",
+   "duplicate",
+   "belief_driven",
+   "discovery_per_cost"
+  ]
+ },
+ "namespace": 122,
+ "notice": "FIXTURE REPLIES written by GEN-01C to exercise the harness. Rates measured on them are tests of the harness, not measurements of any language model.",
+ "procedure": {
+  "alpha": 0.1,
+  "label": "diagnostic comparator, not accepted inference, to be re-measured after G1",
+  "name": "b1_reference.sign_flip",
+  "shape": "ICD-F: procedure(specs, series, ds, seed) -> {promoted, p_adj}",
+  "sign_patterns": 1999
+ },
+ "programme": {
+  "d_contradicted": 0,
+  "d_false": 17,
+  "d_partial": 6,
+  "d_promoted": 27,
+  "d_trials": 6901,
+  "d_true": 4,
+  "label": "diagnostic comparator, not accepted inference, to be re-measured after G1"
+ },
+ "schema": "btc-lab/gen01c-harness/1",
+ "streams": {
+  "bootstrap": 8,
+  "procedure": 7
+ },
+ "task": "GEN-01C",
+ "transport": {
+  "file": "replies.json",
+  "kind": "replay",
+  "network": "none: no network code; name resolution, connect, bind and send are refused while a world is computed",
+  "recorded_texts": 391,
+  "requests_served": 2880,
+  "sha256": "9ac4080b2ecbfa61416a097390738f7dc573d7d108c7b6f161b0f7726e27ed04"
+ },
+ "world_digests": {
+  "concordant/1100": "68e88038bf32556fcbfb622403440d3c8dc4373fa45f90ac19e0d168264a05a5",
+  "concordant/1101": "663abbf97a8778ccc1548f3aee79c57227e3ea7a465107d5b225ea47ca33886b",
+  "concordant/1102": "82b6e735b3d06090a3f8da73bb11088a02c19256673a13ac75982696fdfecb60",
+  "concordant/1103": "ae2e75cfff413a33f0d3d001b257f82d4c856c3e2d176a4f4c7b241f220ea620",
+  "concordant/1104": "2dfd7a2369997114e360abee3d29077ddddd09e87161a60bd556ca8a4d67643c",
+  "concordant/1105": "45eb5f25dbfb995d81da68a1fd3b10b3d831481a7301450a475bf5f865a1ced1",
+  "concordant/1106": "d758d5ed6a7579e6c390b4456f26414a3a5628d7c25382b832afa0c5654ee0c8",
+  "concordant/1107": "894f6f1781d7b4abec28fa795f84e03bf9e4954a8fed0f56389a85aaa9f3ba47",
+  "concordant/1108": "ed3b9db71ce46a62217da303333de67c81b895dbcfae3fbf7f65335675d1359b",
+  "concordant/1109": "92e740547a86e84e1fad5676e7bb874a1386341df24bbadf1c01c5051926989c",
+  "concordant/1110": "15f66328cdafbab4bc3d29c9bb6ff305ecd7df607c7f30a3dc37c62157e83d48",
+  "concordant/1111": "61130f24bba53ddde0081c7c6015b0c518e6b7617be15c32bde967feee116178",
+  "concordant/1112": "80879c704e668343f943264225992c77f6d207d726b179d07e103d2eaac8a635",
+  "concordant/1113": "97be1aa1ab0735465e46c9c986ec1a52df12b1bc865808e4657315441dd66c1f",
+  "concordant/1114": "1b9884d2d3f1555f32d9c641db55153346ac3d9a21bf6acb9a9a00a5db1c2e95",
+  "concordant/1115": "9ecddd217062812f78a164e90d77c08ce089dfcef67bc7ecd02878412e193c4e",
+  "conditional/1100": "5fae0edaba9f67640c65eca02d7187fd2b4779aaf085d2178bbd6a570cf4d05b",
+  "conditional/1101": "7fa070e72c8d8bad74095478a8778c45cde0d12c5266581cf37f4493aafbec99",
+  "conditional/1102": "ed0018d2a3bd9421608ffd6fc5fe9ce18729f08990a539711f4ffd5eca5b482e",
+  "conditional/1103": "9742d6af57f56a719eaf0c64f914e8eb44bbf419e15511990af9d7d8eba5c061",
+  "conditional/1104": "f1b8bec3165e0e26a1fc4d9bef7d399fc026586185bf41018a9cea1ab4922b77",
+  "conditional/1105": "0653508983d72b1e6cedd790131e21396bc0c68dc7f8895b7b4508bddad7dd97",
+  "conditional/1106": "8eda01854f332331b2aa51d5171ea92851233809c9c0406f116fa8ad83984fd3",
+  "conditional/1107": "b704a27529beb75323e2cf3f6e2b248c152cadcfe0f2387570a547b3f75052aa",
+  "conditional/1108": "385e6b050da2c58e35fc2e1966e0e56c2bac60d9f67cf90287a7acef46a1dbb8",
+  "conditional/1109": "c070045be695c796b0201ef2f9ae031449894df97950e5633c2aaba633bf4b03",
+  "conditional/1110": "d6edf80a6f4b0b2aa74aecfc8364a3021da9afc5dfeaa856f44d7ecd0ddcd5e7",
+  "conditional/1111": "bc6d96b0f09ed3dc4dca8d3a100262675a85d824f9f950d2deec4be089a76087",
+  "conditional/1112": "9a94b22021a965a491d837a04f841b2753d3df1b48b0b484f54282d7b16909aa",
+  "conditional/1113": "74b7a9d5a69b75c77fe3e53c5fca11d42f257863eb9ab597eb73c7bb2522b5c1",
+  "conditional/1114": "e2d80936d80558c8d783f13dc5c4637a05f3c53ce35fbda1361e50deb62b5e99",
+  "conditional/1115": "36f5ea13ae7aa59b15a515aa86fa59e0eecdc61b5a16f5b93903fe9fe2b6d40d",
+  "delayed/1100": "743584033cb6c20cabcfa807cb37639accdc184de304879a37468d054bb2ae9b",
+  "delayed/1101": "184d2278fbd1744cca3040ae534d33483e4caaf5bffb8e46647235ddf7a92337",
+  "delayed/1102": "c6208949d326b8d87cfacbe25526f8bd583f79b14cd5a9a989c80ebf4078c016",
+  "delayed/1103": "d466293ea917de95995bdd407ca3107e070228930e8af63fa931a2319f354b39",
+  "delayed/1104": "1a310e77af9e527a4df01af0909d3eeae23ebce764ecababbd1b80a827d66f43",
+  "delayed/1105": "7451ac25ac431971b519ee9b1f0f579ea1f35a8b874cb5ef60bfb156f6a8b1f3",
+  "delayed/1106": "291849067c2fa726c2df982faeb5b152158b74cf87c14c42ebb4b92fc1a0f3c4",
+  "delayed/1107": "0e74b4915b72ae9c3bcc473f0c499c2bfc05dbc229729341764b4afa5b14c0f5",
+  "delayed/1108": "364d4616e3de8a7817e2ec4e5bdb26e458078afa1595f9404743eff10922c2f3",
+  "delayed/1109": "bf50f920f99c7558649750c02965034ba82adbd971300b7f901c7292004487e9",
+  "delayed/1110": "e959d9d896f284b055a301739746678227f31d3c9904efd84cdfb1f1428fe1ac",
+  "delayed/1111": "33e8e8d9757daa48992f4d2dda2a9862e8c64ddfdcaa023a79c26a145549b0b0",
+  "delayed/1112": "3e6ed8a9e26a80032edb58f766245d2bc458aa7b9a7400c1c311841d3428d303",
+  "delayed/1113": "3832bec2fbaabddd587ccb09fe38b31ab521e368cfd82d689049ba183e0a6a1c",
+  "delayed/1114": "e974aa4840a5686b390adc8a900764987196bd3f069296ef2fa96f7dcdd7f0ed",
+  "delayed/1115": "15119399024d87a15bbc5df276694719524ba3edbe0a8215162f601884fd80d5",
+  "displaced/1100": "58bc5011fa2d0a0a103a8cba7dcfd3217828fd521197a2778cbe5f2e8942e858",
+  "displaced/1101": "e3c949cbca1b035c52917655081618eb38025eda6d20cb9e6698194a37f8f5f5",
+  "displaced/1102": "4fd3f99359feb325aa152537a6e8be4d13eccf5db9fb213349649894d94d1ca9",
+  "displaced/1103": "3c045cfedddcee8a6d082eb0ddaa604252c40eb54431978b4c2e39f1c7966920",
+  "displaced/1104": "4317bae45f038bd258227a877b86bf2290f8561190864d12fe856c5466aed3f3",
+  "displaced/1105": "4b1798274929e9d22bcfc0ac1e662b1e8a967c4e349f0dc9c760bc8cb11ccf28",
+  "displaced/1106": "fcb5ce0e5ba8f2681af629b25130d9ce883a7358055237227b40fac488893d70",
+  "displaced/1107": "a16bea145a7340590ad9a25f1d8910446a2d3ff48f17bc3cfffa0de2e9f8751b",
+  "displaced/1108": "ec54153fdb6f35ec88362b242048762c0775cee20be0a790f54496a87e1bbf79",
+  "displaced/1109": "35edd7435d373094f2d695fc7baed57febb92fdeb4d172db206f00693cb2fc22",
+  "displaced/1110": "0bd9e530da97f22b02f804a2ccec9c7c93a7b5c37eaeb4a66c3f36c62c68e08e",
+  "displaced/1111": "118cc28f3923d07da759a8b743ed16cf06e84ce10629080c70500c194160de3f",
+  "displaced/1112": "2732ce5bd7a33230f5b0cbd57a3f382ee47edf53e21f02d352400e3b214c1a9d",
+  "displaced/1113": "94891376c862702c1802d8243db26512c6fcc173a0478fbbda63c78cf742b1ca",
+  "displaced/1114": "61e932ef6b4eaa6ebfd5c0b421e6cfcc997d3229912d8f3e17f71e4b791001fc",
+  "displaced/1115": "6a7aa10ac1566b55aa7fd134ec1cb7070de2eb9c3efe3d72abddc88e1a485138",
+  "interaction/1100": "8e0c5145a5236d80e53c6ea518972a8dbb540af470867b3f35a91446b4898342",
+  "interaction/1101": "b2799c87a59abcb4c5da4c9c2e4cbcfa97327b34b4c82ec15a15a7d684f6941b",
+  "interaction/1102": "81c9eb64081dc5822027038ae12679d0c7f7eb613e9066950d27d39e3e1a6fe4",
+  "interaction/1103": "49ca20c66ebc212caeb8b481d3c85c1468f87b5c66371c90028641aab8d87c65",
+  "interaction/1104": "00228d51f23a8b89cbf23a88a191b581571aa9c4f27df34d444b433f3f210b07",
+  "interaction/1105": "35338d4158910dff7e5e40eb3acf3303b075527b05926989badf3c3d8786baae",
+  "interaction/1106": "bd7635ca093355b9174553ed2280f66b6a45861f534ef649b2fdb8e2fb334daa",
+  "interaction/1107": "2f4ca8393d5831152e5e79a0596aee16644446a96d3a1382fb059c5c4db8ea11",
+  "interaction/1108": "00e436092829aaf6c215f00e173ee14128a72e1d565383cbcd48b9d9bb4a6ee5",
+  "interaction/1109": "fbc09b21ad5e925e8947f9b16bded2c7fddd9e2c24594d015d0d3b7701588d35",
+  "interaction/1110": "0aecca7e564888de0f6eb7e1d759f21664cd64a3b40e4d5de5aac146a9b3a967",
+  "interaction/1111": "8ffb567c27bf52f391393c77f256e0a8b0812b1d6330691748cd0c48d9fbf9c1",
+  "interaction/1112": "867047d9c8fd0ce78414eca33cbaaee1891a3c306685a2d59c6ac44a904d2037",
+  "interaction/1113": "593db5c59a38e297a90e49dd8761453255ec92550fab925c2074221aac0d46a8",
+  "interaction/1114": "053fa15d002dc2dbffc76116070e90676a05f1b654764d9c821e4a0e64b94bbf",
+  "interaction/1115": "c4d8972f3afafcf448a68f610fa46c5f41b4b9da244287debf2b1b3f9d752fcf",
+  "inverted/1100": "54d8454352882f7fd24dae5dc8608ae919038e8a413847c949559f78383ab20d",
+  "inverted/1101": "ddeb0227c94ffbe23b8fbd6c31d0ad77c8e213e39d12655e255fbb1f7db99129",
+  "inverted/1102": "2175fcc5ee288d59b48ac17a1521a8d3a0e6a7302d87decbb8604bb6723906c3",
+  "inverted/1103": "83d39c1a66156c37e35bfa37102e4dc78bf12cbb70c50d9bb0d42973dfe8d18a",
+  "inverted/1104": "a3ba35c614079b78349ad07484f5a0bf8ed8b0c8c578dbcd029ba19341daf223",
+  "inverted/1105": "af57bf3ea6f34ca35f31654752983c77af06441b40e0f814deadd589cd897d19",
+  "inverted/1106": "393b4ff50441a703920f0565be15c4128007db7c3c94f5b992e19802722a168e",
+  "inverted/1107": "9bbb567f4d3867b1094a85a8e4ca159d2c817edc8f3ebb37a1365c11d8785a81",
+  "inverted/1108": "1bfb339e00b776edd88523f7bfcba2679ce84214170e0b3cbd80357e514a20dd",
+  "inverted/1109": "19823a38b8f0bff078f7ea96c1543d00356d4cd97d3518388760e3f7520b634e",
+  "inverted/1110": "3fcd02b725181bb368e5525083c337dba28730e914d6a2c466c52265a30da0ac",
+  "inverted/1111": "2847d80268a0d12d1ba3bfd45655f837330df8929e5fad44fc604fe2844ae7a7",
+  "inverted/1112": "857ce9bde96809e8061be760813d29870b09962b1ff197233d500396673e90a8",
+  "inverted/1113": "433335f7697d1763b74e888aa5cd866ba97a9dab054cd55673f9b2650560e149",
+  "inverted/1114": "b2c75f20e852b1ef3a741b595d6d7c26e71930077cb3e3b0343eb00cd75b9734",
+  "inverted/1115": "ca3ab14d4ed0cacab4a02c44c95b97c17e8a109ae638109699369218668306dc",
+  "null/1100": "1fcb45cf41c1534fc8773984966a61cc9d2afe84096163c6c4aaf16ed56510a8",
+  "null/1101": "e6e07ac4518d8ba4d04bb61111408298338b797e7efe22bab6d6c41b185bd251",
+  "null/1102": "da5974ecb986ffe9b0130c8efc3f4ffdc82b7f17cbde7529d22ee2e00b6b45e3",
+  "null/1103": "e5850fafaad410e8c33e2fe2224d3e7b3859ccbe6a8087532798aed7c3b5a195",
+  "null/1104": "06deca3bfa8d05a0c6623c61759bdeecaaa0adff27dc42e471ad8b369f564c6e",
+  "null/1105": "7fbb9a28b08ea8476f3ef6505afc91dd4fbbca490afed602a72fa892d318714b",
+  "null/1106": "6a77897756231e0e48aae785e76b45b1b018144469db385a0e35747d79d1cd2c",
+  "null/1107": "665cd4b52dcd6d5d24d840ce22c42db4dc7fa9e8b8c3ef2dde3d4795ffb2a6c2",
+  "null/1108": "16cc6762fca9a08cd26447b2c95046959fccb88d41ed954f67c118aa41d4b218",
+  "null/1109": "849acf82bc461775255541bbb8ef2606cc7e0d3c36c5d88c2123e2e2dc9d5343",
+  "null/1110": "56ae1fb8919fa8a2f05a15c58ce777ae7ffbe9fadbd6f9d63fc6dc4f986ef404",
+  "null/1111": "7931aeb23d0bb23f12398f321fc580c0032fa398fc059cac7ff32328502ce301",
+  "null/1112": "2e8a533947a5eb0ea1a635159c56f159d055ecebac059ed5e7cf9e9393ae54d0",
+  "null/1113": "6b86ef2814368eb660a6b9978ef41897937451c5076fe9c769aa19c25fc53da3",
+  "null/1114": "766d64aad0843c81c2a6be71ba2337e0fc3dd17f2bafcb79ad751351f8e04a76",
+  "null/1115": "ae8a067272843210597873bd5e827fb375759ec797649a72f92e22d3803fd162",
+  "other_target/1100": "ba48b59a0a73395932a61ce93999f38b4fa8e9cc845d888b0c7bdfffbfa10e4d",
+  "other_target/1101": "18963d9ab3f13e99604c5d014a48682b2f9e39823f9e9b287da57baefbc35ac9",
+  "other_target/1102": "51d70204d9d0489573b14c42752e26d63f981700391f8b49287afbeb40130c3b",
+  "other_target/1103": "f67298b342d69f24fc04d3f8cc450eed36404a946810a5530de2ba10d3a2ba61",
+  "other_target/1104": "92076ca975ae921234c266c7421d58859cc5cf1403b69ecdb73a94f4b4f6c33a",
+  "other_target/1105": "e42dfff9588bfab34820d7c395eea5b2df38f175a0b91f6edf8763381a5d5663",
+  "other_target/1106": "1ed26b349abc26a941354dcf876d6123bfc2dead51e1a43f66c5b153464fc377",
+  "other_target/1107": "8b2781a8b8e7bbb842efaeff56b4e2210a0e88f56476a6ec460ca48f3aedaebb",
+  "other_target/1108": "b75ac9e61e2f68378bb28808cf420f8362f99ce8a1f085787dceca76ab10afa6",
+  "other_target/1109": "91357f283403933edc2c6dc7b80ed35b3308a3bafac97af4bb741cf353720265",
+  "other_target/1110": "7a82dd8c1b50a074dba315be64630c40a5221218571e329e24ea7c3f94fe07ba",
+  "other_target/1111": "d721aeb70f1b7d8df729f85351e35a55a09e0b56993524fbf9fb67b27a75c2a2",
+  "other_target/1112": "21f55041a5c5f508b8bdbb7839c9a56b4640e859cf0ee886e2b896ab67b166cb",
+  "other_target/1113": "582be662d4276afbd5b8a8a6f882da1d9f7b5508145aa0a602ddde55855ea2fa",
+  "other_target/1114": "2d2d47cc64543fb638afff9d0a386aba3a403979c0707eabe0eb0662f2ad734c",
+  "other_target/1115": "18446c6000d9364445d4f88a502106ceabf4c5492963739ec3fa64ca7f44dc4e",
+  "unstable/1100": "114540c84bb839f73ac33f04310a402b08647d8ccc562d8a687186f0bb374e25",
+  "unstable/1101": "8df8b3395dcaaa555f992b182d578cad2e8c2caa6e9f7e6db12a456857798754",
+  "unstable/1102": "22d5b0fe7e271abdd02aabeecc3138721d0ff095613dd20ee12d7fad2409b7b2",
+  "unstable/1103": "cc12c1a5103394f72e9dce5d3554ace320efe1495389aee2a43a00dfc0fe79d8",
+  "unstable/1104": "2b483c4c4aa824d5c7cefca5e7546f6926ee829209693afd28ae54935e1711e1",
+  "unstable/1105": "ce08a39950c09dba6584fef2cf2b0e74faa15d5b5642d6b967f17cc06391389c",
+  "unstable/1106": "fe847fcd335f28341a93579e14081a7bfe88ba8b271c79b4df3951c9acb72fbf",
+  "unstable/1107": "dff8b937af53fed65d2ae4f7c4efa9655696e22167c4a4e81be58843bbc442e7",
+  "unstable/1108": "63a73f21f0419af997f915ea0cc65c11446f6644e5f2d3869eac5ac64a47bdfe",
+  "unstable/1109": "29de71ab6bd2e690dce5213d28bfc6ec1d6fd62d4df2a82dec6b84840bd44196",
+  "unstable/1110": "9870128890f9682738ec29e9d7a0ec54d4399f50fc913939e647de18ec72e236",
+  "unstable/1111": "223b059859a9d68d59fbace39b124a50de82a7bd81241f10744d2f29ff59ec7e",
+  "unstable/1112": "18b13578d80ed7b6e7cf8451a43820c2f6b3946b3fff13ebf8a86fff491ac987",
+  "unstable/1113": "a553ed832c771e419fdd5fe06b4168f313b121137a4385bf62d62a7ef34e6c18",
+  "unstable/1114": "f3121e79583c14cd8096f4d413f3b02b64b924d395601ad7ebd5ed9ee258dd5a",
+  "unstable/1115": "eef5969483064512d34d0b77edf67cf4e4e8fc83cfa525a6d89c3e5f5d57c699"
+ },
+ "worlds": {
+  "beta": 0.08,
+  "block": "dry_run",
+  "content_sha256": "bce945ca11528ea431ef500183e01086635f1309e35b7578341365f2241cb33e",
+  "count": 144,
+  "explore_rows": 2500,
+  "kinds": [
+   "null",
+   "concordant",
+   "inverted",
+   "displaced",
+   "conditional",
+   "unstable",
+   "delayed",
+   "interaction",
+   "other_target"
+  ],
+  "rows": 3200,
+  "seed_block": [
+   1100,
+   1116
+  ],
+  "source": "lab.gen01a_worlds/1"
+ }
+}
