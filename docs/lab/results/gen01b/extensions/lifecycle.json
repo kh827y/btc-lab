@@ -1,0 +1,673 @@
+{
+ "extension": "btc-lab/taxonomy-extension/0",
+ "fixture_version": "73b57814b0f44220c9aaa1d55f3fe8ed7b6881e034dfb2bf991be6f9712fb298",
+ "impact": {
+  "conditional_core": {
+   "bets": [
+    181,
+    252
+   ],
+   "contrasts": [
+    249,
+    338
+   ],
+   "forms": [
+    249,
+    338
+   ],
+   "mechanism_keys": [
+    48,
+    56
+   ],
+   "size": [
+    249,
+    338
+   ]
+  },
+  "core": {
+   "bets": [
+    50,
+    60
+   ],
+   "contrasts": [
+    62,
+    77
+   ],
+   "forms": [
+    62,
+    77
+   ],
+   "mechanism_keys": [
+    31,
+    35
+   ],
+   "size": [
+    62,
+    77
+   ]
+  },
+  "ladder": {
+   "bets": [
+    50,
+    60
+   ],
+   "contrasts": [
+    445,
+    544
+   ],
+   "forms": [
+    162,
+    203
+   ],
+   "mechanism_keys": [
+    31,
+    35
+   ],
+   "size": [
+    445,
+    544
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "rmax",
+   "index": 0,
+   "reasons": [],
+   "sha256": "3778cc98fc5fba5001ef26b00b781b64ab2bb22529b6dee1f9cd9f6dc43146d3",
+   "status": "valid",
+   "type": "operator"
+  },
+  {
+   "id": "macro_surprise",
+   "index": 1,
+   "reasons": [],
+   "sha256": "37d2c27618cd04828367673d461ba23bfcd8bf39097d2b12c96af9ae9b8ead0b",
+   "status": "valid",
+   "type": "concept"
+  },
+  {
+   "id": "implied_rate_change",
+   "index": 2,
+   "reasons": [],
+   "sha256": "56833a8567d5412852e2611dd8a5a7c0ebe71a86eeb3d539a20e267382bfd9ab",
+   "status": "valid",
+   "type": "concept"
+  },
+  {
+   "id": "trailing_high",
+   "index": 3,
+   "reasons": [],
+   "sha256": "a526d04781fea8d9be1ad947e78b2d2c770699f65c53ea4fe52b3ed60e4fc6e7",
+   "status": "valid",
+   "type": "concept"
+  },
+  {
+   "id": "pullback",
+   "index": 4,
+   "reasons": [],
+   "sha256": "5a21df73e3d725a8b43da56665efb2392efd1bc0e314cf386893e832cf3127ad",
+   "status": "valid",
+   "type": "concept"
+  },
+  {
+   "id": "trend_spread",
+   "index": 5,
+   "reasons": [],
+   "sha256": "61c2eaccd5ac7056cf85c07afe5be803804d6e4a44f691b48e965cd8f6256324",
+   "status": "valid",
+   "type": "concept"
+  },
+  {
+   "id": "flow_price_gap",
+   "index": 6,
+   "reasons": [],
+   "sha256": "e0ebbe429c953d985b334c048382c7999e0a1a9ce09ba4fd38a09d67c3d2652a",
+   "status": "valid",
+   "type": "concept"
+  },
+  {
+   "id": "depth_per_volume",
+   "index": 7,
+   "reasons": [],
+   "sha256": "ad54f6e4019e0a2a73caa93283f14de82fbc3a348bcd3720612b793ef17bda08",
+   "status": "valid",
+   "type": "concept"
+  },
+  {
+   "id": "etf_share_of_volume",
+   "index": 8,
+   "reasons": [],
+   "sha256": "91d89218dfd9f518a2b0b6ea16bf842447b4950e21e2ba7a6f40a45a9876c0af",
+   "status": "valid",
+   "type": "concept"
+  },
+  {
+   "id": "vol_premium",
+   "index": 9,
+   "reasons": [],
+   "sha256": "c3c20738b935ce0dd7a2ffe02bfa14d3e529c0b29f2b4963b604b7a7065ef1aa",
+   "status": "valid",
+   "type": "concept"
+  },
+  {
+   "id": "extreme",
+   "index": 10,
+   "reasons": [],
+   "sha256": "bdf852f5c2d3ae344a3ab066dea8d37adde13a4942a379220845219380889811",
+   "status": "valid",
+   "type": "state"
+  },
+  {
+   "id": "under",
+   "index": 11,
+   "reasons": [],
+   "sha256": "7f37c85c30409c80e611ce2643ce2f803280e93af4d2b6388ceaac7de5178b99",
+   "status": "valid",
+   "type": "state"
+  },
+  {
+   "id": "ABS-1",
+   "index": 12,
+   "reasons": [],
+   "sha256": "904ffc2cd6ca6a88d1b249fb9c664cc0b180cf16fc71851ee3ee81ddd4208f93",
+   "status": "valid",
+   "type": "mechanism"
+  },
+  {
+   "id": "DIV-1",
+   "index": 13,
+   "reasons": [],
+   "sha256": "77098beef4052e3c036832e36401bedb1838c1c68a1a6d84ff2e25314a393105",
+   "status": "valid",
+   "type": "mechanism"
+  },
+  {
+   "id": "DLV-1",
+   "index": 14,
+   "reasons": [],
+   "sha256": "f6a7aecac968e442e8f7adb6af61a73deaab1768c3d85a0122401ed776847b3e",
+   "status": "valid",
+   "type": "mechanism"
+  },
+  {
+   "id": "LIQ-1",
+   "index": 15,
+   "reasons": [],
+   "sha256": "72200b3be12e98a7edd27f54f95018a1087c757f009b24f7d638ecb0b7106bca",
+   "status": "valid",
+   "type": "mechanism"
+  },
+  {
+   "id": "ETF-1",
+   "index": 16,
+   "reasons": [],
+   "sha256": "499669ae2bd3733adc5f8ec11c9e5ec139daa1339dd1875336ba696140edf108",
+   "status": "valid",
+   "type": "mechanism"
+  },
+  {
+   "id": "MAC-1",
+   "index": 17,
+   "reasons": [],
+   "sha256": "7ebe06e540700fe202af2bae68d0593d883d495fc6310c281348041c7176e1e2",
+   "status": "valid",
+   "type": "mechanism"
+  },
+  {
+   "id": "EXP-1",
+   "index": 18,
+   "reasons": [],
+   "sha256": "0a6541426bc68e756c3c16ea4c74f8750fefa1c6770d6eb920d1994b585f2182",
+   "status": "valid",
+   "type": "mechanism"
+  },
+  {
+   "id": "EXP-2",
+   "index": 19,
+   "reasons": [],
+   "sha256": "1f85921d180fcfc27c01044b032038047bc0bb0a437595ee950c469d301d1925",
+   "status": "valid",
+   "type": "mechanism"
+  },
+  {
+   "id": "MTS-1",
+   "index": 20,
+   "reasons": [],
+   "sha256": "14edd134d0c5e9da2e6255895888767327f3f3e89517bb61a3478705455a090e",
+   "status": "valid",
+   "type": "mechanism"
+  },
+  {
+   "id": "MTS-2",
+   "index": 21,
+   "reasons": [],
+   "sha256": "2d2544b0786c3ed0afb9b6b214b8468d984480e93d6ab0fd8d38fe3d2521cd61",
+   "status": "valid",
+   "type": "mechanism"
+  },
+  {
+   "id": "TAIL-1",
+   "index": 22,
+   "reasons": [],
+   "sha256": "881be3682ecf08ec3a529d72e0d37259415b9972636dd8876fc682e2aa937f6e",
+   "status": "valid",
+   "type": "mechanism"
+  }
+ ],
+ "members": [
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "unsupported",
+   "mechanism": "ABS-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "ABS-1 taker_net_flow:drain[w=7,w=180] close:rising[k=28] h7",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "boolean_state"
+     ]
+    },
+    "approved_derived_supplied": {
+     "unsupported": [
+      "boolean_state"
+     ]
+    },
+    "proposed": {
+     "unapproved": [
+      "ABS-1"
+     ],
+     "unsupported": [
+      "boolean_state"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "unsupported",
+   "mechanism": "ABS-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "ABS-1 etf_net_flow:drain[w=7,w=180] close:rising[k=28] h7",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "boolean_state"
+     ]
+    },
+    "approved_derived_supplied": {
+     "unsupported": [
+      "boolean_state"
+     ]
+    },
+    "proposed": {
+     "unapproved": [
+      "ABS-1"
+     ],
+     "unsupported": [
+      "boolean_state"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "executable",
+   "mechanism": "DIV-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "DIV-1 flow_price_gap:low[w=90] h7",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "combinator:sub"
+     ]
+    },
+    "approved_derived_supplied": {},
+    "proposed": {
+     "unapproved": [
+      "DIV-1",
+      "flow_price_gap"
+     ],
+     "unsupported": [
+      "combinator:sub"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "executable",
+   "approved_derived_supplied": "executable",
+   "mechanism": "DLV-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "DLV-1 liq_long:burst[w=7,w=180] open_interest:contraction[k=28,w=180] h7",
+   "why": {
+    "approved": {},
+    "approved_derived_supplied": {},
+    "proposed": {
+     "unapproved": [
+      "DLV-1"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "executable",
+   "mechanism": "LIQ-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "LIQ-1 depth_per_volume:low[w=90] h7",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    },
+    "approved_derived_supplied": {},
+    "proposed": {
+     "unapproved": [
+      "LIQ-1",
+      "depth_per_volume"
+     ],
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "executable",
+   "mechanism": "ETF-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "ETF-1 etf_share_of_volume:high[w=90] h7",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    },
+    "approved_derived_supplied": {},
+    "proposed": {
+     "unapproved": [
+      "ETF-1",
+      "etf_share_of_volume"
+     ],
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "executable",
+   "mechanism": "ETF-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "ETF-1 etf_share_of_volume:positive h7",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    },
+    "approved_derived_supplied": {},
+    "proposed": {
+     "unapproved": [
+      "ETF-1",
+      "etf_share_of_volume"
+     ],
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "missing_data",
+   "approved_derived_supplied": "missing_data",
+   "mechanism": "MAC-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "MAC-1 macro_surprise:net_pos[w=28] h7",
+   "why": {
+    "approved": {
+     "missing_data": [
+      "macro_surprise: no column is bound to it"
+     ]
+    },
+    "approved_derived_supplied": {
+     "missing_data": [
+      "macro_surprise: no column is bound to it"
+     ]
+    },
+    "proposed": {
+     "missing_data": [
+      "macro_surprise: no column is bound to it"
+     ],
+     "unapproved": [
+      "MAC-1",
+      "macro_surprise"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "missing_data",
+   "approved_derived_supplied": "missing_data",
+   "mechanism": "EXP-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "EXP-1 implied_rate_change:positive h28",
+   "why": {
+    "approved": {
+     "missing_data": [
+      "implied_rate_change: no column is bound to it"
+     ]
+    },
+    "approved_derived_supplied": {
+     "missing_data": [
+      "implied_rate_change: no column is bound to it"
+     ]
+    },
+    "proposed": {
+     "missing_data": [
+      "implied_rate_change: no column is bound to it"
+     ],
+     "unapproved": [
+      "EXP-1",
+      "implied_rate_change"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "missing_data",
+   "approved_derived_supplied": "missing_data",
+   "mechanism": "EXP-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "EXP-1 implied_rate_change:high[w=90] h28",
+   "why": {
+    "approved": {
+     "missing_data": [
+      "implied_rate_change: no column is bound to it"
+     ]
+    },
+    "approved_derived_supplied": {
+     "missing_data": [
+      "implied_rate_change: no column is bound to it"
+     ]
+    },
+    "proposed": {
+     "missing_data": [
+      "implied_rate_change: no column is bound to it"
+     ],
+     "unapproved": [
+      "EXP-1",
+      "implied_rate_change"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "executable",
+   "mechanism": "EXP-2",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "EXP-2 vol_premium:high[w=90] h7",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "combinator:sub"
+     ]
+    },
+    "approved_derived_supplied": {},
+    "proposed": {
+     "unapproved": [
+      "EXP-2",
+      "vol_premium"
+     ],
+     "unsupported": [
+      "combinator:sub"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "executable",
+   "mechanism": "MTS-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "MTS-1 close:!above_ma[w=200] trend_spread:positive h28",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "combinator:sub"
+     ]
+    },
+    "approved_derived_supplied": {},
+    "proposed": {
+     "unapproved": [
+      "MTS-1",
+      "trend_spread"
+     ],
+     "unsupported": [
+      "combinator:sub"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "unsupported",
+   "mechanism": "MTS-2",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "MTS-2 close:above_ma[w=200] pullback:under[v=0.85] h28",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    },
+    "approved_derived_supplied": {
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    },
+    "proposed": {
+     "unapproved": [
+      "MTS-2",
+      "pullback"
+     ],
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "unsupported",
+   "mechanism": "TAIL-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "TAIL-1 funding_rate:extreme[w=90] h7",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "target:forward_realized_vol"
+     ]
+    },
+    "approved_derived_supplied": {
+     "unsupported": [
+      "target:forward_realized_vol"
+     ]
+    },
+    "proposed": {
+     "unapproved": [
+      "TAIL-1"
+     ],
+     "unsupported": [
+      "target:forward_realized_vol"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "unsupported",
+   "mechanism": "TAIL-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "TAIL-1 perp_basis:extreme[w=90] h7",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "target:forward_realized_vol"
+     ]
+    },
+    "approved_derived_supplied": {
+     "unsupported": [
+      "target:forward_realized_vol"
+     ]
+    },
+    "proposed": {
+     "unapproved": [
+      "TAIL-1"
+     ],
+     "unsupported": [
+      "target:forward_realized_vol"
+     ]
+    }
+   }
+  }
+ ],
+ "official_version": "6c7560c13c5ea0505af90456203e698c0b808e9864ea68b2cb956bd3ee3c4768",
+ "parent": "6c7560c13c5ea0505af90456203e698c0b808e9864ea68b2cb956bd3ee3c4768",
+ "proposed_version": "4d68b63fc1dea002679f43e3c5cdb4564cf5f466ba3bb22a3cde070a22250a5a",
+ "status": {
+  "approved": {
+   "executable": 1,
+   "missing_data": 3,
+   "unsupported": 11
+  },
+  "approved_derived_supplied": {
+   "executable": 7,
+   "missing_data": 3,
+   "unsupported": 5
+  },
+  "proposed": {
+   "unapproved": 15
+  }
+ }
+}

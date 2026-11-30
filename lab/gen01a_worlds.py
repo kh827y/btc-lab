@@ -37,7 +37,8 @@ from .canonical import digest
 VERSION = 1
 NAMESPACE = 122
 # Frozen: a new component takes the next number, so adding one never changes existing worlds.
-_STREAM = {"latent": 0, "noise": 1, "vol": 2, "plan": 3, "event": 4, "anonymise": 5}
+_STREAM = {"latent": 0, "noise": 1, "vol": 2, "plan": 3, "event": 4, "anonymise": 5,
+           "audit": 6}                 # GEN-01B: adversarial columns for property tests
 # Public seed blocks. `fixture` feeds tests and committed fixtures, `dev` is for developing a
 # harness, `report` is reserved for the measurements of full GEN-01. No protected seeds exist.
 SEED_BLOCKS = {"fixture": (0, 100), "dev": (1000, 2000), "report": (100000, 101000)}
@@ -190,29 +191,15 @@ def plan(kind, seed):
 
 
 def evaluate(expr, feats, cols):
-    """0/1 series of a canonical expression on columns (NaN while a transform warms up).
+    """0/1 series of a canonical expression on the columns of a world (NaN where missing).
 
-    A value enters only after its availability lag, as the engine reads it.
+    The reference semantics of lab.gen01a_grammar, with every value entering only after its
+    availability lag, as the engine reads it.
     """
-    def series(alias):
-        f = feats[alias]
-        if f["concept"] not in cols:
-            raise ValueError(f"a planted truth cannot use the derived concept {f['concept']}")
-        return F.chain(F.lag(cols[f["concept"]], LAGS.get(f["concept"], 0)), f["transforms"])
-
-    def flag(x, e):
-        hit = x > e["value"] if e["op"] == ">" else x < e["value"]
-        return np.where(np.isnan(x), np.nan, hit.astype(float))
-    if "product" in expr:
-        return flag(series(expr["product"][0]) * series(expr["product"][1]), expr)
-    if "feature" in expr and "value" in expr:
-        return flag(series(expr["feature"]), expr)
-    if "not" in expr:
-        return 1.0 - evaluate(expr["not"], feats, cols)
-    parts = [evaluate(e, feats, cols) for e in expr.get("all") or expr.get("any") or []]
-    if not parts:
-        raise ValueError("this form of expression cannot be planted")
-    return np.prod(parts, axis=0) if "all" in expr else 1.0 - np.prod([1.0 - p for p in parts], axis=0)
+    try:
+        return G.evaluate(expr, feats, cols, None, LAGS)
+    except KeyError as e:
+        raise ValueError(f"a planted truth cannot use the derived concept {e.args[0]}") from None
 
 
 def driver(n, cols):

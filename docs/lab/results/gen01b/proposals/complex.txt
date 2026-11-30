@@ -1,0 +1,358 @@
+{
+ "format": "btc-lab/proposal/0",
+ "hypotheses": [
+  {
+   "title": "Everything at once",
+   "mechanism": {
+    "statement": "When leverage, valuation, skew and flows all point the same way returns are lower.",
+    "channel": "Several kinds of excess coincide at tops."
+   },
+   "features": [
+    {
+     "name": "a",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    },
+    {
+     "name": "b",
+     "concept": "open_interest",
+     "transforms": [
+      {
+       "op": "logret",
+       "k": 28
+      },
+      {
+       "op": "zscore",
+       "w": 180
+      }
+     ]
+    },
+    {
+     "name": "c",
+     "concept": "mvrv",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 365
+      }
+     ]
+    },
+    {
+     "name": "d",
+     "concept": "iv_skew",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    },
+    {
+     "name": "e",
+     "concept": "etf_net_flow",
+     "transforms": [
+      {
+       "op": "rmean",
+       "w": 7
+      }
+     ]
+    }
+   ],
+   "when": {
+    "all": [
+     {
+      "feature": "a",
+      "op": ">",
+      "value": 1.0
+     },
+     {
+      "feature": "b",
+      "op": ">",
+      "value": 1.0
+     },
+     {
+      "feature": "c",
+      "op": ">",
+      "value": 1.0
+     },
+     {
+      "feature": "d",
+      "op": ">",
+      "value": 1.0
+     },
+     {
+      "feature": "e",
+      "op": "<",
+      "value": 0.0
+     }
+    ]
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Five thresholds leave too few rows for any conclusion.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "etf",
+     "funding",
+     "onchain_valuation",
+     "open_interest",
+     "options"
+    ]
+   }
+  },
+  {
+   "title": "An over-processed signal",
+   "mechanism": {
+    "statement": "A smoothed, standardised, ranked change of funding precedes lower returns.",
+    "channel": "Crowded longs unwind."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "diff",
+       "k": 3
+      },
+      {
+       "op": "rmean",
+       "w": 5
+      },
+      {
+       "op": "zscore",
+       "w": 30
+      },
+      {
+       "op": "rank",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 0.9
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Four tuned windows fit noise.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "An over-processed signal",
+   "mechanism": {
+    "statement": "A smoothed, standardised, ranked change of funding precedes lower returns.",
+    "channel": "Crowded longs unwind."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "diff",
+       "k": 3
+      },
+      {
+       "op": "rmean",
+       "w": 5
+      },
+      {
+       "op": "zscore",
+       "w": 30
+      },
+      {
+       "op": "rank",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 0.9
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Four tuned windows fit noise.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "An over-processed signal",
+   "mechanism": {
+    "statement": "A smoothed, standardised, ranked change of funding precedes lower returns.",
+    "channel": "Crowded longs unwind."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "diff",
+       "k": 3
+      },
+      {
+       "op": "rmean",
+       "w": 5
+      },
+      {
+       "op": "zscore",
+       "w": 30
+      },
+      {
+       "op": "rank",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 0.9
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Four tuned windows fit noise.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "High funding precedes lower returns",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  }
+ ]
+}

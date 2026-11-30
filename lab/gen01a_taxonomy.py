@@ -472,20 +472,47 @@ MECHANISMS = [
 BY_ID = {m["id"]: m for m in MECHANISMS}
 
 
+class Vocab(dict):
+    """One version of the taxonomy: its concepts (the mapping itself), its other tables and its
+    identity (GEN-01B).
+
+    The base version is the tables of this module and never changes. A later version adds
+    approved items to its parent (lab.gen01b_extensions) and is identified by a hash of the
+    parent and the additions. `pending` names items that are proposed and not approved: a
+    hypothesis may be written with them and nothing may be executed with them. `ops` are
+    operators a version declares by name and prose; they are not implemented by adding them.
+    Treat as immutable.
+    """
+
+    def __init__(self, concepts, states, mechanisms, ops, sha256, parent=None, pending=()):
+        super().__init__(concepts)
+        self.states, self.mechanisms, self.ops = dict(states), list(mechanisms), dict(ops)
+        self.by_id = {m["id"]: m for m in self.mechanisms}
+        self.sha256, self.parent, self.pending = sha256, parent, frozenset(pending)
+
+
+FIELDS = ("domain", "group", "kind", "signed", "quantity", "derive", "cadence", "definition")
+_BASE = []
+
+
 def vocabulary():
-    """What the grammar needs to know about each concept (lab.gen01a_grammar)."""
-    return {k: {f: c[f] for f in ("domain", "group", "kind", "signed", "quantity", "derive")}
-            for k, c in CONCEPTS.items()}
+    """The base version: what the grammar needs to know about concepts, states and mechanisms."""
+    if not _BASE:
+        _BASE.append(Vocab({k: {f: c[f] for f in FIELDS} for k, c in CONCEPTS.items()},
+                           STATES, MECHANISMS, {}, export()["sha256"]))
+    return _BASE[0]
 
 
 def state_atom(concept, state, level=None, vocab=None):
     """(transforms, op, value) of a named state of a concept at one ladder position.
 
     `level` maps ladder names to indices; missing names take the first (most plausible) value.
-    "!state" gives the other side of the same threshold.
+    "!state" gives the other side of the same threshold: comparisons are strict, so a value
+    exactly at the threshold is in neither.
     """
+    vocab = vocab or vocabulary()
     flip = state.startswith("!")
-    s, c = STATES[state.lstrip("!")], (vocab or CONCEPTS)[concept]
+    s, c = vocab.states[state.lstrip("!")], vocab[concept]
     if c["kind"] not in s["kinds"] or (s["signed_only"] and not c["signed"]):
         raise ValueError(f"state {state} does not apply to {concept} ({c['kind']})")
     pick = {k: v[(level or {}).get(k, 0)] for k, v in s["ladder"].items()}
@@ -496,35 +523,60 @@ def state_atom(concept, state, level=None, vocab=None):
     return chain, op, float(value)
 
 
-def ladder_size(state):
+def ladder_size(state, vocab=None):
     n = 1
-    for values in STATES[state.lstrip("!")]["ladder"].values():
+    for values in (vocab or vocabulary()).states[state.lstrip("!")]["ladder"].values():
         n *= len(values)
     return n
 
 
-def narratives():
+def narratives(vocab=None):
     """{(concept, state, target class): [direction, mechanism]} for single-state mechanisms:
     the familiar stories a semantic world may confirm, invert or leave empty."""
     out = {}
-    for m in MECHANISMS:
+    for m in (vocab or vocabulary()).mechanisms:
         if m["when"] == "x" and m["given"] is None and m["narrative"]:
             for concept, state in m["roles"]["x"]:
                 out[(concept, state, m["target"])] = [m["narrative"], m["id"]]
     return out
 
 
-def associations():
+def associations(vocab=None):
     """{(concept, target class): +1 or -1}: the sign conventional commentary gives the link
     between a concept and a target, whatever the state used to say it ("high funding, lower
     returns" and "low funding, higher returns" are one belief). Recorded, never assumed."""
-    out = {}
-    for (concept, state, target), (direction, _) in narratives().items():
-        side = (1 if STATES[state.lstrip("!")]["op"] == ">" else -1) * (-1 if state[0] == "!" else 1)
+    vocab, out = vocab or vocabulary(), {}
+    for (concept, state, target), (direction, _) in narratives(vocab).items():
+        side = (1 if vocab.states[state.lstrip("!")]["op"] == ">" else -1) * (-1 if state[0] == "!" else 1)
         if out.setdefault((concept, target), side * (1 if direction == "+" else -1)) \
                 != side * (1 if direction == "+" else -1):
             raise ValueError(f"the taxonomy records two opposite beliefs about {concept}, {target}")
     return out
+
+
+def problems(m, vocab=None):
+    """Problems of one mechanism against a taxonomy version ([] when it is sound)."""
+    vocab, bad, w = vocab or vocabulary(), [], m["id"]
+    used = [m["when"]] if isinstance(m["when"], str) else list(m["when"][1:])
+    used += [m["given"]] if m["given"] else []
+    if m["theme"] not in THEMES or m["target"] not in TARGETS or m["horizons"] not in HORIZONS \
+            or not set(m["relations"]) <= set(RELATIONS) or m["narrative"] not in ("+", "-", None) \
+            or m["versus"] not in ("rest", "outside") or not set(m["refuted_by"]) <= set(REFUTERS):
+        bad.append(f"{w}: unknown theme, target, horizon set, relation, versus or refuter")
+    if sorted(used) != sorted(m["roles"]) or (m["versus"] == "outside" and not m["given"]):
+        bad.append(f"{w}: roles and expression disagree")
+    for role, options in m["roles"].items():
+        for concept, state in options:
+            try:
+                state_atom(concept, state, None, vocab)
+            except (KeyError, ValueError) as e:
+                bad.append(f"{w}.{role}: {e}")
+    for r in m["rivals"]:
+        if r["control"] is not None and r["control"] not in CONTROLS:
+            bad.append(f"{w}: unknown control {r['control']}")
+    if "explained_by_controls" in m["refuted_by"] and not any(r["control"] for r in m["rivals"]):
+        bad.append(f"{w}: 'explained_by_controls' must go with a rival that names a control")
+    return bad
 
 
 def check():
@@ -549,26 +601,7 @@ def check():
     if len(BY_ID) != len(MECHANISMS):
         bad.append("mechanism ids repeat")
     for m in MECHANISMS:
-        w = m["id"]
-        used = [m["when"]] if isinstance(m["when"], str) else list(m["when"][1:])
-        used += [m["given"]] if m["given"] else []
-        if m["theme"] not in THEMES or m["target"] not in TARGETS or m["horizons"] not in HORIZONS \
-                or not set(m["relations"]) <= set(RELATIONS) or m["narrative"] not in ("+", "-", None) \
-                or m["versus"] not in ("rest", "outside") or not set(m["refuted_by"]) <= set(REFUTERS):
-            bad.append(f"{w}: unknown theme, target, horizon set, relation, versus or refuter")
-        if sorted(used) != sorted(m["roles"]) or (m["versus"] == "outside" and not m["given"]):
-            bad.append(f"{w}: roles and expression disagree")
-        for role, options in m["roles"].items():
-            for concept, state in options:
-                try:
-                    state_atom(concept, state)
-                except (KeyError, ValueError) as e:
-                    bad.append(f"{w}.{role}: {e}")
-        for r in m["rivals"]:
-            if r["control"] is not None and r["control"] not in CONTROLS:
-                bad.append(f"{w}: unknown control {r['control']}")
-        if "explained_by_controls" in m["refuted_by"] and not any(r["control"] for r in m["rivals"]):
-            bad.append(f"{w}: 'explained_by_controls' must go with a rival that names a control")
+        bad += problems(m)
     for theme in THEMES:
         if not any(m["theme"] == theme for m in MECHANISMS):
             bad.append(f"theme {theme} has no mechanism")

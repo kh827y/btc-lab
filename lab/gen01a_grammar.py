@@ -12,8 +12,9 @@ resampling scheme or batch rule, so it does not depend on the inference method (
 the core lacks for the rest; that translation is the only place that knows the contract.
 
     validate / normalize   strict checking, defaults, one error list
-    canonical              rewrites that remove equivalent spellings; issues; notes
-    structure_id, claim_id, hypothesis_id, bet_id, mechanism_key
+    canonical              exact rewrites that remove equivalent spellings; issues; notes
+    structure_id, claim_id, hypothesis_id, form_id, bet_id, mechanism_key
+    series, evaluate       the reference semantics of features and expressions
     complexity, relations, requirements, eligible
     components, ancestors  the simpler hypotheses a complex one is made of
     lower                  contract-v1 specs, or the missing capability
@@ -22,6 +23,9 @@ The format identifier ends in /0: a draft that GEN-01, CORE-02 and STAT-02 may s
 """
 import math
 import re
+import unicodedata
+
+import numpy as np
 
 from . import CONTRACT
 from . import features as F
@@ -38,6 +42,15 @@ HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 # lab.features, so `lower` reports them as a missing capability instead of inventing them.
 PROPOSED_TRANSFORMS = {"drawdown": (("w", int, 2, F.MAX_WINDOW),)}
 TRANSFORMS = {**F.REGISTRY, **PROPOSED_TRANSFORMS}
+
+
+def _ops(vocab):
+    """Transforms a hypothesis may name under a taxonomy version: the registry of lab.features,
+    the transforms proposed for CORE-02 and the operators the version declares. Only the first
+    are executable."""
+    return {**TRANSFORMS, **vocab.ops}
+
+
 V1_TARGETS = ("forward_log_return", "forward_min_return")
 VERSUS = ("rest", "outside", "controls")
 LIMITS = {"features": 6, "transforms": 4, "atoms": 6, "depth": 3, "controls": 3, "rivals": 6,
@@ -51,7 +64,6 @@ REQUIRED = ("grammar", "title", "mechanism", "features", "when", "target", "expe
             "falsifier", "provenance")
 _FLIP = {">": "<", "<": ">"}
 _NEG = {"+": "-", "-": "+"}
-_DISCRETE = ("rank", "sign", "clip")
 _VACUOUS, _UNSAT = "vacuous", "unsatisfiable"
 
 
@@ -88,8 +100,10 @@ class _V:
         limit = limit or LIMITS["text"]
         if v is None and not required:
             return None
+        # Control, format (bidirectional, zero-width), private and unassigned characters are
+        # refused: text is inert, and it must also be what a reader sees.
         if not isinstance(v, str) or not v.strip() or len(v) > limit \
-                or any(ord(ch) < 32 and ch not in "\n\t" for ch in v):
+                or any(unicodedata.category(ch)[0] == "C" and ch not in "\n\t" for ch in v):
             self.err(path, f"plain text of 1..{limit} characters required")
             return None
         return v.strip()
@@ -101,8 +115,8 @@ class _V:
         return v
 
     def number(self, v, path, lo=-1e12, hi=1e12):
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) \
-                or not lo <= v <= hi:
+        # Bounds alone exclude NaN and infinity, and an integer too large for a float.
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= v <= hi:
             self.err(path, f"finite number in [{lo:g}, {hi:g}] required")
             return None
         return float(v)
@@ -129,14 +143,14 @@ class _V:
 
 
 # -- validation -------------------------------------------------------------------------------
-def _transforms(v, raw, path):
+def _transforms(v, raw, path, ops):
     out = []
     for j, t in enumerate(v.items(raw, path, LIMITS["transforms"])):
         q = f"{path}[{j}]"
-        if not isinstance(t, dict) or not isinstance(t.get("op"), str) or t["op"] not in TRANSFORMS:
-            v.err(q, f"lookahead/unknown: op must be one of {sorted(TRANSFORMS)}")
+        if not isinstance(t, dict) or not isinstance(t.get("op"), str) or t["op"] not in ops:
+            v.err(q, f"lookahead/unknown: op must be one of {sorted(ops)}")
             continue
-        params = TRANSFORMS[t["op"]]
+        params = ops[t["op"]]
         t = v.obj(t, q, ("op",) + tuple(x[0] for x in params), tuple(x[0] for x in params))
         item = {"op": t["op"]}
         for key, kind, lo, hi in params:
@@ -150,6 +164,9 @@ def _transforms(v, raw, path):
                 and item["lo"] >= item["hi"]:
             v.err(q, "clip requires lo < hi")
         out.append(item)
+    # Keeps every merged lag inside the registry, and no history is that long.
+    if sum((t.get("k") or (t.get("w") or 1) - 1) for t in out) > F.MAX_WINDOW:
+        v.err(path, f"the chain looks back more than {F.MAX_WINDOW} bars")
     return out
 
 
@@ -221,6 +238,7 @@ def _names(e, out=None):
 def validate(doc, vocab=None):
     """Return (normalised hypothesis, errors). Never raises on content; nothing is executed."""
     vocab = vocab or T.vocabulary()
+    ops = _ops(vocab)
     v = _V()
     s = v.obj(doc, "h", TOP, REQUIRED)
     n = {"grammar": GRAMMAR}
@@ -230,7 +248,7 @@ def validate(doc, vocab=None):
     m = v.obj(s.get("mechanism", {}), "h.mechanism", ("ref", "statement", "channel"),
               ("statement",))
     ref = m.get("ref")
-    if ref is not None and (not isinstance(ref, str) or ref not in T.BY_ID):
+    if ref is not None and (not isinstance(ref, str) or ref not in vocab.by_id):
         v.err("h.mechanism.ref", "unknown mechanism id")
         ref = None
     n["mechanism"] = {"ref": ref, "statement": v.text(m.get("statement"), "h.mechanism.statement"),
@@ -249,7 +267,7 @@ def validate(doc, vocab=None):
             concept = None
         names[name] = concept
         feats.append({"name": name, "concept": concept,
-                      "transforms": _transforms(v, f.get("transforms", []), p + ".transforms")})
+                      "transforms": _transforms(v, f.get("transforms", []), p + ".transforms", ops)})
     n["features"] = sorted(feats, key=lambda f: f["name"])
 
     n["when"], atoms, depth = _expr(v, s.get("when"), "h.when", names, 1, True)
@@ -388,6 +406,18 @@ def normalize(doc, vocab=None):
 
 
 # -- canonical form ---------------------------------------------------------------------------
+# Three strengths of rewriting (GEN-01B). A rule is "exact" only if it selects the same rows,
+# missing rows included, for every input; that is computational equivalence, and nothing is
+# ever merged on a weaker basis. "ties" adds rules that hold except where a compared value
+# equals its threshold, a window is constant, a positive series is not positive, or a threshold
+# is rounded. "mirror" adds the complement of a state with the direction reversed, which is the
+# same question only for an estimand that treats the two groups symmetrically. The two weaker
+# forms relate hypotheses (lab.gen01a_redundancy); they do not identify them.
+MODES = ("exact", "ties", "mirror")
+COMBINE = {"sub": lambda a, b: a - b, "mul": lambda a, b: a * b,
+           "ratio": lambda a, b: np.where(b != 0, a / np.where(b != 0, b, 1.0), np.nan)}
+
+
 def _lagless(chain):
     """(body, lag): canonical chains carry at most one lag, at the end."""
     if chain and chain[-1]["op"] == "lag":
@@ -400,12 +430,13 @@ def _relag(body, k):
 
 
 def simplify_chain(transforms):
-    """Canonical transform chain and the notes of what was removed.
+    """Canonical transform chain and the notes of what was removed. Every rule is exact.
 
     Every registry transform commutes with a shift, so lags are merged and moved to the end.
     `neg` moves to the end through odd transforms and disappears in front of even ones;
-    idempotent pairs collapse. A note is written only when an operation was removed: those are
-    the unnecessary transformations. Reordering alone is canonicalisation, not a finding.
+    idempotent pairs collapse. A declared operator that lab.features does not implement is
+    opaque: its behaviour is known only as prose, so no rule crosses it. A note is written only
+    when an operation was removed: those are the unnecessary transformations.
     """
     out, notes = [dict(t) for t in transforms if not (t["op"] == "lag" and t["k"] == 0)], []
     if len(out) != len(transforms):
@@ -416,6 +447,8 @@ def simplify_chain(transforms):
         for i in range(len(out) - 1):
             a, b = out[i], out[i + 1]
             x, y, new, note = a["op"], b["op"], None, None
+            if x not in F.REGISTRY or y not in F.REGISTRY:
+                continue
             if x == "lag" and y == "lag":
                 new, note = [{"op": "lag", "k": a["k"] + b["k"]}], "two lags are one lag"
             elif x == "lag":
@@ -427,7 +460,7 @@ def simplify_chain(transforms):
             elif x == "neg" and y in ("diff", "rmean", "zscore", "sign"):
                 new = [b, a]
             elif x == "neg" and y == "clip":
-                new = [{"op": "clip", "lo": -b["hi"], "hi": -b["lo"]}, a]
+                new = [{"op": "clip", "lo": -b["hi"] + 0.0, "hi": -b["lo"] + 0.0}, a]
             elif (x, y) in (("abs", "abs"), ("sign", "sign")):
                 new, note = [a], f"{x} applied twice is {x}"
             elif (x, y) == ("abs", "sq"):
@@ -445,32 +478,24 @@ def simplify_chain(transforms):
     return out, notes
 
 
-def _continuous(concept, transforms, vocab):
-    """True when ties at a threshold can be ignored, so `not (x > v)` may be read as `x < v`."""
-    body, _ = _lagless(transforms)
-    return vocab[concept]["kind"] != "event" and not (body and body[-1]["op"] in _DISCRETE)
-
-
 def _constant(last, op, value):
     """A comparison that the range of the last transform decides without data, or None."""
-    if last in ("abs", "sq"):
-        return _VACUOUS if op == ">" and value < 0 else _UNSAT if op == "<" and value <= 0 else None
-    if last == "rank":                                  # a trailing rank lies in (0, 1]
-        if op == ">":
-            return _VACUOUS if value <= 0 else _UNSAT if value >= 1 else None
-        return _VACUOUS if value > 1 else _UNSAT if value <= 0 else None
-    if last == "sign":
-        if op == ">":
-            return _VACUOUS if value < -1 else _UNSAT if value >= 1 else None
-        return _VACUOUS if value > 1 else _UNSAT if value <= -1 else None
-    return None
+    name, gt = last.get("op"), op == ">"
+    lo, hi = {"abs": (0.0, None), "sq": (0.0, None), "rstd": (0.0, None), "sign": (-1.0, 1.0),
+              "rank": (1.0 / last.get("w", 1), 1.0),          # a trailing rank counts itself
+              "clip": (last.get("lo"), last.get("hi"))}.get(name, (None, None))
+    if gt:
+        return _VACUOUS if lo is not None and value < lo else \
+            _UNSAT if hi is not None and value >= hi else None
+    return _VACUOUS if hi is not None and value > hi else \
+        _UNSAT if lo is not None and value <= lo else None
 
 
 class _Canon:
     """Canonical expressions over content-named features. Collects notes and issues."""
 
-    def __init__(self, n, vocab):
-        self.vocab, self.notes, self.issues, self.table = vocab, [], [], {}
+    def __init__(self, n, vocab, mode):
+        self.vocab, self.loose, self.notes, self.issues, self.table = vocab, mode != "exact", [], [], {}
         self.feats = {}
         for f in n["features"]:
             chain, notes = simplify_chain(f["transforms"])
@@ -486,19 +511,22 @@ class _Canon:
         """One comparison of a transformed concept with a number, in canonical spelling."""
         while True:
             body, lag = _lagless(chain)
-            last = body[-1]["op"] if body else None
-            if last == "neg":
+            last = body[-1] if body else {}
+            if last.get("op") == "neg":
                 chain, op, value = _relag(body[:-1], lag), _FLIP[op], -value
                 self.notes.append("neg folded into the comparison")
-            elif last == "sign" and ((op == ">" and 0 <= value < 1) or (op == "<" and -1 < value <= 0)):
+            elif last.get("op") == "sign" and ((op == ">" and 0 <= value < 1)
+                                               or (op == "<" and -1 < value <= 0)):
                 chain, value = _relag(body[:-1], lag), 0.0
                 self.notes.append("sign before a comparison with zero is unnecessary")
-            elif last == "sq" and value > 0:
+            elif self.loose and last.get("op") == "sq" and value > 0:
+                # Not exact: x*x > v and |x| > sqrt(v) differ where rounding moves the threshold.
                 chain, value = _relag(body[:-1] + [{"op": "abs"}], lag), math.sqrt(value)
-                self.notes.append("sq compared with a positive number is abs compared with its root")
-            elif last == "diff" and value == 0 and len(body) == 1 \
+            elif self.loose and last.get("op") == "diff" and value == 0 and len(body) == 1 \
                     and self.vocab[concept]["kind"] in T.POSITIVE and not self.vocab[concept]["derive"]:
-                chain = _relag([{"op": "logret", "k": body[0]["k"]}], lag)   # same sign: one spelling
+                # Not exact: a log return is missing where the series is not positive, and the
+                # logarithm can round two different values to one.
+                chain = _relag([{"op": "logret", "k": last["k"]}], lag)
             else:
                 break
         return _constant(last, op, value) or {"feature": self.alias(concept, chain), "op": op,
@@ -511,16 +539,17 @@ class _Canon:
         (ba, la), (bb, lb) = _lagless(cha), _lagless(chb)
         if ca == cb and cha == chb:
             return _UNSAT
-        if ca == cb and la == lb and bb[:-1] == ba and bb and bb[-1]["op"] == "rmean":
-            self.notes.append("above its own trailing mean is a positive z-score")
-            return self.threshold(ca, _relag(ba + [{"op": "zscore", "w": bb[-1]["w"]}], la), ">", 0.0)
-        if ca == cb and la == lb and ba[:-1] == bb and ba and ba[-1]["op"] == "rmean":
-            self.notes.append("its trailing mean above itself is a negative z-score")
-            return self.threshold(ca, _relag(bb + [{"op": "zscore", "w": ba[-1]["w"]}], la), "<", 0.0)
         if ca == cb and ba == bb and la != lb:
+            # Exact: a relative atom is the sign of a difference, and this is that difference.
             self.notes.append("above its own lagged value is a positive difference")
             k, op2 = abs(la - lb), ">" if lb > la else "<"
             return self.threshold(ca, _relag(ba + [{"op": "diff", "k": k}], min(la, lb)), op2, 0.0)
+        if self.loose and ca == cb and la == lb:
+            # Not exact: a z-score is missing on a constant window, where the comparison is false.
+            if bb[:-1] == ba and bb and bb[-1]["op"] == "rmean" and bb[-1]["w"] >= 5:
+                return self.threshold(ca, _relag(ba + [{"op": "zscore", "w": bb[-1]["w"]}], la), ">", 0.0)
+            if ba[:-1] == bb and ba and ba[-1]["op"] == "rmean" and ba[-1]["w"] >= 5:
+                return self.threshold(ca, _relag(bb + [{"op": "zscore", "w": ba[-1]["w"]}], la), "<", 0.0)
         return {"feature": self.alias(ca, cha), "op": ">", "than": self.alias(cb, chb)}
 
     def product(self, names, op, value):
@@ -536,6 +565,20 @@ class _Canon:
             self.issues.append("degenerate: a product of a feature with itself is its square")
         return {"product": sorted(parts), "op": op, "value": float(value) + 0.0}
 
+    def negate(self, c):
+        """Canonical negation. De Morgan is exact because a row is missing as soon as one part is."""
+        if c in (_VACUOUS, _UNSAT):
+            return _UNSAT if c == _VACUOUS else _VACUOUS
+        if "not" in c:
+            self.notes.append("double negation removed")
+            return c["not"]
+        for kind, dual in (("all", "any"), ("any", "all")):
+            if kind in c:
+                return self.join(dual, [self.negate(p) for p in c[kind]])
+        if self.loose and "feature" in c and "value" in c:
+            return {**c, "op": _FLIP[c["op"]]}      # not exact: `not (x > v)` holds at x == v
+        return {"not": c}
+
     def expr(self, e):
         """Canonical expression, or one of the two constants."""
         if "score" in e:
@@ -547,35 +590,31 @@ class _Canon:
         if "feature" in e:
             return self.threshold(*self.feats[e["feature"]], e["op"], e["value"])
         if "not" in e:
-            c = self.expr(e["not"])
-            if c in (_VACUOUS, _UNSAT):
-                return _UNSAT if c == _VACUOUS else _VACUOUS
-            if "not" in c:
-                self.notes.append("double negation removed")
-                return c["not"]
-            if "feature" in c and "value" in c \
-                    and _continuous(**self.table[c["feature"]], vocab=self.vocab):
-                self.notes.append("negation folded into the comparison (ties ignored)")
-                return {**c, "op": _FLIP[c["op"]]}
-            return {"not": c}
+            return self.negate(self.expr(e["not"]))
         kind = "all" if "all" in e else "any"
-        parts, dead, absorb = [], (_VACUOUS if kind == "all" else _UNSAT), \
-            (_UNSAT if kind == "all" else _VACUOUS)
+        parts = []
         for child in e[kind]:
             c = self.expr(child)
-            if c == absorb:
-                return absorb
-            if c == dead:
-                self.notes.append(f"a part of `{kind}` that is always "
-                                  f"{'true' if kind == 'all' else 'false'} was dropped")
+            if c in (_VACUOUS, _UNSAT):
+                if (c == _UNSAT) == (kind == "all"):
+                    return c
+                # Dropping it would change which rows are missing, so it is a defect instead.
+                self.issues.append(f"degenerate: a part of `{kind}` is "
+                                   f"{'always' if c == _VACUOUS else 'never'} true")
                 continue
             parts += c[kind] if kind in c else [c]
         return self.join(kind, parts)
 
     def join(self, kind, parts):
         """Flattened, deduplicated, sorted `all`/`any`, with bounds on one feature merged."""
-        bounds, rest = {}, {}
+        bounds, rest, flat = {}, {}, []
         for c in parts:
+            if c in (_VACUOUS, _UNSAT):
+                if (c == _UNSAT) == (kind == "all"):
+                    return c
+                continue
+            flat += c[kind] if kind in c else [c]
+        for c in flat:
             if "value" in c and "feature" in c:
                 bounds.setdefault((c["feature"], c["op"]), []).append(c["value"])
             else:
@@ -583,7 +622,7 @@ class _Canon:
         tight = (max, min) if kind == "all" else (min, max)
         kept = {}
         for (f, op), values in bounds.items():
-            if len(values) > 1:
+            if len(set(values)) > 1:
                 self.notes.append("a bound implied by another bound on the same feature was dropped")
             kept[(f, op)] = tight[0 if op == ">" else 1](values)
         for f in {f for f, _ in kept}:
@@ -614,32 +653,46 @@ def _aliases(e, out):
     return out
 
 
-def canonical(n, vocab=None):
+def _mirror(c, when, direction, outside):
+    """One orientation for a state and its complement (single comparisons only)."""
+    flip = False
+    if "score" in when:
+        f = c.table[when["score"]]
+        body, lag = _lagless(f["transforms"])
+        if body and body[-1]["op"] == "neg":
+            when, flip = {"score": c.alias(f["concept"], _relag(body[:-1], lag))}, True
+    elif "than" in when and when["feature"] > when["than"]:
+        when, flip = {"feature": when["than"], "op": ">", "than": when["feature"]}, True
+    elif "value" in when and when["op"] == "<":
+        when, flip = {**when, "op": ">"}, True
+    if flip:
+        direction, outside = _NEG.get(direction, direction), _NEG.get(outside, outside)
+    return when, direction, outside
+
+
+def canonical(n, vocab=None, mode="exact"):
     """Canonical computation-free core of a hypothesis, with its direction, notes and issues.
 
-    `core` is equal for hypotheses that state the same thing in different spellings: renamed
-    features, reordered commutative parts, merged lags, a `neg` or a negation folded into the
-    comparison, "above its own average" written as a relative condition or as a z-score, and a
-    state or its complement. `notes` name removed operations (unnecessary transformations).
-    `issues` are reasons the hypothesis cannot be a research question: an unsatisfiable or
-    always-true state, a regime that excludes the state, a control that is the signal.
+    In mode "exact" `core` is equal only for hypotheses that select the same rows for every
+    input: renamed features, reordered commutative parts, merged lags, a `neg` folded into a
+    comparison, "above its own value k bars ago" written as a difference, De Morgan. The modes
+    "ties" and "mirror" (see MODES) rewrite further and are for relating hypotheses, never for
+    merging them. `notes` name removed operations (unnecessary transformations). `issues` are
+    reasons the hypothesis cannot be a research question: a state or regime that is never or
+    always true, a part of a joint state that is, a regime that excludes or implies the state,
+    a control that is the signal.
     """
     vocab = vocab or T.vocabulary()
-    c = _Canon(n, vocab)
+    c = _Canon(n, vocab, mode)
     direction, outside = n["expected"]["direction"], n["expected"]["outside"]
     when = c.expr(n["when"])
     given = None if n["given"] is None else c.expr(n["given"])
     if when in (_VACUOUS, _UNSAT):
         c.issues.append(f"{when}: the state in `when` is {'always' if when == _VACUOUS else 'never'} true")
         when = None
-    if given == _UNSAT:
-        c.issues.append("unsatisfiable: the regime in `given` is never true")
+    if given in (_VACUOUS, _UNSAT):
+        c.issues.append(f"{given}: the regime in `given` is {'always' if given == _VACUOUS else 'never'} true")
         given = None
-    elif given == _VACUOUS:
-        c.notes.append("a regime that is always true was dropped")
-        given = None
-        if n["versus"] == "outside":
-            c.issues.append("vacuous: the regime has no complement to compare with")
     if when is not None and given is not None \
             and not {"any", "not", "score"} & (set(when) | set(given)):
         kept = list(c.notes)                       # the joint check must not leave notes behind
@@ -649,30 +702,23 @@ def canonical(n, vocab=None):
             c.issues.append("unsatisfiable: the state cannot occur inside the regime")
         elif digest(both) == digest(given):
             c.issues.append("vacuous: the regime already implies the state")
-    flipped = False
-    if when is not None and "score" in when:
-        concept, chain = c.table[when["score"]]["concept"], c.table[when["score"]]["transforms"]
-        body, lag = _lagless(chain)
-        if body and body[-1]["op"] == "neg":
-            when, flipped = {"score": c.alias(concept, _relag(body[:-1], lag))}, True
-            c.notes.append("neg folded into the direction")
-    elif when is not None and when.get("op") == "<" and "feature" in when and "than" not in when \
-            and _continuous(**c.table[when["feature"]], vocab=vocab):
-        # A state and its complement are one comparison with the direction reversed.
-        when, flipped = {**when, "op": ">"}, True
-    if flipped:
-        direction = _NEG.get(direction, direction)
-        outside = _NEG.get(outside, outside)
+    if mode == "mirror" and when is not None:
+        when, direction, outside = _mirror(c, when, direction, outside)
     controls = sorted({c.alias(*c.feats[x]) for x in n["controls"]})
+    rivals = [[c.alias(*c.feats[r["control"]]) if r["control"] else None, r["predicts"]]
+              for r in n["rivals"] if r["control"] or r["predicts"]]
     used = _aliases(when, set()) | _aliases(given, set())
     if set(controls) & _aliases(when, set()):
         c.issues.append("degenerate: a control is also the signal")
     core = {"features": {a: c.table[a] for a in sorted(used | set(controls))},
             "when": when, "given": given, "versus": n["versus"], "controls": controls,
             "target": {k: n["target"][k] for k in ("kind", "horizon", "concept")},
-            "decision": n["decision"]}
+            "decision": n["decision"],
+            # Rows a study may use are part of what is computed; the zone is an access level.
+            "data": {k: n["data"][k] for k in ("frequency", "min_grade", "max_staleness_bars")}}
     return {"core": core, "direction": direction, "outside": outside,
-            "notes": sorted(set(c.notes)), "issues": sorted(set(c.issues))}
+            "rivals": sorted(rivals, key=digest), "notes": sorted(set(c.notes)),
+            "issues": sorted(set(c.issues))}
 
 
 def hypothesis_id(n):
@@ -680,15 +726,19 @@ def hypothesis_id(n):
     return digest(n)
 
 
-def structure_id(n, vocab=None):
-    """Identity of what is compared with what. Text, labels, direction and provenance excluded."""
-    return digest(canonical(n, vocab)["core"])
+def structure_id(n, vocab=None, mode="exact"):
+    """Identity of what is compared with what: the computation. Text, labels, direction,
+    falsifier and provenance are excluded. Modes other than "exact" give relation keys."""
+    return digest(canonical(n, vocab, mode)["core"])
 
 
-def claim_id(n, vocab=None):
-    """Structure plus the expected direction: equal for duplicates, different for opposites."""
-    c = canonical(n, vocab)
-    return digest([c["core"], c["direction"], c["outside"]])
+def claim_id(n, vocab=None, mode="exact"):
+    """The computation plus everything a claim stakes on it: the predicted direction, the
+    useful effect, what would refute it and the rival tests it names. Equal only for exact
+    duplicates; a different prediction on one computation is a competing claim."""
+    c = canonical(n, vocab, mode)
+    return digest([c["core"], c["direction"], c["outside"], n["expected"]["minimum_effect"],
+                   n["falsifier"]["refuted_by"], c["rivals"]])
 
 
 def _quantities(core, expr, vocab):
@@ -698,9 +748,10 @@ def _quantities(core, expr, vocab):
 def bet_id(n, vocab=None):
     """Coarse economic identity: which quantities are set against which target, and how.
 
-    Free of transforms, windows, thresholds and horizon, so every parameterisation of one idea
-    shares it. The hypothesis-level counterpart of `lab.spec.concept_key`, on economic
-    quantities instead of dataset columns: CVD and net taker flow are one quantity.
+    Free of transforms, windows, thresholds, sides and horizon. Deliberately coarse: momentum
+    and reversal, the upper and the lower tail, a level and its change are one bet. It is a
+    bookkeeping unit for dependence (the counterpart of `lab.spec.concept_key` on economic
+    quantities) and must not be used to discard anything; `form_id` is the finer unit.
     """
     vocab = vocab or T.vocabulary()
     core = canonical(n, vocab)["core"]
@@ -710,6 +761,46 @@ def bet_id(n, vocab=None):
                                        for a in core["controls"]}),
                    "versus": core["versus"],
                    "target": [core["target"]["concept"], core["target"]["kind"]]})[:20]
+
+
+def _shape(core, e, role, vocab, out):
+    """Parameter-free description of every comparison in an expression."""
+    def view(alias):
+        f = core["features"][alias]
+        body, lag = _lagless(f["transforms"])
+        return [vocab[f["concept"]]["quantity"], [t["op"] for t in body], bool(lag)]
+    if not isinstance(e, dict):
+        return out
+    if "score" in e:
+        out.append([role, "score", view(e["score"])])
+    elif "product" in e:
+        out.append([role, "product", sorted(view(a) for a in e["product"]), e["op"], e["value"] == 0])
+    elif "than" in e:
+        out.append([role, "relative", view(e["feature"]), view(e["than"])])
+    elif "feature" in e:
+        out.append([role, "level", view(e["feature"]), e["op"], e["value"] == 0])
+    elif "not" in e:
+        _shape(core, e["not"], role + ":not", vocab, out)
+    else:
+        kind = "all" if "all" in e else "any"
+        for part in e[kind]:
+            _shape(core, part, f"{role}:{kind}", vocab, out)
+    return out
+
+
+def form_id(n, vocab=None):
+    """The bet and the shape of the response it claims, free of numbers.
+
+    Equal for parameterisations of one construction (another window, threshold or lag length);
+    different for the other tail, a split at zero against a tail, a change against a level, a
+    two-sided (`abs`) against a one-sided state, a lagged against an unlagged state, and the
+    two deferral schedules. The unit inside which variants are ordered, never discarded.
+    """
+    vocab = vocab or T.vocabulary()
+    core = canonical(n, vocab)["core"]
+    shape = _shape(core, core["when"], "when", vocab, []) + _shape(core, core["given"], "given", vocab, [])
+    return digest({"bet": bet_id(n, vocab), "shape": sorted(shape, key=digest),
+                   "off": core["decision"] and core["decision"]["off"]})[:20]
 
 
 def mechanism_key(n, vocab=None):
@@ -731,7 +822,7 @@ def association(n, vocab=None):
         return None
     f = feats[when["feature"]]
     ops = [t["op"] for t in f["transforms"]]
-    if set(ops) & {"abs", "sq", "rstd"}:
+    if set(ops) & {"abs", "sq", "rstd"} or not set(ops) <= set(F.REGISTRY):
         return None
     side = (1 if when["op"] == ">" else -1) * (-1) ** ops.count("neg")
     return f["concept"], side * (1 if c["direction"] == "+" else -1)
@@ -817,16 +908,108 @@ def relations(n, vocab=None):
     return sorted(out)
 
 
+# -- reference semantics ----------------------------------------------------------------------
+class Unsupported(ValueError):
+    """The reference evaluator has no implementation of a declared operator."""
+
+
+def series(concept, transforms, cols, vocab=None, lags=None):
+    """Reference values of a feature. `cols` maps concepts to arrays; a derived concept that
+    has no column is computed from its definition. A value is used `lags[concept]` bars late."""
+    vocab, lags = vocab or T.vocabulary(), lags or {}
+
+    def chain(x, steps):
+        for t in steps:
+            if t["op"] not in F.REGISTRY:
+                raise Unsupported(f"transform:{t['op']}")
+            x = F.apply(x, t)
+        return x
+
+    def base(c):
+        if c in cols:
+            return F.lag(np.asarray(cols[c], dtype=float), lags.get(c, 0))
+        d = vocab[c]["derive"]
+        if not d:
+            raise KeyError(c)
+        if "from" in d:
+            return chain(base(d["from"]), d["transforms"])
+        with np.errstate(all="ignore"):
+            return COMBINE[d["op"]](*[chain(base(x["concept"]), x["transforms"]) for x in d["args"]])
+    return chain(base(concept), transforms)
+
+
+def evaluate(expr, feats, cols, vocab=None, lags=None):
+    """Reference semantics of an expression: 1.0, 0.0 or NaN (missing) for every row.
+
+    `feats` maps the names an expression uses to {"concept", "transforms"}.
+
+    - A feature is missing where lab.features leaves it missing or it is not finite.
+    - `{feature, op, value}` is missing where the feature is; comparisons are strict, so a
+      value equal to its threshold satisfies neither `>` nor `<`.
+    - `{feature, op, than}` is the sign of the difference of the two features, and
+      `{product, op, value}` compares their product; both are missing where the result is.
+    - `not` is missing where its operand is, and otherwise true exactly where it is false:
+      `not (x > v)` holds at x == v.
+    - `all` and `any` are missing as soon as one part is missing (no row is used on partial
+      information), and otherwise conjunction and disjunction.
+    - `{score}` is the feature value itself.
+    """
+    def val(name):
+        return series(feats[name]["concept"], feats[name]["transforms"], cols, vocab, lags)
+
+    def flag(x, op, v):
+        with np.errstate(invalid="ignore"):
+            hit = x > v if op == ">" else x < v
+        return np.where(np.isfinite(x), hit.astype(float), np.nan)
+    with np.errstate(all="ignore"):
+        if "score" in expr:
+            x = val(expr["score"])
+            return np.where(np.isfinite(x), x, np.nan)
+        if "product" in expr:
+            return flag(val(expr["product"][0]) * val(expr["product"][1]), expr["op"], expr["value"])
+        if "than" in expr:
+            return flag(val(expr["feature"]) - val(expr["than"]), expr["op"], 0.0)
+        if "feature" in expr:
+            return flag(val(expr["feature"]), expr["op"], expr["value"])
+        if "not" in expr:
+            return 1.0 - evaluate(expr["not"], feats, cols, vocab, lags)
+        parts = [evaluate(e, feats, cols, vocab, lags) for e in expr.get("all") or expr["any"]]
+        return np.prod(parts, axis=0) if "all" in expr else 1.0 - np.prod([1.0 - p for p in parts], axis=0)
+
+
+def state(n, cols, vocab=None, lags=None, canon=None):
+    """(when, given) of a normalised hypothesis on columns, exactly as written, or (`canon` one
+    of MODES) from its canonical core. `given` is None when there is no regime."""
+    if canon:
+        core = canonical(n, vocab, canon)["core"]
+        feats, when, given = core["features"], core["when"], core["given"]
+    else:
+        feats, when, given = {f["name"]: f for f in n["features"]}, n["when"], n["given"]
+    return (evaluate(when, feats, cols, vocab, lags),
+            None if given is None else evaluate(given, feats, cols, vocab, lags))
+
+
 # -- data requirements ------------------------------------------------------------------------
+def leaves(concept, vocab):
+    """[(column concept, transform chain)] a concept is computed from; itself if it has no
+    definition."""
+    d = vocab[concept]["derive"]
+    if not d:
+        return [(concept, [])]
+    if "from" in d:
+        return [(c, chain + d["transforms"]) for c, chain in leaves(d["from"], vocab)]
+    return [(c, chain + x["transforms"]) for x in d["args"] for c, chain in leaves(x["concept"], vocab)]
+
+
 def requirements(n, vocab=None):
     """What the hypothesis needs from data, derived from its content and its declarations."""
     vocab = vocab or T.vocabulary()
+    look_of = lambda chain: sum(t.get("k", t.get("w", 1) - 1) for t in chain)
     concepts, look = set(), 0
     for f in n["features"]:
-        derive = vocab[f["concept"]]["derive"]
-        chain = (derive["transforms"] if derive else []) + f["transforms"]
-        concepts.add(derive["from"] if derive else f["concept"])
-        look = max(look, sum(t.get("k", t.get("w", 1) - 1) for t in chain))
+        for c, chain in leaves(f["concept"], vocab):
+            concepts.add(c)
+            look = max(look, look_of(chain + f["transforms"]))
     concepts.add(n["target"]["concept"])
     return {"concepts": sorted(concepts), "domains": n["data"]["domains"],
             "groups": sorted({vocab[f["concept"]]["group"] for f in n["features"]}),
@@ -846,10 +1029,16 @@ def eligible(n, catalog, vocab=None):
 
     `catalog[concept]` = {"history_bars", "grade", "uses", "staleness_bars"}: plain data that a
     snapshot manifest and the source permission registry (lab.pit) can supply. A concept that
-    is absent is unavailable: nothing is assumed, substituted or interpolated.
+    is absent is unavailable: nothing is assumed, substituted or interpolated. A derived
+    concept is available if the catalog lists it (a builder supplies the column) or lists
+    everything it is computed from.
     """
+    vocab = vocab or T.vocabulary()
     need, out = requirements(n, vocab), []
-    for concept in need["concepts"]:
+    wanted = {n["target"]["concept"]}
+    for f in n["features"]:
+        wanted |= {f["concept"]} if f["concept"] in catalog else {c for c, _ in leaves(f["concept"], vocab)}
+    for concept in sorted(wanted):
         c = catalog.get(concept)
         if c is None:
             out.append(f"{concept}: not available")
@@ -952,17 +1141,52 @@ _QUESTION = {
 }
 
 
+def plan(concept, vocab, binding):
+    """How a concept is obtained from bound columns: (column, chain, None), or (None, [], need)
+    when its definition uses something the engine lacks. LowerError if a column is unbound."""
+    if concept in binding:
+        return binding[concept], [], None
+    d = vocab[concept]["derive"]
+    if not d:
+        raise LowerError(f"concept {concept} is not bound to a column")
+    if "from" in d:
+        source, chain, need = plan(d["from"], vocab, binding)
+        return source, chain + d["transforms"], need
+    for x in d["args"]:
+        plan(x["concept"], vocab, binding)
+    return None, [], f"combinator:{d['op']}"
+
+
+def pending(n, vocab=None):
+    """Proposed, unapproved vocabulary a hypothesis uses (sorted ids): never executable."""
+    vocab = vocab or T.vocabulary()
+    used = {f["concept"] for f in n["features"]} | {n["target"]["concept"]} \
+        | {t["op"] for f in n["features"] for t in f["transforms"]}
+    used |= {c for f in n["features"] for c, _ in leaves(f["concept"], vocab)}
+    if n["mechanism"]["ref"]:
+        used.add(n["mechanism"]["ref"])
+    return sorted(used & vocab.pending)
+
+
 def lower(n, binding, dataset, family, vocab=None):
-    """Contract-v1 experiment specs for a hypothesis, or what the core lacks.
+    """Contract-v1 experiment specs for a hypothesis, or what is missing.
 
     binding: {concept: dataset column}. A derived concept is computed from its base column
     unless the binding names a column for it. Returns {"status", "needs", "specs"} with status
     "v1" (one spec is the hypothesis), "partial" (specs exist, but the claim is a contrast the
-    present contract cannot state) or "needs_core02" (no spec; `needs` names the capability).
-    Nothing is approximated: a hypothesis that is not expressible yields no spec, and its
-    `components` can be lowered instead.
+    present contract cannot state), "needs_core02" (no spec; `needs` names the capability) or
+    "unapproved" (no spec; it uses vocabulary that is proposed and not approved). LowerError
+    when the binding lacks a column. Nothing is approximated: a hypothesis that is not
+    expressible yields no spec, and its `components` can be lowered instead.
+
+    The declared direction is recorded and not acted on: `expected_sign` is "any", because in
+    the present engine a sign selects a one-sided family test, and how a declared direction is
+    treated is for the accepted inference to decide.
     """
     vocab = vocab or T.vocabulary()
+    waiting = pending(n, vocab)
+    if waiting:
+        return {"status": "unapproved", "needs": [f"approval:{x}" for x in waiting], "specs": []}
     c = canonical(n, vocab)
     core, needs = c["core"], []
     if c["issues"]:
@@ -970,13 +1194,9 @@ def lower(n, binding, dataset, family, vocab=None):
 
     def feature(alias, name):
         f = core["features"][alias]
-        derive = vocab[f["concept"]]["derive"]
-        if f["concept"] in binding:
-            source, chain = binding[f["concept"]], f["transforms"]
-        elif derive and derive["from"] in binding:
-            source, chain = binding[derive["from"]], derive["transforms"] + f["transforms"]
-        else:
-            raise LowerError(f"concept {f['concept']} is not bound to a column")
+        source, chain, need = plan(f["concept"], vocab, binding)
+        chain = chain + f["transforms"]
+        needs.extend([need] if need else [])
         needs.extend(f"transform:{t['op']}" for t in chain if t["op"] not in F.REGISTRY)
         if len(chain) > 8:
             needs.append("transform_chain_length")
@@ -1025,6 +1245,8 @@ def lower(n, binding, dataset, family, vocab=None):
         raise LowerError(f"concept {core['target']['concept']} is not bound to a column")
     if n["data"]["min_grade"]:
         ext["DATA-01"] = {"min_grade": n["data"]["min_grade"]}
+    if n["data"]["max_staleness_bars"] is not None:
+        needs.append("staleness_filter")
     needs = sorted(set(needs))
     if needs:
         return {"status": "needs_core02", "needs": needs, "specs": []}
@@ -1033,7 +1255,8 @@ def lower(n, binding, dataset, family, vocab=None):
         "origin", "generator", "generator_version", "model", "prompt_sha256", "knowledge_cutoff",
         "context_sha256")}
     read = [vocab[core["features"][a]["concept"]] for a in sorted(_aliases(when, set()))]
-    here = {"hypothesis": hypothesis_id(n), "structure": digest(core), "bet": bet_id(n, vocab),
+    here = {"hypothesis": hypothesis_id(n), "structure": digest(core), "claim": claim_id(n, vocab),
+            "form": form_id(n, vocab), "bet": bet_id(n, vocab),
             "mechanism": n["mechanism"]["ref"], "class": n["target"]["class"],
             "level": complexity(n, vocab)["level"], "groups": requirements(n, vocab)["groups"],
             # What an admissibility matrix is indexed by: the kind of series the signal reads,
@@ -1041,47 +1264,52 @@ def lower(n, binding, dataset, family, vocab=None):
             "kinds": sorted({c["kind"] for c in read}),
             "price_derived": any(c["domain"] == "price" for c in read),
             "refuted_by": n["falsifier"]["refuted_by"],
-            "minimum_effect": n["expected"]["minimum_effect"]}
+            "minimum_effect": n["expected"]["minimum_effect"],
+            "taxonomy": vocab.sha256}
 
-    def spec(role, cond, sign):
+    def spec(role, cond, declared):
         doc = {
             "contract": CONTRACT, "title": f"{n['title'][:180]} [{role}]", "family": family,
             "evidence_level": "exploratory", "question": _QUESTION[kind],
             "hypothesis": {k: v for k, v in {
                 "statement": n["mechanism"]["statement"], "mechanism": n["mechanism"]["channel"],
-                "expected_sign": sign if sign in ("+", "-") else "any",
-                "falsifier": n["falsifier"]["statement"]}.items() if v is not None},
+                "expected_sign": "any", "falsifier": n["falsifier"]["statement"]}.items()
+                if v is not None},
             "provenance": pr, "data": {"dataset": dataset, "zone": n["data"]["zone"]},
             "features": [f for f in feats if f["name"] != "c" or cond is not None],
             "signal": signal, "position": position, "baseline": baseline,
             "target": {"source": binding[core["target"]["concept"]], "kind": kind,
                        "horizon": core["target"]["horizon"], "execution_lag": 1},
-            "extensions": {**ext, TASK: {**here, "role": role}}}
+            "extensions": {**ext, TASK: {**here, "role": role, "declared_direction": declared}}}
         if cond is not None:
             doc["condition"] = cond
         return {"role": role, "spec": spec_normalize(doc)}
 
     if core["versus"] == "outside":
+        # Contract v1 has no `<=`: the outside spec leaves out rows exactly at the threshold.
         other = {**condition, "op": _FLIP[condition["op"]]}
-        return {"status": "partial", "needs": ["contrast_inference"],
+        return {"status": "partial", "needs": ["complement_condition", "contrast_inference"],
                 "specs": [spec("inside", condition, c["direction"]),
                           spec("outside", other, c["outside"])]}
     return {"status": "v1", "needs": [], "specs": [spec("claim", condition, c["direction"])]}
 
 
-def describe():
+def describe(vocab=None):
     """A compact description of the grammar for documentation and prompts. Data only."""
+    ops = _ops(vocab or T.vocabulary())
     return {
         "grammar": GRAMMAR, "limits": LIMITS, "budget": BUDGET, "versus": list(VERSUS),
         "fields": {k: k in REQUIRED for k in TOP},
-        "transforms": {op: [p[0] for p in params] for op, params in sorted(TRANSFORMS.items())},
-        "proposed_transforms": sorted(PROPOSED_TRANSFORMS),
+        "transforms": {op: [p[0] for p in params] for op, params in sorted(ops.items())},
+        "declared_not_implemented": sorted(set(ops) - set(F.REGISTRY)),
         "expressions": [
             {"feature": "<name>", "op": "> or <", "value": "<number>"},
             {"feature": "<name>", "op": "> or <", "than": "<name>"},
             {"product": ["<name>", "<name>"], "op": "> or <", "value": "<number>"},
             {"score": "<name>"}, {"all": ["<expression>", "..."]},
             {"any": ["<expression>", "..."]}, {"not": "<expression>"}],
+        "semantics": "comparisons are strict; a row is missing as soon as one input is missing; "
+                     "`not (x > v)` holds at x == v",
         "targets": {k: list(v) for k, v in T.TARGETS.items()}, "v1_targets": list(V1_TARGETS),
         "directions": ["+", "-", "any"], "refuted_by": sorted(T.REFUTERS),
         "origins": list(ORIGINS)}

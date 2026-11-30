@@ -1,6 +1,10 @@
 """GEN-01A: taxonomy, hypothesis grammar, research-space generators, redundancy, proposal format
 and semantic synthetic worlds (needs lab dependencies).
 
+Eight of these tests were changed by GEN-01B, each where it is marked: the expectation they
+held was a counterexample (docs/lab/results/gen01b/AUDIT.md). The other 36 are as committed
+at c890ca3. New adversarial tests are in tests/test_lab_gen01b.py.
+
 These tests establish that the code computes what it claims on declarations and on synthetic
 columns. Nothing here measures an error rate, a power or a discovery rate, and nothing here
 says anything about any market.
@@ -26,7 +30,8 @@ if HAVE:
     from lab.spec import compute_id, normalize
 
 SKIP = "lab statistics need: pip install -r requirements-lab.txt"
-RESULTS = Path(__file__).resolve().parents[1] / "docs" / "lab" / "results" / "gen01a"
+ORIGINAL = Path(__file__).resolve().parents[1] / "docs" / "lab" / "results" / "gen01a"
+RESULTS = ORIGINAL.with_name("gen01b")          # GEN-01B: the revised artifacts
 Z = lambda w: [{"op": "zscore", "w": w}]
 GT = lambda f, v=0.0: {"feature": f, "op": ">", "value": v}
 LT = lambda f, v=0.0: {"feature": f, "op": "<", "value": v}
@@ -186,32 +191,38 @@ class GrammarTest(unittest.TestCase):
             "neg folded": N([("x", "funding_rate", [{"op": "neg"}] + Z(90))], LT("x", -1.0), "-"),
             "double neg": N([("x", "funding_rate", [{"op": "neg"}, {"op": "neg"}] + Z(90))],
                             GT("x", 1.0), "-"),
-            "negation": N([("x", "funding_rate", Z(90))], {"not": LT("x", 1.0)}, "-"),
-            "complement": N([("x", "funding_rate", Z(90))], LT("x", 1.0), "+"),
             "lag 0": N([("x", "funding_rate", [{"op": "lag", "k": 0}] + Z(90))], GT("x", 1.0), "-"),
         }
         for name, n in same.items():
             self.assertEqual(G.claim_id(n), G.claim_id(base), name)
             self.assertNotEqual(G.hypothesis_id(n), G.hypothesis_id(base), name)
+        # GEN-01B (C1-C5): what holds only without ties, or only for a symmetric estimand, is a
+        # relation between two hypotheses and no longer one identity.
+        for mode, n in (("ties", N([("x", "funding_rate", Z(90))], {"not": LT("x", 1.0)}, "-")),
+                        ("mirror", N([("x", "funding_rate", Z(90))], LT("x", 1.0), "+"))):
+            self.assertNotEqual(G.claim_id(n), G.claim_id(base), mode)
+            self.assertEqual(G.claim_id(n, mode=mode), G.claim_id(base, mode=mode), mode)
         ma = N([("p", "close", Z(200))], GT("p"))
         rel = N([("p", "close", []), ("m", "close", [{"op": "rmean", "w": 200}])],
                 {"feature": "p", "op": ">", "than": "m"})
         flipped = N([("p", "close", []), ("m", "close", [{"op": "rmean", "w": 200}])],
                     {"feature": "m", "op": "<", "than": "p"})
-        self.assertEqual(G.claim_id(rel), G.claim_id(ma))
-        self.assertEqual(G.claim_id(flipped), G.claim_id(ma))
+        self.assertEqual(G.claim_id(flipped), G.claim_id(rel))
+        self.assertNotEqual(G.claim_id(rel), G.claim_id(ma))
+        self.assertEqual(G.claim_id(rel, mode="ties"), G.claim_id(ma, mode="ties"))
         up = N([("p", "close", [{"op": "logret", "k": 28}])], GT("p"))
-        for other in (N([("p", "close", [{"op": "diff", "k": 28}])], GT("p")),
-                      N([("p", "close", []), ("q", "close", [{"op": "lag", "k": 28}])],
-                        {"feature": "p", "op": ">", "than": "q"})):
-            self.assertEqual(G.claim_id(other), G.claim_id(up))
+        diff = N([("p", "close", [{"op": "diff", "k": 28}])], GT("p"))
+        lagged = N([("p", "close", []), ("q", "close", [{"op": "lag", "k": 28}])],
+                   {"feature": "p", "op": ">", "than": "q"})
+        self.assertEqual(G.claim_id(lagged), G.claim_id(diff))          # exact: one subtraction
+        self.assertNotEqual(G.claim_id(diff), G.claim_id(up))
+        self.assertEqual(G.claim_id(diff, mode="ties"), G.claim_id(up, mode="ties"))
         a = N([("a", "funding_rate", Z(90)), ("b", "iv_skew", Z(90))], {"all": [GT("a", 1.0), GT("b")]})
         b = N([("u", "iv_skew", Z(90)), ("v", "funding_rate", Z(90))],
               {"all": [GT("u"), {"all": [GT("v", 1.0), GT("v", 0.5)]}]})
         self.assertEqual(G.structure_id(a), G.structure_id(b))
         self.assertIn("a bound implied by another bound on the same feature was dropped",
                       G.canonical(b)["notes"])
-
     def test_different_claims_keep_different_identities(self):
         base = N([("x", "funding_rate", Z(90))], GT("x", 1.0), "-")
         for other in (N([("x", "funding_rate", Z(365))], GT("x", 1.0), "-"),
@@ -367,7 +378,8 @@ class GrammarTest(unittest.TestCase):
         self.assertEqual(G.lower(vol, without_dd, "panel", "FAM")["needs"], ["target:forward_realized_vol"])
         dip = next(n for n in S.members(core_space()) if n["mechanism"]["ref"] == "DIP-1")
         low = G.lower(dip, without_dd, "panel", "FAM")
-        self.assertEqual((low["status"], low["needs"]), ("partial", ["contrast_inference"]))
+        self.assertEqual((low["status"], low["needs"]),
+                         ("partial", ["complement_condition", "contrast_inference"]))   # GEN-01B
         inside, outside = (s["spec"]["condition"] for s in low["specs"])
         self.assertEqual((inside["op"], outside["op"], inside["value"]), (">", "<", outside["value"]))
         ent = next(n for n in S.members(core_space()) if n["mechanism"]["ref"] == "ENT-1")
@@ -377,12 +389,12 @@ class GrammarTest(unittest.TestCase):
 
     def test_equivalent_spellings_lower_to_one_computation(self):
         b = {"funding_rate": "f", "close": "close"}
-        ids = {compute_id(G.lower(n, b, "panel", "FAM")["specs"][0]["spec"]) for n in (
+        ids = [compute_id(G.lower(n, b, "panel", "FAM")["specs"][0]["spec"]) for n in (
             N([("x", "funding_rate", Z(90))], GT("x", 1.0), "-"),
             N([("y", "funding_rate", [{"op": "neg"}] + Z(90))], LT("y", -1.0), "-"),
-            N([("x", "funding_rate", Z(90))], LT("x", 1.0), "+"))}
-        self.assertEqual(len(ids), 1)
-
+            N([("x", "funding_rate", Z(90))], LT("x", 1.0), "+"))]
+        self.assertEqual(ids[0], ids[1])
+        self.assertNotEqual(ids[0], ids[2])      # GEN-01B (C1, C7): the other side is another position
     def test_eligibility_is_decided_from_a_catalog_and_assumes_nothing(self):
         n = N([("x", "funding_rate", Z(90))], GT("x", 1.0), data={"min_grade": "verified"})
         need = G.requirements(n)
@@ -497,35 +509,41 @@ class GeneratorTest(unittest.TestCase):
 class RedundancyTest(unittest.TestCase):
     def test_senses_of_sameness(self):
         ex = A.examples()["relations_to"]["others"]
+        # GEN-01B: the ladder of senses (lab.gen01a_redundancy). Only the first two are merged.
         self.assertEqual({k: v["relation"] for k, v in ex.items()}, {
-            "renamed": "duplicate", "negated": "equivalent", "opposite": "opposite",
-            "other_window": "same_bet", "other_leverage_price": "related",
-            "other_group": "unrelated", "cvd_change_and_net_flow": "same_bet"})
+            "renamed": "duplicate", "negated": "duplicate", "other_falsifier": "restatement",
+            "opposite": "competing", "negation_instead_of_other_side": "tie_equivalent",
+            "complement": "complement", "other_window": "same_form", "other_tail": "same_bet",
+            "other_leverage_price": "related", "other_group": "unrelated",
+            "cvd_change_and_net_flow": "same_bet"})
         self.assertEqual(ex["negated"]["notes"], ["neg folded into the comparison"])
         n = N([("x", "funding_rate", Z(90))], GT("x", 1.0), "-")
         self.assertEqual(R.relation(n, n), "identical")
         self.assertEqual(R.relation(n, N([("x", "funding_rate", Z(90))], GT("x", 1.0), "any")),
-                         "same_structure")
-
+                         "restatement")
     def test_screen_and_reduce(self):
         f = lambda w, d="-": N([("x", "funding_rate", Z(w))], GT("x", 1.0), d)
         noisy = N([("x", "funding_rate", [{"op": "neg"}, {"op": "neg"}] + Z(30))], GT("x", 1.0), "-")
         hyps = [f(90), f(90), f(90, "+"), f(365), f(180), f(60), noisy]
-        records = R.screen(hyps, per_bet=3)
-        self.assertEqual([r["verdict"] for r in records],
-                         ["new", "identical", "opposite", "new", "new", "crowded", "crowded"])
-        self.assertEqual([r["of"] for r in records[:3]], [None, 0, 0])
+        records = R.screen(hyps)
+        # GEN-01B (C10, C21): only an exact copy is dropped. The opposite prediction competes,
+        # and further windows are ordered by `prioritise` instead of being refused.
+        self.assertEqual([r["disposition"] for r in records],
+                         ["new", "duplicate", "new", "new", "new", "new", "new"])
+        self.assertEqual((records[1]["of"], records[2]["links"][0]["relation"]), (0, "competing"))
         self.assertEqual(records[-1]["notes"], ["x: neg applied twice cancels"])
         s = R.summary(records)
-        self.assertEqual((s["structures"], s["bets"], s["with_unnecessary_transforms"]), (5, 1, 1))
-        self.assertEqual(len(R.reduce(hyps, per_bet=3)), 3)
-        self.assertEqual(R.screen([f(90)], known=[f(90, "+")])[0]["of"], "known:0")
+        self.assertEqual((s["computations"], s["claims"], s["bets"], s["with_unnecessary_transforms"]),
+                         (5, 6, 1, 1))
+        self.assertEqual(len(R.reduce(hyps)), 6)
+        tiers = R.prioritise(hyps, 3)
+        self.assertEqual(len({G.structure_id(h) for h, t in zip(hyps, tiers) if t == 2}), 2)
+        self.assertEqual(R.screen([f(90)], known=[f(90, "+")])[0]["links"][0]["to"], "known:0")
         ladder = S.members(A.spaces()["ladder"])
-        self.assertEqual({r["verdict"] for r in R.screen(ladder)}, {"new"})
-        slots = {(G.bet_id(n), n["target"]["horizon"]) for n in ladder}
-        self.assertEqual(len(R.reduce(ladder, per_bet=1)), len(slots))   # one per bet and horizon
-        self.assertLess(len(slots), len(ladder) // 3)
-
+        self.assertEqual({r["disposition"] for r in R.screen(ladder)}, {"new"})
+        self.assertEqual(len(R.reduce(ladder)), len(ladder))      # nothing is dropped for being similar
+        slots = {(G.form_id(n), n["target"]["horizon"]) for n in ladder}
+        self.assertLess(len(slots), len(ladder) // 2)
     def test_behaviour_sees_what_declarations_cannot(self):
         ex = A.examples()["behavioural"]
         self.assertEqual(ex["clusters"], [0, 0, 2])       # CVD change and net flow: one bet
@@ -575,10 +593,13 @@ class ProposalTest(unittest.TestCase):
         known = S.members(core_space())
         text = json.dumps({"format": P.PROPOSAL, "hypotheses": [P._funding(), P._etf()]})
         rep = P.review(text, P._ENVELOPE, known=known)
-        self.assertEqual([x["status"] for x in rep["items"]], ["redundant", "accepted"])
-        self.assertEqual(rep["items"][0]["reasons"], ["same_structure to known:%d" % next(
-            i for i, n in enumerate(known) if n["title"].startswith("OVH-1 funding_rate:high"))])
-
+        # GEN-01B (C11): a directional claim on a computation the space holds two-sided is kept,
+        # linked to it. It adds a prediction and no computation.
+        self.assertEqual([x["status"] for x in rep["items"]], ["accepted", "accepted"])
+        member = next(i for i, n in enumerate(known) if n["title"].startswith("OVH-1 funding_rate:high"))
+        self.assertEqual(rep["items"][0]["links"], [
+            {"to": f"known:{member}", "relation": "restatement", "predictions": "open"}])
+        self.assertEqual(rep["accepted"][0]["expected"]["direction"], "-")
     def test_echo_marks_claims_that_repeat_or_reverse_a_recorded_belief(self):
         self.assertEqual(P.echo(G.normalize({**P._funding("-"), "grammar": G.GRAMMAR,
                                              "provenance": {"origin": "human", "generator": "t"}})), "echo")
@@ -590,12 +611,13 @@ class ProposalTest(unittest.TestCase):
         a, b = P.prompt(), P.prompt()
         self.assertEqual(a, b)
         self.assertIn(T.export()["sha256"], a["text"])
+        # GEN-01B (C12): a prompt takes a ledger. An object that says it is a pack is refused,
+        # whatever format identifier and digest it carries (tests/test_lab_gen01b.py).
         pack = {"format": "btc-lab/context-pack/1", "trials": [], "families": [], "looks": [],
                 "sha256": "c" * 64}
-        self.assertEqual(P.prompt(pack)["context_sha256"], "c" * 64)
-        self.assertNotEqual(P.prompt(pack)["sha256"], a["sha256"])
-        with self.assertRaises(ValueError):
-            P.prompt({"ledger": "anything else"})
+        for forged in (pack, {"ledger": "anything else"}):
+            with self.assertRaises(P.ContextError):
+                P.prompt(forged)
         example = {**P.card()["example"], "grammar": G.GRAMMAR,
                    "provenance": {"origin": "human", "generator": "t"}}
         self.assertEqual(G.validate(example)[1], [])
@@ -720,8 +742,9 @@ class WorldTest(unittest.TestCase):
 @unittest.skipUnless(HAVE, SKIP)
 class ArtifactTest(unittest.TestCase):
     def test_committed_artifacts_equal_a_fresh_build(self):
+        # GEN-01B: revised artifacts are in gen01b; the GEN-01A artifacts are kept as committed.
         self.assertEqual(A.check(RESULTS), [])
-
+        self.assertEqual(A.intact(ORIGINAL), [])
     def test_analysis_states_costs_without_claiming_statistics(self):
         a = A.analysis()
         self.assertEqual(a["spaces"]["wide"]["cost"], A.cost(a["spaces"]["wide"]["specs"]))

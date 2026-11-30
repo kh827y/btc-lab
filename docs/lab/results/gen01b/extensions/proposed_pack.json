@@ -1,0 +1,750 @@
+[
+ {
+  "causal": true,
+  "definition": "The largest value over the last w bars including the current one; missing if any of them is missing.",
+  "id": "rmax",
+  "params": {
+   "w": [
+    2,
+    5000
+   ]
+  },
+  "rationale": "A trailing high cannot be written with the registry transforms.",
+  "type": "operator"
+ },
+ {
+  "cadence": "event",
+  "data": {
+   "availability": "Knowable at the release time of each figure. Consensus histories are licensed data; no eligible source is assumed to exist.",
+   "measurement": "The consensus forecast as published before each release and the first-release value, per indicator."
+  },
+  "definition": "Hawkish-signed standardised surprise of scheduled macro releases: the released value minus the consensus forecast published before the release, divided by the trailing standard deviation of that difference, signed so that positive means tighter conditions than expected; zero on bars without a release.",
+  "domain": "macro",
+  "id": "macro_surprise",
+  "kind": "flow",
+  "rationale": "event_macro marks that a release happened, not what it said against expectations.",
+  "signed": true,
+  "type": "concept",
+  "unit": "standard deviations of past forecast errors"
+ },
+ {
+  "cadence": "1D",
+  "data": {
+   "availability": "Knowable at the settlement of each bar; contract rolls must be handled by the data layer, not by a hypothesis.",
+   "measurement": "Settlement prices of the relevant futures contracts and the meeting calendar."
+  },
+  "definition": "Change over the bar in the policy rate that interest-rate futures imply for the meeting after next.",
+  "domain": "macro",
+  "id": "implied_rate_change",
+  "kind": "rate",
+  "rationale": "No existing concept measures what the market expects of policy; real_yield is an outcome.",
+  "signed": true,
+  "type": "concept",
+  "unit": "percentage points"
+ },
+ {
+  "cadence": "1D",
+  "definition": "The highest close of the last 90 bars.",
+  "derive": {
+   "from": "close",
+   "transforms": [
+    {
+     "op": "rmax",
+     "w": 90
+    }
+   ]
+  },
+  "domain": "price",
+  "id": "trailing_high",
+  "kind": "price",
+  "quantity": "close",
+  "rationale": "Needed to state a pullback from a recent high.",
+  "signed": false,
+  "type": "concept",
+  "unit": "price"
+ },
+ {
+  "cadence": "1D",
+  "definition": "Close divided by its 90-bar trailing high.",
+  "derive": {
+   "args": [
+    {
+     "concept": "close",
+     "transforms": []
+    },
+    {
+     "concept": "trailing_high",
+     "transforms": []
+    }
+   ],
+   "op": "ratio"
+  },
+  "domain": "price",
+  "id": "pullback",
+  "kind": "level",
+  "quantity": "close",
+  "rationale": "A short-horizon drawdown; the base drawdown concept looks back a year.",
+  "signed": false,
+  "type": "concept",
+  "unit": "ratio"
+ },
+ {
+  "cadence": "1D",
+  "definition": "The 50-bar z-score of close minus its 200-bar z-score.",
+  "derive": {
+   "args": [
+    {
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 50
+      }
+     ]
+    },
+    {
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 200
+      }
+     ]
+    }
+   ],
+   "op": "sub"
+  },
+  "domain": "price",
+  "id": "trend_spread",
+  "kind": "rate",
+  "quantity": "close",
+  "rationale": "States on one window cannot say that the short trend has turned before the long one.",
+  "signed": true,
+  "type": "concept",
+  "unit": "z-score difference"
+ },
+ {
+  "cadence": "1D",
+  "definition": "Standardised net taker flow of the last week minus the standardised return of the last week.",
+  "derive": {
+   "args": [
+    {
+     "concept": "taker_net_flow",
+     "transforms": [
+      {
+       "op": "rmean",
+       "w": 7
+      },
+      {
+       "op": "zscore",
+       "w": 180
+      }
+     ]
+    },
+    {
+     "concept": "close",
+     "transforms": [
+      {
+       "k": 7,
+       "op": "logret"
+      },
+      {
+       "op": "zscore",
+       "w": 180
+      }
+     ]
+    }
+   ],
+   "op": "sub"
+  },
+  "domain": "spot_flow",
+  "id": "flow_price_gap",
+  "kind": "rate",
+  "rationale": "A graded divergence: joint states say only whether flow and price disagree, not by how much.",
+  "signed": true,
+  "type": "concept",
+  "unit": "z-score difference"
+ },
+ {
+  "cadence": "1D",
+  "definition": "Average resting depth of the last week divided by average traded volume of the last week.",
+  "derive": {
+   "args": [
+    {
+     "concept": "book_depth",
+     "transforms": [
+      {
+       "op": "rmean",
+       "w": 7
+      }
+     ]
+    },
+    {
+     "concept": "spot_volume",
+     "transforms": [
+      {
+       "op": "rmean",
+       "w": 7
+      }
+     ]
+    }
+   ],
+   "op": "ratio"
+  },
+  "domain": "orderbook",
+  "id": "depth_per_volume",
+  "kind": "level",
+  "rationale": "Depth alone grows with the market; liquidity matters against what has to trade through it.",
+  "signed": false,
+  "type": "concept",
+  "unit": "ratio"
+ },
+ {
+  "cadence": "1D",
+  "definition": "Net ETF creations of the last week divided by traded spot volume of the last week.",
+  "derive": {
+   "args": [
+    {
+     "concept": "etf_net_flow",
+     "transforms": [
+      {
+       "op": "rmean",
+       "w": 7
+      }
+     ]
+    },
+    {
+     "concept": "spot_volume",
+     "transforms": [
+      {
+       "op": "rmean",
+       "w": 7
+      }
+     ]
+    }
+   ],
+   "op": "ratio"
+  },
+  "domain": "etf",
+  "id": "etf_share_of_volume",
+  "kind": "rate",
+  "rationale": "The same creations are large in a quiet market and small in a busy one.",
+  "signed": true,
+  "type": "concept",
+  "unit": "ratio"
+ },
+ {
+  "cadence": "1D",
+  "definition": "Standardised at-the-money implied volatility minus standardised realised volatility.",
+  "derive": {
+   "args": [
+    {
+     "concept": "iv_atm",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 365
+      }
+     ]
+    },
+    {
+     "concept": "realized_vol",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 365
+      }
+     ]
+    }
+   ],
+   "op": "sub"
+  },
+  "domain": "options",
+  "id": "vol_premium",
+  "kind": "rate",
+  "rationale": "What options expect beyond what has happened; both inputs are standardised because their units differ.",
+  "signed": true,
+  "type": "concept",
+  "unit": "z-score difference"
+ },
+ {
+  "chain": [
+   [
+    "zscore",
+    {
+     "w": "w"
+    }
+   ],
+   [
+    "abs",
+    {}
+   ]
+  ],
+  "id": "extreme",
+  "kinds": [
+   "rate",
+   "level"
+  ],
+  "ladder": {
+   "w": [
+    90,
+    365
+   ]
+  },
+  "meaning": "far from its own recent average on either side",
+  "op": ">",
+  "rationale": "The base states are one-sided; a response to both tails needs its own state.",
+  "type": "state",
+  "value": 2.0
+ },
+ {
+  "chain": [],
+  "id": "under",
+  "kinds": [
+   "level"
+  ],
+  "ladder": {
+   "v": [
+    0.85,
+    0.75
+   ]
+  },
+  "meaning": "below a stated level",
+  "op": "<",
+  "rationale": "A ratio has a natural scale; a z-score would hide it.",
+  "type": "state",
+  "value": "v"
+ },
+ {
+  "channel": "Resting buyers absorb aggressive selling; when the sellers are done, price is free to rise.",
+  "claim": "Heavy net selling during which price does not fall is followed by higher returns.",
+  "horizons": "micro",
+  "id": "ABS-1",
+  "narrative": "+",
+  "rationale": "Spot absorption of selling; DIP-3 is the buying side.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power",
+   "explained_by_components"
+  ],
+  "relations": [
+   "divergence",
+   "cross_domain",
+   "interaction"
+  ],
+  "rivals": [
+   {
+    "statement": "The joint state adds nothing beyond its two component states"
+   }
+  ],
+  "roles": {
+   "a": [
+    [
+     "taker_net_flow",
+     "drain"
+    ],
+    [
+     "etf_net_flow",
+     "drain"
+    ]
+   ],
+   "b": [
+    [
+     "close",
+     "rising"
+    ]
+   ]
+  },
+  "target": "expected_return",
+  "theme": "microtrend",
+  "type": "mechanism",
+  "when": [
+   "all",
+   "a",
+   "b"
+  ]
+ },
+ {
+  "channel": "A move without executed demand behind it is carried by thin liquidity and gives way.",
+  "claim": "When price has risen further than net spot flow accounts for, the forward return is lower.",
+  "horizons": "micro",
+  "id": "DIV-1",
+  "narrative": "-",
+  "rationale": "Divergence as a quantity instead of a joint state.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power",
+   "explained_by_controls"
+  ],
+  "relations": [
+   "divergence",
+   "cross_domain"
+  ],
+  "rivals": [
+   {
+    "control": "trailing_return",
+    "statement": "The state only records the price move that produced it"
+   }
+  ],
+  "roles": {
+   "x": [
+    [
+     "flow_price_gap",
+     "low"
+    ]
+   ]
+  },
+  "target": "reversal",
+  "theme": "regime_transition",
+  "type": "mechanism",
+  "when": "x"
+ },
+ {
+  "channel": "Forced selling ends when the leverage that fed it is gone.",
+  "claim": "After a burst of long liquidations, a fast fall in open interest is followed by higher returns than other periods after such a burst.",
+  "given": "g",
+  "horizons": "micro",
+  "id": "DLV-1",
+  "narrative": "+",
+  "rationale": "Deleveraging as a completed process.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power",
+   "explained_by_controls"
+  ],
+  "relations": [
+   "cross_domain",
+   "conditional"
+  ],
+  "rivals": [
+   {
+    "control": "trailing_return",
+    "statement": "The state only records the price move that produced it"
+   }
+  ],
+  "roles": {
+   "g": [
+    [
+     "liq_long",
+     "burst"
+    ]
+   ],
+   "x": [
+    [
+     "open_interest",
+     "contraction"
+    ]
+   ]
+  },
+  "target": "reversal",
+  "theme": "regime_transition",
+  "type": "mechanism",
+  "when": "x"
+ },
+ {
+  "channel": "A thin book turns a given sell order into a larger price move.",
+  "claim": "When resting liquidity is thin against traded volume, the minimum forward return is lower.",
+  "horizons": "micro",
+  "id": "LIQ-1",
+  "narrative": "-",
+  "rationale": "Order-book liquidity measured against the flow that tests it.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power",
+   "explained_by_controls"
+  ],
+  "relations": [
+   "cross_domain",
+   "single"
+  ],
+  "rivals": [
+   {
+    "control": "realized_vol",
+    "statement": "Depth is withdrawn after volatility rises and adds nothing to it"
+   }
+  ],
+  "roles": {
+   "x": [
+    [
+     "depth_per_volume",
+     "low"
+    ]
+   ]
+  },
+  "target": "downside_risk",
+  "theme": "decline_risk",
+  "type": "mechanism",
+  "when": "x"
+ },
+ {
+  "channel": "Allocations through funds arrive in streaks and are large against a quiet market.",
+  "claim": "When net ETF creations are large against spot turnover, the forward return is higher.",
+  "horizons": "micro",
+  "id": "ETF-1",
+  "narrative": "+",
+  "rationale": "ETF demand relative to the market it meets.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power",
+   "explained_by_controls"
+  ],
+  "relations": [
+   "cross_domain",
+   "single"
+  ],
+  "rivals": [
+   {
+    "control": "trailing_return",
+    "statement": "Creations follow the price with a settlement delay"
+   }
+  ],
+  "roles": {
+   "x": [
+    [
+     "etf_share_of_volume",
+     "high"
+    ],
+    [
+     "etf_share_of_volume",
+     "positive"
+    ]
+   ]
+  },
+  "target": "expected_return",
+  "theme": "microtrend",
+  "type": "mechanism",
+  "when": "x"
+ },
+ {
+  "channel": "A surprise changes the expected path of policy and positions adjust over days.",
+  "claim": "After net hawkish macro surprises the forward return is lower than otherwise.",
+  "horizons": "micro",
+  "id": "MAC-1",
+  "narrative": "-",
+  "rationale": "News relative to expectations.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power"
+  ],
+  "relations": [
+   "single"
+  ],
+  "rivals": [
+   {
+    "statement": "The effect is the equity-market reaction to the same news"
+   },
+   {
+    "statement": "A few releases a month give few independent episodes"
+   }
+  ],
+  "roles": {
+   "x": [
+    [
+     "macro_surprise",
+     "net_pos"
+    ]
+   ]
+  },
+  "target": "expected_return",
+  "theme": "regime_transition",
+  "type": "mechanism",
+  "when": "x"
+ },
+ {
+  "channel": "A higher expected rate raises the return required to hold a non-yielding asset.",
+  "claim": "While the market prices a higher policy rate, the forward return is lower.",
+  "horizons": "swing",
+  "id": "EXP-1",
+  "narrative": "-",
+  "rationale": "Market expectations of policy.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power"
+  ],
+  "relations": [
+   "single"
+  ],
+  "rivals": [
+   {
+    "statement": "Expectations move with equities; the effect is the equity move"
+   }
+  ],
+  "roles": {
+   "x": [
+    [
+     "implied_rate_change",
+     "positive"
+    ],
+    [
+     "implied_rate_change",
+     "high"
+    ]
+   ]
+  },
+  "target": "expected_return",
+  "theme": "decline_risk",
+  "type": "mechanism",
+  "when": "x"
+ },
+ {
+  "channel": "Option buyers pay for protection they expect to need.",
+  "claim": "When options price much more volatility than has been realised, the minimum forward return is lower.",
+  "horizons": "micro",
+  "id": "EXP-2",
+  "narrative": "-",
+  "rationale": "Market expectations of risk.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power",
+   "explained_by_controls"
+  ],
+  "relations": [
+   "cross_domain",
+   "single"
+  ],
+  "rivals": [
+   {
+    "statement": "The premium is compensation for risk and forecasts nothing"
+   },
+   {
+    "control": "realized_vol",
+    "statement": "Implied volatility follows realised volatility"
+   }
+  ],
+  "roles": {
+   "x": [
+    [
+     "vol_premium",
+     "high"
+    ]
+   ]
+  },
+  "target": "downside_risk",
+  "theme": "decline_risk",
+  "type": "mechanism",
+  "when": "x"
+ },
+ {
+  "channel": "A regime turns first at short horizons.",
+  "claim": "Inside a long downtrend, a short-term trend stronger than the long-term one is followed by higher returns than other downtrend periods.",
+  "given": "g",
+  "horizons": "swing",
+  "id": "MTS-1",
+  "narrative": "+",
+  "rationale": "A transition seen on two timescales.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power",
+   "explained_by_controls"
+  ],
+  "relations": [
+   "conditional"
+  ],
+  "rivals": [
+   {
+    "control": "trailing_return",
+    "statement": "The state only records the price move that produced it"
+   }
+  ],
+  "roles": {
+   "g": [
+    [
+     "close",
+     "!above_ma"
+    ]
+   ],
+   "x": [
+    [
+     "trend_spread",
+     "positive"
+    ]
+   ]
+  },
+  "target": "expected_return",
+  "theme": "regime_transition",
+  "type": "mechanism",
+  "when": "x"
+ },
+ {
+  "channel": "A short-horizon decline inside a long advance meets persistent demand.",
+  "claim": "Inside a long uptrend, a price well below its 90-bar high is followed by higher returns than other uptrend periods.",
+  "given": "g",
+  "horizons": "swing",
+  "id": "MTS-2",
+  "narrative": "+",
+  "rationale": "Two timescales of one price.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power",
+   "explained_by_controls"
+  ],
+  "relations": [
+   "conditional"
+  ],
+  "rivals": [
+   {
+    "statement": "Pullbacks are followed by the same returns in any regime"
+   },
+   {
+    "control": "realized_vol",
+    "statement": "The state coincides with a volatility regime"
+   }
+  ],
+  "roles": {
+   "g": [
+    [
+     "close",
+     "above_ma"
+    ]
+   ],
+   "x": [
+    [
+     "pullback",
+     "under"
+    ]
+   ]
+  },
+  "target": "expected_return",
+  "theme": "dip_in_uptrend",
+  "type": "mechanism",
+  "when": "x"
+ },
+ {
+  "channel": "Crowding on either side ends in forced position changes.",
+  "claim": "When the price of leverage is far from its average on either side, the forward realised volatility is higher.",
+  "horizons": "micro",
+  "id": "TAIL-1",
+  "narrative": "+",
+  "rationale": "A response to both tails, which no one-sided state can state.",
+  "refuted_by": [
+   "opposite_sign",
+   "no_effect_at_power",
+   "explained_by_controls"
+  ],
+  "relations": [
+   "single"
+  ],
+  "rivals": [
+   {
+    "control": "realized_vol",
+    "statement": "Extremes of funding follow volatility and add nothing to it"
+   }
+  ],
+  "roles": {
+   "x": [
+    [
+     "funding_rate",
+     "extreme"
+    ],
+    [
+     "perp_basis",
+     "extreme"
+    ]
+   ]
+  },
+  "target": "volatility",
+  "theme": "overheating",
+  "type": "mechanism",
+  "when": "x"
+ }
+]
