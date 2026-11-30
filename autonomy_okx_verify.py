@@ -1,6 +1,7 @@
 """Reusable offline OKX spot batch verifier; no network or outcomes."""
 import csv
 import json
+import time
 from datetime import date
 from pathlib import Path
 import zipfile
@@ -12,10 +13,10 @@ APP=Path(__file__).resolve().parent
 CUTOFF=date(2026,11,28)
 ERRORS=(OSError,ValueError,KeyError,TypeError,IndexError,ArithmeticError,zipfile.BadZipFile,csv.Error,EOFError,StopIteration)
 
-def pair_days(entries,pins):
+def pair_days(entries,pins,*,max_items=128):
     ids=[x["id"] for x in entries]
     pids=[x["id"] for x in pins]
-    if len(ids)!=len(set(ids)) or len(pids)!=len(set(pids)) or not 2<=len(ids)<=128:
+    if len(ids)!=len(set(ids)) or len(pids)!=len(set(pids)) or not 2<=len(ids)<=max_items<=1400:
         raise ValueError("duplicate or oversized manifest")
     if not set(pids)<=set(ids):
         raise ValueError("unexpected receipt")
@@ -40,21 +41,30 @@ def validate_missing(entries,pins,expected_missing=()):
     if not set(pins)<=set(entries) or set(entries)-set(pins)!=set(expected_missing):
         raise ValueError("undeclared missing IDs")
 
-def okx(cache,work,plan_path,receipt_path,*,expected_missing=()):
-    rawplan=read(plan_path,262144)
+def okx(cache,work,plan_path,receipt_path,*,expected_missing=(),
+        max_items=128,selected_labels=None,deadline=None,row_limit=None):
+    cap=262144 if max_items<=128 else 1024*1024
+    rawplan=read(plan_path,cap)
     plan=json.loads(rawplan)
-    pin=json.loads(read(receipt_path,262144))
+    pin=json.loads(read(receipt_path,cap))
     if sha(rawplan)!=pin["manifest_sha256"]:
         raise ValueError("manifest hash")
     entries={x["id"]:x for x in plan["items"]}
     pins={x["id"]:x for x in pin["items"]}
-    labels=pair_days(plan["items"],pin["items"])
+    labels=pair_days(plan["items"],pin["items"],max_items=max_items)
     validate_missing(entries,pins,expected_missing)
+    if selected_labels is not None:
+        wanted=list(selected_labels)
+        if len(set(wanted))!=len(wanted) or not set(wanted)<=set(labels):
+            raise ValueError("unexpected selected day scope")
+        labels=wanted
     results=[]
     totals=dict(okx_expected_days=len(labels),okx_receipt_pairs_verified=0,
                 okx_aggregated_days=0,okx_matched_days=0,okx_hours=0,
                 okx_matched_hours=0,okx_trades=0,okx_failed_days=0)
     for label in labels:
+        if deadline is not None and time.monotonic()>=deadline:
+            break
         result=dict(day=label)
         try:
             t,c="okx-trades-"+label,"okx-candles-"+label
@@ -63,7 +73,7 @@ def okx(cache,work,plan_path,receipt_path,*,expected_missing=()):
             raw=resource(cache,entries[t],pins[t])
             candles=resource(cache,entries[c],pins[c])
             totals["okx_receipt_pairs_verified"]+=1
-            audit,rows=aggregate("okx",label,unpack("okx",raw))
+            audit,rows=aggregate("okx",label,unpack("okx",raw),row_limit=row_limit)
             if entries[c]["url"]!=candle_url("okx",rows):
                 raise ValueError("candle source")
             check=reconcile("okx",rows,candles)
