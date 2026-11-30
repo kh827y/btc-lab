@@ -1,153 +1,207 @@
-"""Reprocess only two verified large OKX archives with bounded per-call capacity."""
+"""Offline November funding coverage and October overlap audit. No network."""
 import json
+import re
 import sys
-from datetime import date,timedelta,datetime
+from datetime import date,datetime,timezone
+from decimal import Decimal
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from audit_oi_raw import read
-from autonomy_okx_verify import pair_days,sha,resource,url_for,candle_url,CUTOFF,ERRORS
-from spot_archive_probe import inspect_csv,unpack
-from spot_hourly_archive import aggregate,reconcile
+from autonomy_oi_november import resource,sha
+import collect_recent_funding as bn
+import collect_okx_funding as ok
 
 APP=Path(__file__).resolve().parent
-PRIOR=Path("/prior/autonomy-okx-winter-verify-001")
 CACHE=Path("/market/autonomous_sources")
+ROOT=Path("/market/acquisition_post2023")
 WORK=Path("/work")
-EXPECTED=[(date(2026,1,1)+timedelta(days=i)).isoformat() for i in range(70)]
-PINS=("winter","janfeb","janfinal")
-LARGE_DAYS=["2026-01-14","2026-02-06"]
-ROW_LIMIT=5_000_000
-COUNTS=("invalid_rows","duplicate_ids","outside_expected_day","hours_with_trades","id_range_missing","backwards_timestamp_rows","rows")
-ERROR_CODES={"Row cap exceeded":1,"Declared uncompressed cap exceeded":2,"Uncompressed cap exceeded":2,"Expected one CSV member":3,"Duplicate column":4,"Wrong candle response":5,"Duplicate candle":6,"Unconfirmed candle":7,"Invalid candle volume":8,"Aggregation accounting mismatch":9}
+OCT=date(2026,10,1)
+NOV=date(2026,11,1)
+LO=1790812800000
+MID=1793491200000
+HI=1795910400000
+STEP=28800000
 
-def select(doc):
-    if any(doc.get(k) is not False for k in ("research_eligible","sign_verified","pit_verified")):
-        raise ValueError("prior flags")
-    days=doc["days"]
-    if len(days)!=70 or sorted(row["day"] for row in days)!=EXPECTED:
-        raise ValueError("prior scope")
-    failed=[row for row in days if row["status"]=="unavailable"]
-    if len(failed)!=2 or sum(row["status"]=="matched" for row in days)!=68:
-        raise ValueError("prior status counts")
-    for key,value in {"okx_expected_days":70,"okx_receipt_pairs_verified":70,"okx_aggregated_days":68,"okx_matched_days":68,"okx_hours":1632,"okx_matched_hours":1632,"okx_failed_days":2}.items():
-        if doc["totals"][key]!=value:
-            raise ValueError("prior totals")
-    labels=sorted(row["day"] for row in failed)
-    if labels!=LARGE_DAYS:
-        raise ValueError("unexpected failure dates")
-    return labels
+def number(v):
+    if not isinstance(v,str) or len(v)>100:
+        raise ValueError("rate type")
+    x=Decimal(v)
+    if not x.is_finite():
+        raise ValueError("rate finite")
+    return x
 
-def diagnose(label,entries,pins):
-    result=dict(day=label,stage=1,error_code=0,strict_pass=False,volume_matched=False)
-    try:
-        t,c="okx-trades-"+label,"okx-candles-"+label
-        if entries[t]["url"]!=url_for("okx",label,through=CUTOFF):
-            raise ValueError("archive source")
-        raw=resource(CACHE,entries[t],pins[t])
-        candles=resource(CACHE,entries[c],pins[c])
-        result["stage"]=2
-        data=unpack("okx",raw)
-        result["stage"]=3
-        audit=inspect_csv("okx",label,data,row_limit=ROW_LIMIT)
-        result.update({k:audit.get(k) for k in COUNTS})
-        if audit["status"]!="format_pass" or audit["id_range_missing"]!=0 or audit["backwards_timestamp_rows"]!=0:
-            result["error_code"]=10 if audit["status"]=="unrecognized_schema" else 11
-            return result
-        result["stage"]=4
-        a,rows=aggregate("okx",label,data,row_limit=ROW_LIMIT)
-        result["strict_pass"]=True
-        result["stage"]=5
-        if entries[c]["url"]!=candle_url("okx",rows):
-            raise ValueError("candle source")
-        check=reconcile("okx",rows,candles)
-        result["matched_hours"]=check["matched"]
-        result["volume_matched"]=check["status"]=="matched"
-        if result["volume_matched"]:
-            product=dict(day=label,venue="okx",market="spot",symbol="BTC-USDT",archive_sha256=pins[t]["sha256"],candle_sha256=pins[c]["sha256"],audit=a,reconciliation=check,rows=rows,research_eligible=False,sign_verified=False,pit_verified=False)
-            with (WORK/("okx-"+label+"-hourly.json")).open("x",encoding="utf-8") as out:
-                json.dump(product,out,allow_nan=False)
-            result["stage"]=6
-    except ERRORS as exc:
-        result["error_code"]=ERROR_CODES.get(str(exc),99)
-        result["error_type"]=type(exc).__name__
+def timestamp(v):
+    if type(v) not in (str,int) or not re.fullmatch(r"[0-9]{13}",str(v)):
+        raise ValueError("timestamp type")
+    return int(v)
+
+def parse_api(venue,raw):
+    doc=json.loads(raw)
+    if venue=="okx":
+        if not isinstance(doc,dict) or doc.get("code")!="0":
+            raise ValueError("OKX status")
+        source=doc["data"]
+        cap=400
+    else:
+        source=doc
+        cap=1000
+    if not isinstance(source,list) or not 1<=len(source)<=cap:
+        raise ValueError("response count")
+    rows={}
+    order=[]
+    for x in source:
+        if venue=="okx":
+            if x["instId"]!="BTC-USDT-SWAP" or x["instType"]!="SWAP":
+                raise ValueError("instrument")
+            t=timestamp(x["fundingTime"])
+            a,p=number(x["realizedRate"]),number(x["fundingRate"])
+            if not LO-120*86400000<=t<HI:
+                raise ValueError("OKX time scope")
+            row=dict(realized_rate=str(a),source_funding_rate=str(p))
+        else:
+            if x["symbol"]!="BTCUSDT":
+                raise ValueError("instrument")
+            t=timestamp(x["fundingTime"])
+            if not LO<=t<HI:
+                raise ValueError("Binance time scope")
+            row=dict(funding_rate=str(number(x["fundingRate"])))
+        if t in rows:
+            raise ValueError("duplicate time")
+        rows[t]=row
+        order.append(t)
+    if order!=sorted(order,reverse=venue=="okx"):
+        raise ValueError("unexpected API order")
+    return rows
+
+def grid(rows,lo,hi):
+    scope={t:v for t,v in rows.items() if lo<=t<hi}
+    slots={}
+    off=0
+    for t in scope:
+        slot=t-t%STEP
+        if t-slot<=60000 and lo<=slot<hi:
+            slots.setdefault(slot,[]).append(t)
+        else:
+            off+=1
+    expected=set(range(lo,hi,STEP))
+    unique={s:v[0] for s,v in slots.items() if len(v)==1}
+    return dict(records=len(scope),expected=len(expected),unique_slots=len(unique),
+                missing_slots=len(expected-set(slots)),ambiguous_slots=sum(len(v)>1 for v in slots.values()),
+                off_grid=off),unique
+
+def digest_name(v):
+    if not isinstance(v,str) or not re.fullmatch(r"[a-f0-9]{64}",v):
+        raise ValueError("invalid source hash")
+    return v
+
+def october_binance():
+    folder=ROOT/"binance_funding_v1"/"2026-10"
+    meta=json.loads(read(folder/"source.json",8192))
+    name,url=bn.identity(OCT)
+    h=digest_name(meta["sha256"])
+    raw=read(folder/(h+".zip"),bn.LIMIT)
+    checksum=read(folder/(h+".CHECKSUM"),4096)
+    if meta["url"]!=url or meta["bytes"]!=len(raw) or sha(raw)!=h or bn.expected_hash(checksum,name)!=h:
+        raise ValueError("Binance October identity")
+    rows,q=bn.parse(raw,OCT)
+    return {x["calc_time_ms"]:Decimal(x["last_funding_rate_fraction"]) for x in rows}
+
+def october_okx():
+    folder=ROOT/"okx_funding_v1"/"2026-10"
+    meta=json.loads(read(folder/"source.json",16384))
+    lh=digest_name(meta["listing_sha256"])
+    ah=digest_name(meta["archive_sha256"])
+    listing=read(folder/(lh+".listing.json"),ok.LIMIT)
+    raw=read(folder/(ah+".zip"),ok.LIMIT)
+    name,url=ok.select(listing,OCT)
+    if sha(listing)!=lh or sha(raw)!=ah or meta["listing_url"]!=ok.query(OCT) or meta["filename"]!=name or meta["archive_url"]!=url:
+        raise ValueError("OKX October identity")
+    ok.inspect(raw,name)
+    return ok.validate_rates(raw,name,OCT)
+
+def compare_bn(old,new):
+    common=old.keys()&new.keys()
+    result=dict(archive_records=len(old),exact_time_common=len(common),
+                exact_time_rate_equal=sum(old[t]==Decimal(new[t]["funding_rate"]) for t in common))
+    _,os=grid(old,LO,MID)
+    _,ns=grid(new,LO,MID)
+    both=os.keys()&ns.keys()
+    result.update(unique_slot_common=len(both),
+                  unique_slot_rate_equal=sum(old[os[s]]==Decimal(new[ns[s]]["funding_rate"]) for s in both),
+                  unique_slot_time_different=sum(os[s]!=ns[s] for s in both))
     return result
 
-def run():
-    doc=json.loads(read(PRIOR/"okx_batch_audit.json",2*1024*1024))
-    labels=select(doc)
-    lookup={}
-    for name in PINS:
-        raw=read(APP/("autonomy_okx_"+name+"_plan.json"),262144)
-        pin=json.loads(read(APP/("autonomy_okx_"+name+"_receipts.json"),262144))
-        plan=json.loads(raw)
-        if sha(raw)!=pin["manifest_sha256"]:
-            raise ValueError("manifest hash")
-        entries={x["id"]:x for x in plan["items"]}
-        pins={x["id"]:x for x in pin["items"]}
-        for label in pair_days(plan["items"],pin["items"]):
-            if label in lookup:
-                raise ValueError("duplicate day")
-            lookup[label]=(entries,pins)
-    if sorted(lookup)!=EXPECTED:
-        raise ValueError("manifest scope")
-    rows=[diagnose(label,*lookup[label]) for label in labels]
-    with (WORK/"okx_large_day_audit.json").open("x",encoding="utf-8") as out:
-        json.dump(dict(days=rows,research_eligible=False,sign_verified=False,pit_verified=False),out,indent=2,allow_nan=False)
-    metrics=dict(row_limit=ROW_LIMIT,failed_days_inspected=len(rows),recovered_days=sum(r["stage"]==6 and r["volume_matched"] for r in rows))
-    for i,row in enumerate(rows,1):
-        prefix="day"+str(i)+"_"
-        metrics[prefix+"date"]=int(row["day"].replace("-",""))
-        for key in ("stage","error_code","strict_pass","volume_matched","matched_hours",*COUNTS):
-            metrics[prefix+key]=row.get(key)
-    return metrics
+def compare_ok(old,new):
+    common=old.keys()&new.keys()
+    return dict(archive_records=len(old),exact_time_common=len(common),
+                realized_equal=sum(old[t]==Decimal(new[t]["realized_rate"]) for t in common),
+                source_equal=sum(old[t]==Decimal(new[t]["source_funding_rate"]) for t in common),
+                different_reference_fields=sum(new[t]["realized_rate"]!=new[t]["source_funding_rate"] for t in common),
+                utc_october_not_in_archive=sum(LO<=t<MID and t not in old for t in new))
 
 def self_test():
-    from unittest.mock import patch
-    from spot_archive_probe import MAX_ROWS,MAX_EXPLICIT_ROWS
-    if MAX_ROWS!=2_000_000 or MAX_EXPLICIT_ROWS!=ROW_LIMIT:
-        raise AssertionError("capacity scope")
-    label=LARGE_DAYS[0]
-    start=int(datetime.fromisoformat(label+"T00:00:00+08:00").timestamp())*1000
-    header="instrument_name,trade_id,side,price,size,created_time\n"
-    lines=[f"BTC-USDT,{i+1},buy,100,2,{start+i*3600000}\n" for i in range(24)]
-    body=(header+"".join(lines)).encode()
-    with patch("spot_archive_probe.MAX_ROWS",23):
+    t=MID
+    new={t:{"funding_rate":"0.0001"},t+STEP+1:{"funding_rate":"0.0002"}}
+    q,s=grid(new,t,t+3*STEP)
+    assert q==dict(records=2,expected=3,unique_slots=2,missing_slots=1,ambiguous_slots=0,off_grid=0)
+    q,s=grid({**new,t+1:{"funding_rate":"0.0001"}},t,t+3*STEP)
+    assert q["ambiguous_slots"]==1 and q["unique_slots"]==1
+    rows=[dict(symbol="BTCUSDT",fundingTime=t,fundingRate="0.0001")]
+    assert len(parse_api("binance",json.dumps(rows).encode()))==1
+    for bad in (rows+rows,[dict(rows[0],symbol="ETHUSDT")],[dict(rows[0],fundingRate="NaN")]):
         try:
-            aggregate("okx",label,body)
-        except ValueError as exc:
-            if str(exc)!="Row cap exceeded":
-                raise
-        else:
-            raise AssertionError("default limit not enforced")
-        a,rows=aggregate("okx",label,body,row_limit=24)
-        if a["rows"]!=24 or len(rows)!=24:
-            raise AssertionError("explicit capacity")
-        for broken in ((header+"".join(lines[:-1]+[lines[-2]])).encode(),
-                       (header+"".join(lines).replace("BTC-USDT,24,","BTC-USDT,25,")).encode()):
-            try:
-                aggregate("okx",label,broken,row_limit=24)
-            except ValueError:
-                pass
-            else:
-                raise AssertionError("strict duplicate/gap screen")
-    for limit in (0,ROW_LIMIT+1,True):
-        try:
-            inspect_csv("okx",label,body,row_limit=limit)
+            parse_api("binance",json.dumps(bad).encode())
         except ValueError:
             pass
         else:
-            raise AssertionError("invalid capacity")
+            raise AssertionError("invalid response accepted")
+    x=compare_bn({LO+1:Decimal("0.0001")},{LO:{"funding_rate":"0.0001"}})
+    assert x["exact_time_common"]==0 and x["unique_slot_rate_equal"]==1
+
+def run():
+    self_test()
+    body=read(APP/"autonomy_funding_nov_plan.json",262144)
+    plan=json.loads(body)
+    pin=json.loads(read(APP/"autonomy_funding_nov_receipts.json",262144))
+    if sha(body)!=pin["manifest_sha256"]:
+        raise ValueError("manifest digest")
+    entries={i["id"]:i for i in plan["items"]}
+    pins={i["id"]:i for i in pin["items"]}
+    ids={"okx-funding-octnov-2026","binance-funding-octnov-2026"}
+    if set(entries)!=ids or set(pins)!=ids or len(plan["items"])!=2 or len(pin["items"])!=2:
+        raise ValueError("manifest scope")
+    metrics=dict(self_test_pass=True,resources_verified=0)
+    report={}
+    for venue,compare,archive in (("okx",compare_ok,october_okx),("binance",compare_bn,october_binance)):
+        ident=venue+"-funding-octnov-2026"
+        raw=resource(CACHE,entries[ident],pins[ident])
+        metrics["resources_verified"]+=1
+        rows=parse_api(venue,raw)
+        q,_=grid(rows,MID,HI)
+        record=dict(november=q,api_records=len(rows),october_archive_verified=False)
+        for k,v in q.items():
+            metrics[venue+"_nov_"+k]=v
+        metrics[venue+"_api_records"]=len(rows)
+        if venue=="okx":
+            metrics["okx_nov_distinct_rates"]=sum(v["realized_rate"]!=v["source_funding_rate"] for t,v in rows.items() if MID<=t<HI)
+        try:
+            comparison=compare(archive(),rows)
+            record["october_archive_verified"]=True
+            record["october_comparison"]=comparison
+            for k,v in comparison.items():
+                metrics[venue+"_oct_"+k]=v
+        except (OSError,ValueError,KeyError,TypeError,ArithmeticError) as exc:
+            record["archive_error_type"]=type(exc).__name__
+        metrics[venue+"_oct_archive_verified"]=record["october_archive_verified"]
+        product=dict(venue=venue,source_sha256=pins[ident]["sha256"],scope_start_ms=LO,scope_end_exclusive_ms=HI,
+                     rows=[dict(funding_time_ms=t,**v) for t,v in sorted(rows.items()) if LO<=t<HI],
+                     research_eligible=False,availability_time_verified=False)
+        with (WORK/(venue+"_funding_api_octnov.json")).open("x",encoding="utf-8") as out:
+            json.dump(product,out,allow_nan=False)
+        report[venue]=record
+    with (WORK/"funding_nov_audit.json").open("x",encoding="utf-8") as out:
+        json.dump(dict(venues=report,metrics=metrics,research_eligible=False),out,indent=2,allow_nan=False)
+    return metrics
 
 if __name__=="__main__":
-    import io,unittest
-    suite=unittest.TestSuite()
-    for pattern in ("test_spot_hourly_archive.py","test_spot_archive_probe.py","test_autonomy_okx_verify*.py"):
-        suite.addTests(unittest.TestLoader().discover(str(APP/"tests"),pattern=pattern))
-    t=unittest.TextTestRunner(stream=io.StringIO()).run(suite)
-    if not t.wasSuccessful():
-        print("BTC_LAB_REPORT "+json.dumps(dict(version="lab-work-v1",status="error",metrics=dict(tests_run=t.testsRun,test_failures=len(t.failures),test_errors=len(t.errors)),research_eligible=False)),flush=True)
-        sys.exit(0)
-    self_test()
-    metrics=run()
-    metrics.update(tests_run=t.testsRun+1,test_failures=0,test_errors=0)
-    print("BTC_LAB_REPORT "+json.dumps(dict(version="lab-work-v1",status="ok",metrics=metrics,research_eligible=False),allow_nan=False),flush=True)
+    print("BTC_LAB_REPORT "+json.dumps(dict(version="lab-work-v1",status="ok",metrics=run(),research_eligible=False),allow_nan=False),flush=True)
