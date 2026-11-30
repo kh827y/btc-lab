@@ -28,7 +28,9 @@ CONSTANTS = {
     "batch_rule": list(I.RULE), "family_corr": S2.FAMILY_CORR, "ladder": S2.LADDER, "energy": S2.ENERGY,
     "response": {"corr": I.RESPONSE_CORR, "first_lags": I.RESPONSE_LAGS, "lags": S3.RESPONSE_LAGS,
                  "windows": list(S3.RESPONSE_WINDOWS), "z": S3.RESPONSE_Z},
-    "version": 1,
+    # 2: results of the classifier are remembered per dataset (no number changes; the tuning suite
+    # was run as version 1, method stat03/621c705ebba9)
+    "version": 2,
 }
 METHOD_ID = "stat03/" + sha256_hex(repr(sorted(CONSTANTS.items())).encode())[:12]
 # Classes whose members a family test judges two-sided whatever direction was declared. This is

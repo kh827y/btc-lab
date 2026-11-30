@@ -8,6 +8,7 @@ Random streams of this task are `numpy.random.default_rng([124, stream, seed])`.
 declared in docs/lab/results/stat03/SEEDS.md, which was committed before the first draw from a
 tuning or reporting block.
 """
+import hashlib
 import math
 
 import numpy as np
@@ -92,7 +93,16 @@ def response_basis(r):
             labels.append((how, 0, window))
     B = np.column_stack(cols)
     B2 = B * B
-    return B, B2, labels, B[RESPONSE_LAGS:].sum(axis=0), B2[RESPONSE_LAGS:].sum(axis=0)
+    # The last entry remembers what was already computed with this basis (`response_scan`,
+    # `_stat02_class`): the rules of a family share their inputs, and a result is a function of
+    # the content of the inputs only, so remembering it changes no number.
+    return B, B2, labels, B[RESPONSE_LAGS:].sum(axis=0), B2[RESPONSE_LAGS:].sum(axis=0), {}
+
+
+def _content(x):
+    """Key of the content of a series."""
+    x = np.ascontiguousarray(x, dtype=float)
+    return len(x), hashlib.blake2b(x.tobytes(), digest_size=16).digest()
 
 
 def response_scan(x, basis):
@@ -102,8 +112,18 @@ def response_scan(x, basis):
     changes on fewer than 30 rows (an eligibility mask that only ends with the sample) is not
     scanned. Inputs only.
     """
-    B, B2, labels, sum_b, sum_b2 = basis
-    x = np.asarray(x, dtype=float)[:len(B)]
+    x = np.asarray(x, dtype=float)[:len(basis[0])]
+    memo = basis[5] if len(basis) > 5 else None
+    if memo is None:
+        return _scan(x, basis)
+    key = ("scan",) + _content(x)
+    if key not in memo:
+        memo[key] = _scan(x, basis)
+    return memo[key]
+
+
+def _scan(x, basis):
+    B, B2, labels, sum_b, sum_b2 = basis[:5]
     change = np.concatenate([[np.nan], np.diff(x)])
     ok = np.isfinite(change)
     ok[:RESPONSE_LAGS] = False
@@ -128,6 +148,21 @@ def response_scan(x, basis):
     return float(corr[j]), labels[j], count
 
 
+def _stat02_class(n, series, raw, basis):
+    """`lab.stat02.classify`, remembered with the basis of the same returns: it is a function of
+    the sources the rule reads, its target, and the content of its signal, mask and raw inputs."""
+    memo = basis[5] if basis is not None and len(basis) > 5 else None
+    if memo is None:
+        return S2.classify(n, series, raw)
+    used, rows = used_features(n), len(series["r"])
+    key = ("stat02", tuple(f["source"] for f in n["features"] if f["name"] in used), n["target"]["source"],
+           _content(series["signal"]), _content(series["eligible"].astype(float)),
+           tuple(_content(x[:rows]) for x in raw or []))
+    if key not in memo:
+        memo[key] = S2.classify(n, series, raw)
+    return memo[key]
+
+
 def classify(n, series, raw=None, basis=None):
     """{"class", "response", "lag", "how", "window", "quiet", "reason"} of a rule on one dataset.
 
@@ -141,7 +176,7 @@ def classify(n, series, raw=None, basis=None):
     than that threshold is not. Only inputs are used, never a return that follows a decision.
     `basis` is `response_basis(series["r"])` when the caller already has it.
     """
-    first = S2.classify(n, series, raw)
+    first = _stat02_class(n, series, raw, basis)
     out = dict(first, how="linear" if first["class"] == "responsive" else None, window=1, stage="stat02")
     if first["class"] != "exogenous":
         return out
