@@ -63,18 +63,31 @@ These files belong to the coordinator or to other tasks; they are listed, not pa
 
 ## 4. Tests that change when the patch is applied
 
-Run on a worktree with the patch and the committed matrix (section 7 of `REPORT.md` has the
-counts). They fail because they assert the STAT-01 behaviour the patch replaces, not because of
-a defect.
+Run on a separate worktree with the patch and the committed matrix:
+`python -m unittest discover -s tests -p 'test_lab_*.py'` gave 353 tests, 11 failures and
+4 errors (1 skipped), before the three tests of `lab.stat02_engine` were added. Three of the
+failures are present without the patch as well
+(`test_lab_adaptive.ValidationSplitTest`, `test_lab_markets_effects.TruthLabelTest`,
+`test_lab_memory_acceptance.AcceptanceWorldsTest`, one test each). The other twelve assert the
+STAT-01 behaviour the patch replaces, or a promotion that the fail-closed matrix of this run
+refuses. They show what the patch changes; none was investigated beyond its assertion message.
 
 | Test | Asserts | With the patch |
 |---|---|---|
 | `test_lab_engine.EngineTest.test_results_replay_and_do_not_depend_on_the_run` | `sign_flip["batches"]` | the key is gone; assert `sign_flip["tiers"]` |
 | `test_lab_inference_core.CorePatchTest.test_engine_and_registry_agree` | `block_bars`, equality with `I.causal_block` | assert equality with `stat02.block_test` |
 | `test_lab_inference_core.CorePatchTest.test_reserve_check_is_inconclusive_when_the_statistic_is_not_admitted` | `sign_flip["batches"]` | as above |
-| `test_lab_inference_core.CorePatchTest.test_probe_a_price_rules_are_no_longer_biased` | price rules carry the reason `return-driven` | they are computed by recursive randomisation; assert `rule_class == "price_path"` |
-| `test_lab_inference_core.CorePatchTest.test_paths_without_an_admitted_statistic_cannot_be_promoted` | first rule admitted | holds only if its cell is validated in the matrix |
-| `test_lab_engine.EngineTest` demo, planted effect, planted leak | a promotion on `lab.worlds` rows | depends on the matrix cell of the promoted rule (section 7 of `REPORT.md`) |
+| `test_lab_adaptive.FullSpaceTest.test_a_declared_universe_runs_through_the_unmodified_engine_as_a_fixed_family` | `sign_flip["patterns"]` | the key is gone; the caller needs the number of sign changes from another field |
+| `test_lab_inference_core.CorePatchTest.test_probe_a_price_rules_are_no_longer_biased` | price rules carry the reason `return-driven` | the reason names the class `price path` instead |
+| `test_lab_inference_core.CorePatchTest.test_paths_without_an_admitted_statistic_cannot_be_promoted` | first rule admitted | its cell is not validated in the matrix of this run, so it is not admitted |
+| `test_lab_engine.EngineTest.test_demo_runs_end_to_end` | reserve outcome `replicated` | `inconclusive`: the cell has no one-sided admission |
+| `test_lab_engine.EngineTest.test_strong_planted_effect_is_promoted_frozen_and_checked_once_per_budget` | a held rule with the reason `redundant` | no such hold; depends on which members the matrix admits |
+| `test_lab_memory.FingerprintTest.test_vacuous_condition_control_or_factor_buys_no_promotion_and_no_reserve_look` | one promotion | none |
+| `test_lab_memory.NullRecordTest` (three tests) | verdicts `bounded_null` 3, `inconclusive` 3 | `bounded_null` 1, `inconclusive` 5 |
+
+With a matrix that validates 8 of 130 cells the patched engine promotes and confirms almost
+nothing. That is the fail-closed rule working as declared, and it is also the reason the patch
+is not ready to apply before the matrix is rebuilt from an independent run.
 
 `tests/test_lab_stat02*.py` do not depend on the patch.
 

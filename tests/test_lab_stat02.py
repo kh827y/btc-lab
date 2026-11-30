@@ -22,6 +22,7 @@ if HAVE:
     from lab import markets as M
     from lab import sizemap as SZ
     from lab import stat02 as S
+    from lab import stat02_engine as SE
     from lab import stat02_matrix as X
     from lab import stat02_run as R
     from lab import stat02_worlds as W
@@ -485,6 +486,48 @@ class PipelineTest(unittest.TestCase):
             self.assertTrue(0.0 < out["p_adj"][0] <= 1.0)
         out = rule([specs[0]], [G.compute(specs[0], ds)], ds, 5)
         self.assertAlmostEqual(out["p_adj"][0] * 20, round(out["p_adj"][0] * 20), 9)   # a rank among 20 paths
+
+
+@unittest.skipUnless(HAVE, "lab statistics need: pip install -r requirements-lab.txt")
+class EngineAdapterTest(unittest.TestCase):
+    """lab.stat02_engine: the calls of the unapplied core.patch. lab.engine does not import it."""
+    @classmethod
+    def setUpClass(cls):
+        cls.ds = SW.make("garch", 121_000_021, 1200)[0]
+
+    def test_single_test_reports_the_statistic_and_fails_closed_per_use(self):
+        n = spec_of("stress", "x90_z90", 7)
+        series = G.compute(n, self.ds)
+        got = SE.single_test(n, self.ds, series, matrix={})
+        self.assertEqual((got["class"], got["method"]), ("exogenous", "block_test"))
+        self.assertTrue(got["eligible"])                                    # computable is not admitted
+        self.assertEqual(got["admitted"], {"one_sided": False, "two_sided": False})
+        for use in S.USES:
+            self.assertIn(got["cell"], got["reasons"][use][-1])
+        self.assertAlmostEqual(got["p_upper"] + got["p_lower"], 1.0, 9)
+        matrix = {got["cell"]: {"one_sided": "failed", "two_sided": "validated"}}
+        self.assertEqual(SE.single_test(n, self.ds, series, matrix=matrix)["admitted"],
+                         {"one_sided": False, "two_sided": True})
+
+    def test_a_price_path_rule_is_randomised_recursively_and_replays(self):
+        n = spec_of("stress", "trend_z200", 7)
+        series = G.compute(n, self.ds)
+        got = SE.single_test(n, self.ds, series, matrix={}, reps=19)
+        self.assertEqual((got["class"], got["method"], got["q"], got["paths"]),
+                         ("price_path", "recursive_flip", None, 19))
+        self.assertAlmostEqual(got["p_two"] * 20, round(got["p_two"] * 20), 9)   # a rank among 20 paths
+        self.assertFalse(any(got["admitted"].values()))
+        self.assertEqual(got, SE.single_test(n, self.ds, series, matrix={}, reps=19))   # seed from spec and data
+
+    def test_family_evaluation_gives_one_record_per_member(self):
+        specs = [spec_of("stress", rule, 7) for rule in ("x90_z90", "fb98_z90", "trend_z200")]
+        rows, record = SE.family_evaluation(specs, [G.compute(n, self.ds) for n in specs], self.ds, 199, 3)
+        self.assertEqual([r["rule_class"] for r in rows], ["exogenous", "responsive", "price_path"])
+        self.assertEqual(record["members"], sum(r["admitted"] for r in rows))
+        for r in rows:
+            self.assertTrue(0.0 < r["p_sign_flip"] <= 1.0)
+            self.assertEqual(r["admitted"], r["reason"] is None)
+        self.assertEqual(record["p_global"], min(r["p_sign_flip"] for r in rows))
 
 
 @unittest.skipUnless(HAVE and (RESULTS / "admissibility.json").is_file(), "no committed STAT-02 matrix")

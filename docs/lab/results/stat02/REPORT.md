@@ -19,14 +19,18 @@ Base `ae7d4a48b77e48ad3d60336eb93e073562b41d65`, branch `dev/stat-02`. `lab/engi
 2. **The screen conflates three things, and they need different statistics.** A rule computed
    from the price, a feature that responds to returns, and a feature that merely correlates
    with them are now three classes computed from the spec and the inputs. Price-path rules get
-   an exact test under a symmetric null (recursive sign randomisation): one-sided rates of
-   4.2–5.9% in the symmetric worlds, where B1 has 8–16% and the causal batch test 6–10%.
-   Responsive features are computed and enter family tests two-sided.
+   an exact test under a symmetric null (recursive sign randomisation). In the three symmetric
+   worlds each one-sided rate is 4.1–5.7% on the 24 complete measurements (3.6–6.1% on the 52
+   with at least 1 500 usable simulations) and the mean t at most 0.08 in absolute value; on
+   the same rules B1 has tails up to 12.7% and a mean t up to 0.63, the causal batch test tails
+   up to 7.8% and a mean t up to 0.16. In the asymmetric world `endo` the recursive test fails
+   (section 8). Responsive features are computed and enter family tests two-sided.
 3. **Family validity improved and no longer rests on exclusion by class.** Of 40 null family
    cells the STAT-02 family test meets the bound in 36, I1 in 37, B1 in 16; its four failures
    have 6.3–6.5% at a nominal 5%. On the 12 tournament null and trap cells with 2 000 worlds it
-   meets the bound in 12, I1 in 7, B1 in 5. The probe-B level families that I1 failed
-   (7.3–8.6%) are at 0.1–4.2%.
+   meets the bound in 12, I1 in 7, B1 in 5. Part of this is refusal and not calibration: the
+   two probe-B level families that I1 failed (7.3% and 8.6%) are at 0.3% and 0.1% because the
+   family test admits on average none of their 48 slow members (section 7).
 4. **Not every criterion is met, and two of them cannot be met together with what was
    measured.** A single one-sided test of a responsive rule does not hold criterion (b): 298 of
    566 complete measurements fail (one tail up to 12.8%, mean t up to 0.58 in absolute value).
@@ -34,9 +38,9 @@ Base `ae7d4a48b77e48ad3d60336eb93e073562b41d65`, branch `dev/stat-02`. `lab/engi
    refused, and the positive control stays at 0%, or they are promoted by a family test that is
    valid two-sided at the family level although their single one-sided tests are not validated.
    That choice is the owner's (section 8).
-5. **Power is at least 90% of B1 only at 2 500 rows and more.** Of 64 single-test cells, 22 are
-   below 90% (I1: 26). Causal centring alone accounts for 16. Of 16 family cells 9 are below
-   (I1: 12).
+5. **The power criterion is not met.** Single tests reach 90% of B1 only at 2 500 rows and
+   more: of 64 cells, 22 are below (I1: 26), all at 700 or 1 200 rows, and causal centring
+   alone accounts for 16. Family search at 2 500 rows is below in 9 of 16 cells (I1: 12).
 6. **The fail-closed matrix admits little.** By the rule declared before the run, 8 of 130
    cells are validated for one-sided use, all exogenous. The rest fail or are incomplete,
    largely because a hidden delayed response shares its observable coordinates with exogenous
@@ -230,17 +234,19 @@ Why so few:
   its own. In a few of 3 000 simulations the screen gives an exogenous rule the class
   `responsive`, or the reverse; those few simulations are an incomplete measurement and block
   the cell. 1 300 of the 1 668 incomplete responsive measurements come from the stress worlds.
-- **Price-path cells lack simulations by a handful.** The run had exactly 2 000 simulations and
-  a trial is dropped when the rule has no variation on one randomised path. 74 of 110 cells
-  ended below 2 000 (11 of them at 1 900–1 999).
+- **Price-path cells lack simulations.** The run had exactly 2 000 simulations and a trial is
+  dropped when the rule has no variation on one randomised path. 74 of 110 measurements ended
+  below 2 000 usable simulations: 11 at 1 900–1 999, 31 at 1 500–1 899 and 32 below 1 500.
 
 Supplementary, **post hoc and not binding** (`admissibility_pooled_posthoc.json`,
 `lab.stat02_matrix.pooled`): pooling the measurements of a world within a cell gives 31
 validated exogenous cells, 6 price-path cells and no responsive cell. On the seven stress
 worlds alone the declared rule validates 30 of 50 exogenous cells. Judged at 1 500 usable
-simulations, 52 of 65 price-path cells of the symmetric worlds pass and none fails; in `endo`
-11 of 22 fail. Pooling overstates the number of independent simulations, and all three views
-were chosen after the results were seen.
+simulations instead of 2 000, all 52 price-path measurements of the three symmetric worlds
+(`indep`, `garch`, `null_garch`) that reach that count pass; in the market world, which has a
+leverage effect, 12 of 13 pass and one fails (a tail of 6.5%); in `endo` 11 of 13 fail. Pooling
+overstates the number of independent simulations, a count of 1 500 is below what criterion (b)
+asks for, and all three views were chosen after the results were seen.
 
 ## 7. Every original criterion
 
@@ -249,18 +255,21 @@ were chosen after the results were seen.
 | One-sided 5% rates: upper Wilson bound ≤ 7.5% with ≥ 2 000 admitted simulations | Exogenous: 1 247 measurements pass, 26 fail, 527 are incomplete; worst complete tail 8.4%. Price path: 29 pass, 7 fail (6 of them in `endo`), 74 incomplete. Responsive: 268 pass, 298 fail, 1 668 incomplete; worst tail 12.8% | **Only for the 8 validated cells.** Not for responsive rules; not established for price-path rules |
 | Absolute mean null t ≤ 0.1 | Largest among complete measurements: exogenous 0.23 (hidden delayed response), price path 0.23 (`endo`), responsive 0.58 | **Only for the validated cells** |
 | Family false positives: ≤ 7.5% at 5%, ≤ 15% at 10% | 36 of 40 family cells; the four failures have 6.3–6.5% at 5% (one of them with 1 000 simulations). 12 of 12 tournament null and trap cells with 2 000 worlds. Decoys (500 worlds, below the count the criterion asks for): 4.2–5.6% | **Not fully**: 4 of 40 cells fail at the margin |
-| Power ≥ 90% of B1 | Single: 42 of 64 cells (I1: 38). Family: 7 of 16 (I1: 4). Positive control 99.6% of B1, Sharpe 1.0 102% | **No** below 2 500 rows |
+| Power ≥ 90% of B1 | Single: 42 of 64 cells (I1: 38). Family on `lab.worlds`: 7 of 16 (I1: 4). Tournament effect cells, 500 worlds each: positive control 99.6% of B1, Sharpe 1.0 102%, Sharpe 0.5 95%, `conditional@1` 97%, `single_regime@1` 100%; below 90% at `linear@0.2` (6 worlds against 8) and `threshold@1` (8 against 18), both with rates under 4% | **No**: 22 of 64 single cells (all at 700 and 1 200 rows) and 9 of 16 family cells at 2 500 rows are below |
 | Positive control > 80% | 89.8% [86.8, 92.2] of 500 worlds; 90% of the 40 tuning worlds of the existing test | **Yes** for `lab.stat02:pipeline`; only if responsive members may be promoted |
 
 For comparison on the stress map of STAT-01, fresh seeds, per simulated cell: I1 has 1 023
 validated, 4 failed, 301 incomplete and 656 not eligible; B1 1 141 validated and 807 failed.
 The STAT-02 batch statistic applied to every class without admission by class has 1 290
-validated and 284 failed. All 284 are responsive or price-derived rules: computing a rule is not
-the same as admitting it.
+validated, 284 failed and 410 incomplete. Of the 284, 278 are feedback or price-derived rules:
+computing a rule is not the same as admitting it. The other six are slow exogenous level and
+volatility rules under the drift stress with one tail at 6.6–6.8% (upper bound 7.6–7.8%);
+B1 fails all six of them and I1 three.
 
 Reduced admission is not counted as performance anywhere above: the power ratios are
-unconditional, and the probe-B level families pass because their slow members are refused
-(0–2 admitted members of 48), which the tables show.
+unconditional, and six of the seven probe-B level families pass because their slow members
+are refused (on average 0.0–2.0 admitted members of 48; 18 in the seventh), which the tables
+show.
 
 ### The trade-off that cannot be resolved here
 
@@ -289,9 +298,10 @@ and not repaired.
   six bars: not solved; a longer window is the obvious next step and needs its own tuning.
 - One-sided inference for responsive features: not solved. The response-model randomisation
   is the candidate; it needs a faster implementation and a full reporting run.
-- Asymmetric returns: the recursive test is exact only under symmetry. With a return skewness
-  of −1.3 and asymmetric volatility its tails reach 6.2% and its mean t 0.15. A resampling that
-  keeps the third moment was not tried.
+- Asymmetric returns: the recursive test is exact only under symmetry. In `endo` (negatively
+  skewed shocks and asymmetric volatility) all six complete measurements fail criterion (b),
+  with tails between 1.1% and 7.6% and a mean t up to 0.23 in absolute value. A resampling
+  that keeps the third moment was not tried.
 - The bookkeeping of the matrix (pooling per world, more than 2 000 simulations for the
   recursive test): solvable in the coordinator's run.
 
