@@ -1,6 +1,6 @@
 # ACC-01 handoff — independent reproduction and coordinator-seed measurements
 
-Status: **in progress (M1 and M2 done).** This file is rewritten at every milestone. ACC-01 measures and
+Status: **in progress (M1, M2 and M3 done).** This file is rewritten at every milestone. ACC-01 measures and
 reports; it decides nothing about any task.
 
 - Branch `dev/acc-01`, BASE `95514f61bb82d6013dbfe18a4655c6a8d494901f` (verified with
@@ -18,8 +18,9 @@ reports; it decides nothing about any task.
 | Declaration and drivers, before any report draw | done | `817383d` |
 | M1 declarations (samples, agreement rule, seed confirmation), ownership findings | done | `9ea3731` |
 | DATA-01 and DEC-01 drivers and the decision script, frozen before the coordinator seeds | done | `bd1e7c6` |
-| M2 DATA-01 and DEC-01, Part A | done | this commit |
-| M3 MEM-01, Part A, with the reproductions of its unresolved items | not started | |
+| M2 DATA-01 and DEC-01, Part A | done | `56dfa62` |
+| MEM-01 driver with the unresolved-item reproductions, frozen before the coordinator seeds | done | `7955852` |
+| M3 MEM-01, Part A, with the reproductions of its unresolved items | done | this commit |
 | M4 Part B and Part C | not started | |
 | M5 review document and handoff | not started | |
 
@@ -43,10 +44,13 @@ merge base with B1 (`results/ownership.json`, `base_is_ancestor`).
 - Coordinator block 127 000 000–127 099 999, as `seed` of the tasks' own generators: allocation in
   `validation/acc01/declaration.json` (`seeds.coordinator_block.allocation`). **Spent so far:** DEC-01
   127 000 000–127 001 999 (evaluation and ceilings) and 127 002 000–127 002 199 (identities); DATA-01
-  stream 11 (seeds 0–1999, 1 000 000–1 001 999, markets 0–23).
+  stream 11 (seeds 0–1999, 1 000 000–1 001 999, markets 0–23); MEM-01 127 010 000–127 010 999,
+  127 020 000–127 020 999, 127 030 000–127 030 199, 127 040 000–127 040 499, 127 050 000–127 050 199,
+  127 060 000–127 060 199 and, for the unresolved-item reproductions, 127 070 000–127 070 019.
 - Driver-test block 127 900 000–127 999 999 (and DATA-01 stream 12): tiny runs that test the
   drivers; decides nothing. **Used:** DATA-01 stream 12 (20 trials, 2 markets); DEC-01
-  127 900 000–127 900 019 and 127 905 000–127 905 009. This block is not in the assignment; see
+  127 900 000–127 900 019 and 127 905 000–127 905 009; MEM-01 four seeds from each of 127 900 000,
+  127 910 000, …, 127 950 000 and 127 970 000–127 970 001. This block is not in the assignment; see
   "Assumptions".
 - Confirmation that no handoff used the coordinator integers: `results/seed_confirmation.json`,
   all eleven tasks `confirmed`.
@@ -100,6 +104,22 @@ seeds gives 63/998 (z -1.22 against the coordinator). Status: (a), (b), (c, rule
 read the price), (d), (e) `agrees`; (c, rules that read the price) `disagrees`; (f) `not
 verifiable here`.
 
+## M3 results in one paragraph (numbers: `results/mem01.json`, `mem01_unresolved.json`, `agreement.json`)
+
+MEM-01: `tuning.json` and `acceptance.json` are regenerated identically at the task commit. At
+BASE 8 and 99 leaves differ: the integrated measurement code writes a different format with
+additional keys, the code hashes differ, and the rates that pass through the engine's test move
+(honest family declared first 102/1000 at the task commit, 98/1000 at BASE on the same seeds).
+Probe C: the committed before/after files are reproduced exactly at B1 and at the task commit
+and also at BASE. All 22 z-comparisons against the coordinator seeds are within the limit
+(largest |z| 0.37 of 3.84); status `agrees` for (a) to (f). Unresolved items, 20 planted worlds,
+same outcome in every world at BASE and at the task commit: `Engine.run` completes 11 trials
+beyond a campaign's trial budget; a decision taken after the overrun promotes nothing
+("campaign: budget exceeded"), but a candidate frozen before the overrun still receives its
+second reserve look; a closed family accepts further trials, is decided again with a promotion
+and receives reserve looks; no world shows a reserve look beyond the policy limit of two per
+concept.
+
 ## Next step
 
-Freeze and run the MEM-01 driver (M3).
+Freeze and run the Part B and Part C drivers (M4).

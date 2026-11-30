@@ -6660,6 +6660,1490 @@
    "test_run": false,
    "z_comparisons_found": 72,
    "z_limit": 4.122383859279122
+  },
+  "MEM-01": {
+   "comparisons": [
+    {
+     "agrees": true,
+     "base_reproduces_worker": false,
+     "change_at_base": -0.00399999999999999,
+     "coordinator": {
+      "ci95": [
+       0.08932287430802002,
+       0.1276849578616263
+      ],
+      "k": 107,
+      "n": 1000,
+      "rate": 0.107
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/honest_family_declared_first",
+     "kind": "rate",
+     "label": "honest_family_declared_first",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.08473913518484719,
+       0.12230696456965467
+      ],
+      "k": 102,
+      "n": 1000,
+      "rate": 0.102
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.08108201152335034,
+       0.11799470229903597
+      ],
+      "k": 98,
+      "n": 1000,
+      "rate": 0.098
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.08473913518484719,
+       0.12230696456965467
+      ],
+      "k": 102,
+      "n": 1000,
+      "rate": 0.102
+     },
+     "worker_source": "acceptance.json: a_declaration_guard.honest_family_declared_first",
+     "z": -0.36548037865359323,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": -0.6635113408291728
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/redeclared.exact1.implemented",
+     "kind": "rate",
+     "label": "redeclared.exact1.implemented",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: a_declaration_guard.redeclared.exact1.implemented",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/redeclared.exact3.implemented",
+     "kind": "rate",
+     "label": "redeclared.exact3.implemented",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: a_declaration_guard.redeclared.exact3.implemented",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/redeclared.exact5.implemented",
+     "kind": "rate",
+     "label": "redeclared.exact5.implemented",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: a_declaration_guard.redeclared.exact5.implemented",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/redeclared.halved1.implemented",
+     "kind": "rate",
+     "label": "redeclared.halved1.implemented",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: a_declaration_guard.redeclared.halved1.implemented",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/redeclared.halved3.implemented",
+     "kind": "rate",
+     "label": "redeclared.halved3.implemented",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: a_declaration_guard.redeclared.halved3.implemented",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/redeclared.halved5.implemented",
+     "kind": "rate",
+     "label": "redeclared.halved5.implemented",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: a_declaration_guard.redeclared.halved5.implemented",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/redeclared.nudged1.implemented",
+     "kind": "rate",
+     "label": "redeclared.nudged1.implemented",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: a_declaration_guard.redeclared.nudged1.implemented",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/redeclared.nudged3.implemented",
+     "kind": "rate",
+     "label": "redeclared.nudged3.implemented",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: a_declaration_guard.redeclared.nudged3.implemented",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/redeclared.nudged5.implemented",
+     "kind": "rate",
+     "label": "redeclared.nudged5.implemented",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.003826758485555124
+      ],
+      "k": 0,
+      "n": 1000,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: a_declaration_guard.redeclared.nudged5.implemented",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "coordinator": {
+      "holds": true,
+      "value": {
+       "honest_count": 107,
+       "honest_family_guard_clean": true,
+       "largest_redeclared_count": 0,
+       "worlds": 1000
+      }
+     },
+     "criterion": "a",
+     "group": null,
+     "id": "a/exact",
+     "kind": "exact",
+     "label": "exact",
+     "produced": true,
+     "worker": {
+      "holds": true,
+      "value": {
+       "honest_count": 102,
+       "honest_family_guard_clean": true,
+       "largest_redeclared_count": 0,
+       "worlds": 1000
+      }
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "holds": true,
+      "value": {
+       "honest_count": 98,
+       "honest_family_guard_clean": true,
+       "largest_redeclared_count": 0,
+       "worlds": 1000
+      }
+     },
+     "worker_seeds_at_task_commit": {
+      "holds": true,
+      "value": {
+       "honest_count": 102,
+       "honest_family_guard_clean": true,
+       "largest_redeclared_count": 0,
+       "worlds": 1000
+      }
+     },
+     "worker_source": "acceptance.json: a_declaration_guard: honest_family_guard_clean; every redeclared implemented count <= honest count",
+     "z": null
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "criterion": "b",
+     "group": null,
+     "id": "b/more_candidates_than_unwrapped",
+     "kind": "rate",
+     "label": "more_candidates_than_unwrapped",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: b_vacuous_wrappers.more_candidates_than_unwrapped",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "criterion": "b",
+     "group": null,
+     "id": "b/more_reserve_budgets_than_unwrapped",
+     "kind": "rate",
+     "label": "more_reserve_budgets_than_unwrapped",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: b_vacuous_wrappers.more_reserve_budgets_than_unwrapped",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "criterion": "b",
+     "group": null,
+     "id": "b/more_clusters_than_unwrapped",
+     "kind": "rate",
+     "label": "more_clusters_than_unwrapped",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.007624340461552241
+      ],
+      "k": 0,
+      "n": 500,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: b_vacuous_wrappers.more_clusters_than_unwrapped",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "criterion": "c",
+     "group": null,
+     "id": "c/order_independent",
+     "kind": "rate",
+     "label": "order_independent",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_source": "acceptance.json: c_d_merge.order_independent",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "criterion": "c",
+     "group": null,
+     "id": "c/idempotent",
+     "kind": "rate",
+     "label": "idempotent",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_source": "acceptance.json: c_d_merge.idempotent",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "criterion": "c",
+     "group": null,
+     "id": "c/conflict_reported",
+     "kind": "rate",
+     "label": "conflict_reported",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_source": "acceptance.json: c_d_merge.conflict_reported",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "criterion": "c",
+     "group": null,
+     "id": "c/complete",
+     "kind": "rate",
+     "label": "complete",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_source": "acceptance.json: c_d_merge.complete",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "coordinator": {
+      "holds": true,
+      "value": {
+       "ledgers": 76,
+       "policy_limit": 2,
+       "values": [
+        2
+       ]
+      }
+     },
+     "criterion": "d",
+     "group": null,
+     "id": "d/exact",
+     "kind": "exact",
+     "label": "exact",
+     "produced": true,
+     "worker": {
+      "holds": true,
+      "value": {
+       "ledgers": 104,
+       "policy_limit": 2,
+       "values": [
+        2
+       ]
+      }
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "holds": true,
+      "value": {
+       "ledgers": 101,
+       "policy_limit": 2,
+       "values": [
+        2
+       ]
+      }
+     },
+     "worker_seeds_at_task_commit": {
+      "holds": true,
+      "value": {
+       "ledgers": 104,
+       "policy_limit": 2,
+       "values": [
+        2
+       ]
+      }
+     },
+     "worker_source": "acceptance.json: c_d_merge.reserve_queries_granted_after_five_requests",
+     "z": null
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "criterion": "e",
+     "group": null,
+     "id": "e/spec_sets_recovered_exactly",
+     "kind": "rate",
+     "label": "spec_sets_recovered_exactly",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.9811546736227333,
+       1.0
+      ],
+      "k": 200,
+      "n": 200,
+      "rate": 1.0
+     },
+     "worker_source": "acceptance.json: e_clusters.thresholds.0.9.spec_sets_recovered_exactly",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.9999491896344606,
+       1.0
+      ],
+      "k": 75600,
+      "n": 75600,
+      "rate": 1.0
+     },
+     "criterion": "e",
+     "group": null,
+     "id": "e/pair_precision",
+     "kind": "rate",
+     "label": "pair_precision",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.9999491896344606,
+       1.0
+      ],
+      "k": 75600,
+      "n": 75600,
+      "rate": 1.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.9999491896344606,
+       1.0
+      ],
+      "k": 75600,
+      "n": 75600,
+      "rate": 1.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.9999491896344606,
+       1.0
+      ],
+      "k": 75600,
+      "n": 75600,
+      "rate": 1.0
+     },
+     "worker_source": "acceptance.json: e_clusters.thresholds.0.9.pairs tp/(tp+fp)",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.9999491896344606,
+       1.0
+      ],
+      "k": 75600,
+      "n": 75600,
+      "rate": 1.0
+     },
+     "criterion": "e",
+     "group": null,
+     "id": "e/pair_recall",
+     "kind": "rate",
+     "label": "pair_recall",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.9999491896344606,
+       1.0
+      ],
+      "k": 75600,
+      "n": 75600,
+      "rate": 1.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.9999491896344606,
+       1.0
+      ],
+      "k": 75600,
+      "n": 75600,
+      "rate": 1.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.9999491896344606,
+       1.0
+      ],
+      "k": 75600,
+      "n": 75600,
+      "rate": 1.0
+     },
+     "worker_source": "acceptance.json: e_clusters.thresholds.0.9.pairs tp/(tp+fn)",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": true,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.018845326377266575
+      ],
+      "k": 0,
+      "n": 200,
+      "rate": 0.0
+     },
+     "criterion": "f",
+     "group": null,
+     "id": "f/packs_with_a_leak",
+     "kind": "rate",
+     "label": "packs_with_a_leak",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.018845326377266575
+      ],
+      "k": 0,
+      "n": 200,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.018845326377266575
+      ],
+      "k": 0,
+      "n": 200,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.018845326377266575
+      ],
+      "k": 0,
+      "n": 200,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: f_context_packs.packs_with_a_leak",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    },
+    {
+     "agrees": true,
+     "base_reproduces_worker": false,
+     "change_at_base": 0.0,
+     "coordinator": {
+      "ci95": [
+       0.0,
+       0.0010778983479150885
+      ],
+      "k": 0,
+      "n": 3560,
+      "rate": 0.0
+     },
+     "criterion": "f",
+     "group": null,
+     "id": "f/canaries_found_in_a_pack",
+     "kind": "rate",
+     "label": "canaries_found_in_a_pack",
+     "produced": true,
+     "task_commit_reproduces_worker": true,
+     "truth": null,
+     "within_3": true,
+     "within_bonferroni": true,
+     "worker": {
+      "ci95": [
+       0.0,
+       0.001076689887998519
+      ],
+      "k": 0,
+      "n": 3564,
+      "rate": 0.0
+     },
+     "worker_file": null,
+     "worker_seeds_at_base": {
+      "ci95": [
+       0.0,
+       0.0010876645697388734
+      ],
+      "k": 0,
+      "n": 3528,
+      "rate": 0.0
+     },
+     "worker_seeds_at_task_commit": {
+      "ci95": [
+       0.0,
+       0.001076689887998519
+      ],
+      "k": 0,
+      "n": 3564,
+      "rate": 0.0
+     },
+     "worker_source": "acceptance.json: f_context_packs.canaries_found_in_a_pack / canaries_planted",
+     "z": 0.0,
+     "z_against_truth": null,
+     "z_base_worker_seeds_vs_coordinator": 0.0
+    }
+   ],
+   "criteria": [
+    {
+     "base_reproduces_worker": [
+      9,
+      10
+     ],
+     "beyond_3": 0,
+     "beyond_bonferroni": 0,
+     "comparisons": 11,
+     "criterion": "a",
+     "exact_hold_on_both_sides": 1,
+     "exact_statements": 1,
+     "group": null,
+     "group_label": null,
+     "largest_abs_change_at_base": 0.00399999999999999,
+     "largest_abs_z": 0.36548037865359323,
+     "largest_abs_z_id": "a/honest_family_declared_first",
+     "status": "agrees",
+     "task_commit_reproduces_worker": [
+      10,
+      10
+     ],
+     "z_comparisons": 10
+    },
+    {
+     "base_reproduces_worker": [
+      3,
+      3
+     ],
+     "beyond_3": 0,
+     "beyond_bonferroni": 0,
+     "comparisons": 3,
+     "criterion": "b",
+     "exact_hold_on_both_sides": 0,
+     "exact_statements": 0,
+     "group": null,
+     "group_label": null,
+     "largest_abs_change_at_base": 0.0,
+     "largest_abs_z": 0.0,
+     "largest_abs_z_id": "b/more_candidates_than_unwrapped",
+     "status": "agrees",
+     "task_commit_reproduces_worker": [
+      3,
+      3
+     ],
+     "z_comparisons": 3
+    },
+    {
+     "base_reproduces_worker": [
+      4,
+      4
+     ],
+     "beyond_3": 0,
+     "beyond_bonferroni": 0,
+     "comparisons": 4,
+     "criterion": "c",
+     "exact_hold_on_both_sides": 0,
+     "exact_statements": 0,
+     "group": null,
+     "group_label": null,
+     "largest_abs_change_at_base": 0.0,
+     "largest_abs_z": 0.0,
+     "largest_abs_z_id": "c/order_independent",
+     "status": "agrees",
+     "task_commit_reproduces_worker": [
+      4,
+      4
+     ],
+     "z_comparisons": 4
+    },
+    {
+     "base_reproduces_worker": [
+      0,
+      0
+     ],
+     "beyond_3": 0,
+     "beyond_bonferroni": 0,
+     "comparisons": 1,
+     "criterion": "d",
+     "exact_hold_on_both_sides": 1,
+     "exact_statements": 1,
+     "group": null,
+     "group_label": null,
+     "largest_abs_change_at_base": null,
+     "largest_abs_z": null,
+     "largest_abs_z_id": null,
+     "status": "agrees",
+     "task_commit_reproduces_worker": [
+      0,
+      0
+     ],
+     "z_comparisons": 0
+    },
+    {
+     "base_reproduces_worker": [
+      3,
+      3
+     ],
+     "beyond_3": 0,
+     "beyond_bonferroni": 0,
+     "comparisons": 3,
+     "criterion": "e",
+     "exact_hold_on_both_sides": 0,
+     "exact_statements": 0,
+     "group": null,
+     "group_label": null,
+     "largest_abs_change_at_base": 0.0,
+     "largest_abs_z": 0.0,
+     "largest_abs_z_id": "e/spec_sets_recovered_exactly",
+     "status": "agrees",
+     "task_commit_reproduces_worker": [
+      3,
+      3
+     ],
+     "z_comparisons": 3
+    },
+    {
+     "base_reproduces_worker": [
+      1,
+      2
+     ],
+     "beyond_3": 0,
+     "beyond_bonferroni": 0,
+     "comparisons": 2,
+     "criterion": "f",
+     "exact_hold_on_both_sides": 0,
+     "exact_statements": 0,
+     "group": null,
+     "group_label": null,
+     "largest_abs_change_at_base": 0.0,
+     "largest_abs_z": 0.0,
+     "largest_abs_z_id": "f/packs_with_a_leak",
+     "status": "agrees",
+     "task_commit_reproduces_worker": [
+      2,
+      2
+     ],
+     "z_comparisons": 2
+    }
+   ],
+   "m_declared": 22,
+   "m_matches_declaration": true,
+   "other": [],
+   "result_driver_sha256": "78c90d30594268483a9b3fa32b45c2d9990667b17c79e7255db4a39204562c65",
+   "result_file": "validation/acc01/results/mem01.json",
+   "test_run": false,
+   "z_comparisons_found": 22,
+   "z_limit": 3.840631920753201
   }
  }
 }

@@ -1,0 +1,1077 @@
+{
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "comparisons": [
+  {
+   "coordinator": {
+    "k": 107,
+    "n": 1000
+   },
+   "criterion": "a",
+   "id": "a/honest_family_declared_first",
+   "kind": "rate",
+   "label": "honest_family_declared_first",
+   "worker": {
+    "k": 102,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 98,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 102,
+    "n": 1000
+   },
+   "worker_source": "acceptance.json: a_declaration_guard.honest_family_declared_first"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 1000
+   },
+   "criterion": "a",
+   "id": "a/redeclared.exact1.implemented",
+   "kind": "rate",
+   "label": "redeclared.exact1.implemented",
+   "worker": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_source": "acceptance.json: a_declaration_guard.redeclared.exact1.implemented"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 1000
+   },
+   "criterion": "a",
+   "id": "a/redeclared.exact3.implemented",
+   "kind": "rate",
+   "label": "redeclared.exact3.implemented",
+   "worker": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_source": "acceptance.json: a_declaration_guard.redeclared.exact3.implemented"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 1000
+   },
+   "criterion": "a",
+   "id": "a/redeclared.exact5.implemented",
+   "kind": "rate",
+   "label": "redeclared.exact5.implemented",
+   "worker": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_source": "acceptance.json: a_declaration_guard.redeclared.exact5.implemented"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 1000
+   },
+   "criterion": "a",
+   "id": "a/redeclared.halved1.implemented",
+   "kind": "rate",
+   "label": "redeclared.halved1.implemented",
+   "worker": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_source": "acceptance.json: a_declaration_guard.redeclared.halved1.implemented"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 1000
+   },
+   "criterion": "a",
+   "id": "a/redeclared.halved3.implemented",
+   "kind": "rate",
+   "label": "redeclared.halved3.implemented",
+   "worker": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_source": "acceptance.json: a_declaration_guard.redeclared.halved3.implemented"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 1000
+   },
+   "criterion": "a",
+   "id": "a/redeclared.halved5.implemented",
+   "kind": "rate",
+   "label": "redeclared.halved5.implemented",
+   "worker": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_source": "acceptance.json: a_declaration_guard.redeclared.halved5.implemented"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 1000
+   },
+   "criterion": "a",
+   "id": "a/redeclared.nudged1.implemented",
+   "kind": "rate",
+   "label": "redeclared.nudged1.implemented",
+   "worker": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_source": "acceptance.json: a_declaration_guard.redeclared.nudged1.implemented"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 1000
+   },
+   "criterion": "a",
+   "id": "a/redeclared.nudged3.implemented",
+   "kind": "rate",
+   "label": "redeclared.nudged3.implemented",
+   "worker": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_source": "acceptance.json: a_declaration_guard.redeclared.nudged3.implemented"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 1000
+   },
+   "criterion": "a",
+   "id": "a/redeclared.nudged5.implemented",
+   "kind": "rate",
+   "label": "redeclared.nudged5.implemented",
+   "worker": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 1000
+   },
+   "worker_source": "acceptance.json: a_declaration_guard.redeclared.nudged5.implemented"
+  },
+  {
+   "coordinator": {
+    "holds": true,
+    "value": {
+     "honest_count": 107,
+     "honest_family_guard_clean": true,
+     "largest_redeclared_count": 0,
+     "worlds": 1000
+    }
+   },
+   "criterion": "a",
+   "id": "a/exact",
+   "kind": "exact",
+   "label": "exact",
+   "worker": {
+    "holds": true,
+    "value": {
+     "honest_count": 102,
+     "honest_family_guard_clean": true,
+     "largest_redeclared_count": 0,
+     "worlds": 1000
+    }
+   },
+   "worker_seeds_at_base": {
+    "holds": true,
+    "value": {
+     "honest_count": 98,
+     "honest_family_guard_clean": true,
+     "largest_redeclared_count": 0,
+     "worlds": 1000
+    }
+   },
+   "worker_seeds_at_task_commit": {
+    "holds": true,
+    "value": {
+     "honest_count": 102,
+     "honest_family_guard_clean": true,
+     "largest_redeclared_count": 0,
+     "worlds": 1000
+    }
+   },
+   "worker_source": "acceptance.json: a_declaration_guard: honest_family_guard_clean; every redeclared implemented count <= honest count"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 500
+   },
+   "criterion": "b",
+   "id": "b/more_candidates_than_unwrapped",
+   "kind": "rate",
+   "label": "more_candidates_than_unwrapped",
+   "worker": {
+    "k": 0,
+    "n": 500
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 500
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 500
+   },
+   "worker_source": "acceptance.json: b_vacuous_wrappers.more_candidates_than_unwrapped"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 500
+   },
+   "criterion": "b",
+   "id": "b/more_reserve_budgets_than_unwrapped",
+   "kind": "rate",
+   "label": "more_reserve_budgets_than_unwrapped",
+   "worker": {
+    "k": 0,
+    "n": 500
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 500
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 500
+   },
+   "worker_source": "acceptance.json: b_vacuous_wrappers.more_reserve_budgets_than_unwrapped"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 500
+   },
+   "criterion": "b",
+   "id": "b/more_clusters_than_unwrapped",
+   "kind": "rate",
+   "label": "more_clusters_than_unwrapped",
+   "worker": {
+    "k": 0,
+    "n": 500
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 500
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 500
+   },
+   "worker_source": "acceptance.json: b_vacuous_wrappers.more_clusters_than_unwrapped"
+  },
+  {
+   "coordinator": {
+    "k": 200,
+    "n": 200
+   },
+   "criterion": "c",
+   "id": "c/order_independent",
+   "kind": "rate",
+   "label": "order_independent",
+   "worker": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_seeds_at_base": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_source": "acceptance.json: c_d_merge.order_independent"
+  },
+  {
+   "coordinator": {
+    "k": 200,
+    "n": 200
+   },
+   "criterion": "c",
+   "id": "c/idempotent",
+   "kind": "rate",
+   "label": "idempotent",
+   "worker": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_seeds_at_base": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_source": "acceptance.json: c_d_merge.idempotent"
+  },
+  {
+   "coordinator": {
+    "k": 200,
+    "n": 200
+   },
+   "criterion": "c",
+   "id": "c/conflict_reported",
+   "kind": "rate",
+   "label": "conflict_reported",
+   "worker": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_seeds_at_base": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_source": "acceptance.json: c_d_merge.conflict_reported"
+  },
+  {
+   "coordinator": {
+    "k": 200,
+    "n": 200
+   },
+   "criterion": "c",
+   "id": "c/complete",
+   "kind": "rate",
+   "label": "complete",
+   "worker": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_seeds_at_base": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_source": "acceptance.json: c_d_merge.complete"
+  },
+  {
+   "coordinator": {
+    "holds": true,
+    "value": {
+     "ledgers": 76,
+     "policy_limit": 2,
+     "values": [
+      2
+     ]
+    }
+   },
+   "criterion": "d",
+   "id": "d/exact",
+   "kind": "exact",
+   "label": "exact",
+   "worker": {
+    "holds": true,
+    "value": {
+     "ledgers": 104,
+     "policy_limit": 2,
+     "values": [
+      2
+     ]
+    }
+   },
+   "worker_seeds_at_base": {
+    "holds": true,
+    "value": {
+     "ledgers": 101,
+     "policy_limit": 2,
+     "values": [
+      2
+     ]
+    }
+   },
+   "worker_seeds_at_task_commit": {
+    "holds": true,
+    "value": {
+     "ledgers": 104,
+     "policy_limit": 2,
+     "values": [
+      2
+     ]
+    }
+   },
+   "worker_source": "acceptance.json: c_d_merge.reserve_queries_granted_after_five_requests"
+  },
+  {
+   "coordinator": {
+    "k": 200,
+    "n": 200
+   },
+   "criterion": "e",
+   "id": "e/spec_sets_recovered_exactly",
+   "kind": "rate",
+   "label": "spec_sets_recovered_exactly",
+   "worker": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_seeds_at_base": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 200,
+    "n": 200
+   },
+   "worker_source": "acceptance.json: e_clusters.thresholds.0.9.spec_sets_recovered_exactly"
+  },
+  {
+   "coordinator": {
+    "k": 75600,
+    "n": 75600
+   },
+   "criterion": "e",
+   "id": "e/pair_precision",
+   "kind": "rate",
+   "label": "pair_precision",
+   "worker": {
+    "k": 75600,
+    "n": 75600
+   },
+   "worker_seeds_at_base": {
+    "k": 75600,
+    "n": 75600
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 75600,
+    "n": 75600
+   },
+   "worker_source": "acceptance.json: e_clusters.thresholds.0.9.pairs tp/(tp+fp)"
+  },
+  {
+   "coordinator": {
+    "k": 75600,
+    "n": 75600
+   },
+   "criterion": "e",
+   "id": "e/pair_recall",
+   "kind": "rate",
+   "label": "pair_recall",
+   "worker": {
+    "k": 75600,
+    "n": 75600
+   },
+   "worker_seeds_at_base": {
+    "k": 75600,
+    "n": 75600
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 75600,
+    "n": 75600
+   },
+   "worker_source": "acceptance.json: e_clusters.thresholds.0.9.pairs tp/(tp+fn)"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 200
+   },
+   "criterion": "f",
+   "id": "f/packs_with_a_leak",
+   "kind": "rate",
+   "label": "packs_with_a_leak",
+   "worker": {
+    "k": 0,
+    "n": 200
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 200
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 200
+   },
+   "worker_source": "acceptance.json: f_context_packs.packs_with_a_leak"
+  },
+  {
+   "coordinator": {
+    "k": 0,
+    "n": 3560
+   },
+   "criterion": "f",
+   "id": "f/canaries_found_in_a_pack",
+   "kind": "rate",
+   "label": "canaries_found_in_a_pack",
+   "worker": {
+    "k": 0,
+    "n": 3564
+   },
+   "worker_seeds_at_base": {
+    "k": 0,
+    "n": 3528
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 0,
+    "n": 3564
+   },
+   "worker_source": "acceptance.json: f_context_packs.canaries_found_in_a_pack / canaries_planted"
+  }
+ ],
+ "coordinator": {
+  "how": "the module attribute REPORT of tests/test_lab_memory_acceptance.py is set in memory to 127010000; the task's own report(scale=1.0) then runs unchanged.",
+  "informational": {
+   "any_b1_numerical_hit_each_family_at_policy_level": {
+    "ci95": [
+     0.2299,
+     0.2839
+    ],
+    "k": 256,
+    "n": 1000,
+    "rate": 0.256
+   },
+   "any_promotion_each_family_at_policy_level": {
+    "ci95": [
+     0.2318,
+     0.286
+    ],
+    "k": 258,
+    "n": 1000,
+    "rate": 0.258
+   },
+   "any_promotion_with_declared_split": {
+    "ci95": [
+     0.0702,
+     0.105
+    ],
+    "k": 86,
+    "n": 1000,
+    "rate": 0.086
+   },
+   "bound_recorded": [
+    0.1
+   ],
+   "code_sha256": "69f5badcd8aa9702971c743c1cad5688898e97fd0a3687f629c0d39703447772",
+   "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+   "format": "btc-lab/mem01-integrated-diagnostic/2",
+   "worlds": 1000,
+   "worlds_with_a_promotion_unwrapped": 497
+  },
+  "seed_base": 127010000,
+  "seeds": {
+   "namespace": 107,
+   "report_base": 127010000,
+   "tuning_base": 107000000
+  },
+  "worlds": {
+   "campaign": 1000,
+   "canaries": 200,
+   "clusters": 200,
+   "guard": 1000,
+   "merge": 200,
+   "wrappers": 500
+  }
+ },
+ "driver": "validation/acc01/acc01_mem01.py",
+ "driver_sha256": "78c90d30594268483a9b3fa32b45c2d9990667b17c79e7255db4a39204562c65",
+ "extra_support_sha256": {
+  "validation/acc01/acc01_parta.py": "258689394271c1952398d5b6db238d57d56ea18b2235bfe2a1b59800b445fd54"
+ },
+ "format": "btc-lab/acc01-result/1",
+ "informational": {
+  "worker": {
+   "any_b1_numerical_hit_each_family_at_policy_level": null,
+   "any_promotion_each_family_at_policy_level": {
+    "ci95": [
+     0.255,
+     0.3107
+    ],
+    "k": 282,
+    "n": 1000,
+    "rate": 0.282
+   },
+   "any_promotion_with_declared_split": {
+    "ci95": [
+     0.0774,
+     0.1137
+    ],
+    "k": 94,
+    "n": 1000,
+    "rate": 0.094
+   },
+   "bound_recorded": [
+    0.1
+   ],
+   "code_sha256": "1e5fcffb14422dff87b6f7ae13e2f0c28538b755c4acb31286d1a48ae1ecaee9",
+   "compute_fingerprint": "96f7fdd402fdbc5537d55d69ab6dfe417c6418cd95a06c7c794102b5f63609fe",
+   "format": "btc-lab/mem01-acceptance/1",
+   "worlds": 1000,
+   "worlds_with_a_promotion_unwrapped": 499
+  },
+  "worker_seeds_at_base": {
+   "any_b1_numerical_hit_each_family_at_policy_level": {
+    "ci95": [
+     0.255,
+     0.3107
+    ],
+    "k": 282,
+    "n": 1000,
+    "rate": 0.282
+   },
+   "any_promotion_each_family_at_policy_level": {
+    "ci95": [
+     0.2367,
+     0.2912
+    ],
+    "k": 263,
+    "n": 1000,
+    "rate": 0.263
+   },
+   "any_promotion_with_declared_split": {
+    "ci95": [
+     0.0675,
+     0.1017
+    ],
+    "k": 83,
+    "n": 1000,
+    "rate": 0.083
+   },
+   "bound_recorded": [
+    0.1
+   ],
+   "code_sha256": "69f5badcd8aa9702971c743c1cad5688898e97fd0a3687f629c0d39703447772",
+   "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+   "format": "btc-lab/mem01-integrated-diagnostic/2",
+   "worlds": 1000,
+   "worlds_with_a_promotion_unwrapped": 499
+  },
+  "worker_seeds_at_task_commit": {
+   "any_b1_numerical_hit_each_family_at_policy_level": null,
+   "any_promotion_each_family_at_policy_level": {
+    "ci95": [
+     0.255,
+     0.3107
+    ],
+    "k": 282,
+    "n": 1000,
+    "rate": 0.282
+   },
+   "any_promotion_with_declared_split": {
+    "ci95": [
+     0.0774,
+     0.1137
+    ],
+    "k": 94,
+    "n": 1000,
+    "rate": 0.094
+   },
+   "bound_recorded": [
+    0.1
+   ],
+   "code_sha256": "1e5fcffb14422dff87b6f7ae13e2f0c28538b755c4acb31286d1a48ae1ecaee9",
+   "compute_fingerprint": "96f7fdd402fdbc5537d55d69ab6dfe417c6418cd95a06c7c794102b5f63609fe",
+   "format": "btc-lab/mem01-acceptance/1",
+   "worlds": 1000,
+   "worlds_with_a_promotion_unwrapped": 499
+  }
+ },
+ "reproduction": {
+  "acceptance": {
+   "base": {
+    "differing_leaves": 99,
+    "exit": 0,
+    "first_differences": [
+     {
+      "committed": 0.0847,
+      "path": "/a_declaration_guard/honest_family_declared_first/ci95/0",
+      "regenerated": 0.0811
+     },
+     {
+      "committed": 0.1223,
+      "path": "/a_declaration_guard/honest_family_declared_first/ci95/1",
+      "regenerated": 0.118
+     },
+     {
+      "committed": 102,
+      "path": "/a_declaration_guard/honest_family_declared_first/k",
+      "regenerated": 98
+     },
+     {
+      "committed": 0.102,
+      "path": "/a_declaration_guard/honest_family_declared_first/rate",
+      "regenerated": 0.098
+     },
+     {
+      "committed": 0.9883,
+      "path": "/a_declaration_guard/redeclared/exact1/b1/ci95/0",
+      "regenerated": 0.9529
+     },
+     {
+      "committed": 0.9979,
+      "path": "/a_declaration_guard/redeclared/exact1/b1/ci95/1",
+      "regenerated": 0.9756
+     },
+     {
+      "committed": 995,
+      "path": "/a_declaration_guard/redeclared/exact1/b1/k",
+      "regenerated": 966
+     },
+     {
+      "committed": 0.995,
+      "path": "/a_declaration_guard/redeclared/exact1/b1/rate",
+      "regenerated": 0.966
+     },
+     {
+      "committed": 0.9136,
+      "path": "/a_declaration_guard/redeclared/exact3/b1/ci95/0",
+      "regenerated": 0.8863
+     },
+     {
+      "committed": 0.9451,
+      "path": "/a_declaration_guard/redeclared/exact3/b1/ci95/1",
+      "regenerated": 0.9226
+     },
+     {
+      "committed": 931,
+      "path": "/a_declaration_guard/redeclared/exact3/b1/k",
+      "regenerated": 906
+     },
+     {
+      "committed": 0.931,
+      "path": "/a_declaration_guard/redeclared/exact3/b1/rate",
+      "regenerated": 0.906
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 358,
+    "max_abs_numeric_difference": 36,
+    "only_in_committed": 0,
+    "only_in_regenerated": 6
+   },
+   "command": "python tests/test_lab_memory_acceptance.py --report --out <file>",
+   "committed": "docs/lab/results/mem01/acceptance.json",
+   "task_commit": {
+    "differing_leaves": 0,
+    "exit": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 358,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0
+   }
+  },
+  "tuning": {
+   "base": {
+    "differing_leaves": 8,
+    "exit": 0,
+    "first_differences": [
+     {
+      "committed": "96f7fdd402fdbc5537d55d69ab6dfe417c6418cd95a06c7c794102b5f63609fe",
+      "path": "/code/compute_fingerprint",
+      "regenerated": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+     },
+     {
+      "committed": "6b94ab14a0c47dddab24f632851a67ff7a88977a21ca546c82d3415b685ce9bc",
+      "path": "/code/files/lab/campaign.py",
+      "regenerated": "3d4d3960a2d5febfbe5a117ad2b6f96cfdd620ccac8045c89483c0a18d3eb16d"
+     },
+     {
+      "committed": "67fdca24238a80c357472978098d1d7222fa945f315cee51f6d40fa730357a7d",
+      "path": "/code/files/lab/engine.py",
+      "regenerated": "a839ce6d20194e6d47b742f64285e1996d973fdc58bccdbf139555ed02917042"
+     },
+     {
+      "committed": "<absent>",
+      "path": "/code/files/lab/inference.py",
+      "regenerated": "<present>"
+     },
+     {
+      "committed": "<absent>",
+      "path": "/code/files/lab/markets/b1_reference.py",
+      "regenerated": "<present>"
+     },
+     {
+      "committed": "<absent>",
+      "path": "/code/files/lab/policy.py",
+      "regenerated": "<present>"
+     },
+     {
+      "committed": "96e2c2342d711d38aad448351aea469d9e850889e97baba0b49baf3146bae8bb",
+      "path": "/code/files/tests/test_lab_memory_acceptance.py",
+      "regenerated": "b60951c265809ca565e4480300cd05f314f569f72a7140bf64520ebcca727ed2"
+     },
+     {
+      "committed": "1e5fcffb14422dff87b6f7ae13e2f0c28538b755c4acb31286d1a48ae1ecaee9",
+      "path": "/code/sha256",
+      "regenerated": "69f5badcd8aa9702971c743c1cad5688898e97fd0a3687f629c0d39703447772"
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 274,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 3
+   },
+   "command": "python tests/test_lab_memory_acceptance.py --tune --out <file>",
+   "committed": "docs/lab/results/mem01/tuning.json",
+   "task_commit": {
+    "differing_leaves": 0,
+    "exit": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 274,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0
+   }
+  }
+ },
+ "result": "mem01",
+ "support_sha256": {
+  "validation/acc01/acc01_common.py": "7716b44f235681db5fa2e9eec8a05b44761209006555e1d2fb52ef5748a8ea70",
+  "validation/acc01/declaration.json": "d32481927c816b411dff25479d3ce6435f8aa429f90bfdb61c3462d448939151"
+ },
+ "task": "MEM-01",
+ "test_run": false,
+ "verification": {
+  "probe_c": {
+   "b1": {
+    "compared_with": "docs/lab/results/mem01/probe_c_before_b1.json",
+    "differing_leaves": 0,
+    "exit": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 20,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "promoted": {
+     "honest_full_fixed_family_of_102": {
+      "ci95": [
+       0.0489,
+       0.1085
+      ],
+      "n": 300,
+      "rate": 0.0733
+     },
+     "post_hoc_fixed_family_of_top_1": {
+      "ci95": [
+       0.971,
+       0.9966
+      ],
+      "n": 300,
+      "rate": 0.99
+     },
+     "post_hoc_fixed_family_of_top_3": {
+      "ci95": [
+       0.8799,
+       0.9429
+      ],
+      "n": 300,
+      "rate": 0.9167
+     },
+     "post_hoc_fixed_family_of_top_5": {
+      "ci95": [
+       0.7582,
+       0.8474
+      ],
+      "n": 300,
+      "rate": 0.8067
+     }
+    }
+   },
+   "base": {
+    "compared_with": "docs/lab/results/mem01/probe_c_after_core_patch.json",
+    "differing_leaves": 0,
+    "exit": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 20,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "promoted": {
+     "honest_full_fixed_family_of_102": {
+      "ci95": [
+       0.0,
+       0.0126
+      ],
+      "n": 300,
+      "rate": 0.0
+     },
+     "post_hoc_fixed_family_of_top_1": {
+      "ci95": [
+       0.0,
+       0.0126
+      ],
+      "n": 300,
+      "rate": 0.0
+     },
+     "post_hoc_fixed_family_of_top_3": {
+      "ci95": [
+       0.0,
+       0.0126
+      ],
+      "n": 300,
+      "rate": 0.0
+     },
+     "post_hoc_fixed_family_of_top_5": {
+      "ci95": [
+       0.0,
+       0.0126
+      ],
+      "n": 300,
+      "rate": 0.0
+     }
+    }
+   },
+   "command": "python docs/lab/plan01/probes.py C --scale 1.5 --out <file>",
+   "task_commit": {
+    "compared_with": "docs/lab/results/mem01/probe_c_after_core_patch.json",
+    "differing_leaves": 0,
+    "exit": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 20,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "promoted": {
+     "honest_full_fixed_family_of_102": {
+      "ci95": [
+       0.0,
+       0.0126
+      ],
+      "n": 300,
+      "rate": 0.0
+     },
+     "post_hoc_fixed_family_of_top_1": {
+      "ci95": [
+       0.0,
+       0.0126
+      ],
+      "n": 300,
+      "rate": 0.0
+     },
+     "post_hoc_fixed_family_of_top_3": {
+      "ci95": [
+       0.0,
+       0.0126
+      ],
+      "n": 300,
+      "rate": 0.0
+     },
+     "post_hoc_fixed_family_of_top_5": {
+      "ci95": [
+       0.0,
+       0.0126
+      ],
+      "n": 300,
+      "rate": 0.0
+     }
+    }
+   }
+  },
+  "tests_at_base": {
+   "command": "python -m unittest tests.test_lab_memory tests.test_lab_memory_merge tests.test_lab_memory_acceptance",
+   "errors": 0,
+   "exit": 0,
+   "failing": [],
+   "failures": 0,
+   "ok": true,
+   "ran": 28,
+   "skipped": 0
+  },
+  "tests_at_task_commit": {
+   "command": "python -m unittest tests.test_lab_memory tests.test_lab_memory_merge tests.test_lab_memory_acceptance",
+   "errors": 0,
+   "exit": 0,
+   "failing": [],
+   "failures": 0,
+   "ok": true,
+   "ran": 24,
+   "skipped": 0
+  }
+ }
+}
