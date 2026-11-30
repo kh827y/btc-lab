@@ -1,0 +1,17 @@
+{
+  "manifest_sha256": "b3fd210c070731fcaa0614ab36071a81f143a4187a077d67c9b5ca3d0b4af7a2",
+  "items": [
+    {
+      "id": "cftc-tff-futures-133741",
+      "cache_key": "0c75529ecab6d42061f8a6c1bb00ca8612c5f1bc163545b94e409fd151f0e094",
+      "sha256": "ef7a7eb6d8d48c32e82196dec3be4ebf67efb301ea20c6022fb53a6f566820f9",
+      "bytes": 1347519
+    },
+    {
+      "id": "cftc-tff-futures-133742",
+      "cache_key": "ecdf2ef555b7f48d99452aac1a7ef526ffc71a8c7c780ca3073859c23ff3fa06",
+      "sha256": "c697603c7e63150dd713dfffabc7a1eb47efc1ade9a0a851a85077d0142c5bee",
+      "bytes": 886941
+    }
+  ]
+}
