@@ -29,7 +29,7 @@ BASELINE_FILE = RESULTS / "stat02" / "tuning_v1.json"
 REDEFINED = ("methods.flip.sum_q",)                            # see `baseline`
 MIN_ROWS = SZ.MIN_ROWS            # fewer valid decisions than this: the trial is not eligible
 NOMINAL = 0.05
-COUNTS = ("seen", "eligible", "upper", "lower", "two_sided", "sum_t", "sum_t2")
+COUNTS = ("seen", "eligible", "upper", "lower", "two_sided", "sum_t", "sum_t2", "sum_tau")
 
 
 def _pool(workers):
@@ -48,18 +48,88 @@ def world(source, kind, seed, beta=0.0, n_total=4000):
     return R2.world(source, kind, S3.world_seed(seed), beta, n_total)
 
 
+# Columns whose truth is known from the generator: does the column follow returns? A column of
+# the stress worlds, of the worlds of STAT-02 and of the BENCH-01 market either is built from the
+# return shocks or the price (responsive) or is drawn independently of them (exogenous).
+_TRUTH = {
+    "stress": {**{k: "exogenous" for k in ("x50", "x90", "x98", "x995", "x999", "state")},
+               **{k: "responsive" for k in ("fb90", "fb98", "fb995", "val", "vol")}},
+    "weak": {f"w{d}_{r}": "responsive" for d in (5, 10, 20, 40) for r in ("90", "98", "995")},
+    "endo": {"lag3": "responsive", "lag10": "responsive", "cum": "responsive", "absr": "responsive",
+             "ma200": "responsive", "x90": "exogenous"},
+    "market": {**{k: "exogenous" for k in ("slow", "macro", "macro_r1", "late", "brk", "event")},
+               **{k: "responsive" for k in ("flow", "lev", "val", "rvol", "regime")}},
+}
+
+
+def column_truth(source, kind, truth=None):
+    """column -> "exogenous" | "responsive" for a world, as far as its generator says."""
+    if source == "stat03":
+        return {k: v["class"] for k, v in (truth or {}).get("columns", {}).items()}
+    if source == "stress":
+        return _TRUTH["stress"]
+    if source == "stat02":
+        return _TRUTH[kind]
+    if source == "market":
+        return _TRUTH["market"]
+    if source == "lab":                    # lab.worlds: features that share the return shock respond
+        from . import worlds as W1
+        hit = W1.KINDS[kind].get("feedback", ())
+        return {f"f{i}": "responsive" if i < len(hit) and hit[i] else "exogenous" for i in range(5)}
+    return {}
+
+
+def class_true(n, columns):
+    """Class of a rule from the truth of the world, or None where a column's truth is unknown."""
+    from .spec import used_features
+    used = used_features(n)
+    src = [f["source"] for f in n["features"] if f["name"] in used]
+    target = n["target"]["source"]
+    if src and all(s == target for s in src):
+        return "price_path"
+    kinds = ["responsive" if s == target else columns.get(s) for s in src]
+    if any(k is None for k in kinds):
+        return None
+    return "responsive" if "responsive" in kinds else "exogenous"
+
+
 # -- rules --------------------------------------------------------------------------------------------
 _SPECS = {}
+RESP_HORIZONS = (7, 28, 90)
+
+
+def _resp_specs():
+    """Rules of the worlds `resp` and `respa`: every column raw and as a 90-bar z-score, and one
+    rule on an exogenous column that is evaluated only while the 0/1 column `gate` is on."""
+    from . import stat03_worlds as W3
+    from .spec import normalize
+    _, truth = W3.make("resp", 0, 400)                      # column names only; nothing is measured
+    cols = [c for c in truth["columns"] if c != "gate"]
+    out = R2._column_specs(cols, RESP_HORIZONS)
+    for h in RESP_HORIZONS:
+        n = normalize(SZ._spec(f"e90_z90_in_gate h{h}",
+                               [{"name": "x", "source": "e90", "transforms": [{"op": "zscore", "w": 90}]},
+                                {"name": "c", "source": "gate", "transforms": []}],
+                               {"kind": "feature", "feature": "x"}, SZ._threshold(">", 0.0), h, "stat03", ["e90"],
+                               {"feature": "c", "op": ">", "value": 0.5}))
+        n["extensions"] = {"rule": "e90_z90_in_gate", "class": "gate", "not_null": []}
+        out.append(n)
+    return out
 
 
 def specs_of(name):
-    """Specs of a rule set: a name of `lab.stat02_run.specset`, or (name, rules, horizons) for the
-    rules and horizons of that set that are listed (None keeps all)."""
+    """Specs of a rule set: a name of `lab.stat02_run.specset`, "resp" for the response panel of
+    `lab.stat03_worlds`, or (name, rules, horizons) for the rules and horizons of that set that
+    are listed (None keeps all)."""
+    if name == "resp":
+        if name not in _SPECS:
+            _SPECS[name] = _resp_specs()
+        return _SPECS[name]
     if isinstance(name, str):
         return R2.specset(name)
     if name not in _SPECS:
         base, rules, horizons = name
-        _SPECS[name] = [n for n in R2.specset(base)
+        _SPECS[name] = [n for n in specs_of(base)
                         if (rules is None or n["extensions"]["rule"] in rules)
                         and (horizons is None or n["target"]["horizon"] in horizons)]
     return _SPECS[name]
