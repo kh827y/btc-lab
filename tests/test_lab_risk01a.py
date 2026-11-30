@@ -725,5 +725,45 @@ class DecisionTest(unittest.TestCase):
         self.assertAlmostEqual(rows[3]["windows"][365], 275 / 90, places=12)
 
 
+RESULTS = Path(__file__).resolve().parents[1] / "docs" / "lab" / "results" / "risk01a"
+
+
+@unittest.skipUnless(HAVE, NEED)
+class CommittedResultTest(unittest.TestCase):
+    """The committed files are the outputs of the committed code, by hash and by recomputation."""
+
+    def test_declaration_is_what_the_code_declares(self):
+        self.assertEqual(T.load(RESULTS / "declaration.json"), json.loads(json.dumps(S.declaration())))
+
+    def test_tuning_files_and_the_choice_made_from_them(self):
+        refs, tune, choice = (T.load(RESULTS / n) for n in ("refs.json", "tuning.json", "choice.json"))
+        for doc, suite in ((refs, "refs"), (tune, "tune")):
+            self.assertEqual(doc["code_sha256"], S.code_sha256())
+            self.assertTrue(doc["complete"])
+            self.assertEqual(doc["suite"], suite)
+            self.assertEqual(doc["seed_ranges"], S.declaration()["suites"][suite]["ranges"])
+            self.assertEqual(doc["runtime"]["done"], doc["runtime"]["tasks"])
+        self.assertEqual({k: c["sims"] for k, c in refs["cells"].items()}, {k: 200 for k, _, _ in S.CELLS})
+        self.assertEqual({k: c["sims"] for k, c in tune["cells"].items()}, {k: 600 for k in W.NULL_KINDS})
+        self.assertEqual(choice["refs_sha256"], S.file_sha256(RESULTS / "refs.json"))
+        self.assertEqual(choice["tuning_sha256"], S.file_sha256(RESULTS / "tuning.json"))
+        self.assertEqual(tune["choice_sha256"] is not None, True)
+        self.assertEqual(choice["best"], T.best_references(refs))
+        picked = T.select_tests(tune)
+        self.assertEqual(choice["tests"], picked["tests"])
+        self.assertEqual(choice["pb_tests"], picked["pb_tests"])
+        self.assertEqual(choice["tuning_shares"], json.loads(json.dumps(picked["tuning_shares"])))
+        self.assertEqual(tune["grid"]["tests"], list(R.TUNE_TESTS))
+        self.assertEqual(tune["grid"]["modes"], ["sym_best", "nest_best"])
+
+    def test_protocol_quotes_the_frozen_hashes(self):
+        text = (RESULTS / "PROTOCOL.md").read_text(encoding="utf-8")
+        self.assertNotIn("@", text)
+        for value in (S.code_sha256(), S.file_sha256(RESULTS / "choice.json"),
+                      S.file_sha256(RESULTS / "refs.json"), S.file_sha256(RESULTS / "tuning.json"),
+                      S.file_sha256(Path(T.__file__))):
+            self.assertIn(value, text)
+
+
 if __name__ == "__main__":
     unittest.main()
