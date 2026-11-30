@@ -1,0 +1,77 @@
+{
+  "manifest_sha256": "5f090a3108b26417bbd257a712c8eef7791196db73c13bd2ef03aaf79fc1f784",
+  "items": [
+    {
+      "id": "explore21-full-bitcoin-hashrate",
+      "cache_key": "bcea69cb7f052835396a83f0bb5f29642afa6dd8743926fe7a0e588ffd4c9936",
+      "sha256": "40f5d71b906c53ee5751f6ef277d472f4643f04113b06d95660ad35e4c29d544",
+      "bytes": 656749
+    },
+    {
+      "id": "explore21-method-bitcoin-hashrate",
+      "cache_key": "ef2b88ce62e95c27ad9034128e5025e886a2b9714e45552bae715c6e3592a76a",
+      "sha256": "0c970ef7d34826a50f666cc47996edf77509709b9716592303812f5331c5bb9e",
+      "bytes": 446
+    },
+    {
+      "id": "explore21-full-bitcoin-mining-difficulty",
+      "cache_key": "242fd2278be14462ed216b87efc422231c524050059d621b13040df44742267b",
+      "sha256": "cbffdb69251e2765988f55f4d554e51cc1cdd13f430fcd6a100d11951ae1cd65",
+      "bytes": 42651
+    },
+    {
+      "id": "explore21-method-bitcoin-mining-difficulty",
+      "cache_key": "5983ddcf07923c233f234ca29f0e4d11c55c7ead2a400eaf6c33f513731b432e",
+      "sha256": "006a2578c2a898766d2aa56ec546409a1e30c6ee5eac6923566f491d73977ff1",
+      "bytes": 293
+    },
+    {
+      "id": "explore21-full-bitcoin-block-interval",
+      "cache_key": "aae63a70dc0c4dac5ea52da554c016eed2809b401e620a5437ee0248b8f7c1db",
+      "sha256": "1f2ab15c5171fd8065bee4ae5626980717915cd4392e1b79cdb369150b0252c7",
+      "bytes": 27391
+    },
+    {
+      "id": "explore21-method-bitcoin-block-interval",
+      "cache_key": "ea1c6e3300a9a783f2f9dd387c3174725910bc44e184c436c457ada925b8c830",
+      "sha256": "e5acdd20d53dc1812d12a4b8def72845a28253714d0f632ac14bdda64f4382bb",
+      "bytes": 287
+    },
+    {
+      "id": "explore21-full-bitcoin-block-size",
+      "cache_key": "04c0e51be6d3c63b1c84ef55b16d186ab2f7d56a1423a647c6ed2409729db389",
+      "sha256": "e268179344f86b650588a3aad5cd3a34c7ff665073a2df6c042ecc583be62681",
+      "bytes": 532122
+    },
+    {
+      "id": "explore21-method-bitcoin-block-size",
+      "cache_key": "d901ea74655c02f3f02ae52d2b058b047bb9f438a1a0168d30d1226f64a63788",
+      "sha256": "18694ae946975c60e522dfd3fb059b66633ad29271b059b916fac75b7c15b64a",
+      "bytes": 279
+    },
+    {
+      "id": "explore21-full-bitcoin-transactions-per-day",
+      "cache_key": "918e66736b918d5416b3541f61bd1bc3558b55ac4db2f19cb907960de9bb8e7f",
+      "sha256": "7d9a6762d1c7ac718f40fb368e8742a41d1913ecdafd37482a2f835de50ef577",
+      "bytes": 283858
+    },
+    {
+      "id": "explore21-method-bitcoin-transactions-per-day",
+      "cache_key": "c7e476d94a559bd994f892c81f1771867e2c6a1978dde4a134c7580187bdd5f4",
+      "sha256": "0f7de005a5ae35148459ecd5fa5328eeeb2bf411a5707094eccef9d322ad1f1c",
+      "bytes": 299
+    },
+    {
+      "id": "explore21-full-bitcoin-mvrv-z-score",
+      "cache_key": "e1eadb9e7f06eff2261749d56da92cd28dc2366cc0fd4b828a2541ad6b3abe7c",
+      "sha256": "b4076cf67a195c9c337bf09b36f5a959c458e8121f89bc474bf6b4a53b22cac6",
+      "bytes": 383736
+    },
+    {
+      "id": "explore21-method-bitcoin-mvrv-z-score",
+      "cache_key": "590ce2d96fceccb5c2388f1a3245cc6e014af6fb17d8b0bbef73982f103543ea",
+      "sha256": "5f733a11348c69a87b9d474450d5cf7383685ff99a9d9e0055072a6dbfe7c1ce",
+      "bytes": 283
+    }
+  ]
+}
