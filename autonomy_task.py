@@ -1,10 +1,8 @@
-"""Offline ETF flow integrity/coverage audit, no price or outcome analysis."""
+"""Offline Explore21 network source and method metadata audit."""
 import json
-import re
 import sys
 from datetime import date,timedelta
 from decimal import Decimal
-from html.parser import HTMLParser
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from audit_oi_raw import read
@@ -14,179 +12,192 @@ from collect_explore21 import unique_object
 APP=Path(__file__).resolve().parent
 CACHE=Path("/market/autonomous_sources")
 WORK=Path("/work")
-FIRST=date(2024,1,11)
-CUTOFF=date(2026,11,28)
-# NYSE published full-day closures; early closes remain sessions.
-# 2025-01-09 added from separate official national day of mourning announcement.
-HOLIDAYS={date.fromisoformat(x) for x in """
-2024-01-15 2024-02-19 2024-03-29 2024-05-27 2024-06-19 2024-07-04 2024-09-02 2024-11-28 2024-12-25
-2025-01-01 2025-01-09 2025-01-20 2025-02-17 2025-04-18 2025-05-26 2025-06-19 2025-07-04 2025-09-01 2025-11-27 2025-12-25
-2026-01-01 2026-01-19 2026-02-16 2026-04-03 2026-05-25 2026-06-19 2026-07-03 2026-09-07 2026-11-26
-""".split()}
-TRANSITION=date(2026,7,27)
-TOL=Decimal("0.01")
-VENDOR_GATE=Decimal("500000")
+END=date(2026,11,28)
+SPLIT=date(2024,1,1)
+CHART="https://charts.explore21.com/"
+SPEC={
+    "hashrate":("2009-01-14",("hashrate_7d_avg_hashes_per_second","btc_close_usd"),"daily"),
+    "mining-difficulty":("2009-01-03",("epoch","difficulty","btc_close_usd"),"epoch"),
+    "block-interval":("2009-01-27",("avg_block_interval_seconds",),"epoch"),
+    "block-size":("2009-01-03",("avg_block_size_bytes","avg_block_weight_wu"),"daily"),
+    "transactions-per-day":("2009-01-03",("transactions",),"daily"),
+    "mvrv-z-score":("2011-09-16",("mvrv_z_score","btc_close_usd"),"daily"),
+}
 
-def num(v):
-    if v is None:
-        return None
-    if type(v) not in (int,Decimal):
-        raise ValueError("numeric field")
-    x=Decimal(v)
-    if not x.is_finite() or abs(x)>Decimal("1e15"):
-        raise ValueError("numeric range")
-    return x
+def load(raw):
+    return json.loads(raw,parse_float=Decimal,object_pairs_hook=unique_object)
 
-def day(v):
+def metadata(doc,metric):
+    if not isinstance(doc,dict) or doc.get("license")!="CC BY 4.0" or doc.get("chart_url")!=CHART+metric:
+        raise ValueError("source identity")
+    credit=doc.get("attribution")
+    if not isinstance(credit,str) or "Explore21" not in credit or len(credit)>512:
+        raise ValueError("source attribution")
+
+def dated(v):
+    if not isinstance(v,str):
+        raise ValueError("date type")
     d=date.fromisoformat(v)
-    if d.isoformat()!=v or not FIRST<=d<=CUTOFF or d.weekday()>4:
-        raise ValueError("invalid session date")
+    if d.isoformat()!=v:
+        raise ValueError("date format")
     return d
 
-def document(raw):
-    doc=json.loads(raw,parse_float=Decimal,object_pairs_hook=unique_object)
-    if not isinstance(doc,dict) or doc.get("units")!="USD" or "spot bitcoin" not in str(doc.get("name","")).lower() or doc.get("license")!="https://creativecommons.org/licenses/by/4.0/":
-        raise ValueError("dataset scope or licence")
+def changelog(raw,metric,version):
+    doc=load(raw)
+    metadata(doc,metric)
+    if doc.get("id")!=metric or type(doc.get("method_version")) is not int or doc["method_version"]!=version:
+        raise ValueError("method mismatch")
+    changes=doc["changes"]
+    if not isinstance(changes,list) or not 1<=len(changes)<=100:
+        raise ValueError("method change count")
+    vs=[]
+    ds=[]
+    for x in changes:
+        v=x["version"]
+        if type(v) is not int or not 1<=v<=version or not isinstance(x["summary"],str) or not 0<len(x["summary"])<=10000:
+            raise ValueError("change schema")
+        vs.append(v)
+        ds.append(dated(x["date"]))
+    if vs!=list(range(version,0,-1)) or ds!=sorted(ds,reverse=True):
+        raise ValueError("method history order or gap")
     return doc
 
-def parse_row(row):
-    d=day(row["date"])
-    net=num(row["netFlowUsd"])
-    vendor=num(row.get("vendorNetFlowUsd"))
-    assets=num(row.get("totalNetAssetsUsd"))
-    if assets is not None and assets<0:
-        raise ValueError("negative assets")
-    funds=row.get("perEtfUsd")
-    if funds is None:
-        funds={}
-    if not isinstance(funds,dict) or len(funds)>100 or any(not re.fullmatch(r"[A-Z0-9.-]{1,12}",k) for k in funds):
-        raise ValueError("unexpected fund map")
-    funds={k:num(v) for k,v in funds.items()}
-    present=[v for v in funds.values() if v is not None]
-    sum_error=abs(sum(present,Decimal(0))-net) if present and net is not None else None
-    vendor_gap=abs(vendor-net) if vendor is not None and net is not None else None
-    return d,dict(net=net,vendor=vendor,assets=assets,funds=funds,reported=len(present),
-                  sum_error=sum_error,vendor_gap=vendor_gap,
-                  source_holiday=net==0 and not present)
-
-def parse_full(doc):
-    arrays=[doc[k] for k in ("days","sessions","daily","data","rows","history","dailyFlows")
-            if isinstance(doc.get(k),list) and doc[k] and isinstance(doc[k][0],dict) and "netFlowUsd" in doc[k][0]]
-    if len(arrays)!=1 or not 21<=len(arrays[0])<=1000:
-        raise ValueError("unexpected history list")
+def parse(raw,key):
+    start,cols,cadence=SPEC[key]
+    start=date.fromisoformat(start)
+    metric="bitcoin-"+key
+    doc=load(raw)
+    metadata(doc,metric)
+    info=doc["metric"]
+    if info.get("id")!=metric or info.get("chart_url")!=CHART+metric or info.get("columns")!=["date",*cols]:
+        raise ValueError("metric columns")
+    version,block=info.get("method_version"),doc.get("as_of_block")
+    if type(version) is not int or not 1<=version<=100 or type(block) is not int or block<=0:
+        raise ValueError("source metadata")
+    source=doc["data"]
+    if not isinstance(source,list) or not 1<=len(source)<=(END-start).days+1:
+        raise ValueError("row count")
     rows={}
-    for raw in arrays[0]:
-        d,row=parse_row(raw)
-        if d in rows:
-            raise ValueError("duplicate date")
-        rows[d]=row
-    ds=list(rows)
-    if ds!=sorted(ds) and ds!=sorted(ds,reverse=True):
-        raise ValueError("date order")
-    if day(doc["updatedThrough"])!=max(rows):
-        raise ValueError("latest date mismatch")
-    return rows
+    for row in source:
+        if not isinstance(row,dict) or set(row)-{"date",*cols}:
+            raise ValueError("row columns")
+        d=dated(row["date"])
+        if not start<=d<=END or (rows and d<=next(reversed(rows))):
+            raise ValueError("date order/scope")
+        vals={}
+        for k in cols:
+            v=row.get(k)
+            if v is None:
+                vals[k]=None
+                continue
+            if type(v) not in (int,Decimal) or len(str(v))>128:
+                raise ValueError("numeric type")
+            n=Decimal(v)
+            if not n.is_finite() or (n<0 and k!="mvrv_z_score"):
+                raise ValueError("numeric domain")
+            if k in ("epoch","transactions") and n!=n.to_integral_value():
+                raise ValueError("integer count")
+            if k in ("difficulty","avg_block_interval_seconds","btc_close_usd") and n<=0:
+                raise ValueError("positive value required")
+            if k=="avg_block_weight_wu" and n>4000000:
+                raise ValueError("block weight")
+            vals[k]=str(v)
+        rows[d]=vals
+    return rows,dict(method_version=version,as_of_block=block,attribution=doc["attribution"],chart_url=doc["chart_url"],license=doc["license"])
 
-def calendar(end):
-    return {FIRST+timedelta(days=i) for i in range((end-FIRST).days+1)
-            if (FIRST+timedelta(days=i)).weekday()<5 and FIRST+timedelta(days=i) not in HOLIDAYS}
-
-def counts(rows,expected):
-    covered={d for d in expected if d in rows and rows[d]["net"] is not None and not rows[d]["source_holiday"]}
-    return dict(expected_sessions=len(expected),covered_sessions=len(covered),missing_sessions=len(expected-covered),
-                absent_rows=len(expected-set(rows)),source_holiday_on_session=sum(d in expected and r["source_holiday"] for d,r in rows.items()),
-                nonholiday_closed_rows=sum(d in HOLIDAYS and not r["source_holiday"] for d,r in rows.items()),
-                holiday_rows=sum(r["source_holiday"] for r in rows.values()),
-                fund_breakdown_sessions=sum(d in covered and r["reported"]>0 for d,r in rows.items()),
-                vendor_only_sessions=sum(d in covered and r["reported"]==0 for d,r in rows.items()),
-                fund_null_cells=sum(v is None for r in rows.values() for v in r["funds"].values()),
-                fund_sum_over_cent=sum(r["sum_error"] is not None and r["sum_error"]>TOL for r in rows.values()),
-                vendor_gap_over_half_million=sum(r["vendor_gap"] is not None and r["vendor_gap"]>VENDOR_GATE for r in rows.values()),
-                vendor_fallback_mismatch=sum(r["reported"]==0 and r["vendor_gap"] is not None and r["vendor_gap"]>TOL for r in rows.values()),
-                distinct_funds=len({k for r in rows.values() for k in r["funds"]}),
-                missing_session_dates=[d.isoformat() for d in sorted(expected-covered)])
-
-class Text(HTMLParser):
-    def __init__(self,raw):
-        super().__init__(convert_charrefs=True)
-        self.parts=[]
-        self.skip=0
-        self.feed(raw.decode("utf-8"))
-        self.close()
-    def handle_starttag(self,t,a):
-        if t in ("script","style"):self.skip+=1
-    def handle_endtag(self,t):
-        if t in ("script","style") and self.skip:self.skip-=1
-    def handle_data(self,d):
-        if not self.skip:self.parts.append(d)
+def audit(rows,key):
+    start,cols,cadence=SPEC[key]
+    start=date.fromisoformat(start)
+    chosen=[k for k in cols if k!="btc_close_usd"]
+    q=dict(rows=len(rows),first_date=int(min(rows).strftime("%Y%m%d")),last_date=int(max(rows).strftime("%Y%m%d")),
+           method_columns=len(chosen),last_observation_lag_days=(END-max(rows)).days)
+    detail={}
+    if cadence=="daily":
+        for label,a,b in (("all",start,END),("pre2024",start,SPLIT-timedelta(days=1)),("post2023",max(start,SPLIT),END)):
+            expected={a+timedelta(days=i) for i in range((b-a).days+1)}
+            q[label+"_expected_days"]=len(expected)
+            q[label+"_row_days"]=len(expected&rows.keys())
+            for k in chosen:
+                missing=sorted(d.isoformat() for d in expected if d not in rows or rows[d][k] is None)
+                detail[label+"_"+k+"_missing_dates"]=missing
+                q[label+"_"+k+"_valid"]=len(expected)-len(missing)
+    else:
+        for k in chosen:
+            q[k+"_non_null"]=sum(v[k] is not None for v in rows.values())
+        ds=list(rows)
+        q["max_epoch_spacing_days"]=max(((b-a).days for a,b in zip(ds,ds[1:])),default=0)
+        if "epoch" in chosen:
+            es=[int(Decimal(v["epoch"])) for v in rows.values() if v["epoch"] is not None]
+            if len(es)!=len(rows) or es!=sorted(set(es)):
+                raise ValueError("epoch identity")
+            q["first_epoch"]=es[0]
+            q["last_epoch"]=es[-1]
+            q["missing_epoch_ids"]=es[-1]-es[0]+1-len(es)
+            detail["missing_epoch_ids"]=sorted(set(range(es[0],es[-1]+1))-set(es))
+    return q,detail
 
 def self_test():
-    d,r=parse_row(dict(date="2024-01-11",netFlowUsd=3,vendorNetFlowUsd=4,perEtfUsd={"A":3,"B":None}))
-    assert r["reported"]==1 and r["sum_error"]==0 and not r["source_holiday"]
-    d,h=parse_row(dict(date="2025-01-09",netFlowUsd=0,perEtfUsd={}))
-    assert h["source_holiday"] and d in HOLIDAYS
-    assert date(2026,11,27) in calendar(CUTOFF) and date(2026,11,26) not in calendar(CUTOFF)
-    assert counts({d:h},{d})["missing_sessions"]==1
+    k="mvrv-z-score"
+    metric="bitcoin-"+k
+    meta=dict(license="CC BY 4.0",attribution="Explore21",chart_url=CHART+metric)
+    doc=dict(meta,metric=dict(id=metric,chart_url=CHART+metric,columns=["date","mvrv_z_score","btc_close_usd"],method_version=1),
+             as_of_block=1,data=[dict(date="2026-11-27",mvrv_z_score=-0.5,btc_close_usd=10)])
+    rows,info=parse(json.dumps(doc).encode(),k)
+    assert len(rows)==1 and info["method_version"]==1
+    c=dict(meta,id=metric,method_version=1,changes=[dict(version=1,date="2026-11-18",summary="initial")])
+    assert changelog(json.dumps(c).encode(),metric,1)["method_version"]==1
+    doc["data"]*=2
+    try:parse(json.dumps(doc).encode(),k)
+    except ValueError:pass
+    else:raise AssertionError("duplicate accepted")
+    q,_=audit({date(2009,1,3):{"epoch":"0","difficulty":"1","btc_close_usd":None},date(2009,2,1):{"epoch":"2","difficulty":"2","btc_close_usd":None}},"mining-difficulty")
+    assert q["missing_epoch_ids"]==1
 
 def run():
     self_test()
-    body=read(APP/"autonomy_etf_history_plan.json",262144)
+    body=read(APP/"autonomy_explore21_network_plan.json",262144)
     plan=json.loads(body)
-    pin=json.loads(read(APP/"autonomy_etf_history_receipts.json",262144))
+    pin=json.loads(read(APP/"autonomy_explore21_network_receipts.json",262144))
     if sha(body)!=pin["manifest_sha256"]:
         raise ValueError("manifest digest")
     entries={x["id"]:x for x in plan["items"]}
     pins={x["id"]:x for x in pin["items"]}
-    names={k:"tftc-etf-"+k+"-20261130" for k in ("full-history","latest","methodology")}
-    if set(entries)!=set(names.values()) or set(pins)!=set(entries) or len(plan["items"])!=3 or len(pin["items"])!=3:
+    expected={"explore21-"+kind+"-bitcoin-"+k for k in SPEC for kind in ("full","method")}
+    if set(entries)!=expected or set(pins)!=expected or len(plan["items"])!=12 or len(pin["items"])!=12:
         raise ValueError("scope")
-    raw={k:resource(CACHE,entries[i],pins[i]) for k,i in names.items()}
-    text=" ".join(" ".join(Text(raw["methodology"]).parts).split()).lower()
-    for phrase in ("null or missing fund reports are unreported, not zero","vendornetflowusd","cc by 4.0","nov 3, 2026"):
-        if phrase not in text:raise ValueError("methodology text mismatch")
-    full=document(raw["full-history"])
-    latest=document(raw["latest"])
-    rows=parse_full(full)
-    expected=calendar(CUTOFF)
-    q=counts(rows,expected)
-    metrics=dict(self_test_pass=True,resources_verified=3,methodology_verified=True,
-                 history_rows=len(rows),first_date=int(min(rows).strftime("%Y%m%d")),
-                 last_date=int(max(rows).strftime("%Y%m%d")))
-    metrics.update({k:v for k,v in q.items() if type(v) is int})
-    recent=latest["recentSessions"]
-    if not isinstance(recent,list) or len(recent)!=5:
-        raise ValueError("recent session schema")
-    ds=[day(r["date"]) for r in recent]
-    if ds!=sorted(set(ds),reverse=True):raise ValueError("recent order")
-    metrics["recent_totals_matched"]=sum(d in rows and rows[d]["net"]==num(r["netFlowUsd"]) for d,r in zip(ds,recent))
-    ld,lr=parse_row(latest["latestSession"])
-    if ld!=day(latest["updatedThrough"]) or ld!=ds[0]:
-        raise ValueError("latest date identity")
-    metrics["latest_date_matches"]=ld==max(rows)
-    metrics["latest_funds_match"]=ld in rows and lr["funds"]==rows[ld]["funds"]
-    metrics["latest_total_matches"]=ld in rows and lr["net"]==rows[ld]["net"]
-    era={}
-    for name,pre in (("pre_transition",True),("post_transition",False)):
-        er={d:r for d,r in rows.items() if (d<TRANSITION)==pre}
-        ec={d for d in expected if (d<TRANSITION)==pre}
-        era[name]=counts(er,ec)
-        metrics.update({name+"_"+k:v for k,v in era[name].items() if type(v) is int})
-    def val(v):return str(v) if v is not None else None
-    product=[]
-    for d,r in sorted(rows.items()):
-        product.append(dict(date=d.isoformat(),net_flow_usd=val(r["net"]),vendor_net_flow_usd=val(r["vendor"]),
-                            assets_usd=val(r["assets"]),per_fund_usd={k:val(v) for k,v in r["funds"].items()},
-                            source_holiday=r["source_holiday"],nyse_closure=d in HOLIDAYS,
-                            fund_sum_abs_difference_usd=val(r["sum_error"]),vendor_abs_difference_usd=val(r["vendor_gap"])))
-    report=dict(schema="tftc-etf-history-v1",rows=product,quality=q,era=era,
-                source_hashes={k:pins[i]["sha256"] for k,i in names.items()},
-                attribution="The Commoner Bitcoin ETF Tracker by TFTC https://www.tftc.io/bitcoin-etf-flows",
-                data_through=max(rows).isoformat(),accessed="2026-11-30",license="CC BY 4.0",
-                calendar_sources=["https://ir.theice.com/press/news-details/2023/NYSE-Group-Announces-2024-2025-and-2026-Holiday-and-Early-Closings-Calendar/default.aspx",
-                                  "https://ir.theice.com/press/news-details/2024/The-New-York-Stock-Exchange-Will-Close-Markets-on-January-9-to-Honor-the-Passing-of-Former-President-Jimmy-Carter-on-National-Day-of-Mourning/default.aspx"],
-                research_eligible=False,availability_time_verified=False)
-    with (WORK/"etf_history_audit.json").open("x",encoding="utf-8") as out:
-        json.dump(report,out,indent=2,allow_nan=False)
+    metrics=dict(self_test_pass=True,resources_verified=0,valid_series=0,method_links_verified=0)
+    report={}
+    epoch_dates={}
+    for key,(start,cols,cadence) in SPEC.items():
+        ids={kind:"explore21-"+kind+"-bitcoin-"+key for kind in ("full","method")}
+        bodies={kind:resource(CACHE,entries[i],pins[i]) for kind,i in ids.items()}
+        metrics["resources_verified"]+=2
+        rows,info=parse(bodies["full"],key)
+        q,detail=audit(rows,key)
+        metrics["valid_series"]+=1
+        c=changelog(bodies["method"],"bitcoin-"+key,info["method_version"])
+        metrics["method_links_verified"]+=1
+        q["method_version"]=info["method_version"]
+        q["as_of_block"]=info["as_of_block"]
+        q["method_changes"]=len(c["changes"])
+        if cadence=="epoch":
+            epoch_dates[key]=set(rows)
+        prefix=key.replace("-","_")
+        metrics.update({prefix+"_"+k:v for k,v in q.items()})
+        product=dict(schema="explore21-network-source-v1",metric="bitcoin-"+key,cadence=cadence,source=info,
+                     source_hashes={kind:pins[i]["sha256"] for kind,i in ids.items()},accessed="2026-11-30",
+                     method_history=c,quality=q,missing=detail,
+                     rows=[dict(date=d.isoformat(),**{k:v for k,v in row.items() if k!="btc_close_usd"}) for d,row in rows.items()],
+                     research_eligible=False,availability_time_verified=False)
+        with (WORK/(key+".json")).open("x",encoding="utf-8") as out:
+            json.dump(product,out,allow_nan=False)
+        report[key]=dict(quality=q,missing=detail)
+    a,b=epoch_dates["mining-difficulty"],epoch_dates["block-interval"]
+    metrics["epoch_date_common"]=len(a&b)
+    metrics["difficulty_only_dates"]=len(a-b)
+    metrics["interval_only_dates"]=len(b-a)
+    with (WORK/"explore21_network_audit.json").open("x",encoding="utf-8") as out:
+        json.dump(dict(metrics=metrics,series=report,research_eligible=False,availability_time_verified=False),out,indent=2,allow_nan=False)
     return metrics
 
 if __name__=="__main__":
