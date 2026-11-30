@@ -22,7 +22,7 @@ Single record of progress against the completion criteria of PLAN-01
 | Item | Value |
 |---|---|
 | Stage of PLAN-01 §8.1 | 2 (integration I1) — gate **G1 not met** |
-| `main` | `4f3bbb834f98f9b9f17872a53febcd0a9800a932` |
+| `main` | reviewed at `4f3bbb834f98f9b9f17872a53febcd0a9800a932`; commits after it up to `418801c` are DATA-track records and tooling, no `lab/` file **[V]** |
 | B1 (base of wave 1) | `a818d4bf8a99e5ffc3c3da8649e2413171f32c94` |
 | I1 candidate | `integration/i1` at `379fa5fc885a44376210653d131e35257559f5d2`, draft PR #62, do not merge |
 | I1 CI | run 46320680068 failed **[CI]**: Linux 798 tests, 2 failures, 1 skip; Windows 315 lab tests, 2 failures, 1 skip |
@@ -199,9 +199,8 @@ Status values: `queued`, `assigned`, `checkpoint`, `review`, `integrated`, `bloc
 | O-13 | Where campaigns compute, weekly budget | G3 | open |
 | O-14 | What may be published from the public repository | G2 | open |
 
-Separate from the plan: the runner attention `autonomy-install-001` (installation of the
-reviewed controller on the owner's machine) is still latched; no mailbox job was queued by this
-review.
+Separate from the plan: the local runner and its mailbox belong to the DATA track recorded in
+`ROADMAP.md`. This review did not read or change their state and queued no job.
 
 ## 7. Integration I1 against PLAN-01 §8.3
 
