@@ -18,8 +18,8 @@ nothing below may be read as a validated method.**
 | M1 baseline: environment, full suite, STAT-02 tests, declared STAT-02 tuning cells reproduced | done | `a953ed3` |
 | M2 methods for items 1–3 on tuning seeds | done: experiments e01–e13 and the tuning suite, recorded in `TUNING.md` | `8f9fae0` (work in `56014d8`, `62bc217`, `9adc707`, `66e400e`) |
 | M3 family test and power on tuning seeds | done (`TUNING.md` section 3) | `ccfc578` |
-| M4 candidate frozen: code, `PROTOCOL.md`, reporting plan | done, before any reporting seed | the commit whose message starts `STAT-03 M4:`; `report.json` records it as `protocol_commit` |
-| M5 reporting run, `measurements.json`, assessment | not complete | |
+| M4 candidate frozen: code, `PROTOCOL.md`, reporting plan | done, before any reporting seed | `cd6303c` (`cd6303cbcc08a51f96e36d17afa8c5abdcbe5d86`); `report.json` records it as `protocol_commit` |
+| M5 reporting run, `measurements.json`, assessment | running since 30 Nov 2026 23:28 UTC; not complete | |
 | M6 `REPORT.md` checked against the result files | not started (`INTEGRATION.md` is written) | |
 
 ## Acceptance criteria
