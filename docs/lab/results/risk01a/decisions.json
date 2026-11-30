@@ -1,0 +1,48 @@
+{
+ "bound": 0.075,
+ "combinations": 1460,
+ "counts": {
+  "stress": {
+   "failed": 1413,
+   "incomplete": 47,
+   "not run": 0,
+   "valid": 0
+  },
+  "stress_d1": {
+   "failed": 1013,
+   "incomplete": 59,
+   "not run": 0,
+   "valid": 388
+  },
+  "strict": {
+   "failed": 1404,
+   "incomplete": 56,
+   "not run": 0,
+   "valid": 0
+  },
+  "strict_d1": {
+   "failed": 1398,
+   "incomplete": 62,
+   "not run": 0,
+   "valid": 0
+  },
+  "upper": {
+   "failed": 1363,
+   "incomplete": 64,
+   "not run": 0,
+   "valid": 33
+  },
+  "upper_d1": {
+   "failed": 869,
+   "incomplete": 267,
+   "not run": 0,
+   "valid": 324
+  }
+ },
+ "format": "btc-lab/risk01a-decisions/1",
+ "mean_bound": 0.1,
+ "min_sims": 2000,
+ "report_code_sha256": "cbe1ae192ad869a31fefd0cc0fc1423d69b97dd3f26d8350ce7e592d1df9bbdb",
+ "report_sha256": "c37c2540febf039f6c06e77d0a2ec5431ae7f6e1889c5d935da77e498b964833",
+ "tables_sha256": "cddb5de45984712faa0a47a36ab1e51155a03ef4bb60a10d5301d1f388f1e060"
+}

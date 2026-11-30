@@ -5,16 +5,17 @@ from BASE `95514f61bb82d6013dbfe18a4655c6a8d494901f` (`integration/p1-prep`). Na
 Preparatory work on synthetic worlds: no method here is accepted, and nothing is a statement
 about a market.
 
-**State: M2 complete — references and tests chosen on tuning seeds, protocol frozen. The
-reporting run (M3) has not started at this commit. Nothing below is a reporting result.**
+**State: M3 complete — the reporting run was made once, in one session, on the frozen code and
+protocol, and its tables are rendered. `REPORT.md` and `CONTRACT_PROPOSAL.md` (M4) are not
+written at this commit.**
 
 ## 1. Milestones
 
 | Milestone | Content | Commit |
 |---|---|---|
 | M1 | Definitions, scores, reference models, worlds, runner, decision script, tests, seed declaration. No tuning or reporting seed drawn | `32f1a73` |
-| M2 | Suite `refs` and suite `tune` on tuning seeds; choice of references and tests; `PROTOCOL.md` frozen. No reporting seed drawn | this commit |
-| M3 | Reporting run; tables | pending |
+| M2 | Suite `refs` and suite `tune` on tuning seeds; choice of references and tests; `PROTOCOL.md` frozen. No reporting seed drawn | `b0ff41a` |
+| M3 | Reporting run (single session, 5 200 s); `report.json`, `tables.md`, `decisions.json`, `combinations.csv`, `power.csv` | this commit |
 | M4 | `REPORT.md`, `CONTRACT_PROPOSAL.md`, final handoff | pending |
 
 ## 2. Files (all inside the assigned ownership)
@@ -25,11 +26,13 @@ reporting run (M3) has not started at this commit. Nothing below is a reporting 
 | `lab/risk01a_worlds.py` | Worlds `make(kind, seed, n, **params) -> (Dataset, truth)`; streams `[128, stream, seed]` |
 | `lab/risk01a_sim.py` | Suites `smoke`, `refs`, `tune`, `report`; resumable runner; declaration writer |
 | `lab/risk01a_tables.py` | Selection rules, decision rule of criterion (a), tables |
-| `tests/test_lab_risk01a.py` | 48 tests |
+| `tests/test_lab_risk01a.py` | 50 tests |
 | `docs/lab/results/risk01a/declaration.json` | Seed blocks, lanes, grids, constants, selection rules |
 | `docs/lab/results/risk01a/refs.json`, `tuning.json` | Tuning-seed outputs (code `cbe1ae192ad8`); every candidate test with its counts, chosen or not |
 | `docs/lab/results/risk01a/choice.json` | Best reference per world and the tests chosen, with the hashes of the two files above |
 | `docs/lab/results/risk01a/PROTOCOL.md` | Frozen protocol: cells, counts, decision rules, known limits |
+| `docs/lab/results/risk01a/report.json` | The reporting run (code `cbe1ae192ad8`, choice `b029ba962a2e`) |
+| `docs/lab/results/risk01a/tables.md`, `decisions.json`, `combinations.csv`, `power.csv` | Rendered from `report.json` by the frozen `lab/risk01a_tables.py` |
 | `docs/lab/handoffs/RISK-01A.md` | This file |
 
 ## 3. Design in brief
@@ -66,7 +69,7 @@ Seed of simulation i of lane L: `base + spacing·L + i`; lanes and ranges are in
 |---|---|---|---|
 | test / development | 0–999 999 | unit tests (seeds below 100); development pilots with suite `smoke` (lanes 0–22, seeds `10 000·L + i`, i < 120); timing at 500 001–500 005; random-walk table (stream `table`, seed 0) and its checks (seeds 7, 11) | never reported |
 | tune | 1 000 000–49 999 999 | `refs`: 1 000 000 + 100 000·L + i, L = 0..10, i < 200 (1 000 000–2 000 199). `tune`: 10 000 000 + 100 000·L + i, L = 0..5, i < 600 (10 000 000–10 500 599) | **spent** |
-| report | 50 000 000 and above | none yet. Declared: 50 000 000–52 201 999 in lanes | unused |
+| report | 50 000 000 and above | 50 000 000 + 100 000·L + i: null worlds L = 0..5, i < 2 100; alternatives L = 6..10, i < 1 000; CONF-01A comparison L = 20..22, i < 2 000 (50 000 000–52 201 999 in lanes) | **spent** |
 
 ## 5. Commands and results
 
@@ -79,6 +82,8 @@ Seed of simulation i of lane L: `base + spacing·L + i`; lanes and ranges are in
 | `python -m lab.risk01a_tables --select-refs docs/lab/results/risk01a/refs.json` | best reference per world, target/score and horizon in `choice.json` | under 1 s |
 | `python -m lab.risk01a_sim --suite tune --out docs/lab/results/risk01a/tuning.json` | 180/180 tasks, one session | 1 162 s |
 | `python -m lab.risk01a_tables --select-tests docs/lab/results/risk01a/tuning.json` | chosen: `hln`, `sub`, `nw3`, `fb05`, `bm4`; per bar `iid`, `fb02`, `bm4` | 2 s |
+| `python -m lab.risk01a_sim --suite report --out docs/lab/results/risk01a/report.json` | 910/910 tasks, **one session, not interrupted, not restarted** | 5 200 s |
+| `python -m lab.risk01a_tables --render docs/lab/results/risk01a --out docs/lab/results/risk01a/tables.md` | 1 460 combinations, 7 300 power entries | 3 s |
 
 Tuning shares of passing null entries (rule in `declaration.json`; table in `PROTOCOL.md` §5):
 `fb05` 0.649, `fb02` 0.622, `bm4` 0.618, `fb10` 0.606, `sub` 0.512, `bm8` 0.511, `bm12` 0.461,
@@ -89,6 +94,21 @@ on 600 paths per world; they chose the tests and are not evidence of validity.
 Environment: Python 3.12.3, numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, statsmodels 0.15.0,
 arch 9.0.0 (`pip install -r requirements-lab.txt` plus `pandas==3.1.1`; the sandbox image had
 pandas 3.1.2 and no lab dependencies). Two cores.
+
+## 5a. Criterion (a) on the reporting run, as decided by `lab/risk01a_tables.py`
+
+1 460 combinations of target/score, horizon, bars and test; 78 null cells each
+(`decisions.json`, `combinations.csv`).
+
+| Reading | Valid | Failed | Incomplete | Status of criterion (a) |
+|---|---|---|---|---|
+| `strict`, every feature (the criterion as written, both tails and the mean in every cell) | 0 | 1 404 | 56 | **not met** by any combination |
+| `upper`, every feature (nested cells on the upper tail only) | 33 | 1 363 | 64 | met by 33 combinations, **not met** by 1 427 |
+| `upper`, stationary or standardised features only (`_d1`) | 324 | 869 | 267 | a smaller domain, outside which use is refused |
+| `strict`, `_d1` | 0 | 1 398 | 62 | **not met** |
+| `stress` (non-adaptive reference), every raw feature | 0 | 1 413 | 47 | **not met** |
+
+The numbers behind each row and the worst cell of every combination are in `combinations.csv`.
 
 ## 6. Development pilots (test seeds only) and what they changed
 
@@ -134,8 +154,5 @@ Everything statistical: no size, power or duration number exists yet. Windows wa
 
 ## 10. Next step
 
-Run suite `report` once (`python -m lab.risk01a_sim --suite report --out
-docs/lab/results/risk01a/report.json`; about an hour and a half on two cores, resumable from
-`data/risk-01a/work/report.partial.npz`), render the tables, and write `REPORT.md` and
-`CONTRACT_PROPOSAL.md` from them. No code under `lab/risk01a*.py` may change before that run
-is complete.
+Write `REPORT.md` and `CONTRACT_PROPOSAL.md` from `tables.md`, run the full test suite, and
+complete this handoff (M4). The code under `lab/risk01a*.py` stays as frozen.

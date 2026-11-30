@@ -756,6 +756,48 @@ class CommittedResultTest(unittest.TestCase):
         self.assertEqual(tune["grid"]["tests"], list(R.TUNE_TESTS))
         self.assertEqual(tune["grid"]["modes"], ["sym_best", "nest_best"])
 
+    def test_report_is_the_single_run_of_the_frozen_code_and_choice(self):
+        report, choice = T.load(RESULTS / "report.json"), T.load(RESULTS / "choice.json")
+        self.assertEqual(report["code_sha256"], S.code_sha256())
+        self.assertEqual(report["choice_sha256"], S.file_sha256(RESULTS / "choice.json"))
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["suite"], "report")
+        self.assertEqual(report["scale"], 1.0)
+        self.assertEqual(report["runtime"]["done"], report["runtime"]["tasks"])
+        self.assertEqual(report["seed_ranges"], S.declaration()["suites"]["report"]["ranges"])
+        self.assertEqual(report["grid"]["tests"], choice["tests"])
+        self.assertEqual(report["grid"]["pb_tests"], choice["pb_tests"])
+        self.assertEqual(report["grid"]["modes"], list(S.MODES))
+        want = {k: (2100 if kind in W.NULL_KINDS else 1000) for k, kind, _ in S.CELLS}
+        self.assertEqual({k: c["sims"] for k, c in report["cells"].items()}, want)
+        self.assertEqual({k: c["sims"] for k, c in report["conf9"].items()}, {k: 2000 for k, _ in S.CONF9_CELLS})
+        for cell in report["cells"].values():
+            e, r = np.asarray(cell["stats"]["eligible"]), np.asarray(cell["stats"]["refused"])
+            self.assertTrue(((e + r) <= cell["sims"]).all())
+            self.assertTrue((np.asarray(cell["stats"]["upper"]) + np.asarray(cell["stats"]["lower"]) <= e).all())
+
+    def test_tables_and_decisions_are_rendered_from_the_report_by_the_frozen_script(self):
+        meta = T.load(RESULTS / "decisions.json")
+        self.assertEqual(meta["report_sha256"], S.file_sha256(RESULTS / "report.json"))
+        self.assertEqual(meta["tables_sha256"], S.file_sha256(Path(T.__file__)))
+        self.assertEqual((meta["bound"], meta["mean_bound"], meta["min_sims"]), (0.075, 0.1, 2000))
+        text, decisions, power = T.render(RESULTS)
+        self.assertEqual(text + "\n", (RESULTS / "tables.md").read_text(encoding="utf-8"))
+        self.assertEqual(meta["combinations"], len(decisions))
+        for key, counts in meta["counts"].items():
+            for status, n in counts.items():
+                self.assertEqual(n, sum(d[key] == status for d in decisions), (key, status))
+        combos = (RESULTS / "combinations.csv").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(combos) - 1, len(decisions))
+        rows = (RESULTS / "power.csv").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(rows) - 1, len(power))
+        self.assertLess(text.index("## T1. The VAL-01 mechanism, stated first"), text.index("## T2."))
+        # every reported combination has its three readings; none is omitted
+        tests = T.load(RESULTS / "choice.json")
+        expect = (len(R.TS) * len(tests["tests"]) + len(tests["pb_tests"])) * len(R.HORIZONS) * len(R.BARS)
+        self.assertEqual(len(decisions), expect)
+        self.assertTrue(all(d[k] in T.STATUSES for d in decisions for k in ("upper", "strict", "stress")))
+
     def test_protocol_quotes_the_frozen_hashes(self):
         text = (RESULTS / "PROTOCOL.md").read_text(encoding="utf-8")
         self.assertNotIn("@", text)
