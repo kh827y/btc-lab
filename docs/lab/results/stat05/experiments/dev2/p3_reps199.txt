@@ -1,0 +1,11 @@
+# lab/linear beta=0.06 rows=700 seeds=3000-3999 reps=199 elapsed=48s variants={'own': {'responsive': 'refuse'}}
+f2_raw         h7  | b1 1000 36.3/0.6 +1.37 | own 970 34.2/0.4 +1.21
+f2_raw         h28 | b1 1000 18.4/0.7 +0.78 | own 961 17.0/0.8 +0.71
+f2_raw         h56 | b1 1000 11.4/2.0 +0.48 | own 968 10.1/1.5 +0.43
+f2_raw         h90 | b1 1000 8.0/2.9 +0.32 | own 970 7.6/2.6 +0.29
+f2_z90         h7  | b1 1000 28.7/0.8 +1.18 | own 969 29.7/0.6 +1.07
+f2_z90         h28 | b1 1000 16.8/0.9 +0.71 | own 960 15.0/0.7 +0.66
+f2_z90         h56 | b1 1000 11.3/2.0 +0.49 | own 967 9.8/1.8 +0.44
+f2_z90         h90 | b1 1000 10.8/2.2 +0.37 | own 969 9.5/1.7 +0.35
+pooled b1: eligible 8000/8000 upper 17.71% of seen, 17.71% of eligible; lower 1.51% of eligible
+pooled own: eligible 7734/8000 upper 16.07% of seen, 16.63% of eligible; lower 1.27% of eligible

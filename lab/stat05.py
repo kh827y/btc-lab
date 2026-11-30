@@ -64,22 +64,24 @@ OPTIONS = {
     "kendall": 1.0,                   # share of the first-order bias correction of the persistence
     "project": False,                 # sign-changed innovations are made orthogonal to the return terms again
     "share_min": 0.2,                 # least share of the innovation variance left unexplained by returns
-    "responsive": "hold",             # "hold": the fitted response of a column stays fixed in every surrogate;
-                                      # "refuse": a column that responds to returns is not randomised at all,
-                                      # and a column that does not has all its innovations sign-changed
+    "responsive": "refuse",           # "refuse": a column that responds to returns is not randomised at all,
+                                      # and a column that does not has all its innovations sign-changed;
+                                      # "hold": the fitted response of a column stays fixed in every surrogate
     "own_min": 0.95,                  # with "refuse": least unexplained share of a column that counts as its own
     "step_max": 0.2,                  # largest share of unchanged bars before a column counts as stepwise
     "min_fit": 150,                   # fewest bars a column model is fitted on
     "response": True,                 # False: no response to returns at all
-    "stat": "corr",                   # timing statistic: "corr" or "causal" (see `timing`)
+    "break": 20.0,                    # likelihood ratio at which a break of level or scale gets its own constant
+    "stat": "bar",                    # timing statistic: "bar", "corr" or "causal" (see `timing`)
     "detrend": 0,                     # bars either side for a local mean taken out of the returns of the label
 }
 # The two ways a column that responds to returns can be treated; each is OPTIONS with one key set.
-MODES = {"hold": {"responsive": "hold"}, "own": {"responsive": "refuse"}}
+# "own" is the method; "hold" is kept as the measured alternative that fails under a hidden drift.
+MODES = {"own": {"responsive": "refuse"}, "hold": {"responsive": "hold"}}
 REPS = 199                            # surrogate columns of a single test
-PILOT = 24                            # surrogate columns that fix centre and scale of the members of a family
-BLOCK = 25                            # surrogate columns of a family test between two looks at the stopping rule
-LIVE_SHARE = 0.9                      # a family member must be usable on this share of the pilot columns
+FAMILY_REPS = 99                      # surrogate datasets of a family test
+BLOCK = 25                            # surrogate datasets of a family test between two looks at the stopping rule
+LIVE_SHARE = 0.9                      # a family member must be usable on this share of the first block
 MIN_ROWS = 100                        # fewest valid decisions of a usable trial, as in lab.sizemap
 MIN_LIVE = 39                         # fewest surrogate columns on which a single rule must be usable
 DEGENERATE = "rule: usable on too few surrogate columns to form a reference law"
@@ -166,6 +168,30 @@ def _scan(v, count, terms, first, last):
     return sorted(out, reverse=True)
 
 
+def _break(v, threshold, edge=0.15):
+    """Bar at which the innovations `v` of a column change their level or scale, or 0.
+
+    Likelihood ratio of two Gaussian segments against one, each with its own mean and variance,
+    at the best split in the middle of the sample. A definition break moves the level of a column
+    for good; an autoregression with one constant reads that as persistence, and its surrogates
+    then lose the step. A split that reaches `threshold` gets a constant of its own on each side.
+    """
+    m = len(v)
+    lo, hi = int(edge * m), int((1 - edge) * m)
+    if not threshold or hi - lo < 10:
+        return 0
+    k = np.arange(lo, hi)
+    c1, c2 = np.cumsum(v), np.cumsum(v * v)
+    left = c2[k - 1] / k - (c1[k - 1] / k) ** 2
+    right = (c2[-1] - c2[k - 1]) / (m - k) - ((c1[-1] - c1[k - 1]) / (m - k)) ** 2
+    whole = c2[-1] / m - (c1[-1] / m) ** 2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lr = m * np.log(whole) - k * np.log(left) - (m - k) * np.log(right)
+    lr = np.where(np.isfinite(lr), lr, 0.0)
+    best = int(np.argmax(lr))
+    return int(k[best]) if lr[best] >= threshold else 0
+
+
 # -- model of one column -------------------------------------------------------------------------------
 def exogenous_part(x, r, options=None):
     """Own innovations of a raw column given the return path: {"ok", "reason", "a", "xi", ...}.
@@ -219,6 +245,10 @@ def exogenous_part(x, r, options=None):
     v0[t0 + pmax:] = y - np.hstack([one, lag_cols[:, :p]]) @ beta
     usable = np.zeros(n, dtype=bool)
     usable[t0 + pmax:] = True
+    fixed = [np.ones(n)]                                    # deterministic part: the same in every surrogate
+    at = _break(v0[t0 + pmax:], o["break"])
+    if at:
+        fixed.append((np.arange(n) >= t0 + pmax + at).astype(float))
 
     d, z, size, z2, ok = return_terms(r[:n], o["vol_half"])
     terms = []
@@ -243,7 +273,8 @@ def exogenous_part(x, r, options=None):
     lag_all = np.zeros((n, p))
     for j in range(1, p + 1):
         lag_all[t0 + j:, j - 1] = x[t0:n - j]
-    Z = np.column_stack([np.ones(n)] + terms)
+    F = np.column_stack(fixed)
+    Z = np.column_stack(fixed + terms)
     beta = np.linalg.lstsq(np.hstack([lag_all, Z])[usable], x[usable], rcond=None)[0]
     phi = beta[:p].copy()
     alpha = float(phi.sum())
@@ -251,6 +282,7 @@ def exogenous_part(x, r, options=None):
     alpha_c = min(1.0, alpha + o["kendall"] * (1.0 + 3.0 * alpha) / count) if alpha < 1.0 else alpha
     phi[0] += alpha_c - alpha
     v = np.where(usable, x - lag_all @ phi, 0.0)            # innovations of the autoregression
+    own = np.where(usable, v - F @ np.linalg.lstsq(F[usable], v[usable], rcond=None)[0], 0.0)
     gamma = np.linalg.lstsq(Z[usable], v[usable], rcond=None)[0]
     fit = Z @ gamma
     if slow and o["sides"] == "mirror":
@@ -261,13 +293,12 @@ def exogenous_part(x, r, options=None):
     if o["project"] and o["sides"] != "mirror":
         basis = np.zeros((n, Z.shape[1]))
         basis[usable] = np.linalg.qr(Z[usable])[0]
-    centred = v[usable] - v[usable].mean()
-    total = float(centred @ centred)
+    total = float(own @ own)
     # Share of the innovation variance the return terms leave unexplained, adjusted for their number.
     spare = max(count - Z.shape[1], 1)
-    share = min(1.0, float(xi @ xi) / total * (count - 1) / spare) if total > 0 else 0.0
+    share = min(1.0, float(xi @ xi) / total * (count - F.shape[1]) / spare) if total > 0 else 0.0
     out.update(a=np.concatenate([[1.0], -phi]), xi=xi, basis=basis, share=share, order=int(p), alpha=alpha_c,
-               lags=[int(k) for k in lags], start=t0, randomised=count)
+               lags=[int(k) for k in lags], start=t0, randomised=count, break_at=(t0 + pmax + at) if at else None)
     if share < o["share_min"]:
         return dict(out, xi=np.zeros(n), basis=None, code="returns",
                     reason=f"column: returns explain {100 * (1 - share):.0f}% of its innovations; "
@@ -277,8 +308,8 @@ def exogenous_part(x, r, options=None):
             return dict(out, xi=np.zeros(n), basis=None, code="responds",
                         reason=f"column: it responds to returns (they explain {100 * (1 - share):.0f}% of its "
                                "innovations); a responsive column is outside the domain")
-        # Nothing is held fixed: all innovations of the autoregression are the column's own.
-        out.update(xi=np.where(usable, v - v[usable].mean(), 0.0), basis=None)
+        # Nothing of the response is held fixed: every innovation beyond the deterministic part is the column's own.
+        out.update(xi=own, basis=None)
     return dict(out, ok=True, code="random")
 
 
@@ -311,51 +342,61 @@ def local_demean(r, half):
 
 
 def label(n, series, stat="corr", detrend=0):
-    """(Y, ok): the label of each decision as the statistic uses it, and the decisions that have one.
+    """What a statistic needs of the returns of one rule: {"Y", "ok", "rc", "lag", "h"}.
 
-    A decision whose holding period contains a bar without a return is left out, as in
-    lab.inference.Trial: one missing price removes the decisions that hold it and nothing else.
-    "corr":   the forward return of the engine.
-    "causal": the sum over the holding period of each bar's return minus the mean of the returns
-              after it (lab.inference.forward_demean), the returns of the STAT-01 statistic.
+    `ok` marks the decisions that have a label. A decision whose holding period contains a bar
+    without a return is left out, as in lab.inference.Trial: one missing price removes the
+    decisions that hold it and nothing else. `Y` is the label of each decision:
+    "corr", "bar": the forward return of the engine;
+    "causal":      the sum over the holding period of each bar's return minus the mean of the returns
+                   after it (lab.inference.forward_demean), the returns of the STAT-01 statistic.
+    `rc` is the return of each bar minus the mean of the observed returns (0 where none is observed).
     With `detrend` the returns first lose their local mean (`local_demean`); the returns are
     conditioned on, so any function of the return path may serve as the label.
     """
     lag, h = n["target"]["execution_lag"], n["target"]["horizon"]
     r, y = series["r"], series["y"]
+    first = np.concatenate([[np.nan], r[1:]])           # the engine writes 0 for the return of bar 0
     idx = np.arange(len(r))
     a, b = np.minimum(idx + lag + 1, len(r)), np.minimum(idx + lag + h + 1, len(r))
     missing = np.concatenate([[0], np.cumsum(~np.isfinite(r))])
     ok = np.isfinite(y) & (missing[b] - missing[a] == 0)
-    if not ok.any() or (stat == "corr" and not detrend):
-        return np.where(ok, y, 0.0), ok
+    seen = np.isfinite(first)
+    out = {"ok": ok, "lag": lag, "h": h, "Y": np.where(ok, y, 0.0),
+           "rc": np.where(seen, first - first[seen].mean(), 0.0) if seen.any() else np.zeros(len(r))}
+    if not ok.any() or (stat != "causal" and not detrend):
+        return out
     if detrend:
-        first = np.concatenate([[np.nan], r[1:]])       # the engine writes 0 for the return of bar 0
         r = local_demean(first, detrend)
     total = np.zeros(len(r) + 1)
-    if stat == "corr":
+    if stat != "causal":
         total[1:] = np.cumsum(np.where(np.isfinite(r), r, 0.0))
-        return np.where(ok, total[b] - total[a], 0.0), ok
+        return dict(out, Y=np.where(ok, total[b] - total[a], 0.0), rc=np.where(np.isfinite(r), r, 0.0))
     rows = np.flatnonzero(ok)
     lo, hi = int(rows[0] + lag + 1), int(rows[-1] + lag + h + 1)
     seen = np.isfinite(r[lo:hi])
     total[lo + 1:hi + 1] = np.cumsum(I.forward_demean(np.where(seen, r[lo:hi], 0.0), seen))
     total[hi + 1:] = total[hi]
-    return np.where(ok, total[b] - total[a], 0.0), ok
+    return dict(out, Y=np.where(ok, total[b] - total[a], 0.0))
 
 
-def timing(P, M, Y, ok, stat="corr"):
+def timing(P, M, lab, stat="corr"):
     """Timing statistic of every row of P over its valid decisions: (c, live).
 
     "corr":   correlation of position and forward return: the lab's timing covariance (the mean of
               lab.engine.decision_series) over the product of the two standard deviations.
+    "bar":    the same covariance written per bar and divided by its own realised variation: with
+              w[s] the centred positions of the tranches held over bar s (lab.inference.tranche) and
+              e[s] = w[s] * rc[s], the statistic is sum(e) / sqrt(sum(e ** 2)). No batches. A rule
+              that happened to hold few long positions has few large weights, and is judged by them.
     "causal": positions centred by the mean of the positions decided so far, times the causal label,
               over the root of the summed squares of the centred positions: the numerator of the
               STAT-01 statistic, whose mean is zero whatever the positions took from earlier returns.
     `live` marks the rows on which the rule is usable by the lab's own standard: at least MIN_ROWS
     valid decisions and a position that varies.
     """
-    V = M & ok[None, :]
+    Y = lab["Y"]
+    V = M & lab["ok"][None, :]
     count = V.sum(axis=1).astype(float)
     safe = np.maximum(count, 1.0)
     PV = P * V
@@ -369,6 +410,15 @@ def timing(P, M, Y, ok, stat="corr"):
         live &= var_y > 0
         den = np.where(live, var_p * var_y, 1.0)
         return np.where(live, cov / np.sqrt(den), 0.0), live
+    if stat == "bar":
+        C = np.where(V, P - (sp / safe)[:, None], 0.0)
+        cs = np.concatenate([np.zeros((len(C), 1)), np.cumsum(C, axis=1)], axis=1)
+        idx = np.arange(C.shape[1])
+        W = cs[:, np.clip(idx - lab["lag"], 0, None)] - cs[:, np.clip(idx - lab["lag"] - lab["h"], 0, None)]
+        W *= lab["rc"][None, :]
+        norm = (W * W).sum(axis=1)
+        live &= norm > 0
+        return np.where(live, W.sum(axis=1) / np.sqrt(np.where(live, norm, 1.0)), 0.0), live
     centre = np.cumsum(PV, axis=1) / np.maximum(np.cumsum(V, axis=1), 1)
     C = np.where(V, P - centre, 0.0)
     norm = (C * C).sum(axis=1)
@@ -450,13 +500,17 @@ def _first(specs, members):
     return min(members, key=lambda i: specs[i]["target"]["execution_lag"] + specs[i]["target"]["horizon"])
 
 
-def prepare(specs, series, ds, parts=None, options=None):
+def prepare(specs, series, ds, parts=None, options=None, classes=None):
     """Everything about a set of rules on one dataset that does not depend on the sign changes.
 
     Rules that differ only in the horizon or the execution lag have the same positions; they form a
     group whose positions are computed once (for the member whose label matures first; the others
     differ only where their own label is missing, which `timing` handles). The shortcut is taken
     only when the price has no gap, where it changes no number (tested).
+
+    `classes` are the classes of the rules by `lab.stat02.classify`. Where a responsive column is
+    refused (OPTIONS["responsive"] == "refuse") a rule of another class than `exogenous` is refused
+    as well: the screen of STAT-02 and the column model must both see no response to returns.
     """
     o = dict(OPTIONS, **(options or {}))
     parts = {} if parts is None else parts
@@ -466,6 +520,11 @@ def prepare(specs, series, ds, parts=None, options=None):
         one["code"] = None if not one["reasons"] else "unusable" if one["reasons"] == ["no usable rows"] else "path"
         info.append(one)
         if one["reasons"]:
+            continue
+        if classes is not None and o["responsive"] == "refuse" and classes[i] != "exogenous":
+            one.update(code=f"class:{classes[i]}",
+                       reasons=[f"domain: a {classes[i].replace('_', '-')} rule; only rules of class exogenous "
+                                "are judged"])
             continue
         pl = plan(n, ds, parts, o)
         one.update(random=sorted(pl["random"]), fixed=pl["fixed"], reasons=pl["reasons"],
@@ -519,13 +578,13 @@ def statistics(prep, eta=None):
             P[g, j], M[g, j] = np.where(ok, s["p"], 0.0), ok
     for g, (_, members) in enumerate(prep["groups"]):
         for i in members:
-            C[:, i], L[:, i] = timing(P[g], M[g], *prep["labels"][i], o["stat"])
+            C[:, i], L[:, i] = timing(P[g], M[g], prep["labels"][i], o["stat"])
     return C, L
 
 
-def test_many(specs, ds, series, eta, parts=None, options=None):
+def test_many(specs, ds, series, eta, parts=None, options=None, classes=None):
     """Conditional randomisation test of every rule: `summary` plus eligibility, reasons and plan."""
-    prep = prepare(specs, series, ds, parts, options)
+    prep = prepare(specs, series, ds, parts, options, classes)
     obs, live = statistics(prep)
     null, alive = statistics(prep, eta)
     out = []
@@ -539,68 +598,73 @@ def test_many(specs, ds, series, eta, parts=None, options=None):
     return out
 
 
-def test(n, ds, series, eta, parts=None, options=None):
+def test(n, ds, series, eta, parts=None, options=None, cls=None):
     """`test_many` for one rule."""
-    return test_many([n], ds, [series], eta, parts, options)[0]
+    return test_many([n], ds, [series], eta, parts, options, None if cls is None else [cls])[0]
 
 
 # -- family --------------------------------------------------------------------------------------------
-def family(specs, series, ds, reps=REPS, seed=0, sides=None, parts=None, options=None, stop=None):
+def family(specs, series, ds, reps=FAMILY_REPS, seed=0, sides=None, parts=None, options=None, stop=None,
+           classes=None):
     """Selection-adjusted p-values of a declared family by joint conditional randomisation.
 
     Every dataset of the reference set changes the signs of the own innovations of all randomised
-    columns with one pattern, so the members keep their dependence. The first PILOT patterns fix a
-    centre and a scale for each member and are used for nothing else; given them, the observed
-    dataset and the `reps` later ones are exchangeable under the null. The adjusted p-value of a
-    member is (1 + datasets whose largest standardised statistic reaches the member's own) /
-    (1 + datasets): a single-step maximum test (Westfall and Young 1993), which controls the
-    family-wise error for every set of true nulls whose columns are randomised under the null.
+    columns with one pattern, so the members keep their dependence, and the observed dataset and
+    the `reps` drawn ones are exchangeable under the null. The adjusted p-value of a member is
+    (1 + datasets whose largest statistic reaches the member's own) / (1 + datasets): a single-step
+    maximum test (Westfall and Young 1993), which controls the family-wise error for every set of
+    true nulls whose columns are randomised under the null. The statistic "bar" is on one scale for
+    every member, so no member is standardised by anything estimated from the sample.
 
     sides[k]: +1 / -1 for a one-sided alternative, 0 for two-sided. `sides` may hold several rows;
     every row is a family test of its own on the same datasets (the report measures each tail).
     stop: a level. Sign patterns are drawn in blocks of BLOCK, and drawing ends as soon as no member
     can reach an adjusted p-value of `stop` or less; every decision at a level up to `stop` is the
     one of the full run (Besag and Clifford 1991). None draws all `reps`.
-    A member takes part when its rule is eligible as a single test and usable on LIVE_SHARE of the
-    pilot datasets; the others get p = 1 and the reason.
+    A member takes part when its rule is eligible as a single test, usable on the observed dataset
+    and usable on LIVE_SHARE of the first block of drawn datasets (a count that does not involve the
+    observed statistic); the others get p = 1 and the reason. Where a member is not usable on a
+    drawn dataset its statistic there is 0.
     """
     k = len(specs)
     side = np.zeros((1, k)) if sides is None else np.atleast_2d(np.asarray(sides, dtype=float))
-    prep = prepare(specs, series, ds, parts, options)
+    prep = prepare(specs, series, ds, parts, options, classes)
     out = {"p_adj": np.ones((len(side), k)), "t": np.zeros(k), "eligible": np.zeros(k, dtype=bool),
            "reasons": [one["reasons"][-1] if one["reasons"] else None for one in prep["info"]],
+           "codes": [one["code"] for one in prep["info"]],
            "random": [one["random"] for one in prep["info"]], "draws": 0, "members": 0}
     members = [i for _, group in prep["groups"] for i in group]
+    keep = np.zeros(k, dtype=bool)
     if members:
-        eta = signs(PILOT + reps, len(ds.t), seed, "family")
         obs, live = statistics(prep)
-        pilot, alive = statistics(prep, eta[:PILOT])
-        centre, scale = np.zeros(k), np.ones(k)
-        for i in members:
-            ref = pilot[alive[:, i], i]
-            if not live[0, i] or len(ref) < LIVE_SHARE * PILOT or ref.std(ddof=1) <= 0:
-                out["reasons"][i] = DEGENERATE
-                continue
-            out["eligible"][i], centre[i], scale[i] = True, ref.mean(), ref.std(ddof=1)
-    keep = out["eligible"]
-    if keep.any():
-        prep = restrict(prep, keep)
-        z = (obs[0] - centre) / scale
-        mine = np.where(side == 0, np.abs(z), z * side)[:, keep]                 # (tests, members)
-        count, done = np.zeros(mine.shape), 0
-        while done < reps:
+        keep[members] = live[0, members]
+        eta = signs(reps, len(ds.t), seed, "family")
+        count, done = None, 0
+        while done < reps and keep.any():
             step = min(BLOCK, reps - done)
-            null, alive = statistics(prep, eta[PILOT + done:PILOT + done + step])
-            zn = np.where(alive, (null - centre) / scale, 0.0)
+            null, alive = statistics(prep, eta[done:done + step])
+            if count is None:
+                keep &= alive.mean(axis=0) >= LIVE_SHARE
+                if not keep.any():
+                    break
+                prep = restrict(prep, keep)
+                mine = np.where(side == 0, np.abs(obs[0]), obs[0] * side)[:, keep]       # (tests, members)
+                count = np.zeros(mine.shape)
+            zn = np.where(alive, null, 0.0)[:, keep]
             for v in range(len(side)):
-                top = np.where(side[v] == 0, np.abs(zn), zn * side[v])[:, keep].max(axis=1)
+                top = np.where(side[v][keep] == 0, np.abs(zn), zn * side[v][keep]).max(axis=1)
                 count[v] += (top[:, None] >= mine[v][None, :]).sum(axis=0)
             done += step
             if stop is not None and ((1.0 + count.min(axis=1)) / (reps + 1.0) > stop).all():
                 break
-        out["p_adj"][:, keep] = (1.0 + count) / (done + 1.0)
-        out["t"][keep] = z[keep]
-        out.update(draws=done, members=int(keep.sum()))
+        for i in members:
+            if not keep[i]:
+                out["reasons"][i], out["codes"][i] = DEGENERATE, "degenerate"
+        if keep.any():
+            out["p_adj"][:, keep] = (1.0 + count) / (done + 1.0)
+            out["t"][keep] = obs[0, keep]
+            out["eligible"] = keep
+            out.update(draws=done, members=int(keep.sum()))
     if sides is None or np.ndim(sides) == 1:
         out["p_adj"] = out["p_adj"][0]
     return out

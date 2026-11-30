@@ -1,0 +1,13 @@
+# lab/linear beta=0.12 rows=700 seeds=1000-1599 reps=99 elapsed=61s variants={'corr': {'responsive': 'refuse'}, 'bar': {'responsive': 'refuse', 'stat': 'bar'}, 'causal': {'responsive': 'refuse', 'stat': 'causal'}}
+f2_raw         h7  | b1 600 75.3/0.0 +2.61 | corr 586 75.9/0.0 +2.36 | bar 586 75.4/0.0 +2.35 | causal 586 70.3/0.0 +2.23
+f2_raw         h28 | b1 600 39.5/0.5 +1.47 | corr 582 37.6/0.2 +1.32 | bar 582 39.5/0.2 +1.32 | causal 582 39.2/0.2 +1.35
+f2_raw         h56 | b1 600 21.7/0.3 +0.89 | corr 588 20.2/0.7 +0.78 | bar 588 19.7/1.0 +0.77 | causal 588 22.1/0.5 +0.89
+f2_raw         h90 | b1 600 11.8/1.0 +0.60 | corr 587 9.4/1.0 +0.49 | bar 587 9.5/1.7 +0.49 | causal 587 15.0/0.5 +0.68
+f2_z90         h7  | b1 600 68.7/0.0 +2.33 | corr 585 70.4/0.0 +2.11 | bar 585 70.3/0.0 +2.10 | causal 585 58.5/0.0 +1.83
+f2_z90         h28 | b1 600 35.7/0.2 +1.37 | corr 581 35.1/0.3 +1.25 | bar 581 34.4/0.2 +1.25 | causal 581 28.4/0.3 +1.10
+f2_z90         h56 | b1 600 23.0/0.7 +0.94 | corr 587 21.1/0.7 +0.85 | bar 587 22.0/1.0 +0.84 | causal 587 16.2/0.3 +0.73
+f2_z90         h90 | b1 600 19.0/1.2 +0.80 | corr 586 18.1/0.9 +0.73 | bar 586 19.1/1.0 +0.72 | causal 586 13.5/1.0 +0.63
+pooled b1: eligible 4800/4800 upper 36.83% of seen, 36.83% of eligible; lower 0.48% of eligible
+pooled corr: eligible 4682/4800 upper 35.08% of seen, 35.97% of eligible; lower 0.47% of eligible
+pooled bar: eligible 4682/4800 upper 35.33% of seen, 36.22% of eligible; lower 0.64% of eligible
+pooled causal: eligible 4682/4800 upper 32.06% of seen, 32.87% of eligible; lower 0.36% of eligible

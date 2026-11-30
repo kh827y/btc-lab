@@ -1,7 +1,8 @@
 # STAT-05 seed declaration
 
-Committed at milestone M1, before any seed of the tuning or of the reporting block was drawn.
-Synthetic data only.
+First committed at milestone M1 (`dfb86f7`), before any seed of the tuning or of the reporting
+block was drawn. Revised before the second tuning pass to name the retired sections of the first
+pass; no block changed. Synthetic data only.
 
 ## Streams
 
@@ -28,21 +29,27 @@ Reason: several P1 tasks number their seeds 0 – 10^9 inside their own namespac
 integers to a shared generator unchanged would give two tasks the same worlds. The offset keeps
 the worlds of this task apart from every integer used before (the largest earlier integers are
 the 121 xxx xxx of STAT-02, the 104 – 106 xxx xxx of wave 1 and whatever the other P1 tasks pass)
-and below the protected seeds of `lab.markets` (above 2^52). Tournament oracle worlds
-(`lab.markets` block `oracle`, 100 000 – 199 999) estimate population truth, are shared by every
-pipeline and are never scored.
+and below the protected seeds of `lab.markets` (above 2^52). The comparators' own sign changes
+(`lab.evaluate.sign_flip_max_t`, `lab.stat02.family_test`) take the same integer. Tournament oracle
+worlds (`lab.markets` block `oracle`, 100 000 – 199 999) estimate population truth, are shared by
+every pipeline and are never scored.
 
 ## Blocks of namespace 129
 
+A section of the runner has an index; its seeds start at the first seed of the suite plus the
+index times the block of the suite (`lab.stat05_run.PLAN`).
+
 | Range | Block | Use |
 |---|---|---|
-| 0 – 9 999 | test/development | Exploratory development runs before M1 (`experiments/dev/`). **Spent**: 0 – 799 were used |
-| 100 000 – 199 999 | test/development | Smoke runs of the runner (`--suite smoke`): section `i` starts at 100 000 + 1 000 `i` |
+| 0 – 9 999 | test/development | Exploratory development runs (`experiments/dev/`, `experiments/dev2/`) |
+| 100 000 – 189 999 | test/development | `--suite smoke`: section `i` starts at 100 000 + 1 000 `i` |
+| 190 000 – 199 999 | test/development | `--suite smoke`, tournament cells: cell `k` starts at 190 000 + 100 `k` |
 | 900 000 – 900 999 | test/development | Unit tests (`tests/test_lab_stat05.py`) |
-| 1 000 000 – 1 999 999 | tuning | Suite `tune`: section `i` of the plan starts at 1 000 000 + 10 000 `i` |
+| 1 000 000 – 1 099 999 | tuning | First tuning plan (sections 0 – 9, `tuning_v1.json`). **Retired**: no later run draws from it |
+| 1 100 000 – 1 999 999 | tuning | Suite `tune`: section `i` (10 and above) starts at 1 000 000 + 10 000 `i` |
 | 2 000 000 – 2 499 999 | tuning | Suite `tune`, tournament cells: cell `k` starts at 2 000 000 + 2 500 `k` |
-| 3 000 000 – 3 999 999 | tuning | Scripts under `experiments/`: script `k` starts at 3 000 000 + 10 000 `k` |
-| 50 000 000 – 50 999 999 | reporting | Suite `report`: section `i` starts at 50 000 000 + 10 000 `i` |
+| 3 000 000 – 3 999 999 | tuning | Scripts under `experiments/` run on tuning seeds: script `k` starts at 3 000 000 + 10 000 `k` |
+| 50 000 000 – 50 999 999 | reporting | Suite `report`: section `i` (10 and above) starts at 50 000 000 + 10 000 `i` |
 | 51 000 000 – 51 499 999 | reporting | Suite `report`, tournament cells: cell `k` starts at 51 000 000 + 2 500 `k` |
 
 Everything else in 1 000 000 – 49 999 999 and above 50 000 000 is unused and stays unused by this

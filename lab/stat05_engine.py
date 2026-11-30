@@ -12,9 +12,11 @@ The method reports runtime eligibility only. It never reads an admissibility mat
 declares a trial admitted; `matrix` is accepted and ignored. Results are deterministic in the spec,
 the data and the seed.
 
-Domain. Validity is claimed for no class as a whole; see docs/lab/results/stat05/. A rule is
-eligible when at least one of its raw inputs has variation of its own that can be randomised
-(`lab.stat05.plan`). A price-path rule never has one and is always refused.
+Domain (docs/lab/results/stat05/PROTOCOL.md). Validity is claimed for rules of class `exogenous`
+only. A rule is eligible when `lab.stat02.classify` assigns it that class, at least one of its raw
+input columns passes the column model of `lab.stat05` as a column that does not respond to returns,
+and the rule is usable on the surrogate columns. Every `responsive` and every `price_path` rule is
+refused with `eligible: False` and the reason.
 """
 from pathlib import Path
 
@@ -29,10 +31,13 @@ from .spec import compute_id
 
 HERE = Path(__file__).resolve().parent
 CODE = ("stat05.py", "stat05_engine.py")
+MODE = "own"                          # key of lab.stat05.MODES the adapter exposes
+CLAIM = ("exogenous",)                # classes for which validity is claimed
 # Changes with any change of the code path or of a constant: both live in the two files hashed here.
-METHOD_ID = "stat05.xrand/" + sha256_hex("".join(f"{p}:{P._file_hash(HERE / p)}\n" for p in CODE).encode())[:12]
+METHOD_ID = f"stat05.xrand.{MODE}/" + sha256_hex(
+    "".join(f"{p}:{P._file_hash(HERE / p)}\n" for p in CODE).encode())[:12]
 REPS = X.REPS                         # surrogate columns of a single test
-FAMILY_REPS = 199                     # surrogate datasets of a family test when the caller names none
+FAMILY_REPS = X.FAMILY_REPS           # surrogate datasets of a family test when the caller names none
 
 
 def seed_of(n, ds):
@@ -42,16 +47,16 @@ def seed_of(n, ds):
 
 
 def classify(n, series, raw=None):
-    """Class of a rule: `lab.stat02.classify`, from the spec and the inputs, never a later return.
-
-    The class is a coordinate of the measurement, not what decides eligibility: that is decided by
-    the columns themselves (`lab.stat05.plan`), whatever class the screen of STAT-02 assigns.
-    """
+    """Class of a rule: `lab.stat02.classify`, from the spec and the inputs, never a later return."""
     return S.classify(n, series, raw)
 
 
 def coords(n, series):
-    """Raw trial coordinates of ICD-G: horizon, bars of the series the test runs on, weight memory."""
+    """Raw trial coordinates of ICD-G: horizon, bars of the series the test runs on, weight memory.
+
+    The memory of the weights does not enter the test (nothing is batched); it is reported because
+    the admission lookup of STAT-04 is keyed by it.
+    """
     tr = I.Trial(n, series)
     usable = bool(tr.usable and tr.additive)
     return {"horizon": int(tr.h), "bars": int(tr.hi - tr.lo) if tr.rows else 0,
@@ -66,7 +71,7 @@ def single_test(n, ds, series, matrix=None, reps=REPS, seed=None):
     """
     seed = seed_of(n, ds) if seed is None else seed
     cls = classify(n, series, S.sources(n, ds))
-    res = X.test(n, ds, series, X.signs(reps, len(ds.t), seed, "engine"))
+    res = X.test(n, ds, series, X.signs(reps, len(ds.t), seed, "engine"), None, X.MODES[MODE], cls["class"])
     return {"class": cls["class"], "method": "xrand" if res["eligible"] else None, "t": res["t"],
             "p_two": res["p_two"], "p_upper": res["p_upper"], "p_lower": res["p_lower"],
             "eligible": res["eligible"], "coords": coords(n, series), "reasons": list(res["reasons"]),
@@ -80,8 +85,8 @@ def family_evaluation(specs, series, ds, reps=FAMILY_REPS, seed=0, sides=None):
     One-sided members are named by `sides` (+1 / -1; 0 or None is two-sided). Members that are not
     eligible take no part, get p = 1 and carry the reason.
     """
-    res = X.family(specs, series, ds, reps, seed, sides)
     classes = [classify(n, s, S.sources(n, ds))["class"] for n, s in zip(specs, series)]
+    res = X.family(specs, series, ds, reps, seed, sides, options=X.MODES[MODE], classes=classes)
     rows = [{"t": float(res["t"][k]), "p_adj": float(res["p_adj"][k]), "eligible": bool(res["eligible"][k]),
              "rule_class": classes[k], "reason": res["reasons"][k]} for k in range(len(specs))]
     return rows, {"members": res["members"], "draws": res["draws"], "method_id": METHOD_ID,
@@ -94,34 +99,38 @@ def own_seed(seed):
     return int(seed) - X.WORLD_BASE if int(seed) >= X.WORLD_BASE else int(seed)
 
 
-def procedure(alpha=0.10, reps=99, side=0.0, **options):
+def _classes(specs, series, ds):
+    return [classify(n, s, S.sources(n, ds))["class"] for n, s in zip(specs, series)]
+
+
+def procedure(alpha=0.10, reps=FAMILY_REPS, side=0.0, **options):
     """`lab.stat05.family` as a tournament procedure: promoted means eligible and adjusted p <= alpha.
 
     side 0 tests every member two-sided, +1 claims only that a rule times returns better than
     chance. Drawing stops once no member can reach `alpha`."""
     def run(specs, series, ds, seed):
         res = X.family(specs, series, ds, reps, own_seed(seed), np.full(len(specs), float(side)),
-                       options=options or None, stop=alpha)
+                       options=options, stop=alpha, classes=_classes(specs, series, ds))
         return {"promoted": res["eligible"] & (res["p_adj"] <= alpha), "p_adj": res["p_adj"], "stat": res["t"]}
     return run
 
 
-def single(alpha=0.10, reps=99, **options):
+def single(alpha=0.10, reps=REPS, **options):
     """One prespecified hypothesis, two-sided at `alpha` as the tournament asks; a rule that is not
     eligible gets p = 1 and cannot be claimed."""
     def run(specs, series, ds, seed):
         got = X.test_many(specs, ds, series, X.signs(reps, len(ds.t), own_seed(seed), "single"),
-                          options=options or None)
+                          None, options, _classes(specs, series, ds))
         p = np.array([g["p_two"] for g in got])
         return {"promoted": p <= alpha, "p_adj": p, "stat": np.array([g["t"] for g in got])}
     return run
 
 
-# Pipelines for `python -m lab.tournament --pipeline lab.stat05_engine:<name>`: the method as the
-# adapter exposes it, two-sided and with upper claims only, and the same for every other mode.
-PIPELINES = {"pipeline": (0.0, {}), "pipeline_upper": (1.0, {})}
-PIPELINES.update({f"pipeline_{mode}{tail}": (side, options) for mode, options in X.MODES.items()
-                  for tail, side in (("", 0.0), ("_upper", 1.0))})
+# Pipelines for `python -m lab.tournament --pipeline lab.stat05_engine:<name>`: for every mode of
+# lab.stat05.MODES the two-sided family and the family with upper claims only. `pipeline` is the method.
+PIPELINES = {f"pipeline_{mode}{tail}": (side, options) for mode, options in X.MODES.items()
+             for tail, side in (("", 0.0), ("_upper", 1.0))}
+PIPELINES["pipeline"] = PIPELINES[f"pipeline_{MODE}"]
 _BUILT = {}
 
 
