@@ -1,0 +1,114 @@
+{
+ "C27_negated_bounds_are_not_merged": {
+  "de_morgan": {
+   "rows_differ": 0,
+   "same_structure": false,
+   "relation": "tie_equivalent",
+   "kept": 2
+  },
+  "strict_bound_implied_by_a_closed_one": {
+   "rows_differ": 0,
+   "same_structure": false,
+   "relation": "tie_equivalent",
+   "kept": 2
+  }
+ },
+ "C28_clips_that_do_not_overlap": {
+  "issues": [],
+  "distinct_values_of_the_feature": 1,
+  "rows_where_the_state_is_false": 0,
+  "second_spelling": {
+   "rows_differ": 0,
+   "same_structure": false,
+   "relation": "same_form",
+   "kept": 2
+  }
+ },
+ "C29_minus_zero_in_a_clip": {
+  "rows_differ": 0,
+  "same_structure": false,
+  "relation": "same_form",
+  "kept": 2
+ },
+ "C30_steps_of_a_sign": {
+  "two_thresholds_in_one_step": {
+   "rows_differ": 0,
+   "same_structure": false,
+   "relation": "same_form",
+   "kept": 2
+  },
+  "the_other_step_and_its_negation": {
+   "rows_differ": 0,
+   "same_structure": false,
+   "relation": "same_bet",
+   "kept": 2
+  },
+  "negation_lowered": [
+   "needs_core02",
+   [
+    "boolean_state"
+   ]
+  ],
+  "state_and_complement": "same_bet"
+ },
+ "C31_states_that_hold_only_on_ties": {
+  "relation_between_unrelated_quantities": "tie_equivalent",
+  "rows_differ": 6,
+  "rows_where_each_holds": [
+   3,
+   2
+  ],
+  "issues_of_the_loose_form": [
+   "unsatisfiable: the state in `when` is never true"
+  ]
+ },
+ "C32_steps_of_a_rank": {
+  "rows_differ": 0,
+  "same_structure": false,
+  "relation": "same_form",
+  "kept": 2
+ },
+ "C33_malformed_item_raises": {
+  "review_of_the_pack": "raised TypeError: unhashable type: 'list'",
+  "review_of_a_model_reply": "raised TypeError: unhashable type: 'list'"
+ },
+ "C34_status_of_a_derived_target": {
+  "valid": true,
+  "status": "raised LowerError: concept realized_vol is not bound to a column",
+  "missing_data": "raised LowerError: concept realized_vol is not bound to a column"
+ },
+ "C35_long_ledger_gives_no_prompt": {
+  "trials_completed": 100,
+  "trials_in_the_pack_of_mem01": 100,
+  "bytes": 156035,
+  "bound": 120000,
+  "check_pack": [
+   "more than 120000 bytes"
+  ],
+  "prompt": "raised ContextError: more than 120000 bytes"
+ },
+ "C36_deep_object_offered_as_a_pack": "raised RecursionError: maximum recursion depth exceeded while encoding a JSON object",
+ "C37_operator_parameter_zero": {
+  "hypothesis_that_names_it": {
+   "valid": true,
+   "canonical": "raised ZeroDivisionError: float division by zero"
+  },
+  "review_of_a_state_that_uses_it": "raised ZeroDivisionError: float division by zero"
+ },
+ "C38_orphan_check_mixes_names": {
+  "statuses": {
+   "probe_inner": "valid",
+   "probe_outer": "valid",
+   "PRB-1": "valid",
+   "probe_side": "invalid",
+   "rmean": "valid"
+  },
+  "concepts_of_the_proposed_version": [
+   "probe_inner",
+   "probe_outer",
+   "rmean"
+  ],
+  "hypothesis_on_the_kept_concept": "valid",
+  "its_pending_vocabulary": "raised KeyError: 'probe_side'"
+ }
+}
