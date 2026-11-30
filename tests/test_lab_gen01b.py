@@ -1740,6 +1740,109 @@ class ContextTest(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE, SKIP)
+class SpaceTest(unittest.TestCase):
+    """GEN-01 criterion (a), verified again on the spaces as the revised identities build them:
+    every generated spec validates, and every universe is enumerable and hashed."""
+
+    def test_every_generated_spec_validates_and_every_universe_is_enumerable_and_hashed(self):
+        from lab.spec import validate as validate_spec
+        hex64 = lambda x: isinstance(x, str) and len(x) == 64 and set(x) <= set("0123456789abcdef")
+        spaces, binding, hashes = A.spaces(), A.v1_binding(), set()
+        committed = json.loads((Path(__file__).resolve().parents[1] / "docs" / "lab" / "results" / "gen01b"
+                                / "spaces.json").read_text(encoding="utf-8"))
+        self.assertEqual(committed, json.loads(A._json(A.analysis())))
+        self.assertEqual(len(spaces), 14)
+        for name, space in spaces.items():
+            members = S.members(space)
+            self.assertGreater(len(members), 0, name)
+            for n in members:                                           # every member is a hypothesis
+                self.assertEqual(G.validate(n), (n, []), (name, n["title"]))
+                self.assertEqual(G.canonical(n)["issues"], [], (name, n["title"]))
+            for key in (G.hypothesis_id, G.structure_id):               # each computation once
+                self.assertEqual(len({key(n) for n in members}), len(members), name)
+            d = S.describe(space, binding)
+            self.assertTrue(hex64(d["sha256"]) and hex64(d["members_sha256"]) and hex64(d["specs_sha256"]), name)
+            # Counted by arithmetic before anything is built, and enumerated to the same hash.
+            self.assertEqual((d["sha256"], d["emitted"], d["size"]),
+                             (S.space_hash(space), S.size(space), len(members)), name)
+            self.assertEqual(d["taxonomy"], T.vocabulary().sha256, name)
+            hashes.add(d["sha256"])
+            low = S.lowered(space, binding, "dataset", "family")
+            self.assertEqual((d["specs"], d["unbound"]), (len(low["specs"]), 0), name)
+            for spec in low["specs"]:                                   # every generated spec validates
+                again, errors = validate_spec(spec)
+                self.assertEqual((errors, again), ([], spec), (name, spec["title"]))
+                block = spec["extensions"][G.TASK]
+                self.assertTrue(all(hex64(block[k]) for k in ("hypothesis", "structure", "claim")), name)
+                self.assertTrue(all(isinstance(block[k], str) and len(block[k]) >= 16 for k in ("form", "bet")), name)
+                self.assertEqual(spec["hypothesis"]["expected_sign"], "any", name)
+            self.assertEqual(len({compute_id(s) for s in low["specs"]}), len(low["specs"]), name)
+            S._MEMO.clear()                                             # enumerated again: the same universe
+            self.assertEqual(S.describe(space, binding), d, name)
+        self.assertEqual(len(hashes), len(spaces))
+
+
+@unittest.skipUnless(HAVE, SKIP)
+class RecordTest(unittest.TestCase):
+    """The third round of counterexamples (C27-C38): what the checkpoint did, as recorded before
+    any fix, against what the present code answers to the same probes."""
+    RESULTS = Path(__file__).resolve().parents[1] / "docs" / "lab" / "results" / "gen01b"
+    OPEN = {"C32_steps_of_a_rank"}                  # recorded, not changed: see AUDIT.md
+
+    def test_every_recorded_counterexample_is_answered_and_only_the_open_one_is_unchanged(self):
+        before = json.loads((self.RESULTS / "counterexamples_m2.json").read_text(encoding="utf-8"))
+        now = json.loads((self.RESULTS / "counterexamples_revised.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(before), [k for k in sorted(now) if k[:3] in {f"C{i}" for i in range(27, 39)}])
+        self.assertEqual(len(before), 12)
+        for key, was in before.items():
+            self.assertEqual(now[key] == was, key in self.OPEN, key)
+            self.assertNotIn("raised", json.dumps(now[key]), key)       # nothing raises any more
+        self.assertGreaterEqual(json.dumps(before).count("raised"), 7)
+        # The present answers are the present code's: the artifact equals a fresh run of the probes.
+        self.assertEqual({k: now[k] for k in before}, json.loads(json.dumps(A._third_round())))
+
+    def test_the_earlier_counterexamples_stay_answered(self):
+        """C1-C26 in one place: what the present code answers to the probes of GEN-01B."""
+        now = json.loads((self.RESULTS / "counterexamples_revised.json").read_text(encoding="utf-8"))
+        both = lambda key, **want: self.assertEqual({k: now[key][k] for k in want}, want, key)
+        both("C1_complement_ties", same_claim_id=False, relation="complement", canonical_rows_differ_from_written=0)
+        both("C2_negation_ties", same_claim_id=False, relation="tie_equivalent", canonical_rows_differ_from_written=0)
+        for key in ("C3_sq_abs_rounding", "C4_diff_logret", "C5_relative_mean_constant_window"):
+            both(key, same_structure=False, relation="tie_equivalent")
+        self.assertEqual(now["C6_vacuous_part_missingness"]["issues"], ["degenerate: a part of `all` is always true"])
+        both("C7_decision_complement", same_claim_id=False, same_compute_id=False, relation="complement")
+        self.assertTrue(all("looks back" in e for e in now["C8_lag_merge"]) and now["C8_lag_merge"])
+        self.assertTrue(now["C9_huge_int"] and all(isinstance(e, str) for e in now["C9_huge_int"]))
+        self.assertEqual([x[0] for x in now["C10a_rejected_items_crowd_out_a_valid_one"]],
+                         ["deferred"] * 3 + ["accepted"])
+        self.assertEqual([x[0] for x in now["C10b_rejected_pair_suppresses_a_later_item"]],
+                         ["accepted", "accepted", "duplicate"])
+        self.assertEqual([x[0] for x in now["C10c_hard_cap_drops_a_different_state"]], ["accepted"] * 4)
+        self.assertEqual(now["C10d_reduce_per_bet_1_drops"], {"dropped": 0, "tier_2": 0})
+        self.assertEqual(now["C11_direction_discarded"][0][0], "accepted")
+        self.assertTrue(now["C12_forged_pack_embedded"].startswith("refused") and now["C12_forged_pack_checked"])
+        for key in ("C13_zone", "C17_model_sets_mechanism_ref", "C18_format_characters_in_text"):
+            self.assertEqual([x[0] for x in now[key]], ["invalid"], key)
+        self.assertNotIn("duplicate", now["C14_identity_omissions"].values())
+        self.assertTrue(all(now["C15_undetected_constants"].values()))
+        self.assertTrue(all(v["kept"] for v in now["C19_attributions_discarded"].values()))
+        self.assertEqual(now["C20_direction_selects_a_one_sided_family_test"],
+                         {"declared_direction": "-", "expected_sign": "any"})
+        self.assertEqual([x[0] for x in now["C21_competing_rejected"]], ["accepted", "accepted"])
+        both("C22_mechanism_shares_claim_id", same_claim_id=False, relation="rival_explanation", kept=2)
+        both("C23_sign_of_an_infinite_value", same_structure=False, relation="tie_equivalent",
+             canonical_rows_differ_from_written=0)
+        c24 = now["C24_boolean_forms_at_a_threshold"]
+        self.assertTrue(c24["never_true_issues"] and c24["always_true_issues"])
+        self.assertEqual((c24["equal_to_threshold_issues"], c24["rows_equal_to_threshold"]), ([], 3))
+        c25 = now["C25_extension_pack_order"]
+        self.assertEqual({tuple(sorted(v.items())) for v in c25.values()},
+                         {(("PRB-1", "valid"), ("probe_inner", "valid"), ("probe_outer", "valid"))})
+        both("C26_one_computation_two_identities", rows_differ=0, same_structure=True, relation="duplicate")
+        self.assertFalse([k for k in now if k.startswith("C16")])       # the number was never used
+
+
+@unittest.skipUnless(HAVE, SKIP)
 class EarlierTest(unittest.TestCase):
     """C8, C9, C13, C17 and C18 had a probe and no test with random inputs."""
 

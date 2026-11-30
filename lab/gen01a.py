@@ -219,11 +219,12 @@ def _differ(a, b):
 
 
 def audit():
-    """Every probe of docs/lab/results/gen01b/probe_original.py and probe_m1.py, answered by
-    the revised code.
+    """Every probe of docs/lab/results/gen01b/probe_original.py, probe_m1.py and probe_m2.py,
+    answered by the revised code.
 
     Same keys as counterexamples_original.json, which records what the code of c890ca3 did,
-    and counterexamples_m1.json, which records what the first revision (3088dc9) did.
+    counterexamples_m1.json, which records what the first revision (3088dc9) did, and
+    counterexamples_m2.json, which records what the checkpoint contained in 95514f6 did.
     """
     out = {}
     step = np.array([0, 0, 1, 1, -1, 0, 0, 2, 2, 0, -3, 0, 0, 0, 1, 0], float)
@@ -320,7 +321,21 @@ def audit():
         "expected_sign": spec["hypothesis"]["expected_sign"],
         "declared_direction": spec["extensions"][G.TASK]["declared_direction"]}
     out.update(_second_round(cols))
+    out.update(_third_round())
     return out
+
+
+def _third_round():
+    """The probes of docs/lab/results/gen01b/probe_m2.py (C27-C38, GEN-01C), answered now.
+
+    The probe file is run as it is committed, not written again here, so this record and
+    counterexamples_m2.json (what the checkpoint in 95514f6 did) answer the same questions."""
+    import importlib.util
+    path = Path(__file__).resolve().parents[1] / "docs" / "lab" / "results" / "gen01b" / "probe_m2.py"
+    spec = importlib.util.spec_from_file_location("gen01b_probe_m2", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.probes()
 
 
 def _probe_pack():

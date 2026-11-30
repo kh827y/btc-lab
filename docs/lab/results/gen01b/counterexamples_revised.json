@@ -426,10 +426,138 @@
   "rows_differ": 0,
   "same_structure": true
  },
+ "C27_negated_bounds_are_not_merged": {
+  "de_morgan": {
+   "kept": 1,
+   "relation": "duplicate",
+   "rows_differ": 0,
+   "same_structure": true
+  },
+  "strict_bound_implied_by_a_closed_one": {
+   "kept": 1,
+   "relation": "duplicate",
+   "rows_differ": 0,
+   "same_structure": true
+  }
+ },
+ "C28_clips_that_do_not_overlap": {
+  "distinct_values_of_the_feature": 1,
+  "issues": [
+   "degenerate: a feature is constant, two clips that do not overlap"
+  ],
+  "rows_where_the_state_is_false": 0,
+  "second_spelling": {
+   "kept": 2,
+   "relation": "same_form",
+   "rows_differ": 0,
+   "same_structure": false
+  }
+ },
+ "C29_minus_zero_in_a_clip": {
+  "kept": 1,
+  "relation": "duplicate",
+  "rows_differ": 0,
+  "same_structure": true
+ },
  "C2_negation_ties": {
   "canonical_rows_differ_from_written": 0,
   "relation": "tie_equivalent",
   "same_claim_id": false
+ },
+ "C30_steps_of_a_sign": {
+  "negation_lowered": [
+   "v1",
+   []
+  ],
+  "state_and_complement": "same_bet",
+  "the_other_step_and_its_negation": {
+   "kept": 1,
+   "relation": "duplicate",
+   "rows_differ": 0,
+   "same_structure": true
+  },
+  "two_thresholds_in_one_step": {
+   "kept": 1,
+   "relation": "duplicate",
+   "rows_differ": 0,
+   "same_structure": true
+  }
+ },
+ "C31_states_that_hold_only_on_ties": {
+  "issues_of_the_loose_form": [
+   "unsatisfiable: the state in `when` is never true"
+  ],
+  "relation_between_unrelated_quantities": "unrelated",
+  "rows_differ": 6,
+  "rows_where_each_holds": [
+   3,
+   2
+  ]
+ },
+ "C32_steps_of_a_rank": {
+  "kept": 2,
+  "relation": "same_form",
+  "rows_differ": 0,
+  "same_structure": false
+ },
+ "C33_malformed_item_raises": {
+  "review_of_a_model_reply": [
+   "invalid"
+  ],
+  "review_of_the_pack": [
+   "invalid"
+  ]
+ },
+ "C34_status_of_a_derived_target": {
+  "missing_data": [
+   "realized_vol: no column is bound to it, and a target is a column"
+  ],
+  "status": "missing_data",
+  "valid": true
+ },
+ "C35_long_ledger_gives_no_prompt": {
+  "bound": 120000,
+  "check_pack": [
+   "more than 120000 bytes"
+  ],
+  "over_the_bound": true,
+  "prompt": {
+   "fewer_trials_shown": true,
+   "fits": true,
+   "given": true
+  },
+  "trials_completed": 100,
+  "trials_in_the_pack_of_mem01": 100
+ },
+ "C36_deep_object_offered_as_a_pack": {
+  "refused_with_problems_listed": true
+ },
+ "C37_operator_parameter_zero": {
+  "hypothesis_that_names_it": {
+   "canonical": [],
+   "valid": true
+  },
+  "review_of_a_state_that_uses_it": [
+   "invalid",
+   "invalid"
+  ]
+ },
+ "C38_orphan_check_mixes_names": {
+  "concepts_of_the_proposed_version": [
+   "probe_inner",
+   "probe_outer"
+  ],
+  "hypothesis_on_the_kept_concept": [
+   "h.features[0].concept: unknown concept: the vocabulary is closed"
+  ],
+  "its_pending_vocabulary": null,
+  "statuses": {
+   "PRB-1": "valid",
+   "probe_inner": "valid",
+   "probe_outer": "valid",
+   "probe_side": "invalid",
+   "rmean": "invalid"
+  }
  },
  "C3_sq_abs_rounding": {
   "relation": "tie_equivalent",
