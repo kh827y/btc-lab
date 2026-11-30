@@ -64,12 +64,18 @@ OPTIONS = {
     "kendall": 1.0,                   # share of the first-order bias correction of the persistence
     "project": False,                 # sign-changed innovations are made orthogonal to the return terms again
     "share_min": 0.2,                 # least share of the innovation variance left unexplained by returns
+    "responsive": "hold",             # "hold": the fitted response of a column stays fixed in every surrogate;
+                                      # "refuse": a column that responds to returns is not randomised at all,
+                                      # and a column that does not has all its innovations sign-changed
+    "own_min": 0.95,                  # with "refuse": least unexplained share of a column that counts as its own
     "step_max": 0.2,                  # largest share of unchanged bars before a column counts as stepwise
     "min_fit": 150,                   # fewest bars a column model is fitted on
     "response": True,                 # False: no response to returns at all
     "stat": "corr",                   # timing statistic: "corr" or "causal" (see `timing`)
     "detrend": 0,                     # bars either side for a local mean taken out of the returns of the label
 }
+# The two ways a column that responds to returns can be treated; each is OPTIONS with one key set.
+MODES = {"hold": {"responsive": "hold"}, "own": {"responsive": "refuse"}}
 REPS = 199                            # surrogate columns of a single test
 PILOT = 24                            # surrogate columns that fix centre and scale of the members of a family
 BLOCK = 25                            # surrogate columns of a family test between two looks at the stopping rule
@@ -178,23 +184,23 @@ def exogenous_part(x, r, options=None):
     """
     o = dict(OPTIONS, **(options or {}))
     x, n = np.asarray(x, dtype=float), len(x)
-    out = {"ok": False, "reason": None, "a": np.ones(1), "xi": np.zeros(n), "basis": None, "share": 0.0,
-           "order": 0, "alpha": 0.0, "lags": [], "start": 0, "randomised": 0}
+    out = {"ok": False, "reason": None, "code": None, "a": np.ones(1), "xi": np.zeros(n), "basis": None,
+           "share": 0.0, "order": 0, "alpha": 0.0, "lags": [], "start": 0, "randomised": 0}
     fin = np.isfinite(x)
     if not fin.any():
-        return dict(out, reason="column: no observed value")
+        return dict(out, code="empty", reason="column: no observed value")
     t0 = int(np.argmax(fin))
     if not fin[t0:].all():
-        return dict(out, reason="column: a gap inside the column; it is not modelled across a gap")
+        return dict(out, code="gap", reason="column: a gap inside the column; it is not modelled across a gap")
     xs, m = x[t0:], n - t0
     if m < o["min_fit"]:
-        return dict(out, reason=f"column: {m} bars, {o['min_fit']} are needed to model it")
+        return dict(out, code="short", reason=f"column: {m} bars, {o['min_fit']} are needed to model it")
     dx = np.diff(xs)
     if not np.any(dx):
-        return dict(out, reason="column: constant")
+        return dict(out, code="constant", reason="column: constant")
     if float((dx == 0).mean()) > o["step_max"]:
-        return dict(out, reason="column: moves in steps; sign changes of its innovations do not "
-                                "reproduce such a column")
+        return dict(out, code="steps", reason="column: moves in steps; sign changes of its innovations do not "
+                                              "reproduce such a column")
     orders = [p for p in o["orders"] if p <= m // 25] or [1]
     pmax = max(orders)
     y = xs[pmax:]
@@ -232,7 +238,8 @@ def exogenous_part(x, r, options=None):
     slow = [(lam, lfilter([0.0, lam], [1.0, -lam], d)) for lam in (o["slow"] if o["response"] else ())]
     terms += [past + ahead(lam) if o["sides"] == "both" else past for lam, past in slow]
     if usable.sum() < max(o["min_fit"] // 2, 3 * (len(terms) + p + 1)):
-        return dict(out, reason="column: too few bars with an observed return path to model the response")
+        return dict(out, code="short",
+                    reason="column: too few bars with an observed return path to model the response")
     lag_all = np.zeros((n, p))
     for j in range(1, p + 1):
         lag_all[t0 + j:, j - 1] = x[t0:n - j]
@@ -256,14 +263,23 @@ def exogenous_part(x, r, options=None):
         basis[usable] = np.linalg.qr(Z[usable])[0]
     centred = v[usable] - v[usable].mean()
     total = float(centred @ centred)
-    share = float(xi @ xi) / total if total > 0 else 0.0
+    # Share of the innovation variance the return terms leave unexplained, adjusted for their number.
+    spare = max(count - Z.shape[1], 1)
+    share = min(1.0, float(xi @ xi) / total * (count - 1) / spare) if total > 0 else 0.0
     out.update(a=np.concatenate([[1.0], -phi]), xi=xi, basis=basis, share=share, order=int(p), alpha=alpha_c,
                lags=[int(k) for k in lags], start=t0, randomised=count)
     if share < o["share_min"]:
-        return dict(out, xi=np.zeros(n), basis=None,
+        return dict(out, xi=np.zeros(n), basis=None, code="returns",
                     reason=f"column: returns explain {100 * (1 - share):.0f}% of its innovations; "
                            "there is too little of its own to randomise")
-    return dict(out, ok=True)
+    if o["responsive"] == "refuse":
+        if share < o["own_min"]:
+            return dict(out, xi=np.zeros(n), basis=None, code="responds",
+                        reason=f"column: it responds to returns (they explain {100 * (1 - share):.0f}% of its "
+                               "innovations); a responsive column is outside the domain")
+        # Nothing is held fixed: all innovations of the autoregression are the column's own.
+        out.update(xi=np.where(usable, v - v[usable].mean(), 0.0), basis=None)
+    return dict(out, ok=True, code="random")
 
 
 def surrogates(x, part, eta):
@@ -395,20 +411,22 @@ def usable_reasons(n, series):
 
 def plan(n, ds, parts=None, options=None):
     """How a rule is randomised on a dataset: {"random": {column: part}, "fixed": {column: reason},
-    "reasons": [...]}. `parts` caches the column models of a dataset (column -> exogenous_part)."""
+    "codes": {column: short code}, "reasons": [...]}. `parts` caches the column models of a dataset
+    (column -> exogenous_part)."""
     parts = {} if parts is None else parts
     used = used_features(n)
     target = n["target"]["source"]
-    random, fixed = {}, {}
+    random, fixed, codes = {}, {}, {}
     for f in n["features"]:
         src = f["source"]
         if f["name"] not in used or src in random or src in fixed:
             continue
         if src == target:
-            fixed[src] = "column: the target price itself"
+            fixed[src], codes[src] = "column: the target price itself", "target"
             continue
         if src not in parts:
             parts[src] = exogenous_part(ds.columns[src], bar_returns(ds.columns[target]), options)
+        codes[src] = parts[src]["code"]
         if parts[src]["ok"]:
             random[src] = parts[src]
         else:
@@ -417,7 +435,7 @@ def plan(n, ds, parts=None, options=None):
     if not random:
         reasons = [f"{k}: {v}" for k, v in fixed.items()] or ["rule: it reads no column"]
         reasons.append(DOMAIN)
-    return {"random": random, "fixed": fixed, "reasons": reasons}
+    return {"random": random, "fixed": fixed, "codes": codes, "reasons": reasons}
 
 
 def position_key(n):
@@ -445,6 +463,7 @@ def prepare(specs, series, ds, parts=None, options=None):
     info, groups, random, labels = [], {}, {}, {}
     for i, (n, s) in enumerate(zip(specs, series)):
         one = {"eligible": False, "reasons": usable_reasons(n, s), "random": [], "fixed": {}, "share": None}
+        one["code"] = None if not one["reasons"] else "unusable" if one["reasons"] == ["no usable rows"] else "path"
         info.append(one)
         if one["reasons"]:
             continue
@@ -452,6 +471,7 @@ def prepare(specs, series, ds, parts=None, options=None):
         one.update(random=sorted(pl["random"]), fixed=pl["fixed"], reasons=pl["reasons"],
                    share=min((p["share"] for p in pl["random"].values()), default=None))
         if pl["reasons"]:
+            one["code"] = "domain:" + "+".join(sorted(set(pl["codes"].values())))
             continue
         price = ds.columns[n["target"]["source"]]
         whole = bool(np.isfinite(price).all() and (price > 0).all())
@@ -513,7 +533,8 @@ def test_many(specs, ds, series, eta, parts=None, options=None):
         res = {"t": 0.0, "p_upper": 1.0, "p_lower": 1.0, "p_two": 1.0, "reps": 0, **one}
         if not one["reasons"]:
             got = summary(obs[0, i], null[:, i], alive[:, i]) if live[0, i] else None
-            res.update({"reasons": [DEGENERATE]} if got is None else dict(got, eligible=True))
+            res.update({"reasons": [DEGENERATE], "code": "degenerate"} if got is None
+                       else dict(got, eligible=True, code="eligible"))
         out.append(res)
     return out
 

@@ -89,11 +89,19 @@ def family_evaluation(specs, series, ds, reps=FAMILY_REPS, seed=0, sides=None):
 
 
 # -- tournament interface (ICD-F) ---------------------------------------------------------------------
-def procedure(alpha=0.10, reps=99, **options):
+def own_seed(seed):
+    """Seed of namespace 129 for a world seed the tournament passes on (`lab.stat05.world_seed`)."""
+    return int(seed) - X.WORLD_BASE if int(seed) >= X.WORLD_BASE else int(seed)
+
+
+def procedure(alpha=0.10, reps=99, side=0.0, **options):
     """`lab.stat05.family` as a tournament procedure: promoted means eligible and adjusted p <= alpha.
-    Drawing stops once no member can reach `alpha`."""
+
+    side 0 tests every member two-sided, +1 claims only that a rule times returns better than
+    chance. Drawing stops once no member can reach `alpha`."""
     def run(specs, series, ds, seed):
-        res = X.family(specs, series, ds, reps, seed, options=options or None, stop=alpha)
+        res = X.family(specs, series, ds, reps, own_seed(seed), np.full(len(specs), float(side)),
+                       options=options or None, stop=alpha)
         return {"promoted": res["eligible"] & (res["p_adj"] <= alpha), "p_adj": res["p_adj"], "stat": res["t"]}
     return run
 
@@ -102,20 +110,27 @@ def single(alpha=0.10, reps=99, **options):
     """One prespecified hypothesis, two-sided at `alpha` as the tournament asks; a rule that is not
     eligible gets p = 1 and cannot be claimed."""
     def run(specs, series, ds, seed):
-        got = X.test_many(specs, ds, series, X.signs(reps, len(ds.t), seed, "engine"), options=options or None)
+        got = X.test_many(specs, ds, series, X.signs(reps, len(ds.t), own_seed(seed), "single"),
+                          options=options or None)
         p = np.array([g["p_two"] for g in got])
         return {"promoted": p <= alpha, "p_adj": p, "stat": np.array([g["t"] for g in got])}
     return run
 
 
+# Pipelines for `python -m lab.tournament --pipeline lab.stat05_engine:<name>`: the method as the
+# adapter exposes it, two-sided and with upper claims only, and the same for every other mode.
+PIPELINES = {"pipeline": (0.0, {}), "pipeline_upper": (1.0, {})}
+PIPELINES.update({f"pipeline_{mode}{tail}": (side, options) for mode, options in X.MODES.items()
+                  for tail, side in (("", 0.0), ("_upper", 1.0))})
 _BUILT = {}
 
 
 def __getattr__(name):
-    # `python -m lab.tournament --pipeline lab.stat05_engine:pipeline`
-    if name == "pipeline":
+    if name in PIPELINES:
         if name not in _BUILT:
             from . import tournament as T
-            _BUILT[name] = T.family_pipeline("stat05_pipeline", "stat05-candidate", procedure(0.10), single(0.10))
+            side, options = PIPELINES[name]
+            _BUILT[name] = T.family_pipeline(f"stat05_{name}", "stat05-candidate",
+                                             procedure(0.10, side=side, **options), single(0.10, **options))
         return _BUILT[name]
     raise AttributeError(name)

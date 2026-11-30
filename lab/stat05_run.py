@@ -1,0 +1,554 @@
+"""Experiments of STAT-05: tuning and reporting runs beside the three comparators. Synthetic data only.
+
+    python -m lab.stat05_run --suite tune   --out docs/lab/results/stat05/tuning.json
+    python -m lab.stat05_run --suite report --out docs/lab/results/stat05/report.json      # resumable
+    python -m lab.stat05_run --assess docs/lab/results/stat05/report.json
+
+A suite is a list of sections (`PLAN`) and a list of tournament cells (`TOURNAMENT`). Every section
+has its own block of seeds inside the range of its suite (docs/lab/results/stat05/SEEDS.md), so no
+world of the reporting run was seen while anything was chosen. `--suite smoke` runs the same plan
+with a handful of simulations on development seeds; it never touches a tuning or reporting seed.
+Every finished unit (one world of one section, one pipeline of one tournament cell) is written to
+`--work` and reused, so an interrupted run resumes where it stopped.
+
+The worlds, the rule sets and the comparators are those of `lab.stat02_run`; they are imported, not
+copied. Comparators: `b1` (frozen reference), `i1` (STAT-01 as integrated), `s2` (the batch test of
+the frozen STAT-02 candidate) for single tests; `b1`, `i1`, `tier` for families; `baseline`,
+`i1_candidate`, `lab.stat02:pipeline` in the tournament.
+
+`--out` gets the full result. The measurement file of ICD-G for the primary method is written
+beside it (`measurements.json`), and one for every other variant of this task (`measurements_<label>.json`).
+`--assess` applies the criteria of the protocol to a result file and writes `assessment.json` beside it.
+"""
+import argparse
+import json
+import multiprocessing
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+from . import engine as G
+from . import evaluate as E
+from . import inference as I
+from . import policy as P
+from . import sizemap as SZ
+from . import stat02 as S
+from . import stat02_run as R2
+from . import stat05 as X
+from . import stat05_engine as XE
+from .canonical import sha256_hex
+from .markets import process as MP
+
+FORMAT = "btc-lab/stat05/1"
+SCHEMA = "btc-lab/measurement/1"
+SEEDS = {"smoke": 100_000, "tune": 1_000_000, "report": 50_000_000}        # first seed of a suite
+BLOCK = {"smoke": 1_000, "tune": 10_000, "report": 10_000}                 # seeds reserved for one section
+TOUR = {"smoke": (150_000, 100), "tune": (2_000_000, 2_500), "report": (51_000_000, 2_500)}
+HERE = Path(__file__).resolve().parent
+CODE_PATH = ("stat05.py", "stat05_engine.py", "stat05_run.py") + R2.CODE_PATH
+NOMINAL = 0.05
+FLIPS = R2.FLIPS                  # sign patterns of the comparators' family tests
+MIN_ROWS = X.MIN_ROWS
+
+# -- the methods of this task ------------------------------------------------------------------------
+# label -> options of lab.stat05. PRIMARY is the method the adapter exposes; the others are measured
+# beside it and never counted as it.
+VARIANTS = {
+    "own": {"responsive": "refuse"},
+    "ownc": {"responsive": "refuse", "stat": "causal"},
+    "hold": {},
+    "holdc": {"stat": "causal"},
+    "hold2": {"slow": (0.96, 0.99, 0.997), "sides": "both", "project": True},
+    "holdk": {"kendall": 0.5},
+    "plain": {"response": False},
+}
+PRIMARY = "hold"
+REFERENCES = ("b1", "i1", "s2")
+FAMILY_REFERENCES = ("b1", "i1", "tier")
+SIDES = ("two_sided", "upper", "lower")
+FIELDS = ("seen", "eligible", "upper", "lower", "two_sided", "sum_t", "sum_t2", "sum_tau")
+FAMILY_FIELDS = ("seen", "eligible", "any_false_05", "any_false_10", "any_true_05", "any_true_10",
+                 "admitted_members", "draws")
+
+
+def code_sha256():
+    return sha256_hex("".join(f"{p}:{P._file_hash(HERE / p)}\n" for p in CODE_PATH).encode())
+
+
+# -- rules and truth -----------------------------------------------------------------------------------
+STRESS_RULES = ("x90_raw", "x995_raw", "x999_raw", "x90_z90", "x98_z90", "fb90_raw", "fb98_raw", "fb995_raw",
+                "fb98_z90", "vol_raw", "value_low", "x90_z90_in_state", "trend_z200", "mom_ret90", "dip_rank365",
+                "dip_ret30", "rvol_rank365")
+WEAK_COLUMNS = ("w5_98", "w10_98", "w20_98", "w40_98", "w20_90", "w40_995")
+# Class of a rule by the truth of its world: what the generator did, not what a screen sees.
+TRUE_CLASS = {
+    "exogenous_level": "exogenous", "exogenous_z90": "exogenous", "conditional": "exogenous",
+    "planted_linear": "exogenous", "feedback_level": "responsive", "feedback_z90": "responsive",
+    "volatility_latent": "responsive", "price_trend": "price_path", "price_momentum": "price_path",
+    "price_dip": "price_path", "price_value_ratio": "price_path", "volatility_realised": "price_path",
+    "lag3": "responsive", "lag10": "responsive", "cum": "responsive", "absr": "responsive",
+    "ma200": "price_path", "x90": "exogenous", "flow": "responsive", "lev": "responsive", "val": "price_path",
+    "rvol": "price_path", "close": "price_path", "regime": "price_path", "slow": "exogenous",
+    "macro": "exogenous", "late": "exogenous", "brk": "exogenous", "event": "exogenous",
+}
+_CACHE = {}
+
+
+def specset(name):
+    """A rule set of `lab.stat02_run.specset`, thinned where the full set costs more than it tells."""
+    if name not in _CACHE:
+        if name == "stress":
+            out = [n for n in R2.specset("stress") if n["extensions"]["rule"] in STRESS_RULES]
+        elif name == "weak":
+            out = [n for n in R2.specset("weak") if n["extensions"]["class"] in WEAK_COLUMNS]
+        else:
+            out = R2.specset(name)
+        _CACHE[name] = out
+    return _CACHE[name]
+
+
+def true_class(n):
+    key = n["extensions"]["class"]
+    return TRUE_CLASS.get(key, "responsive" if key.startswith("w") else None)
+
+
+def true_null(n, source, kind, beta):
+    """Rule-level truth: is the rule a true null in this world?"""
+    ext = n["extensions"]
+    if source == "market":
+        return not (dict(kind).get("regime_drift") and ext["class"] in MP.PRICE_DRIVEN)
+    if source == "lab":
+        return not beta
+    return kind not in ext["not_null"]
+
+
+def world(source, kind, seed, beta=0.0, n_total=4000):
+    """A world of `lab.stat02_run.world` for seed `seed` of namespace 129."""
+    return R2.world(source, kind, X.world_seed(seed), beta, n_total)
+
+
+# -- single tests --------------------------------------------------------------------------------------
+def _reference(label, tr, cls):
+    """(eligible, drop code, t, upper, lower, two-sided) of a comparator on a usable trial."""
+    if label == "s2" and cls["class"] == "price_path":
+        return False, "price path: the recursive test of STAT-02 is not re-run here", 0.0, False, False, False
+    t, q, ok = R2.METHODS[label](tr, cls)
+    if q < 2:
+        return False, "fewer than two batches", 0.0, False, False, False
+    if not ok:
+        return False, "not admitted by the method", 0.0, False, False, False
+    return (True, None, t, t > R2._CRIT[0.95][q], t < -R2._CRIT[0.95][q], abs(t) > R2._CRIT[0.975][q])
+
+
+def single_chunk(task):
+    """Single tests of one rule set on a chunk of worlds.
+
+    Returns {(spec, rows index, label, assigned class): [FIELDS..., {drop code: count}]}. Every
+    simulation is counted once per method, in the record of the class the screen assigned to it.
+    """
+    source, kind, seeds, beta, name, rows_list, n_total, labels, reps = task
+    specs = specset(name)
+    out = {}
+
+    def add(i, j, label, cls, tau, eligible, code=None, t=0.0, up=False, lo=False, two=False):
+        rec = out.setdefault((i, j, label, cls), [0, 0, 0, 0, 0, 0.0, 0.0, 0.0, {}])
+        rec[0] += 1
+        rec[7] += tau
+        if eligible:
+            rec[1] += 1
+            rec[2] += bool(up)
+            rec[3] += bool(lo)
+            rec[4] += bool(two)
+            rec[5] += t
+            rec[6] += t * t
+        else:
+            rec[8][code] = rec[8].get(code, 0) + 1
+
+    for seed in seeds:
+        ds, _ = world(source, kind, seed, beta, n_total)
+        eta = X.signs(reps, n_total, seed)
+        for j, rows in enumerate(rows_list):
+            ex = SZ._head(ds, rows)
+            cache = {}
+            series = [G.compute(n, ex, cache=cache) for n in specs]
+            classes, taus = [], []
+            for i, (n, s) in enumerate(zip(specs, series)):
+                cls = XE.classify(n, s, S.sources(n, ex))
+                tr = I.Trial(n, s)
+                usable = bool(s["valid"].sum() >= MIN_ROWS and tr.usable and tr.rows >= MIN_ROWS and tr.additive)
+                tau = float(tr.tau()) if usable else 0.0
+                classes.append(cls["class"])
+                taus.append(tau)
+                for label in REFERENCES:
+                    if not usable:
+                        add(i, j, label, cls["class"], tau, False, "unusable")
+                    else:
+                        ok, code, t, up, lo, two = _reference(label, tr, cls)
+                        add(i, j, label, cls["class"], tau, ok, code, t, up, lo, two)
+            for label in labels:
+                got = X.test_many(specs, ex, series, eta[:, :rows], None, VARIANTS[label])
+                for i, r in enumerate(got):
+                    add(i, j, label, classes[i], taus[i], r["eligible"], r["code"], r["t"],
+                        r["p_upper"] <= NOMINAL, r["p_lower"] <= NOMINAL, r["p_two"] <= NOMINAL)
+    return out
+
+
+def single_cells(specs, rows_list, parts, source, kind, beta, tag):
+    """Cells `world|rule|h|rows` -> truth and, per method and assigned class, exact counts."""
+    cells = {}
+    for part in parts:
+        for (i, j, label, cls), rec in part.items():
+            n = specs[i]
+            key = f"{tag}|{n['extensions']['rule']}|h{n['target']['horizon']}|rows{rows_list[j]}"
+            cell = cells.setdefault(key, {"world": tag, "rule": n["extensions"]["rule"],
+                                          "horizon": n["target"]["horizon"], "bars": rows_list[j],
+                                          "true_null": true_null(n, source, kind, beta),
+                                          "class_true": true_class(n), "methods": {}})
+            got = cell["methods"].setdefault(label, {}).setdefault(cls, dict.fromkeys(FIELDS, 0) | {"dropped": {}})
+            for f, v in zip(FIELDS, rec[:8]):
+                got[f] += v
+            for code, count in rec[8].items():
+                got["dropped"][code] = got["dropped"].get(code, 0) + count
+    for cell in cells.values():
+        for by_class in cell["methods"].values():
+            for got in by_class.values():
+                for f in ("sum_t", "sum_t2", "sum_tau"):
+                    got[f] = round(float(got[f]), 6)
+    return cells
+
+
+# -- families ------------------------------------------------------------------------------------------
+def _side_vector(side, k):
+    return None if side == "two_sided" else np.full(k, 1.0 if side == "upper" else -1.0)
+
+
+def family_chunk(task):
+    """One declared family on a chunk of worlds: {(design, side): [FAMILY_FIELDS..., {class: members}]}.
+
+    any_false: searches in which a true-null member is rejected; any_true: the same for members the
+    world makes true. A member is counted only when the design lets it take part.
+    """
+    source, kind, seeds, beta, family, rows, n_total, labels, reps = task
+    specs = R2._family_specs(family, kind)
+    out = {}
+
+    def add(design, side, p, used, false, true, classes, draws=0):
+        rec = out.setdefault((design, side), [0, 0, 0, 0, 0, 0, 0, 0, {}])
+        pf = p[false & used].min() if (false & used).any() else 1.0
+        pt = p[true & used].min() if (true & used).any() else 1.0
+        rec[0] += 1
+        rec[1] += bool(used.any())
+        rec[2] += pf <= 0.05
+        rec[3] += pf <= 0.10
+        rec[4] += pt <= 0.05
+        rec[5] += pt <= 0.10
+        rec[6] += int(used.sum())
+        rec[7] += draws
+        for c in np.asarray(classes)[used]:
+            rec[8][c] = rec[8].get(c, 0) + 1
+
+    for seed in seeds:
+        ds, truth = world(source, kind, seed, beta, n_total)
+        ex = SZ._head(ds, rows)
+        cache = {}
+        series = [G.compute(n, ex, cache=cache) for n in specs]
+        live = [i for i, s in enumerate(series) if s["valid"].sum() >= MIN_ROWS and s["p"][s["valid"]].std() > 0]
+        sp, se = [specs[i] for i in live], [series[i] for i in live]
+        if not sp:
+            continue
+        trials = [I.Trial(n, s) for n, s in zip(sp, se)]
+        labelled = R2._labels(sp, truth, source, kind, family)
+        false, true = labelled == "false", labelled == "true"
+        full = [S.classify(n, s, S.sources(n, ex)) for n, s in zip(sp, se)]
+        classes = [c["class"] for c in full]
+        flip_seed = X.world_seed(seed)
+        legacy = I.legacy_family(sp, se, trials)
+        legacy = E.batch_matrix(legacy, E.batches(len(legacy)))
+        blocks, info = I.family_blocks(sp, se, trials=trials)
+        blocks = E.batch_matrix(blocks, E.batches(len(blocks)))
+        for side in SIDES:
+            v = _side_vector(side, len(sp))
+            add("b1", side, E.sign_flip_max_t(legacy, FLIPS, flip_seed, v)["p_adj"], np.ones(len(sp), dtype=bool),
+                false, true, classes)
+            add("i1", side, E.sign_flip_max_t(blocks, FLIPS, flip_seed, v)["p_adj"], info["admitted"], false, true,
+                classes)
+            res = S.family_test(sp, se, ex, FLIPS, flip_seed, v, trials=trials, classes=full)
+            add("tier", side, res["p_adj"], res["admitted"], false, true, classes)
+        sides = np.array([np.zeros(len(sp)), np.ones(len(sp)), -np.ones(len(sp))])
+        for label in labels:
+            res = X.family(sp, se, ex, reps, seed, sides, options=VARIANTS[label], stop=0.10)
+            for v, side in enumerate(SIDES):
+                add(label, side, res["p_adj"][v], res["eligible"], false, true, classes, res["draws"])
+    return out
+
+
+def family_cells(parts, tag, family, rows, source, beta):
+    cell = {"world": tag, "family": family, "bars": rows, "true_null": not (source == "lab" and beta),
+            "size": len(R2._family_specs(family, None if family != "columns" else tag)), "designs": {}}
+    for part in parts:
+        for (design, side), rec in part.items():
+            got = cell["designs"].setdefault(design, {}).setdefault(side, dict.fromkeys(FAMILY_FIELDS, 0)
+                                                                    | {"class_mix": {}})
+            for f, v in zip(FAMILY_FIELDS, rec[:8]):
+                got[f] += int(v)
+            for c, count in rec[8].items():
+                got["class_mix"][c] = got["class_mix"].get(c, 0) + int(count)
+    return cell
+
+
+# -- plan ----------------------------------------------------------------------------------------------
+STRESS_NULLS = R2.STRESS_NULLS
+MARKET = R2.MARKET
+PROBE_B = dict(zip(("b100", "b400_98", "b400_995", "b700_995", "b700_999", "b700_flat", "b700_4000"), SZ.PROBE_B))
+# name, kind, settings, simulations in (smoke, tune, report). `tune` and `report` settings override.
+PLAN = [
+    ("map", "single", {"source": "stress", "kinds": STRESS_NULLS, "specset": "stress", "rows": (700, 2500),
+                       "reps": 59, "tune": {"kinds": ("garch", "drift100", "drift400", "drift1400")}}, (4, 400, 2200)),
+    ("map_weak", "single", {"source": "stat02", "kinds": ("weak", "endo"), "specset": None, "rows": (700, 2500),
+                            "reps": 59}, (4, 400, 2200)),
+    ("map_market", "single", {"source": "market", "kinds": MARKET, "specset": "market", "rows": (700, 2500),
+                              "reps": 59, "n_total": 2500}, (4, 400, 2200)),
+    ("power", "single", {"source": "lab", "kinds": ("linear",), "betas": (0.0, 0.06, 0.12), "specset": "power",
+                         "rows": SZ.ROWS, "reps": 99, "tune": {"rows": (700, 2500), "betas": (0.06, 0.12)}},
+     (4, 400, 2000)),
+    ("family_null", "family", {"source": "lab", "kinds": ("null_garch", "null_feedback", "null_drift"),
+                               "family": "grid", "rows": 2500, "n_total": 2500,
+                               "tune": {"kinds": ("null_garch", "null_feedback")}}, (2, 300, 2000)),
+    ("family_power", "family", {"source": "lab", "kinds": ("linear", "delayed"), "betas": (0.12,),
+                                "family": "grid", "rows": 2500, "n_total": 2500, "tune": {"kinds": ("linear",)}},
+     (2, 150, 500)),
+    ("family_map", "family", {"source": "stress", "kinds": ("garch", "drift100", "drift400"), "family": "stressmap",
+                              "rows": 2500, "tune": {"kinds": ("garch", "drift400")}}, (2, 300, 2000)),
+    ("family_resp", "family", {"source": "stat02", "kinds": ("weak", "endo"), "family": "columns", "rows": 2500,
+                               "tune": {"kinds": ("endo",)}}, (2, 300, 2000)),
+    ("family_slow", "family", {"source": "slow", "kinds": (SZ.PROBE_B[2][1:],), "family": "level",
+                               "rows": SZ.PROBE_B[2][0], "tune": {"kinds": ()}}, (2, 0, 2000)),
+    # Tuning only: the variants that are not carried through every section.
+    ("map_extra", "single", {"source": "stress", "kinds": ("garch", "drift400"), "specset": "stress",
+                             "rows": (700, 2500), "reps": 59, "labels": ("holdc", "hold2", "holdk")}, (2, 300, 0)),
+]
+# Variants of this task measured in a suite: (single sections, family sections).
+MEASURED = {"smoke": (("own", "hold"), ("own", "hold")),
+            "tune": (("own", "ownc", "hold", "plain"), ("own", "hold")),
+            "report": (("own", "hold"), ("own", "hold"))}
+
+
+def _chunks(first, count, size):
+    return [list(range(a, min(a + size, first + count))) for a in range(first, first + count, size)]
+
+
+def _settings(cfg, suite):
+    return {**{k: v for k, v in cfg.items() if k not in ("tune", "report", "smoke")}, **cfg.get(suite, {})}
+
+
+def units(suite, scale=1.0, sections=None):
+    """Every unit of the plan of a suite: (id, section, kind of section, first seed, simulations, task builder)."""
+    out = []
+    for index, (name, kind, cfg, sims) in enumerate(PLAN):
+        if sections is not None and name not in sections:
+            continue
+        cfg = _settings(cfg, suite)
+        count = sims[("smoke", "tune", "report").index(suite)]
+        count = int(count * scale) if suite != "smoke" else count
+        if count <= 0:
+            continue
+        first = SEEDS[suite] + BLOCK[suite] * index
+        for world_kind in cfg["kinds"]:
+            for beta in cfg.get("betas", (0.0,)):
+                label = R2.kind_name(cfg["source"], world_kind)
+                tag = label if len(cfg.get("betas", (0.0,))) == 1 else f"{label}@{beta:g}"
+                out.append({"id": f"{name}/{tag}", "section": name, "kind": kind, "cfg": cfg, "world": world_kind,
+                            "beta": beta, "tag": tag, "first": first, "sims": count})
+    return out
+
+
+def run_unit(u, suite, pool):
+    """All cells of one unit (one world of one section)."""
+    cfg, first, sims = u["cfg"], u["first"], u["sims"]
+    singles, families = (cfg.get("labels") or v for v in MEASURED[suite])
+    mapper = (lambda fn, tasks: list(pool.map(fn, tasks))) if pool else (lambda fn, tasks: [fn(t) for t in tasks])
+    if u["kind"] == "single":
+        name = cfg["specset"] or u["world"]
+        n_total = cfg.get("n_total", max(cfg["rows"]))
+        tasks = [(cfg["source"], u["world"], c, u["beta"], name, cfg["rows"], n_total, singles, cfg["reps"])
+                 for c in _chunks(first, sims, 10)]
+        cells = single_cells(specset(name), cfg["rows"], mapper(single_chunk, tasks), cfg["source"], u["world"],
+                             u["beta"], u["tag"])
+    else:
+        rows = cfg["rows"]
+        tasks = [(cfg["source"], u["world"], c, u["beta"], cfg["family"], rows, cfg.get("n_total", rows), families,
+                  cfg.get("reps", 99)) for c in _chunks(first, sims, 5)]
+        cells = {f"{u['tag']}|{cfg['family']}|rows{rows}": family_cells(
+            mapper(family_chunk, tasks), u["tag"], cfg["family"], rows, cfg["source"], u["beta"])}
+    return {"seeds": [first, first + sims - 1], "sims": sims, "kind": u["kind"], "cells": cells}
+
+
+def run(suite, workers=2, scale=1.0, work="data/stat05/work", sections=None, log=None):
+    started = time.time()
+    code = code_sha256()
+    todo = units(suite, scale, sections)
+    used = set(sum(MEASURED[suite], ())) | {label for u in todo for label in u["cfg"].get("labels", ())}
+    head = {"format": FORMAT, "suite": suite, "scale": scale, "code_sha256": code, "method": XE.METHOD_ID,
+            "namespace": X.NAMESPACE, "world_seed_base": X.WORLD_BASE, "nominal": NOMINAL,
+            "seed_range": [SEEDS[suite], SEEDS[suite] + BLOCK[suite] * len(PLAN) - 1], "seed_block": BLOCK[suite],
+            "primary": PRIMARY, "variants": {k: VARIANTS[k] for k in sorted(used)},
+            "options": {k: (list(v) if isinstance(v, tuple) else v) for k, v in X.OPTIONS.items()},
+            "constants": {"REPS": X.REPS, "PILOT": X.PILOT, "BLOCK": X.BLOCK, "LIVE_SHARE": X.LIVE_SHARE,
+                          "MIN_ROWS": X.MIN_ROWS, "MIN_LIVE": X.MIN_LIVE, "FLIPS": FLIPS},
+            "fields": FIELDS, "family_fields": FAMILY_FIELDS, "sides": SIDES}
+    work = Path(work) / suite
+    work.mkdir(parents=True, exist_ok=True)
+    pool = ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn")) if workers > 1 else None
+    out, timing = {}, {}
+    try:
+        for u in todo:
+            saved = work / (sha256_hex(json.dumps([u["id"], u["sims"], u["first"], code]).encode())[:20] + ".json")
+            if saved.is_file():
+                got = json.loads(saved.read_text("utf-8"))
+            else:
+                t0 = time.time()
+                got = run_unit(u, suite, pool)
+                got["elapsed_s"] = round(time.time() - t0, 1)
+                saved.write_text(json.dumps(got), "utf-8")
+            section = out.setdefault(u["section"], {"seeds": got["seeds"], "sims": got["sims"], "kind": got["kind"],
+                                                    "cells": {}, "elapsed_s": 0.0})
+            section["cells"].update(got["cells"])
+            section["elapsed_s"] = round(section["elapsed_s"] + got["elapsed_s"], 1)
+            timing[u["id"]] = got["elapsed_s"]
+            if log:
+                log(f"{u['id']}: {u['sims']} simulations, {got['elapsed_s']} s")
+    finally:
+        if pool:
+            pool.shutdown()
+    return dict(head, sections=out, timing=timing, elapsed_s=round(time.time() - started, 1))
+
+
+# -- tournament cells (market-like worlds, scored by lab.tournament) ----------------------------------
+OURS = ("lab.stat05_engine:pipeline_hold", "lab.stat05_engine:pipeline_hold_upper",
+        "lab.stat05_engine:pipeline_own", "lab.stat05_engine:pipeline_own_upper")
+CORE = ("baseline", "i1_candidate", "lab.stat02:pipeline") + OURS
+# (cell id, simulations in smoke, tune, report, pipelines). A new cell takes the next index.
+TOURNAMENT = [
+    ("effect/linear@3", (2, 200, 500), CORE + ("lab.stat02:pipeline_screen",)),
+    ("effect/linear@1", (0, 0, 500), CORE),
+    ("market/null/grid", (2, 300, 2000), CORE),
+    ("market/regime/grid_exogenous", (0, 0, 2000), CORE),
+    ("decoy/features_shift/linear@3", (0, 0, 500), CORE),
+]
+
+
+def run_tournament(suite, workers=2, scale=1.0, work="data/stat05/work", log=None, only=None):
+    """Tournament cells on the seeds of this task, for every pipeline of the cell.
+
+    The same worlds serve every pipeline of a cell, so differences between pipelines are paired.
+    Truth of the effect cells is the oracle of lab.tournament (never scored worlds).
+    """
+    from . import tournament as T
+    work = Path(work) / suite
+    work.mkdir(parents=True, exist_ok=True)
+    cells = {c["id"]: c for c in T.dev_cells() if c["mode"] == "family"}
+    first, step = TOUR[suite]
+    out, pool, code = {}, T._pool(workers), code_sha256()
+    try:
+        for index, (cid, sims, pipelines) in enumerate(TOURNAMENT):
+            count = sims[("smoke", "tune", "report").index(suite)]
+            count = int(count * scale) if suite != "smoke" else count
+            if count <= 0 or (only and not any(cid.startswith(x) for x in only)):
+                continue
+            seed0 = first + step * index
+            cell = dict(cells[cid], sims=count, seed0=X.world_seed(seed0), reference=None)
+            entry = {"seeds": [seed0, seed0 + count - 1], "group": cells[cid]["group"], "pipelines": {}}
+            for name in pipelines:
+                saved = work / ("tour-" + sha256_hex(json.dumps([cid, name, count, seed0, code]).encode())[:20]
+                                + ".json")
+                if saved.is_file():
+                    entry["pipelines"][name] = json.loads(saved.read_text("utf-8"))
+                else:
+                    t0 = time.time()
+                    scores, _ = T.run_cell(cell, name, "dev", None, pool)
+                    entry["pipelines"][name] = dict(R2._compact(scores), elapsed_s=round(time.time() - t0, 1))
+                    saved.write_text(json.dumps(entry["pipelines"][name]), "utf-8")
+                if log:
+                    log(f"tournament {cid} / {name}: {count} worlds, {entry['pipelines'][name]['elapsed_s']} s")
+            out[cid] = entry
+    finally:
+        if pool:
+            pool.shutdown()
+    return out
+
+
+# -- ICD-G ---------------------------------------------------------------------------------------------
+def measurements(report, label, protocol_commit=""):
+    """The measurement file of ICD-G for one method of a result (`label`: a variant or a comparator)."""
+    single, family = [], []
+    for section in report["sections"].values():
+        for cell in section["cells"].values():
+            if section["kind"] == "single":
+                for cls, got in sorted(cell["methods"].get(label, {}).items()):
+                    single.append({"world": cell["world"], "true_null": cell["true_null"], "rule": cell["rule"],
+                                   "class_true": cell["class_true"], "class_assigned": cls,
+                                   "horizon": cell["horizon"], "bars": cell["bars"],
+                                   "tau": round(got["sum_tau"] / got["seen"], 3) if got["seen"] else None,
+                                   "seen": got["seen"], "eligible": got["eligible"], "dropped": got["dropped"],
+                                   "upper": got["upper"], "lower": got["lower"], "two_sided": got["two_sided"],
+                                   "sum_t": got["sum_t"], "sum_t2": got["sum_t2"]})
+            else:
+                for side, got in cell["designs"].get(label, {}).items():
+                    family.append({"world": cell["world"], "true_null": cell["true_null"],
+                                   "family": f"{cell['family']}/{side}", "size": cell["size"], "horizon": 0,
+                                   "bars": cell["bars"], "seen": got["seen"], "eligible": got["eligible"],
+                                   "any_false_05": got["any_false_05"], "any_false_10": got["any_false_10"],
+                                   "any_true_05": got["any_true_05"], "any_true_10": got["any_true_10"],
+                                   "admitted_members": got["admitted_members"], "class_mix": got["class_mix"]})
+    ours = label in report["variants"]
+    last = [s["seeds"][1] for s in report["sections"].values()]
+    last += [c["seeds"][1] for c in report.get("tournament", {}).values()]
+    return {"schema": SCHEMA, "method": f"{report['method']}:{label}" if ours else label,
+            "code_sha256": report["code_sha256"], "protocol_commit": protocol_commit,
+            "namespace": report["namespace"], "seed_block": [report["seed_range"][0], max(last, default=0)],
+            "nominal": report["nominal"], "single": single, "family": family}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python -m lab.stat05_run", description=__doc__.split("\n")[0])
+    ap.add_argument("--suite", choices=tuple(SEEDS), default="smoke")
+    ap.add_argument("--out")
+    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--scale", type=float, default=1.0)
+    ap.add_argument("--work", default="data/stat05/work")
+    ap.add_argument("--sections", nargs="*", help="sections of PLAN, and `tournament`")
+    ap.add_argument("--cells", nargs="*", help="tournament cells whose id starts with one of these")
+    ap.add_argument("--protocol-commit", default="", help="commit that froze the protocol (ICD-G)")
+    ap.add_argument("--assess", metavar="RESULT", help="apply the criteria of the protocol to a result file")
+    a = ap.parse_args(argv)
+    if a.assess:
+        from . import stat05_assess as A
+        return A.main(a.assess)
+    log = lambda m: print(m, file=sys.stderr, flush=True)
+    wanted = None if not a.sections else [s for s in a.sections if s != "tournament"]
+    report = run(a.suite, a.workers, a.scale, a.work, wanted, log)
+    if not a.sections or "tournament" in a.sections:
+        t0 = time.time()
+        report["tournament"] = run_tournament(a.suite, a.workers, a.scale, a.work, log, a.cells)
+        report["timing"]["tournament"] = round(time.time() - t0, 1)
+        report["tournament_seeds"] = {"first": TOUR[a.suite][0], "step": TOUR[a.suite][1]}
+    report["protocol_commit"] = a.protocol_commit
+    if a.out:
+        out = Path(a.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        dump = lambda path, obj: path.write_text(json.dumps(obj, indent=1, sort_keys=True) + "\n",
+                                                 encoding="utf-8", newline="\n")
+        dump(out, report)
+        for label in report["variants"]:
+            name = "measurements.json" if label == report["primary"] else f"measurements_{label}.json"
+            if a.suite == "report":
+                dump(out.with_name(name), measurements(report, label, a.protocol_commit))
+    print(json.dumps({"suite": a.suite, "sections": sorted(report["sections"]), "elapsed_s": report["elapsed_s"]}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
