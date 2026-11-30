@@ -29,11 +29,16 @@ import local_docker
 ROOT = Path(r"D:\Проекты\btc-lab")
 CONTROL = ROOT / "data" / "local_runner"
 OFFICIAL = "kh827y/btc-lab"
-TASKS = {"market_state", "archive_check", "unit_tests", "ci_wait", "oi_archive"}
+TASKS = {"market_state", "archive_check", "unit_tests", "ci_wait", "oi_archive", "oi_archive_batch"}
 CI_WORKFLOW = "lab_tests.yml"
 CLOUD_TASKS = {"market_state", "ci_wait"}
 OI_BASE = "https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/"
 OI_LIMIT = 2 * 1024 * 1024
+# Owner-approved remaining history only, not a generic date-range downloader.
+OI_BATCH_START = date(2025, 7, 1)
+OI_BATCH_END = date(2026, 4, 1)
+OI_BATCH_BYTES = 64 * 1024 * 1024
+OI_BATCH_SECONDS = 3600
 OI_TERMS = "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md"
 WORKFLOW = "market_state_check.yml"
 MAX_OUTPUT = 16 * 1024 * 1024
@@ -217,6 +222,13 @@ def oi_month(value):
     return a,b
 
 
+def oi_batch_span(value):
+    a, _ = oi_month(value)
+    if not OI_BATCH_START <= a < OI_BATCH_END:
+        raise ValueError("Batch start must be July 2025-March 2026")
+    return a, OI_BATCH_END
+
+
 def validate_job(job):
     if not isinstance(job,dict):
         raise ValueError("Expected job object")
@@ -226,6 +238,8 @@ def validate_job(job):
         fields.add("run_id")
     if task=="oi_archive":
         fields.add("month")
+    if task=="oi_archive_batch":
+        fields.add("start_month")
     if set(job)!=fields or not all(isinstance(job.get(k),str) for k in ("id","commit","task")):
         raise ValueError("Unexpected job fields or types")
     if (not ID.fullmatch(job["id"]) or re.fullmatch(r"(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])",job["id"])
@@ -235,6 +249,8 @@ def validate_job(job):
         raise ValueError("Invalid exact CI run ID")
     if task=="oi_archive":
         oi_month(job["month"])
+    if task=="oi_archive_batch":
+        oi_batch_span(job["start_month"])
     return job
 
 
@@ -313,22 +329,27 @@ def oi_zip(raw,name):
 
 
 def oi_archive_result(job,fetch=oi_fetch,public_reader=public_fetch,wait=time.sleep):
-    """One month of raw archive readiness. No research, no automatic retry.
+    """Bounded raw archive readiness, monthly or fixed-end batch. No automatic retry.
 
     Write only compatible immutable raw receipts in the existing acquisition
     directory; a separate reviewed parser must verify time grid and units.
     """
     validate_job(job)
-    if job["task"]!="oi_archive":
+    if job["task"] not in ("oi_archive","oi_archive_batch"):
         raise ValueError("Expected OI archive job")
     if json.loads(public_reader(PUBLIC_API+"/commits/main")).get("sha")!=job["commit"]:
         raise ValueError("Archive job must reference current official main")
-    a,b=oi_month(job["month"])
+    batch=job["task"]=="oi_archive_batch"
+    a,b=oi_batch_span(job["start_month"]) if batch else oi_month(job["month"])
+    expected=(b-a).days
+    max_requests=2*expected if batch else 62
+    max_bytes=OI_BATCH_BYTES if batch else 31*(OI_LIMIT+4096)
+    max_seconds=OI_BATCH_SECONDS if batch else 900
     root=safe_path(ROOT/"data"/"acquisition_post2023"/"binance_derivatives_v1"/"metrics")
     out={"version":"oi-archive-result-v1",**job,"status":"ok","started_utc":utc(),
          "research_eligible":False,"requests":0,"charged_bytes":0,"days":[],
          "expected_days":(b-a).days,"note":"Raw checksum and CSV structure only; no time-grid, unit, PIT or research validation."}
-    deadline=time.monotonic()+900
+    deadline=time.monotonic()+max_seconds
     def get(url,limit):
         if time.monotonic()>deadline:
             raise TimeoutError("Archive batch deadline")
@@ -336,7 +357,9 @@ def oi_archive_result(job,fetch=oi_fetch,public_reader=public_fetch,wait=time.sl
             raise ValueError("Insufficient disk space")
         if out["requests"]:
             wait(1)
-        if out["requests"]>=62 or out["charged_bytes"]+limit>31*(OI_LIMIT+4096):
+        if time.monotonic()>deadline:
+            raise TimeoutError("Archive batch deadline")
+        if out["requests"]>=max_requests or out["charged_bytes"]+limit>max_bytes:
             raise ValueError("Archive batch budget")
         out["requests"]+=1
         out["charged_bytes"]+=limit
@@ -451,7 +474,7 @@ def handle(job,cfg,token,relay=None,*,public_reader=public_fetch):
             else:
                 folder.mkdir(parents=True,exist_ok=False)
                 result=local_docker.run(job,folder,CONTROL,public_reader,utc)
-        elif job["task"]=="oi_archive":
+        elif job["task"] in ("oi_archive","oi_archive_batch"):
             if folder.exists():
                 result={"version":"oi-archive-result-v1",**job,"status":"interrupted",
                         "finished_utc":utc(),"note":"Partial raw receipts preserved; inspect before a new job."}
