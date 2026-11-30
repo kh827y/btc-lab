@@ -1,0 +1,194 @@
+{
+  "version": "public-acquire-v1",
+  "items": [
+    {
+      "id": "explore21-vintage-manifest-2026-11-18",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-18/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-18",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-18&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-19",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-19/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-19",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-19&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-20",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-20/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-20",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-20&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-21",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-21/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-21",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-21&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-22",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-22/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-22",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-22&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-23",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-23/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-23",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-23&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-24",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-24/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-24",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-24&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-25",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-25/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-25",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-25&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-26",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-26/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-26",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-26&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-27",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-27/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-27",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-27&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-28",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-28/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-28",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-28&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-manifest-2026-11-29",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-29/manifest.json",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-mvrv-2026-11-29",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-ratio?as_published=2026-11-29&format=csv",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-ots-2026-11-18",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-18/manifest.json.ots",
+      "revision": "20261130-v1",
+      "max_bytes": 65536,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-ots-2026-11-23",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-23/manifest.json.ots",
+      "revision": "20261130-v1",
+      "max_bytes": 65536,
+      "sha256": null
+    },
+    {
+      "id": "explore21-vintage-ots-2026-11-28",
+      "url": "https://data.explore21.com/v1/vintages/2026-11-28/manifest.json.ots",
+      "revision": "20261130-v1",
+      "max_bytes": 65536,
+      "sha256": null
+    }
+  ]
+}
