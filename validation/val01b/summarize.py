@@ -128,7 +128,11 @@ def tuning(doc, prefix=""):
 def main(argv=None):
     argv = argv or sys.argv[1:]
     doc = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
-    bad = D.check(doc)
+    if argv[0] == "compact":            # a full tuning document reduced to counts (attacks.compact)
+        from validation.val01b import attacks
+        attacks.write_dense(attacks.compact(doc), argv[2])
+        return
+    bad = [] if doc.get("compact") else D.check(doc)
     if bad:
         sys.exit("the file disagrees with decide.py:\n" + "\n".join(bad[:10]))
     if argv[0] == "crosscheck":

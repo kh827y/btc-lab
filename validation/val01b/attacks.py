@@ -282,6 +282,37 @@ def tuning(sims=400):
             cell(f"t.c9.rho{rho}.beta{beta}", 9, "planted", 2500, sims, {"rho_fast": rho, "beta": beta},
                  named(*[rule("x0", h, sign="+") for h in hs], rule("x0", hs[0], transforms=H1.Z(90), sign="+")),
                  stage=T)
+    tuning_round2(600)
+
+
+def tuning_round2(sims):
+    """Second look, still on tuning seeds, at what the first round suggested (tuning.json):
+    a function of the path known six bars late is classified exogenous and its admission depends on
+    the path; a small trend inside a fast feature; bars just below a grid point."""
+    T = "tune"
+    laws = {"sym": {}, "asym": ASYM, "gjr": {"gjr": 0.1, "garch_a": 0.03}, "jump": {"innov": "jump"}}
+    for tag, law in laws.items():
+        for window, thr in ((2, -1.0), (2, -1.5), (5, -1.0)):
+            cell(f"t2.c1.mom.w{window}.thr{thr}.{tag}", 1, "n1", 2500, sims,
+                 {"late_lag": 6, "mom_window": window, **law},
+                 named(*[rule("momlag", h, "<", thr) for h in (3, 5, 7)], rule("momlag", 7, ">", -thr)), stage=T)
+    for tag in ("sym", "asym"):
+        for window in (10, 20):
+            cell(f"t2.c3.regpx.w{window}.{tag}", 3, "n1", 2500, sims,
+                 {"reg_window": window, "late_lag": 6, **laws[tag]},
+                 named(*[rule("regpx", h) for h in (3, 5, 7)], rule("regpx", 7, "<", 0.0)), stage=T)
+    for kind, extra in (("regime", {}), ("regime", {"regime_len": 1400}), ("shift", {})):
+        for a in (0.1, 0.2, 0.3):
+            for rows in (2500, 5500):
+                tag = kind + (str(extra["regime_len"]) if extra else "")
+                cell(f"t2.c5.trend.{tag}.a{a}.rows{rows}", 5, kind, rows, sims,
+                     {"slow": "trend", "a_slow": a, "rho_fast": 0.0, **extra},
+                     named(rule("x0", 3), rule("x0", 7), rule("x0", 1)), {"x_h7": xfam((7,))}, stage=T)
+    for rho in (0.0, 0.3):
+        cell(f"t2.c4.below.rows1990.rho{rho}", 4, "regime", 1990, sims, {"rho_fast": rho},
+             named(*[rule("x0", h) for h in (12, 20, 28)]), stage=T)
+        cell(f"t2.c4.below.rows3490.rho{rho}", 4, "regime", 3490, sims, {"rho_fast": rho},
+             named(*[rule("x0", h) for h in (12, 20, 28)]), stage=T)
 
 
 def reporting():
@@ -455,6 +486,33 @@ def failure_worlds(doc, cells):
             "protocol_commit": doc["protocol_commit"], "from": "result.json", "failures": fails}
 
 
+def compact(doc):
+    """A tuning document without the per-record detail: counts of the three tiers only. Tuning decides
+    nothing, so statuses and admission detail are left out; the cells and the provenance stay."""
+    doc = dict(doc)
+    doc["compact"] = True
+    doc["records"] = [{"id": r["id"], "system": r["system"], "statistic": r["statistic"], "nominal": r["nominal"],
+                       "tiers": {t: {"k": v["k"], "n": v["n"]} for t, v in r["tiers"].items()},
+                       "simulations": {"seen": r["simulations"]["seen"], "unusable": r["simulations"]["unusable"]},
+                       "classes": r["admission"]["classes"]} for r in doc["records"]]
+    for key in ("coverage", "bonferroni", "power", "lookup_checks", "summary"):
+        doc.pop(key, None)
+    return doc
+
+
+def write_dense(doc, out):
+    """One record per line: a tuning scan has thousands of records and none of them is a result."""
+    recs = doc.pop("records")
+    head = json.dumps(doc, indent=1, sort_keys=True, default=float)
+    lines = ",\n".join("  " + json.dumps(r, sort_keys=True, default=float, separators=(",", ":")) for r in recs)
+    text = head[:head.rstrip().rfind("}")].rstrip() + ',\n "records": [\n' + lines + "\n ]\n}\n"
+    doc["records"] = recs
+    if out:
+        Path(out).write_text(text, encoding="utf-8", newline="\n")
+    else:
+        sys.stdout.write(text)
+
+
 def main(a, runner):
     stage = "dev" if a.dev else "tune" if a.tune else "report"
     if stage == "report":
@@ -487,6 +545,10 @@ def main(a, runner):
            "records": recs, "bonferroni": bonferroni(recs, CELLS), "coverage": coverage(recs, CELLS),
            "power": power(recs, CELLS), "lookup_checks": lookup_checks() if stage == "report" else [],
            "summary": X.summary(recs), "seconds": round(time.time() - t0, 1)}
+    print(json.dumps({"bonferroni": {k: v for k, v in doc["bonferroni"].items() if k != "records"},
+                      "stat02": doc["summary"].get("stat02", {}).get("status")}), file=sys.stderr)
+    if stage == "tune":
+        return write_dense(compact(doc), a.out)
     runner.write(doc, a.out)
     if a.out and stage == "report":
         out = Path(a.out)
@@ -496,5 +558,3 @@ def main(a, runner):
         runner.write(X.measurements(null, s2.name, s2.method_id, doc["protocol_commit"], (min(seeds), max(seeds))),
                      out.with_name("measurements.json"))
         runner.write(failure_worlds(doc, CELLS), out.with_name("failure_worlds.json"))
-    print(json.dumps({"bonferroni": {k: v for k, v in doc["bonferroni"].items() if k != "records"},
-                      "stat02": doc["summary"].get("stat02", {}).get("status")}), file=sys.stderr)
