@@ -2,87 +2,843 @@
   "version": "public-acquire-v1",
   "items": [
     {
-      "id": "explore21-full-bitcoin-hashrate",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-hashrate?from=2009-01-14&to=2026-11-28",
-      "max_bytes": 2097152,
+      "id": "markPriceKlines-2024-01-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-01.zip",
       "revision": "20261130-v1",
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "explore21-method-bitcoin-hashrate",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-hashrate/changelog",
-      "max_bytes": 262144,
+      "id": "markPriceKlines-2024-01-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-01.zip.CHECKSUM",
       "revision": "20261130-v1",
+      "max_bytes": 4096,
       "sha256": null
     },
     {
-      "id": "explore21-full-bitcoin-mining-difficulty",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-mining-difficulty?from=2009-01-03&to=2026-11-28",
-      "max_bytes": 2097152,
+      "id": "indexPriceKlines-2024-01-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-01.zip",
       "revision": "20261130-v1",
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "explore21-method-bitcoin-mining-difficulty",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-mining-difficulty/changelog",
-      "max_bytes": 262144,
+      "id": "indexPriceKlines-2024-01-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-01.zip.CHECKSUM",
       "revision": "20261130-v1",
+      "max_bytes": 4096,
       "sha256": null
     },
     {
-      "id": "explore21-full-bitcoin-block-interval",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-block-interval?from=2009-01-27&to=2026-11-28",
-      "max_bytes": 2097152,
+      "id": "markPriceKlines-2024-02-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-02.zip",
       "revision": "20261130-v1",
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "explore21-method-bitcoin-block-interval",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-block-interval/changelog",
-      "max_bytes": 262144,
+      "id": "markPriceKlines-2024-02-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-02.zip.CHECKSUM",
       "revision": "20261130-v1",
+      "max_bytes": 4096,
       "sha256": null
     },
     {
-      "id": "explore21-full-bitcoin-block-size",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-block-size?from=2009-01-03&to=2026-11-28",
-      "max_bytes": 2097152,
+      "id": "indexPriceKlines-2024-02-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-02.zip",
       "revision": "20261130-v1",
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "explore21-method-bitcoin-block-size",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-block-size/changelog",
-      "max_bytes": 262144,
+      "id": "indexPriceKlines-2024-02-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-02.zip.CHECKSUM",
       "revision": "20261130-v1",
+      "max_bytes": 4096,
       "sha256": null
     },
     {
-      "id": "explore21-full-bitcoin-transactions-per-day",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-transactions-per-day?from=2009-01-03&to=2026-11-28",
-      "max_bytes": 2097152,
+      "id": "markPriceKlines-2024-03-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-03.zip",
       "revision": "20261130-v1",
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "explore21-method-bitcoin-transactions-per-day",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-transactions-per-day/changelog",
-      "max_bytes": 262144,
+      "id": "markPriceKlines-2024-03-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-03.zip.CHECKSUM",
       "revision": "20261130-v1",
+      "max_bytes": 4096,
       "sha256": null
     },
     {
-      "id": "explore21-full-bitcoin-mvrv-z-score",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-z-score?from=2011-09-16&to=2026-11-28",
-      "max_bytes": 2097152,
+      "id": "indexPriceKlines-2024-03-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-03.zip",
       "revision": "20261130-v1",
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "explore21-method-bitcoin-mvrv-z-score",
-      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-z-score/changelog",
-      "max_bytes": 262144,
+      "id": "indexPriceKlines-2024-03-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-03.zip.CHECKSUM",
       "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-04-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-04.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-04-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-04.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-04-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-04.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-04-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-04.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-05-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-05.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-05-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-05.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-05-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-05.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-05-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-05.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-06-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-06.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-06-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-06.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-06-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-06.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-06-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-06.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-07-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-07.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-07-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-07.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-07-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-07.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-07-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-07.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-08-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-08.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-08-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-08.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-08-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-08.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-08-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-08.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-09-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-09.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-09-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-09.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-09-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-09.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-09-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-09.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-10-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-10.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-10-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-10.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-10-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-10.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-10-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-10.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-11-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-11.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-11-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-11.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-11-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-11.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-11-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-11.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-12-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-12.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2024-12-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-12.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-12-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-12.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2024-12-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2024-12.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-01-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-01.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-01-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-01.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-01-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-01.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-01-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-01.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-02-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-02.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-02-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-02.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-02-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-02.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-02-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-02.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-03-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-03.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-03-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-03.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-03-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-03.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-03-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-03.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-04-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-04.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-04-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-04.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-04-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-04.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-04-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-04.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-05-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-05.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-05-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-05.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-05-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-05.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-05-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-05.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-06-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-06.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-06-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-06.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-06-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-06.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-06-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-06.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-07-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-07.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-07-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-07.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-07-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-07.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-07-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-07.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-08-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-08.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-08-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-08.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-08-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-08.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-08-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-08.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-09-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-09.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-09-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-09.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-09-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-09.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-09-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-09.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-10-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-10.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-10-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-10.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-10-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-10.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-10-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-10.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-11-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-11.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-11-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-11.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-11-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-11.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-11-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-11.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-12-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-12.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2025-12-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-12.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-12-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-12.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2025-12-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2025-12.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-01-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-01.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-01-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-01.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-01-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-01.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-01-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-01.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-02-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-02.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-02-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-02.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-02-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-02.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-02-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-02.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-03-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-03.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-03-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-03.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-03-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-03.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-03-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-03.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-04-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-04.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-04-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-04.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-04-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-04.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-04-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-04.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-05-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-05.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-05-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-05.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-05-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-05.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-05-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-05.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-06-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-06.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "markPriceKlines-2026-06-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-06.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-06-zip",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-06.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "indexPriceKlines-2026-06-checksum",
+      "url": "https://data.binance.vision/data/futures/um/monthly/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-06.zip.CHECKSUM",
+      "revision": "20261130-v1",
+      "max_bytes": 4096,
       "sha256": null
     }
   ]
