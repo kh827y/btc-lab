@@ -38,6 +38,21 @@ FLIP = ("flip", "flip_endo", "flip_lab", "flip_market")
 RANK = {"validated": 0, "incomplete": 1, "failed": 2}
 
 
+# Classes of `map_market` on columns the market generator computes from the price path
+# (lab.markets.process.PRICE_DRIVEN). When the expected return follows a regime, BENCH-01 marks
+# them `entangled`: a rule on them is true there, not a null.
+ENTANGLED = ("lev", "val", "rvol", "close")
+
+
+def true_null(world, cell):
+    """Whether a simulated cell is a null. The run file marks every `map_market` rule a null;
+    in the market world with regime drift the entangled columns are not (found while the
+    reporting run was in progress, recorded as a deviation in the handoff)."""
+    if world.startswith("market_regime") and cell["class"] in ENTANGLED:
+        return False
+    return bool(cell["true_null"])
+
+
 def upper(k, n):
     return E.wilson(int(k), int(n))[1] if n else 1.0
 
@@ -56,12 +71,12 @@ def measurements(report, min_sims=MIN_SIMS):
     out = []
     for name in SINGLE:
         for key, c in report["sections"].get(name, {}).get("cells", {}).items():
-            if not c["true_null"]:
-                continue
             world, rule, h, rows = key.split("|")
+            if not true_null(world, c):
+                continue
             for cls, v in c.get("by_class", {}).items():
                 n = v[1]
-                if n <= 0:
+                if n <= 0 or cls == "price_path":      # a price-path rule is judged by the recursive test below
                     continue
                 one, two = judge(n, v[3], v[4], v[5], v[2], min_sims)
                 out.append({"cell": S.cell_key(cls, int(h[1:]), v[7] / n, v[6] / n), "world": world, "rule": rule,
@@ -130,7 +145,7 @@ def _method_cells(report, method, min_sims):
     for name in SINGLE:
         for key, c in report["sections"].get(name, {}).get("cells", {}).items():
             v = c["methods"].get(method)
-            if not v or not c["true_null"]:
+            if not v or not true_null(key.split("|")[0], c):
                 continue
             if v[1] <= 0:
                 out.append((key, c["class"], "not_eligible"))

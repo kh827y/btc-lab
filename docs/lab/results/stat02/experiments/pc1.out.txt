@@ -1,0 +1,29 @@
+worlds 40 seconds 12.5
+share of worlds with a planted-source rule promoted at 0.10
+   B1                               0.93
+   I1                               0.00
+   tier (recommended)               0.90
+   tier, single-test batches        0.90
+   causal centring, B1 batches      0.90
+   common calendar                  0.12
+   tier + screen                    0.00
+   common calendar + screen         0.00
+means per world
+   I1: batches                                              20.6
+   I1: members                                              73.3
+   I1: planted members                                      4.0
+   causal centring, B1 batches: members                     101.2
+   causal centring, B1 batches: planted members             10.0
+   common calendar + screen: members                        12.3
+   common calendar + screen: planted members                0.0
+   common calendar: members                                 11.6
+   common calendar: planted members                         1.6
+   planted rules                                            10.0
+   planted rules of class responsive (raw column tested)    10.0
+   planted rules the STAT-01 screen calls return-driven     6.0
+   tier (recommended): members                              87.8
+   tier (recommended): planted members                      10.0
+   tier + screen: members                                   29.9
+   tier + screen: planted members                           0.0
+   tier, single-test batches: members                       100.5
+   tier, single-test batches: planted members               10.0

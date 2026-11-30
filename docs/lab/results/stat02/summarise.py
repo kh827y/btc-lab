@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 from lab import evaluate as E          # noqa: E402
+from lab.stat02_matrix import true_null  # noqa: E402
 
 GROUPS = (("unpredictable", ("indep", "garch", "weak", "endo", "market")),
           ("autocorrelated", ("ar",)),
@@ -48,9 +49,9 @@ def size_table(cells, methods, min_sims, by="class"):
     """Per class and world group: validated / failed / incomplete / not eligible, worst tail, max |mean t|."""
     agg = {}
     for key, c in cells.items():
-        if not c["true_null"]:
-            continue
         kind = key.split("|")[0]
+        if not true_null(kind, c):
+            continue
         for m in methods:
             v = c["methods"].get(m)
             if not v:
