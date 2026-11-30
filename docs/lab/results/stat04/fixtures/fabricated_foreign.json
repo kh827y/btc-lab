@@ -1,0 +1,56 @@
+{
+ "code_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+ "family": [
+  {
+   "admitted_members": 120000,
+   "any_false_05": 225,
+   "any_false_10": 400,
+   "any_true_05": 0,
+   "any_true_10": 0,
+   "bars": 2400,
+   "class_mix": {
+    "exogenous": 48
+   },
+   "eligible": 2500,
+   "family": "grid48",
+   "horizon": 7,
+   "seen": 2500,
+   "size": 48,
+   "tier_mix": {
+    "40": 30,
+    "80": 18
+   },
+   "true_null": true,
+   "world": "w_attack"
+  }
+ ],
+ "method": "fabricated-fixture (STAT-04 test input, not a method, not evidence)",
+ "namespace": 126,
+ "nominal": 0.05,
+ "protocol_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+ "schema": "btc-lab/measurement/1",
+ "seed_block": [
+  50000000,
+  50009999
+ ],
+ "single": [
+  {
+   "bars": 2100,
+   "class_assigned": "exogenous",
+   "class_true": null,
+   "dropped": {},
+   "eligible": 3000,
+   "horizon": 28,
+   "lower": 270,
+   "rule": "exogenous_probe",
+   "seen": 3000,
+   "sum_t": -600.0,
+   "sum_t2": 3120.0,
+   "tau": 60.0,
+   "true_null": true,
+   "two_sided": 150,
+   "upper": 150,
+   "world": "w_attack"
+  }
+ ]
+}
