@@ -2,59 +2,45 @@
   "version": "public-acquire-v1",
   "items": [
     {
-      "id": "markPriceKlines-2026-06-29-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-06-29.zip",
-      "revision": "20261130-gap-v1",
+      "id": "binance-positioning-api-openInterestHist-2026-11-27",
+      "url": "https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=5m&limit=500&startTime=1795737600000&endTime=1795823999999",
+      "revision": "20261130-v1",
       "max_bytes": 524288,
       "sha256": null
     },
     {
-      "id": "markPriceKlines-2026-06-29-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/markPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-06-29.zip.CHECKSUM",
-      "revision": "20261130-gap-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "indexPriceKlines-2026-06-29-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-06-29.zip",
-      "revision": "20261130-gap-v1",
+      "id": "binance-positioning-api-globalLongShortAccountRatio-2026-11-27",
+      "url": "https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=5m&limit=500&startTime=1795737600000&endTime=1795823999999",
+      "revision": "20261130-v1",
       "max_bytes": 524288,
       "sha256": null
     },
     {
-      "id": "indexPriceKlines-2026-06-29-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/indexPriceKlines/BTCUSDT/1h/BTCUSDT-1h-2026-06-29.zip.CHECKSUM",
-      "revision": "20261130-gap-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-06-29-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-06-29.zip",
-      "revision": "20261130-gap-v1",
+      "id": "binance-positioning-api-takerlongshortRatio-2026-11-27",
+      "url": "https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=BTCUSDT&period=5m&limit=500&startTime=1795737600000&endTime=1795823999999",
+      "revision": "20261130-v1",
       "max_bytes": 524288,
       "sha256": null
     },
     {
-      "id": "premiumIndexKlines-2026-06-29-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-06-29.zip.CHECKSUM",
-      "revision": "20261130-gap-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "klines-2024-10-28-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2024-10-28.zip",
-      "revision": "20261130-gap-v1",
+      "id": "binance-positioning-api-openInterestHist-2026-11-28",
+      "url": "https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=5m&limit=500&startTime=1795824000000&endTime=1795910399999",
+      "revision": "20261130-v1",
       "max_bytes": 524288,
       "sha256": null
     },
     {
-      "id": "klines-2024-10-28-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2024-10-28.zip.CHECKSUM",
-      "revision": "20261130-gap-v1",
-      "max_bytes": 4096,
+      "id": "binance-positioning-api-globalLongShortAccountRatio-2026-11-28",
+      "url": "https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=5m&limit=500&startTime=1795824000000&endTime=1795910399999",
+      "revision": "20261130-v1",
+      "max_bytes": 524288,
+      "sha256": null
+    },
+    {
+      "id": "binance-positioning-api-takerlongshortRatio-2026-11-28",
+      "url": "https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=BTCUSDT&period=5m&limit=500&startTime=1795824000000&endTime=1795910399999",
+      "revision": "20261130-v1",
+      "max_bytes": 524288,
       "sha256": null
     }
   ]
