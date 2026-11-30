@@ -1,0 +1,85 @@
+{
+ "code_sha256": "0799859f7424a0d60c737e2c7d1e62ac02fcb88805da0c820ddcc2e09a47dbbf",
+ "complete": false,
+ "constants": {
+  "batch_rule": [
+   "stress",
+   0.01,
+   0.1
+  ],
+  "energy": true,
+  "family_corr": 0.05,
+  "family_paths": 0,
+  "ladder": 2.0,
+  "min_rows": 100,
+  "q_family": 12,
+  "q_min": 6,
+  "response": {
+   "corr": 0.1,
+   "first_lags": 6,
+   "lags": 60,
+   "windows": [
+    5,
+    10,
+    20,
+    40,
+    80,
+    160,
+    320
+   ],
+   "z": 5.0
+  },
+  "scheme": "flip",
+  "single_paths": 99,
+  "version": 2,
+  "weights": {
+   "centre": true,
+   "lam": 0.94,
+   "lam_w": 0.9,
+   "mode": "norm",
+   "vol": true
+  }
+ },
+ "elapsed_s": 875.5,
+ "format": "btc-lab/stat03/1",
+ "invocations": [
+  {
+   "git_head": "cd6303cbcc08a51f96e36d17afa8c5abdcbe5d86",
+   "seconds": 875.4,
+   "started_utc": "2026-11-30T23:27:58Z",
+   "units_run": 18
+  }
+ ],
+ "method": "stat03/45b5838ef7e0",
+ "namespace": 124,
+ "nominal": 0.05,
+ "planned_units": 148,
+ "protocol_commit": "cd6303cbcc08a51f96e36d17afa8c5abdcbe5d86",
+ "scale": 1.0,
+ "seed_block": [
+  52120000,
+  52150499
+ ],
+ "sign_flips": 999,
+ "suite": "report",
+ "units":{
+"tour|effect/linear@0.2|baseline":{"elapsed_s":30.1,"group":"effect","own":{"any_claim":[57,500],"any_false":[51,500],"any_true":[5,500]},"pipeline":"baseline","pipeline_cpu_s":31.8,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":9.587,"levels":{"0.05":{"any_claim":[27,500],"any_false":[24,500],"any_true":[2,500],"mean_false":0.056,"mean_true":0.004},"0.1":{"any_claim":[57,500],"any_false":[51,500],"any_true":[5,500],"mean_false":0.126,"mean_true":0.01},"own":{"any_claim":[57,500],"any_false":[51,500],"any_true":[5,500],"mean_false":0.126,"mean_true":0.01}},"sims":500,"tested_mean":102.0,"top_claim_true":[5,57],"true_hypotheses":12},"section":"tournament","seeds":[52150000,52150499],"sims":500,"type":"tournament","world":"effect/linear@0.2"},
+"tour|effect/linear@0.2|i1_candidate":{"elapsed_s":40.3,"group":"effect","own":{"any_claim":[41,500],"any_false":[40,500],"any_true":[0,500]},"pipeline":"i1_candidate","pipeline_cpu_s":45.2,"scores":{"best_capture":0.6134470143677843,"levels":{"0.05":{"any_claim":[16,500],"any_false":[16,500],"any_true":[0,500],"mean_false":0.038,"mean_true":0.0},"0.1":{"any_claim":[41,500],"any_false":[40,500],"any_true":[0,500],"mean_false":0.088,"mean_true":0.0},"own":{"any_claim":[41,500],"any_false":[40,500],"any_true":[0,500],"mean_false":0.088,"mean_true":0.0}},"sims":500,"tested_mean":102.0,"top_claim_true":[0,41],"true_hypotheses":12},"section":"tournament","seeds":[52150000,52150499],"sims":500,"type":"tournament","world":"effect/linear@0.2"},
+"tour|effect/linear@0.2|lab.stat02:pipeline":{"elapsed_s":43.9,"group":"effect","own":{"any_claim":[39,500],"any_false":[32,500],"any_true":[5,500]},"pipeline":"lab.stat02:pipeline","pipeline_cpu_s":66.0,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":13.378,"levels":{"0.05":{"any_claim":[21,500],"any_false":[18,500],"any_true":[2,500],"mean_false":0.04,"mean_true":0.004},"0.1":{"any_claim":[39,500],"any_false":[32,500],"any_true":[5,500],"mean_false":0.074,"mean_true":0.01},"own":{"any_claim":[39,500],"any_false":[32,500],"any_true":[5,500],"mean_false":0.074,"mean_true":0.01}},"sims":500,"tested_mean":102.0,"top_claim_true":[5,39],"true_hypotheses":12},"section":"tournament","seeds":[52150000,52150499],"sims":500,"type":"tournament","world":"effect/linear@0.2"},
+"tour|effect/linear@0.5|baseline":{"elapsed_s":28.5,"group":"effect","own":{"any_claim":[60,500],"any_false":[45,500],"any_true":[15,500]},"pipeline":"baseline","pipeline_cpu_s":36.4,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":5.221,"levels":{"0.05":{"any_claim":[35,500],"any_false":[22,500],"any_true":[13,500],"mean_false":0.058,"mean_true":0.034},"0.1":{"any_claim":[60,500],"any_false":[45,500],"any_true":[15,500],"mean_false":0.114,"mean_true":0.048},"own":{"any_claim":[60,500],"any_false":[45,500],"any_true":[15,500],"mean_false":0.114,"mean_true":0.048}},"sims":500,"tested_mean":102.0,"top_claim_true":[15,60],"true_hypotheses":12},"section":"tournament","seeds":[52140000,52140499],"sims":500,"type":"tournament","world":"effect/linear@0.5"},
+"tour|effect/linear@0.5|i1_candidate":{"elapsed_s":38.8,"group":"effect","own":{"any_claim":[55,500],"any_false":[54,500],"any_true":[0,500]},"pipeline":"i1_candidate","pipeline_cpu_s":54.3,"scores":{"best_capture":0.6134470143677843,"levels":{"0.05":{"any_claim":[29,500],"any_false":[29,500],"any_true":[0,500],"mean_false":0.064,"mean_true":0.0},"0.1":{"any_claim":[55,500],"any_false":[54,500],"any_true":[0,500],"mean_false":0.12,"mean_true":0.0},"own":{"any_claim":[55,500],"any_false":[54,500],"any_true":[0,500],"mean_false":0.12,"mean_true":0.0}},"sims":500,"tested_mean":102.0,"top_claim_true":[0,55],"true_hypotheses":12},"section":"tournament","seeds":[52140000,52140499],"sims":500,"type":"tournament","world":"effect/linear@0.5"},
+"tour|effect/linear@0.5|lab.stat02:pipeline":{"elapsed_s":43.7,"group":"effect","own":{"any_claim":[63,500],"any_false":[46,500],"any_true":[17,500]},"pipeline":"lab.stat02:pipeline","pipeline_cpu_s":66.7,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":4.771,"levels":{"0.05":{"any_claim":[35,500],"any_false":[26,500],"any_true":[11,500],"mean_false":0.06,"mean_true":0.028},"0.1":{"any_claim":[63,500],"any_false":[46,500],"any_true":[17,500],"mean_false":0.116,"mean_true":0.05},"own":{"any_claim":[63,500],"any_false":[46,500],"any_true":[17,500],"mean_false":0.116,"mean_true":0.05}},"sims":500,"tested_mean":102.0,"top_claim_true":[16,63],"true_hypotheses":12},"section":"tournament","seeds":[52140000,52140499],"sims":500,"type":"tournament","world":"effect/linear@0.5"},
+"tour|effect/linear@0.5|lab.stat03:pipeline":{"elapsed_s":72.7,"group":"effect","own":{"any_claim":[64,500],"any_false":[43,500],"any_true":[18,500]},"pipeline":"lab.stat03:pipeline","pipeline_cpu_s":105.2,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":5.561,"levels":{"0.05":{"any_claim":[35,500],"any_false":[21,500],"any_true":[14,500],"mean_false":0.056,"mean_true":0.04},"0.1":{"any_claim":[64,500],"any_false":[43,500],"any_true":[18,500],"mean_false":0.108,"mean_true":0.062},"own":{"any_claim":[64,500],"any_false":[43,500],"any_true":[18,500],"mean_false":0.108,"mean_true":0.062}},"sims":500,"tested_mean":102.0,"top_claim_true":[17,64],"true_hypotheses":12},"section":"tournament","seeds":[52140000,52140499],"sims":500,"type":"tournament","world":"effect/linear@0.5"},
+"tour|effect/linear@0.5|lab.stat03:pipeline_refuse":{"elapsed_s":60.7,"group":"effect","own":{"any_claim":[50,500],"any_false":[50,500],"any_true":[0,500]},"pipeline":"lab.stat03:pipeline_refuse","pipeline_cpu_s":88.8,"scores":{"best_capture":0.6134470143677843,"levels":{"0.05":{"any_claim":[29,500],"any_false":[29,500],"any_true":[0,500],"mean_false":0.068,"mean_true":0.0},"0.1":{"any_claim":[50,500],"any_false":[50,500],"any_true":[0,500],"mean_false":0.124,"mean_true":0.0},"own":{"any_claim":[50,500],"any_false":[50,500],"any_true":[0,500],"mean_false":0.124,"mean_true":0.0}},"sims":500,"tested_mean":102.0,"top_claim_true":[0,50],"true_hypotheses":12},"section":"tournament","seeds":[52140000,52140499],"sims":500,"type":"tournament","world":"effect/linear@0.5"},
+"tour|effect/linear@1|baseline":{"elapsed_s":31.0,"group":"effect","own":{"any_claim":[98,500],"any_false":[43,500],"any_true":[61,500]},"pipeline":"baseline","pipeline_cpu_s":40.0,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":2.302,"levels":{"0.05":{"any_claim":[57,500],"any_false":[23,500],"any_true":[35,500],"mean_false":0.048,"mean_true":0.112},"0.1":{"any_claim":[98,500],"any_false":[43,500],"any_true":[61,500],"mean_false":0.104,"mean_true":0.202},"own":{"any_claim":[98,500],"any_false":[43,500],"any_true":[61,500],"mean_false":0.104,"mean_true":0.202}},"sims":500,"tested_mean":102.0,"top_claim_true":[58,98],"true_hypotheses":12},"section":"tournament","seeds":[52130000,52130499],"sims":500,"type":"tournament","world":"effect/linear@1"},
+"tour|effect/linear@1|i1_candidate":{"elapsed_s":39.1,"group":"effect","own":{"any_claim":[44,500],"any_false":[44,500],"any_true":[0,500]},"pipeline":"i1_candidate","pipeline_cpu_s":55.7,"scores":{"best_capture":0.6134470143677843,"levels":{"0.05":{"any_claim":[19,500],"any_false":[19,500],"any_true":[0,500],"mean_false":0.046,"mean_true":0.0},"0.1":{"any_claim":[44,500],"any_false":[44,500],"any_true":[0,500],"mean_false":0.1,"mean_true":0.0},"own":{"any_claim":[44,500],"any_false":[44,500],"any_true":[0,500],"mean_false":0.1,"mean_true":0.0}},"sims":500,"tested_mean":102.0,"top_claim_true":[0,44],"true_hypotheses":12},"section":"tournament","seeds":[52130000,52130499],"sims":500,"type":"tournament","world":"effect/linear@1"},
+"tour|effect/linear@1|lab.stat02:pipeline":{"elapsed_s":44.2,"group":"effect","own":{"any_claim":[94,500],"any_false":[36,500],"any_true":[58,500]},"pipeline":"lab.stat02:pipeline","pipeline_cpu_s":65.7,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":2.247,"levels":{"0.05":{"any_claim":[47,500],"any_false":[15,500],"any_true":[31,500],"mean_false":0.032,"mean_true":0.108},"0.1":{"any_claim":[94,500],"any_false":[36,500],"any_true":[58,500],"mean_false":0.086,"mean_true":0.192},"own":{"any_claim":[94,500],"any_false":[36,500],"any_true":[58,500],"mean_false":0.086,"mean_true":0.192}},"sims":500,"tested_mean":102.0,"top_claim_true":[57,94],"true_hypotheses":12},"section":"tournament","seeds":[52130000,52130499],"sims":500,"type":"tournament","world":"effect/linear@1"},
+"tour|effect/linear@1|lab.stat03:pipeline":{"elapsed_s":76.3,"group":"effect","own":{"any_claim":[118,500],"any_false":[36,500],"any_true":[90,500]},"pipeline":"lab.stat03:pipeline","pipeline_cpu_s":113.3,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":2.184,"levels":{"0.05":{"any_claim":[75,500],"any_false":[14,500],"any_true":[64,500],"mean_false":0.028,"mean_true":0.236},"0.1":{"any_claim":[118,500],"any_false":[36,500],"any_true":[90,500],"mean_false":0.084,"mean_true":0.368},"own":{"any_claim":[118,500],"any_false":[36,500],"any_true":[90,500],"mean_false":0.084,"mean_true":0.368}},"sims":500,"tested_mean":102.0,"top_claim_true":[87,118],"true_hypotheses":12},"section":"tournament","seeds":[52130000,52130499],"sims":500,"type":"tournament","world":"effect/linear@1"},
+"tour|effect/linear@1|lab.stat03:pipeline_refuse":{"elapsed_s":59.6,"group":"effect","own":{"any_claim":[47,500],"any_false":[47,500],"any_true":[0,500]},"pipeline":"lab.stat03:pipeline_refuse","pipeline_cpu_s":87.3,"scores":{"best_capture":0.6134470143677843,"levels":{"0.05":{"any_claim":[23,500],"any_false":[23,500],"any_true":[0,500],"mean_false":0.05,"mean_true":0.0},"0.1":{"any_claim":[47,500],"any_false":[47,500],"any_true":[0,500],"mean_false":0.11,"mean_true":0.0},"own":{"any_claim":[47,500],"any_false":[47,500],"any_true":[0,500],"mean_false":0.11,"mean_true":0.0}},"sims":500,"tested_mean":102.0,"top_claim_true":[0,47],"true_hypotheses":12},"section":"tournament","seeds":[52130000,52130499],"sims":500,"type":"tournament","world":"effect/linear@1"},
+"tour|effect/linear@3|baseline":{"elapsed_s":33.0,"group":"positive_control","own":{"any_claim":[465,500],"any_false":[38,500],"any_true":[461,500]},"pipeline":"baseline","pipeline_cpu_s":40.7,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":1.13,"levels":{"0.05":{"any_claim":[444,500],"any_false":[23,500],"any_true":[440,500],"mean_false":0.05,"mean_true":3.058},"0.1":{"any_claim":[465,500],"any_false":[38,500],"any_true":[461,500],"mean_false":0.1,"mean_true":3.46},"own":{"any_claim":[465,500],"any_false":[38,500],"any_true":[461,500],"mean_false":0.1,"mean_true":3.46}},"sims":500,"tested_mean":102.0,"top_claim_true":[457,465],"true_hypotheses":15},"section":"tournament","seeds":[52120000,52120499],"sims":500,"type":"tournament","world":"effect/linear@3"},
+"tour|effect/linear@3|i1_candidate":{"elapsed_s":39.9,"group":"positive_control","own":{"any_claim":[57,500],"any_false":[56,500],"any_true":[0,500]},"pipeline":"i1_candidate","pipeline_cpu_s":56.7,"scores":{"best_capture":0.6134470143677843,"levels":{"0.05":{"any_claim":[21,500],"any_false":[21,500],"any_true":[0,500],"mean_false":0.056,"mean_true":0.0},"0.1":{"any_claim":[57,500],"any_false":[56,500],"any_true":[0,500],"mean_false":0.152,"mean_true":0.0},"own":{"any_claim":[57,500],"any_false":[56,500],"any_true":[0,500],"mean_false":0.152,"mean_true":0.0}},"sims":500,"tested_mean":102.0,"top_claim_true":[0,57],"true_hypotheses":15},"section":"tournament","seeds":[52120000,52120499],"sims":500,"type":"tournament","world":"effect/linear@3"},
+"tour|effect/linear@3|lab.stat02:pipeline":{"elapsed_s":51.3,"group":"positive_control","own":{"any_claim":[464,500],"any_false":[38,500],"any_true":[459,500]},"pipeline":"lab.stat02:pipeline","pipeline_cpu_s":66.9,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":1.127,"levels":{"0.05":{"any_claim":[443,500],"any_false":[22,500],"any_true":[438,500],"mean_false":0.052,"mean_true":2.912},"0.1":{"any_claim":[464,500],"any_false":[38,500],"any_true":[459,500],"mean_false":0.092,"mean_true":3.344},"own":{"any_claim":[464,500],"any_false":[38,500],"any_true":[459,500],"mean_false":0.092,"mean_true":3.344}},"sims":500,"tested_mean":102.0,"top_claim_true":[456,464],"true_hypotheses":15},"section":"tournament","seeds":[52120000,52120499],"sims":500,"type":"tournament","world":"effect/linear@3"},
+"tour|effect/linear@3|lab.stat03:pipeline":{"elapsed_s":79.6,"group":"positive_control","own":{"any_claim":[477,500],"any_false":[36,500],"any_true":[473,500]},"pipeline":"lab.stat03:pipeline","pipeline_cpu_s":113.1,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":1.108,"levels":{"0.05":{"any_claim":[459,500],"any_false":[18,500],"any_true":[454,500],"mean_false":0.042,"mean_true":3.634},"0.1":{"any_claim":[477,500],"any_false":[36,500],"any_true":[473,500],"mean_false":0.086,"mean_true":4.196},"own":{"any_claim":[477,500],"any_false":[36,500],"any_true":[473,500],"mean_false":0.086,"mean_true":4.196}},"sims":500,"tested_mean":102.0,"top_claim_true":[469,477],"true_hypotheses":15},"section":"tournament","seeds":[52120000,52120499],"sims":500,"type":"tournament","world":"effect/linear@3"},
+"tour|effect/linear@3|lab.stat03:pipeline_refuse":{"elapsed_s":62.8,"group":"positive_control","own":{"any_claim":[47,500],"any_false":[47,500],"any_true":[0,500]},"pipeline":"lab.stat03:pipeline_refuse","pipeline_cpu_s":84.2,"scores":{"best_capture":0.6134470143677843,"levels":{"0.05":{"any_claim":[25,500],"any_false":[25,500],"any_true":[0,500],"mean_false":0.064,"mean_true":0.0},"0.1":{"any_claim":[47,500],"any_false":[47,500],"any_true":[0,500],"mean_false":0.13,"mean_true":0.0},"own":{"any_claim":[47,500],"any_false":[47,500],"any_true":[0,500],"mean_false":0.13,"mean_true":0.0}},"sims":500,"tested_mean":102.0,"top_claim_true":[0,47],"true_hypotheses":15},"section":"tournament","seeds":[52120000,52120499],"sims":500,"type":"tournament","world":"effect/linear@3"}
+ }
+}
