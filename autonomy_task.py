@@ -13,7 +13,7 @@ APP=Path(__file__).resolve().parent
 CACHE=Path("/market/autonomous_sources")
 WORK=Path("/work")
 # Counts of already attempted days, as verified by the previous immutable report.
-OFFSETS=(0,0,0)
+OFFSETS=(31,9,493)
 SPECS=(
     ("autonomy_okx_2025_q4",date(2025,12,31),64,31),
     ("autonomy_okx_2025_q4_second",date(2025,11,30),64,9),
