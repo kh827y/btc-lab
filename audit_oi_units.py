@@ -25,7 +25,11 @@ def monthly_reference(root, month):
 
 
 def screen_day(root, day, bars):
-    quality, samples = inspect_day(root / "metrics", day, include_samples=True)
+    return screen_metrics(root / "metrics", day, bars)
+
+
+def screen_metrics(metrics_root, day, bars):
+    quality, samples = inspect_day(metrics_root, day, include_samples=True)
     counts = dict(plausible=0, outside_range=0, missing_reference=0, unusable_ratio=0)
     for slot, (quantity, value) in samples.items():
         bar = bars.get(ms(day) + (slot // 12) * HOUR)
