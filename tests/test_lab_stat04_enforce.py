@@ -145,7 +145,7 @@ class GuardTest(Laboratory):
                                                  "stale_protocol"),
                 "no protocol declared": (X.Binding(good.matrix, X.FABRICATED, F.CODE), "stale_protocol"),
                 "an adapter that fails": (dataclass_replace(good, describe_family=lambda *a: 1 / 0), "not_described"),
-                "stale": (X.Binding(stale), "matrix_malformed")}
+                "an object that is not a matrix": (X.Binding(stale), "matrix_malformed")}
 
     def test_without_a_usable_matrix_nothing_is_promoted_and_nothing_can_be_frozen(self):
         ledger, explorer, _, _ = self.laboratory()
