@@ -98,10 +98,34 @@ def _m_clock(**kw):
     return fn
 
 
+def _m_scaled(**kw):
+    def fn(c):
+        return S3.scaled_test(c["tr"], **kw)
+    return fn
+
+
+def _any(fn):
+    """The statistic of `fn` counted as eligible whenever two batches exist."""
+    def run(c):
+        r = fn(c)
+        return dict(r, eligible=r.get("q", 2) >= 2 and not S2.path_reasons(c["tr"]))
+    return run
+
+
+def _m_s2q(c):
+    r = S2.block_test(c["tr"], c["cls"])
+    return dict(_from_t(r["t"], r["q"], r["eligible"], r["reasons"]), q=r["q"])
+
+
 # label -> fn(context) -> {"t", "p_upper", "p_lower", "p_two", "eligible", "reasons"}; the context
 # holds the spec `n`, the trial `tr`, its STAT-02 class `cls`, the dataset head `ex` and the seed.
 METHODS = {"b1": _m_b1, "cbt": _m_cbt, "i1": _m_i1, "s2": _m_s2,
-           "vc": _m_clock(), "vcw": _m_clock(vol=False)}
+           "vc": _m_clock(), "vcw": _m_clock(vol=False),
+           "sgn": _m_scaled(mode="sign"), "sgnw": _m_scaled(mode="sign", vol=False),
+           "nrm": _m_scaled(mode="norm"), "rawv": _m_scaled(mode="raw"),
+           "sgnz": _m_scaled(mode="sign", alloc="zero_sum"), "rawz": _m_scaled(mode="raw", vol=False, alloc="zero_sum"),
+           # the same statistics whatever the number of batches (two are enough): selection by eligibility
+           "s2any": _any(_m_s2q), "sgnany": _any(_m_scaled(mode="sign")), "nrmany": _any(_m_scaled(mode="norm"))}
 
 
 def _reason(text):

@@ -136,3 +136,64 @@ def clock_test(tr, rule=None, q_min=None, vol=True, lam=LAMBDA, q=None):
         reasons.append(f"effective sample: {q} batches of the needed {need:.0f} bars fit, {q_min} are required")
     return {"t": t, "q": q, "p_upper": up, "p_lower": lo, "p_two": min(1.0, 2.0 * min(up, lo)), "tau": tau,
             "min_bars": int(bars.min()), "eligible": not reasons, "reasons": reasons}
+
+
+# -- weights of fixed conditional variance ------------------------------------------------------------
+def scaled_weights(tr, mode="sign", vol=True, lam=LAMBDA, lam_w=0.99):
+    """Weights of the bars of a trial rescaled so that every term has about the same variance
+    given the past.
+
+    A rule that follows returns holds more after it has been right and less after it has been
+    wrong (or the reverse), so the variance of the sum follows its own path and a statistic
+    divided by an estimate of that variance is skewed. The remedy is a weight whose size does
+    not follow the path:
+
+    "sign"   sign of the tranche weight;
+    "norm"   tranche weight over the root of the exponentially weighted mean of its own earlier
+             squares (decay `lam_w`), which keeps the size of a weight relative to its recent
+             past and removes the slow changes of scale;
+    "raw"    the tranche weight itself (the statistic of STAT-02).
+
+    With `vol` the weight is also divided by the causal standard deviation of the return. Every
+    factor is known before the bar.
+    """
+    w = tr.weights()
+    if mode == "sign":
+        b = np.sign(w)
+    elif mode == "norm":
+        w2 = w * w
+        num = lfilter([0.0, 1.0 - lam_w], [1.0, -lam_w], w2)
+        den = lfilter([0.0, 1.0 - lam_w], [1.0, -lam_w], (w2 > 0).astype(float))
+        scale = np.sqrt(np.divide(num, den, out=np.zeros(len(w)), where=den > 1e-9))
+        b = np.divide(w, scale, out=np.zeros(len(w)), where=scale > 0)
+    else:
+        b = w
+    if vol:
+        b = b / np.sqrt(causal_variance(tr.series["r"], lam)[tr.lo:tr.hi])
+    return b
+
+
+def scaled_test(tr, mode="sign", vol=True, rule=None, q_min=None, lam=LAMBDA, lam_w=0.99, alloc="forward"):
+    """Batch t-test of the rescaled weights against forward-demeaned returns, on the batch design
+    of STAT-02. `alloc="zero_sum"` writes the same sum per return, with weights that sum to zero
+    and the sample mean removed, so that a batch sum is an increment of the martingale."""
+    q_min = S2.Q_MIN if q_min is None else q_min
+    tau = tr.tau()
+    need = I.batch_need(tau, rule)
+    q, length = S2.batch_design(tr.hi - tr.lo, need)
+    reasons = S2.path_reasons(tr)
+    if q < 2:
+        return {"t": 0.0, "q": q, "p_upper": 1.0, "p_lower": 1.0, "p_two": 1.0, "tau": tau, "eligible": False,
+                "reasons": reasons + ["effective sample: not even two batches of the needed length fit"]}
+    b = scaled_weights(tr, mode, vol, lam, lam_w)
+    r, ok, mean = tr.returns()
+    if alloc == "zero_sum":
+        e = I.zero_sum(b, ok) * (r - mean)
+    else:
+        e = b * tr.forward_returns()
+    B = e[:q * (len(e) // q)].reshape(q, -1).sum(axis=1)
+    t, up, lo = t_of_sums(B)
+    if q < q_min or length < need:
+        reasons.append(f"effective sample: {q} batches of {length} bars fit, {q_min} of {need:.0f} are required")
+    return {"t": t, "q": q, "p_upper": up, "p_lower": lo, "p_two": min(1.0, 2.0 * min(up, lo)), "tau": tau,
+            "eligible": not reasons, "reasons": reasons}

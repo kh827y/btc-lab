@@ -82,3 +82,46 @@ class Timer:
 
     def done(self):
         print(f"seconds {time.time() - self.t0:.1f}")
+
+
+WORK = Path(__file__).resolve().parents[5] / "data" / "stat-03" / "work" / "exp"
+
+
+def dump(records, name):
+    """Records of a script as JSON in the ignored work directory, for ad hoc queries (`show`)."""
+    import json
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / f"{name}.json").write_text(json.dumps(records), "utf-8")
+
+
+def show(name, methods, where=None, min_eligible=200):
+    """Print cells of a dumped script: `where` is a predicate on a record."""
+    import json
+    records = json.loads((WORK / f"{name}.json").read_text("utf-8"))
+    cells = {}
+    for r in records:
+        if r["method"] in methods and (where is None or where(r)):
+            cells.setdefault((r["world"], r["rule"], r["horizon"], r["bars"], r["class_assigned"]), {})[r["method"]] = r
+    print(f"{'world':8s} {'rule':12s} {'h':>2s} {'rows':>4s} {'cls':4s}|" + "|".join(f"{m:>5s} n  up  lo  mean" for m in methods))
+    for key in sorted(cells):
+        if max(r["eligible"] for r in cells[key].values()) < min_eligible:
+            continue
+        parts = []
+        for m in methods:
+            r = cells[key].get(m)
+            if r is None or not r["eligible"]:
+                parts.append(" " * 21)
+                continue
+            n = r["eligible"]
+            parts.append(f"{n:5d} {100 * r['upper'] / n:4.1f} {100 * r['lower'] / n:4.1f} {r['sum_t'] / n:+.2f}")
+        print(f"{key[0][:8]:8s} {key[1][:12]:12s} {key[2]:2d} {key[3]:4d} {key[4][:4]:4s}|" + "|".join(parts))
+
+
+if __name__ == "__main__":
+    # python common.py <script> <method,method> [world|any] [rule substring|any] [rows]
+    a = sys.argv[1:]
+    world = a[2] if len(a) > 2 and a[2] != "any" else None
+    rule = a[3] if len(a) > 3 and a[3] != "any" else None
+    rows = int(a[4]) if len(a) > 4 else None
+    show(a[0], a[1].split(","), lambda r: (world is None or r["world"].startswith(world))
+         and (rule is None or rule in r["rule"]) and (rows is None or r["bars"] == rows))
