@@ -13,8 +13,11 @@ Random streams of this task are `numpy.random.default_rng([124, stream, seed])`.
 |---|---|---|
 | `randomise` | 0 | randomised paths of a single test or of a recursive family tier |
 | `family` | 1 | sign patterns of a family test |
-| `world_resp` | 10 | worlds of this task with a known response of a column to returns |
-| `world_asym` | 11 | worlds of this task with asymmetric returns |
+| `world_resp` | 10 | world `resp` of `lab.stat03_worlds`: symmetric returns, columns with a known response |
+| `world_asym` | 11 | world `skew`: skewed shocks |
+| `world_respa` | 12 | world `respa`: the response panel on asymmetric returns (added before its first draw) |
+| `world_lev` | 13 | world `lev`: asymmetric volatility (added before its first draw) |
+| `world_svjump` | 14 | world `svjump`: stochastic volatility with leverage and jumps (added before its first draw) |
 
 A new stream takes a new number and is added here before it is drawn from.
 

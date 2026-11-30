@@ -98,10 +98,39 @@ def _m_clock(**kw):
     return fn
 
 
+def _m_scaled(**kw):
+    def fn(c):
+        return S3.scaled_test(c["tr"], **kw)
+    return fn
+
+
+def _any(fn):
+    """The statistic of `fn` counted as eligible whenever two batches exist."""
+    def run(c):
+        r = fn(c)
+        return dict(r, eligible=r.get("q", 2) >= 2 and not S2.path_reasons(c["tr"]))
+    return run
+
+
+def _m_s2q(c):
+    r = S2.block_test(c["tr"], c["cls"])
+    return dict(_from_t(r["t"], r["q"], r["eligible"], r["reasons"]), q=r["q"])
+
+
 # label -> fn(context) -> {"t", "p_upper", "p_lower", "p_two", "eligible", "reasons"}; the context
 # holds the spec `n`, the trial `tr`, its STAT-02 class `cls`, the dataset head `ex` and the seed.
 METHODS = {"b1": _m_b1, "cbt": _m_cbt, "i1": _m_i1, "s2": _m_s2,
-           "vc": _m_clock(), "vcw": _m_clock(vol=False)}
+           "vc": _m_clock(), "vcw": _m_clock(vol=False),
+           "sgn": _m_scaled(mode="sign"), "sgnw": _m_scaled(mode="sign", vol=False),
+           "nrm": _m_scaled(mode="norm"), "rawv": _m_scaled(mode="raw"),
+           "nrm97": _m_scaled(mode="norm", lam_w=0.97), "nrm90": _m_scaled(mode="norm", lam_w=0.90),
+           "nrmw": _m_scaled(mode="norm", vol=False),
+           "sgnc": _m_scaled(mode="sign", centre=True), "nrmc": _m_scaled(mode="norm", centre=True),
+           "nrm90c": _m_scaled(mode="norm", lam_w=0.90, centre=True),
+           "rawc": _m_scaled(mode="raw", centre=True),
+           "sgnz": _m_scaled(mode="sign", alloc="zero_sum"), "rawz": _m_scaled(mode="raw", vol=False, alloc="zero_sum"),
+           # the same statistics whatever the number of batches (two are enough): selection by eligibility
+           "s2any": _any(_m_s2q), "sgnany": _any(_m_scaled(mode="sign")), "nrmany": _any(_m_scaled(mode="norm"))}
 
 
 def _reason(text):
@@ -203,6 +232,53 @@ def measure_single(source, kind, first, sims, name, rows_list, methods, beta=0.0
     parts = list(pool.map(single_chunk, tasks)) if pool else [single_chunk(t) for t in tasks]
     tag = R2.kind_name(source, kind)
     return single_records(name, tag if beta == 0.0 else f"{tag}@{beta:g}", merge(parts), true_null, class_true)
+
+
+# -- recursive tests of price-path rules ----------------------------------------------------------------
+# label -> (scheme of lab.stat03.random_steps, statistic)
+RECURSIVE = {"rf": ("flip", S3.bar_stat), "rm": ("mammen", S3.bar_stat), "rp": ("perm", S3.bar_stat),
+             "rb": ("block", S3.bar_stat), "rg": ("gjr", S3.bar_stat),
+             "rfs": ("flip", S3.scaled_stat()), "rps": ("perm", S3.scaled_stat()),
+             "rgs": ("gjr", S3.scaled_stat()), "rbs": ("block", S3.scaled_stat()),
+             "rms": ("mammen", S3.scaled_stat())}
+
+
+def recursive_chunk(task):
+    """Recursive randomisation tests of one rule set on a chunk of worlds: the result of
+    `single_chunk`, with one label per (scheme, statistic) of RECURSIVE."""
+    source, kind, seeds, beta, name, rows_list, n_total, labels, reps = task
+    specs = specs_of(name)
+    out = {}
+    for seed in seeds:
+        ds, _ = world(source, kind, seed, beta, n_total)
+        for rows in rows_list:
+            ex = SZ._head(ds, rows)
+            for label in labels:
+                scheme, stat = RECURSIVE[label]
+                for i, r in enumerate(S3.recursive_test(specs, ex, seed, reps, scheme, stat)):
+                    rec = out.setdefault((i, rows, label, "price_path"), [0.0] * len(COUNTS) + [{}])
+                    rec[0] += 1
+                    if r["eligible"]:
+                        t = r["t"]
+                        for j, v in enumerate((1.0, r["p_upper"] <= NOMINAL, r["p_lower"] <= NOMINAL,
+                                               r["p_two"] <= NOMINAL, t, t * t)):
+                            rec[1 + j] += v
+                    else:
+                        why = _reason(r["reasons"][0])
+                        rec[-1][why] = rec[-1].get(why, 0) + 1
+    return out
+
+
+def measure_recursive(source, kind, first, sims, name, rows_list, labels, reps=99, beta=0.0, n_total=None,
+                      pool=None, chunk=5, true_null=None):
+    """ICD-G single records of recursive tests on seeds first .. first + sims - 1."""
+    n_total = n_total or max(rows_list)
+    tasks = [(source, kind, c, beta, name, tuple(rows_list), n_total, tuple(labels), reps)
+             for c in R2._chunks(first, sims, chunk)]
+    parts = list(pool.map(recursive_chunk, tasks)) if pool else [recursive_chunk(t) for t in tasks]
+    tag = R2.kind_name(source, kind)
+    return single_records(name, tag if beta == 0.0 else f"{tag}@{beta:g}", merge(parts), true_null,
+                          lambda n: "price_path")
 
 
 def summarise(records, pooled=("class_assigned",)):
