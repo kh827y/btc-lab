@@ -424,17 +424,26 @@ to a scratch file and compared with the committed file, for example
 
 Wall-clock seconds of each step of `python validation/acc01/run.py`, two cores, every run in
 order (`validation/acc01/runtimes.json`; this is the one committed file a rerun does not
-reproduce, and it is not a result file). The first run of each step is the one that wrote the
-committed result file. The last run of each step is the complete second run of
-`run.py --all` described in section 12.
+reproduce, and it is not a result file). For each step the last figure is the complete second
+run of `run.py --all` described in section 12; the figures before it are the run that wrote
+the committed result file (two for `data01`, whose command was launched twice by mistake;
+`decide` ran after M2 and again after M3; `tables` was added after the first run).
 
 {{runtimes}}
 
-Notes: the first `data01` run, and the tests, selfcheck and `evaluation_report` regeneration
-inside the first `dec01` run, shared the two cores with a duplicate launch of the same command
-(disclosed in the handoff); those two figures are upper bounds. SEARCH-01 took longer than the
-30 minutes the assignment allows per Part B task: its sample was sized on the worker's own
-timing, and the integrated candidate runs the same cells more slowly.
+Notes:
+
+- The first `data01` figure, and the tests, selfcheck and `evaluation_report` regeneration
+  inside the first `dec01` figure, shared the two cores with a duplicate launch of the same
+  command (disclosed in the handoff); they are upper bounds.
+- SEARCH-01 took 42 and 48 minutes, longer than the 30 minutes the assignment allows per Part B
+  task: its sample was sized on the worker's own timing, and the integrated candidate runs the
+  same cells more slowly.
+- During the first run of the Part B and Part C steps the workspace evidently delivered about
+  one core: a unit took as long with two workers as with one (the first STAT-01 unit: 121 s and
+  119 s), where the second run took about half with two workers (59 s and 115 s). These
+  per-unit times are in the ignored work log, not in a committed file. The outputs of the two
+  runs are identical.
 
 ## 12. How to rerun, and what was not run
 
@@ -447,6 +456,12 @@ timing, and the integrated candidate runs the same cells more slowly.
     python -m unittest discover -s validation/acc01 -p 'test_*.py'
     python validation/acc01/run.py --all --out validation/acc01/results
     python validation/acc01/acc01_tables.py --check validation/acc01/review_template.md docs/lab/reviews/ACC-01.md
+
+A second complete run of `run.py --all` was made at the end, with every step re-executed and
+nothing reused (2 h 19 min). It left every file under `validation/acc01/results/` byte-identical
+to the committed one (`git status --short validation/acc01/` was empty after it). That run used
+the same frozen drivers and the same seeds as the first; it is a reproduction and decides
+nothing.
 
 `run.py --list` prints the driver command behind each result file. Task commits are checked out
 as detached worktrees under the ignored `data/ACC-01/work/trees/`; nothing in them or in any
