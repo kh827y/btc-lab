@@ -187,6 +187,56 @@ class SeedScanTest(unittest.TestCase):
                     self.assertTrue(r["integers"][1] < 127_000_000 or r["integers"][0] > 127_099_999, task)
 
 
+class DecisionRuleTest(unittest.TestCase):
+    """acc01_decide applies the declared rule to a Part A result file."""
+
+    @staticmethod
+    def doc(coordinator_k, exact_holds=True, coordinator=True):
+        import acc01_parta as A
+        comps = [A.comparison(f"a/r{i}", "a", "rate", "k / n", "file: key", A.rate(100, 1000), A.rate(100, 1000),
+                              A.rate(104, 1000), A.rate(k, 1000) if coordinator else None)
+                 for i, k in enumerate(coordinator_k)]
+        comps.append(A.comparison("b/exact", "b", "exact", "statement", "file", A.exact(True), None, None,
+                                  A.exact(exact_holds)))
+        return {"driver_sha256": "x", "comparisons": comps}
+
+    def test_statuses_and_both_readings(self):
+        import acc01_decide as G
+        m = 3
+        limit = K.z_limit(m)
+        k_between = 148                      # |z| between 3 and the corrected limit for m = 3
+        z = abs(K.z_rates(K.rate(100, 1000), K.rate(k_between, 1000)))
+        self.assertTrue(3.0 < z < limit, (z, limit))
+        got = G.decide("MEM-01", self.doc([100, 110, k_between]), {"m": m})
+        a, b = got["criteria"]
+        self.assertEqual((a["criterion"], a["status"], a["beyond_3"], a["beyond_bonferroni"]), ("a", "agrees", 1, 0))
+        self.assertEqual((b["criterion"], b["status"]), ("b", "agrees"))
+        self.assertTrue(got["m_matches_declaration"])
+        r = got["comparisons"][0]
+        self.assertEqual(r["z"], 0.0)
+        self.assertTrue(r["task_commit_reproduces_worker"])
+        self.assertFalse(r["base_reproduces_worker"])
+        self.assertAlmostEqual(r["change_at_base"], 0.004, places=12)
+        self.assertAlmostEqual(r["worker"]["ci95"][0], K.wilson(100, 1000)[0], places=15)
+        got = G.decide("MEM-01", self.doc([100, 110, 200], exact_holds=False), {"m": m})
+        self.assertEqual([c["status"] for c in got["criteria"]], ["disagrees", "disagrees"])
+        got = G.decide("MEM-01", self.doc([100, 110, 120], coordinator=False), {"m": m})
+        self.assertEqual(got["criteria"][0]["status"], "not reproduced")
+
+    def test_dec01_extraction_finds_the_declared_comparisons_in_the_committed_files(self):
+        import acc01_dec01 as X
+        rep = K.load(K.ROOT / X.FILES["evaluation_report"][0])
+        ceil = K.load(K.ROOT / X.FILES["claim_ceilings"][0])
+        got = X.extract(rep, ceil)
+        self.assertEqual(len(got), D["agreement"]["comparisons"]["DEC-01"]["m"])
+        self.assertEqual(sum("truth" in m for c in rep["cells"] + rep["risk"] for m in c["measured"].values()), 47)
+        price = sorted(k for k, v in got.items() if v["reads"] == "price")
+        self.assertEqual(len(price), 12)
+        self.assertTrue(all(k.startswith(("d1/null_garch_k7_dip/", "state/trend/", "state/deep_drawdown/")) for k in price))
+        self.assertEqual({v["criterion"] for k, v in got.items() if v["reads"] == "price"}, {"c"})
+        self.assertEqual(got["d1/null_garch_k7_dip/reject_skill"]["rec"], {"k": 163, "n": 2000})
+
+
 class ResultFilesTest(unittest.TestCase):
     """Committed result files name their driver and carry the hash of that driver as it is now."""
 
