@@ -2,787 +2,297 @@
   "version": "public-acquire-v1",
   "items": [
     {
-      "id": "klines-2026-11-01-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-01.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-01",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261101/BTC-USDT-trades-2026-11-01.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-01-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-01.zip",
+      "id": "okx-candles-2026-11-01",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1793548800000&before=1793458800000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-02-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-02.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-02",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261102/BTC-USDT-trades-2026-11-02.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-02-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-02.zip",
+      "id": "okx-candles-2026-11-02",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1793635200000&before=1793545200000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-03-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-03.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-03",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261103/BTC-USDT-trades-2026-11-03.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-03-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-03.zip",
+      "id": "okx-candles-2026-11-03",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1793721600000&before=1793631600000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-04-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-04.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-04",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261104/BTC-USDT-trades-2026-11-04.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-04-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-04.zip",
+      "id": "okx-candles-2026-11-04",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1793808000000&before=1793718000000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-05-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-05.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-05",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261105/BTC-USDT-trades-2026-11-05.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-05-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-05.zip",
+      "id": "okx-candles-2026-11-05",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1793894400000&before=1793804400000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-06-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-06.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-06",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261106/BTC-USDT-trades-2026-11-06.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-06-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-06.zip",
+      "id": "okx-candles-2026-11-06",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1793980800000&before=1793890800000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-07-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-07.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-07",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261107/BTC-USDT-trades-2026-11-07.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-07-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-07.zip",
+      "id": "okx-candles-2026-11-07",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794067200000&before=1793977200000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-08-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-08.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-08",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261108/BTC-USDT-trades-2026-11-08.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-08-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-08.zip",
+      "id": "okx-candles-2026-11-08",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794153600000&before=1794063600000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-09-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-09.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-09",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261109/BTC-USDT-trades-2026-11-09.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-09-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-09.zip",
+      "id": "okx-candles-2026-11-09",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794240000000&before=1794150000000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-10-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-10.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-10",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261110/BTC-USDT-trades-2026-11-10.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-10-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-10.zip",
+      "id": "okx-candles-2026-11-10",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794326400000&before=1794236400000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-11-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-11.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-11",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261111/BTC-USDT-trades-2026-11-11.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-11-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-11.zip",
+      "id": "okx-candles-2026-11-11",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794412800000&before=1794322800000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-12-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-12.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-12",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261112/BTC-USDT-trades-2026-11-12.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-12-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-12.zip",
+      "id": "okx-candles-2026-11-12",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794499200000&before=1794409200000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-13-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-13.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-13",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261113/BTC-USDT-trades-2026-11-13.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-13-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-13.zip",
+      "id": "okx-candles-2026-11-13",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794585600000&before=1794495600000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-14-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-14.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-14",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261114/BTC-USDT-trades-2026-11-14.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-14-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-14.zip",
+      "id": "okx-candles-2026-11-14",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794672000000&before=1794582000000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-15-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-15.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-15",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261115/BTC-USDT-trades-2026-11-15.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-15-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-15.zip",
+      "id": "okx-candles-2026-11-15",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794758400000&before=1794668400000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-16-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-16.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-16",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261116/BTC-USDT-trades-2026-11-16.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-16-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-16.zip",
+      "id": "okx-candles-2026-11-16",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794844800000&before=1794754800000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-17-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-17.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-17",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261117/BTC-USDT-trades-2026-11-17.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-17-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-17.zip",
+      "id": "okx-candles-2026-11-17",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1794931200000&before=1794841200000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-18-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-18.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-18",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261118/BTC-USDT-trades-2026-11-18.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-18-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-18.zip",
+      "id": "okx-candles-2026-11-18",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1795017600000&before=1794927600000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-19-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-19.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-19",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261119/BTC-USDT-trades-2026-11-19.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-19-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-19.zip",
+      "id": "okx-candles-2026-11-19",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1795104000000&before=1795014000000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-20-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-20.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-27",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261127/BTC-USDT-trades-2026-11-27.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-20-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-20.zip",
+      "id": "okx-candles-2026-11-27",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1795795200000&before=1795705200000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-21-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-21.zip.CHECKSUM",
+      "id": "okx-trades-2026-11-28",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261128/BTC-USDT-trades-2026-11-28.zip",
       "revision": "20261130-v1",
-      "max_bytes": 4096,
+      "max_bytes": 33554432,
       "sha256": null
     },
     {
-      "id": "klines-2026-11-21-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-21.zip",
+      "id": "okx-candles-2026-11-28",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1795881600000&before=1795791600000&limit=24",
       "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-22-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-22.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-22-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-22.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-23-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-23.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-23-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-23.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-24-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-24.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-24-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-24.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-25-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-25.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-25-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-25.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-26-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-26.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-26-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-26.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-27-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-27.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-27-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-27.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-28-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-28.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "klines-2026-11-28-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2026-11-28.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-01-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-01.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-01-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-01.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-02-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-02.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-02-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-02.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-03-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-03.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-03-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-03.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-04-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-04.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-04-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-04.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-05-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-05.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-05-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-05.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-06-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-06.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-06-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-06.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-07-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-07.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-07-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-07.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-08-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-08.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-08-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-08.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-09-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-09.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-09-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-09.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-10-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-10.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-10-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-10.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-11-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-11.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-11-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-11.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-12-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-12.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-12-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-12.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-13-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-13.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-13-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-13.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-14-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-14.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-14-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-14.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-15-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-15.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-15-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-15.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-16-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-16.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-16-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-16.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-17-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-17.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-17-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-17.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-18-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-18.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-18-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-18.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-19-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-19.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-19-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-19.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-20-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-20.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-20-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-20.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-21-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-21.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-21-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-21.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-22-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-22.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-22-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-22.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-23-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-23.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-23-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-23.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-24-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-24.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-24-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-24.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-25-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-25.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-25-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-25.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-26-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-26.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-26-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-26.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-27-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-27.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-27-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-27.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-28-checksum",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-28.zip.CHECKSUM",
-      "revision": "20261130-v1",
-      "max_bytes": 4096,
-      "sha256": null
-    },
-    {
-      "id": "premiumIndexKlines-2026-11-28-zip",
-      "url": "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/BTCUSDT/1h/BTCUSDT-1h-2026-11-28.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "sha256": null
     }
   ]
