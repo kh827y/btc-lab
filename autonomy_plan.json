@@ -2,17 +2,45 @@
   "version": "public-acquire-v1",
   "items": [
     {
-      "id": "cftc-tff-futures-133741",
-      "url": "https://publicreporting.cftc.gov/resource/gpe5-46if.json?$where=cftc_contract_market_code%20%3D%20'133741'%20AND%20report_date_as_yyyy_mm_dd%20%3C%20'2026-11-29T00%3A00%3A00'&$order=report_date_as_yyyy_mm_dd%20ASC&$limit=1000",
+      "id": "cftc-cot-special-announcements",
+      "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm",
       "revision": "20261130-v1",
-      "max_bytes": 4194304,
+      "max_bytes": 2097152,
       "sha256": null
     },
     {
-      "id": "cftc-tff-futures-133742",
-      "url": "https://publicreporting.cftc.gov/resource/gpe5-46if.json?$where=cftc_contract_market_code%20%3D%20'133742'%20AND%20report_date_as_yyyy_mm_dd%20%3C%20'2026-11-29T00%3A00%3A00'&$order=report_date_as_yyyy_mm_dd%20ASC&$limit=1000",
+      "id": "cftc-cot-2019-backlog",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/7864-19",
       "revision": "20261130-v1",
-      "max_bytes": 4194304,
+      "max_bytes": 2097152,
+      "sha256": null
+    },
+    {
+      "id": "cftc-cot-2025-backlog-revised",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/9147-25",
+      "revision": "20261130-v1",
+      "max_bytes": 2097152,
+      "sha256": null
+    },
+    {
+      "id": "cftc-cot-2025-backlog-original",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/9138-25",
+      "revision": "20261130-v1",
+      "max_bytes": 2097152,
+      "sha256": null
+    },
+    {
+      "id": "cftc-cot-2026-release-schedule",
+      "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+      "revision": "20261130-v1",
+      "max_bytes": 2097152,
+      "sha256": null
+    },
+    {
+      "id": "cftc-cot-2026-semiweekly-announcement",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/9316-26",
+      "revision": "20261130-v1",
+      "max_bytes": 2097152,
       "sha256": null
     }
   ]
