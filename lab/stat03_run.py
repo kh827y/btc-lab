@@ -1,35 +1,67 @@
-"""Runs of STAT-03: baseline reproduction, tuning and reporting. Synthetic data only.
+"""Runs of STAT-03: baseline reproduction, tuning, smoke and reporting suites, assessment.
 
     python -m lab.stat03_run --baseline --out docs/lab/results/stat03/baseline.json
+    python -m lab.stat03_run --suite tune   --out docs/lab/results/stat03/tuning.json
+    python -m lab.stat03_run --suite smoke  --out data/stat-03/work/smoke.json      # test seeds only
+    python -m lab.stat03_run --suite report --out docs/lab/results/stat03/report.json
+    python -m lab.stat03_run --assess docs/lab/results/stat03/report.json
 
-`--baseline` evaluates the sections of the STAT-02 tuning suite declared in
-docs/lab/results/stat03/SEEDS.md with the frozen STAT-02 code and compares every cell with the
-committed tuning file. It uses spent STAT-02 tuning seeds, decides nothing and draws no seed of
-namespace 124.
+A suite is the list of units of `plan(suite)`: one world of one section each. Every section has
+its own block of seeds inside the range of the suite (docs/lab/results/stat03/SEEDS.md); the
+units, their worlds, rules, methods and simulation counts are fixed in `SECTIONS`, `CELLS` and
+`TOURNAMENT`. A finished unit is kept in `--work` and reused, and the result file is rewritten
+after every unit, so an interrupted run leaves a usable partial file and resumes. `--assess`
+rebuilds `measurements.json` (ICD-G) and the criterion table from a result file; nothing is
+simulated there.
+
+`--baseline` evaluates sections of the STAT-02 tuning suite with the frozen STAT-02 code and
+compares every cell with the committed tuning file. It uses spent STAT-02 tuning seeds, decides
+nothing and draws no seed of namespace 124.
 """
 import argparse
 import json
 import multiprocessing
+import subprocess
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import numpy as np
+
 from . import engine as G
+from . import evaluate as E
 from . import inference as I
+from . import markets as M
+from . import policy as P
 from . import sizemap as SZ
 from . import stat02 as S2
 from . import stat02_run as R2
 from . import stat03 as S3
+from .canonical import sha256_hex
 
-ROOT = Path(__file__).resolve().parents[1]
+FORMAT = "btc-lab/stat03/1"
+SCHEMA = "btc-lab/measurement/1"
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
 RESULTS = ROOT / "docs" / "lab" / "results"
+CODE_PATH = ("stat03.py", "stat03_engine.py", "stat03_run.py", "stat03_worlds.py", "stat02.py", "stat02_run.py",
+             "stat02_worlds.py", "stat02_engine.py", "inference.py", "evaluate.py", "engine.py", "features.py",
+             "spec.py", "sizemap.py", "stress_worlds.py", "worlds.py", "tournament.py", "markets/b1_reference.py",
+             "markets/process.py", "markets/traps.py", "markets/families.py", "markets/effects.py")
 BASELINE_SECTIONS = ("map_market", "power", "flip_lab")       # SEEDS.md section 3
 BASELINE_FILE = RESULTS / "stat02" / "tuning_v1.json"
 REDEFINED = ("methods.flip.sum_q",)                            # see `baseline`
-MIN_ROWS = SZ.MIN_ROWS            # fewer valid decisions than this: the trial is not eligible
+MIN_ROWS = S3.MIN_ROWS            # fewer valid decisions than this: the trial is not eligible
 NOMINAL = 0.05
-COUNTS = ("seen", "eligible", "upper", "lower", "two_sided", "sum_t", "sum_t2")
+FLIPS = 999                       # sign patterns of a family test in a measurement, as in STAT-02
+COUNTS = ("seen", "eligible", "upper", "lower", "two_sided", "sum_t", "sum_t2", "sum_tau", "seconds")
+FAMILY_COUNTS = ("seen", "eligible", "any_false_05", "any_false_10", "any_true_05", "any_true_10",
+                 "admitted_members", "true_members", "false_members", "seconds")
+
+
+def code_sha256():
+    return sha256_hex("".join(f"{p}:{P._file_hash(HERE / p)}\n" for p in CODE_PATH).encode())
 
 
 def _pool(workers):
@@ -48,20 +80,103 @@ def world(source, kind, seed, beta=0.0, n_total=4000):
     return R2.world(source, kind, S3.world_seed(seed), beta, n_total)
 
 
+# Columns whose truth is known from the generator: does the column follow returns? A column of
+# the stress worlds, of the worlds of STAT-02 and of the BENCH-01 market either is built from the
+# return shocks or the price (responsive) or is drawn independently of them (exogenous).
+_TRUTH = {
+    "stress": {**{k: "exogenous" for k in ("x50", "x90", "x98", "x995", "x999", "state")},
+               **{k: "responsive" for k in ("fb90", "fb98", "fb995", "val", "vol")}},
+    "weak": {f"w{d}_{r}": "responsive" for d in (5, 10, 20, 40) for r in ("90", "98", "995")},
+    "endo": {"lag3": "responsive", "lag10": "responsive", "cum": "responsive", "absr": "responsive",
+             "ma200": "responsive", "x90": "exogenous"},
+    "market": {**{k: "exogenous" for k in ("slow", "macro", "macro_r1", "late", "brk", "event")},
+               **{k: "responsive" for k in ("flow", "lev", "val", "rvol", "regime")}},
+}
+
+
+def column_truth(source, kind):
+    """column -> "exogenous" | "responsive" for a world, as far as its generator says."""
+    if source == "stat03":
+        from . import stat03_worlds as W3
+        return {k: v["class"] for k, v in W3.make(kind, 0, 400)[1]["columns"].items()}   # names and truth only
+    if source == "stress":
+        return _TRUTH["stress"]
+    if source == "stat02":
+        return _TRUTH[kind]
+    if source == "market":
+        return _TRUTH["market"]
+    if source == "lab":                    # lab.worlds: a feature that shares the return shock responds;
+        from . import worlds as W1         # f5 follows the conditional variance wherever there is one
+        cfg = W1.KINDS[kind]
+        hit = cfg.get("feedback", ())
+        out = {f"f{i}": "responsive" if i < len(hit) and hit[i] else "exogenous" for i in range(5)}
+        out["f5"] = "responsive" if cfg.get("garch", True) else "exogenous"
+        return out
+    return {}
+
+
+def class_true(n, columns):
+    """Class of a rule from the truth of the world, or None where a column's truth is unknown."""
+    from .spec import used_features
+    used = used_features(n)
+    src = [f["source"] for f in n["features"] if f["name"] in used]
+    target = n["target"]["source"]
+    if src and all(s == target for s in src):
+        return "price_path"
+    kinds = ["responsive" if s == target else columns.get(s) for s in src]
+    if any(k is None for k in kinds):
+        return None
+    return "responsive" if "responsive" in kinds else "exogenous"
+
+
 # -- rules --------------------------------------------------------------------------------------------
 _SPECS = {}
+RESP_HORIZONS = (7, 28, 90)
+BATCH_CLASSES = ("exogenous_level", "exogenous_z90", "feedback_level", "feedback_z90", "price_value_ratio",
+                 "volatility_latent", "conditional")      # rule classes of the stress map that read a column
+
+
+def _resp_specs():
+    """Rules of the worlds `resp` and `respa`: every column raw and as a 90-bar z-score, and one
+    rule on an exogenous column that is evaluated only while the 0/1 column `gate` is on."""
+    from .spec import normalize
+    cols = [c for c in column_truth("stat03", "resp") if c != "gate"]
+    out = R2._column_specs(cols, RESP_HORIZONS)
+    for h in RESP_HORIZONS:
+        n = normalize(SZ._spec(f"e90_z90_in_gate h{h}",
+                               [{"name": "x", "source": "e90", "transforms": [{"op": "zscore", "w": 90}]},
+                                {"name": "c", "source": "gate", "transforms": []}],
+                               {"kind": "feature", "feature": "x"}, SZ._threshold(">", 0.0), h, "stat03", ["e90"],
+                               {"feature": "c", "op": ">", "value": 0.5}))
+        n["extensions"] = {"rule": "e90_z90_in_gate", "class": "gate", "not_null": []}
+        out.append(n)
+    return out
 
 
 def specs_of(name):
-    """Specs of a rule set: a name of `lab.stat02_run.specset`, or (name, rules, horizons) for the
-    rules and horizons of that set that are listed (None keeps all)."""
-    if isinstance(name, str):
-        return R2.specset(name)
+    """Specs of a rule set.
+
+    A name of `lab.stat02_run.specset`; "resp", the response panel of `lab.stat03_worlds`;
+    "columns", the rules of the stress map that read a column (the batch statistic);
+    "market_columns" / "market_price", the rules of the BENCH-01 class family that read a column
+    / the price; or (name, rules, horizons) for the listed rules and horizons of a set (None
+    keeps all).
+    """
     if name not in _SPECS:
-        base, rules, horizons = name
-        _SPECS[name] = [n for n in R2.specset(base)
-                        if (rules is None or n["extensions"]["rule"] in rules)
-                        and (horizons is None or n["target"]["horizon"] in horizons)]
+        if name == "resp":
+            _SPECS[name] = _resp_specs()
+        elif name == "columns":
+            _SPECS[name] = [n for n in R2.specset("stress") if n["extensions"]["class"] in BATCH_CLASSES]
+        elif name in ("market_columns", "market_price"):
+            price = name == "market_price"
+            _SPECS[name] = [n for n in R2.specset("market") if (class_true(n, {}) == "price_path") == price]
+        elif isinstance(name, str):
+            return R2.specset(name)
+        else:
+            base, rules, horizons = name
+            _SPECS[name] = [n for n in specs_of(base)
+                            if (rules is None or n["extensions"]["rule"] in rules)
+                            and (horizons is None or n["target"]["horizon"] in horizons)]
     return _SPECS[name]
 
 
@@ -69,7 +184,7 @@ def specs_of(name):
 def _from_t(t, q, eligible, reasons=()):
     up, lo = S2.one_sided(t, q) if q >= 2 else (1.0, 1.0)
     return {"t": t, "p_upper": up, "p_lower": lo, "p_two": min(1.0, 2.0 * min(up, lo)),
-            "eligible": bool(eligible) and q >= 2, "reasons": list(reasons)}
+            "eligible": bool(eligible) and q >= 2, "reasons": list(reasons), "q": q}
 
 
 def _m_b1(c):
@@ -88,8 +203,12 @@ def _m_i1(c):
 
 
 def _m_s2(c):
-    r = S2.block_test(c["tr"], c["cls"])
+    r = S2.block_test(c["tr"], c["cls2"])
     return _from_t(r["t"], r["q"], r["eligible"], r["reasons"])
+
+
+def _m_s3(c):
+    return S3.batch_test(c["tr"])
 
 
 def _m_clock(**kw):
@@ -112,14 +231,13 @@ def _any(fn):
     return run
 
 
-def _m_s2q(c):
-    r = S2.block_test(c["tr"], c["cls"])
-    return dict(_from_t(r["t"], r["q"], r["eligible"], r["reasons"]), q=r["q"])
-
-
-# label -> fn(context) -> {"t", "p_upper", "p_lower", "p_two", "eligible", "reasons"}; the context
-# holds the spec `n`, the trial `tr`, its STAT-02 class `cls`, the dataset head `ex` and the seed.
-METHODS = {"b1": _m_b1, "cbt": _m_cbt, "i1": _m_i1, "s2": _m_s2,
+# label -> fn(context) -> {"t", "p_upper", "p_lower", "p_two", "eligible", "reasons"}. The context
+# holds the spec `n`, the trial `tr`, its class by this task (`cls`) and by STAT-02 (`cls2`).
+#   s3     the candidate (lab.stat03.batch_test)
+#   b1     frozen B1 reference; i1 the STAT-01 statistic as integrated; s2 the frozen STAT-02 candidate
+#   cbt    causal centring with the batches of B1 (diagnostic)
+# Every other label is an alternative that was measured on tuning seeds and not adopted.
+METHODS = {"s3": _m_s3, "b1": _m_b1, "cbt": _m_cbt, "i1": _m_i1, "s2": _m_s2,
            "vc": _m_clock(), "vcw": _m_clock(vol=False),
            "sgn": _m_scaled(mode="sign"), "sgnw": _m_scaled(mode="sign", vol=False),
            "nrm": _m_scaled(mode="norm"), "rawv": _m_scaled(mode="raw"),
@@ -127,10 +245,14 @@ METHODS = {"b1": _m_b1, "cbt": _m_cbt, "i1": _m_i1, "s2": _m_s2,
            "nrmw": _m_scaled(mode="norm", vol=False),
            "sgnc": _m_scaled(mode="sign", centre=True), "nrmc": _m_scaled(mode="norm", centre=True),
            "nrm90c": _m_scaled(mode="norm", lam_w=0.90, centre=True),
+           "nrm80c": _m_scaled(mode="norm", lam_w=0.80, centre=True),
+           "nrm95c": _m_scaled(mode="norm", lam_w=0.95, centre=True),
+           "nrm90wc": _m_scaled(mode="norm", lam_w=0.90, vol=False, centre=True),
            "rawc": _m_scaled(mode="raw", centre=True),
            "sgnz": _m_scaled(mode="sign", alloc="zero_sum"), "rawz": _m_scaled(mode="raw", vol=False, alloc="zero_sum"),
            # the same statistics whatever the number of batches (two are enough): selection by eligibility
-           "s2any": _any(_m_s2q), "sgnany": _any(_m_scaled(mode="sign")), "nrmany": _any(_m_scaled(mode="norm"))}
+           "s2any": _any(_m_s2), "sgnany": _any(_m_scaled(mode="sign")), "nrmany": _any(_m_scaled(mode="norm"))}
+OWN_CLASS = ("s2", "s2any", "s2flip")     # labels of the STAT-02 candidate: recorded under its own class
 
 
 def _reason(text):
@@ -138,63 +260,145 @@ def _reason(text):
     return text.split(":", 1)[0].strip() if text else "not eligible"
 
 
+def _add(out, key, values=None, reason=None, seconds=0.0):
+    rec = out.setdefault(key, [0.0] * len(COUNTS) + [{}])
+    rec[0] += 1
+    rec[len(COUNTS) - 1] += seconds
+    if values is not None:
+        for i, v in enumerate(values):
+            rec[1 + i] += v
+    else:
+        rec[-1][reason] = rec[-1].get(reason, 0) + 1
+
+
+def _score(r, tau):
+    t = r["t"]
+    return (1.0, r["p_upper"] <= NOMINAL, r["p_lower"] <= NOMINAL, r["p_two"] <= NOMINAL, t, t * t, tau)
+
+
+def _unusable(tr):
+    if not tr.additive:
+        return "path"
+    if not tr.usable:
+        return "no usable rows"
+    if tr.rows < MIN_ROWS:
+        return f"fewer than {MIN_ROWS} valid decisions"
+    return None
+
+
+def _classes(n, s, raw, basis):
+    """(class by this task, class by STAT-02) of one rule on one dataset."""
+    cls = S3.classify(n, s, raw, basis)
+    seen_by_scan = cls["class"] == "responsive" and cls.get("stage") == "scan"
+    return cls, ({"class": "exogenous", "quiet": False} if seen_by_scan else cls)
+
+
 def single_chunk(task):
     """Single tests of one rule set on a chunk of worlds.
 
     Returns {(spec index, rows, method, assigned class): [COUNTS..., {reason: dropped}]}. Every
-    simulation of a spec is `seen` under the class it was assigned in that simulation; it is
-    `eligible` if the method computed its statistic, and otherwise counted under one reason.
+    simulation of a spec is `seen` under the class it was assigned in that simulation (the class
+    of STAT-02 for the labels of that candidate); it is `eligible` if the method computed its
+    statistic, and otherwise counted under one reason.
     """
     source, kind, seeds, beta, name, rows_list, n_total, methods = task
     specs = specs_of(name)
     out = {}
-
-    def add(key, values=None, reason=None):
-        rec = out.setdefault(key, [0.0] * len(COUNTS) + [{}])
-        rec[0] += 1
-        if values is not None:
-            for i, v in enumerate(values):
-                rec[1 + i] += v
-        else:
-            rec[-1][reason] = rec[-1].get(reason, 0) + 1
-
     for seed in seeds:
         ds, _ = world(source, kind, seed, beta, n_total)
         cache = {}
         full = [G.compute(n, ds, cache=cache) for n in specs]
         raw = [S2.sources(n, ds) for n in specs]
         for rows in rows_list:
-            ex = None
+            bases = {}
             for i, n in enumerate(specs):
                 s = SZ.head_series(n, full[i], rows)
                 tr = I.Trial(n, s)
-                cls = S2.classify(n, s, [x[:rows] for x in raw[i]])
-                why = None
-                if not tr.additive:
-                    why = "path"
-                elif not tr.usable:
-                    why = "no usable rows"
-                elif tr.rows < MIN_ROWS:
-                    why = f"fewer than {MIN_ROWS} valid decisions"
-                if why is None and ex is None:
-                    ex = SZ._head(ds, rows)
-                ctx = {"n": n, "tr": tr, "cls": cls, "ex": ex, "seed": seed, "rows": rows}
+                target = n["target"]["source"]
+                if target not in bases:
+                    bases[target] = S3.response_basis(s["r"])
+                cls, cls2 = _classes(n, s, [x[:rows] for x in raw[i]], bases[target])
+                why = _unusable(tr)
+                ctx = {"n": n, "tr": tr, "cls": cls, "cls2": cls2}
                 for label in methods:
-                    key = (i, rows, label, cls["class"])
+                    key = (i, rows, label, (cls2 if label in OWN_CLASS else cls)["class"])
                     if why is not None:
-                        add(key, reason=why)
+                        _add(out, key, reason=why)
                         continue
+                    t0 = time.perf_counter()
                     r = METHODS[label](ctx)
-                    if not r["eligible"]:
-                        add(key, reason=_reason(r["reasons"][0] if r["reasons"] else ""))
-                        continue
-                    t = r["t"]
-                    add(key, (1.0, r["p_upper"] <= NOMINAL, r["p_lower"] <= NOMINAL, r["p_two"] <= NOMINAL, t, t * t))
+                    dt = time.perf_counter() - t0
+                    if r["eligible"]:
+                        _add(out, key, _score(r, tr.tau()), seconds=dt)
+                    else:
+                        _add(out, key, reason=_reason(r["reasons"][0] if r["reasons"] else ""), seconds=dt)
+    return out
+
+
+# -- recursive tests of price-path rules ----------------------------------------------------------------
+# label -> (scheme of lab.stat03.random_steps, statistic). `s3` is the candidate; the others are
+# alternatives measured on tuning seeds.
+RECURSIVE = {"s3": (None, None),
+             "rf": ("flip", S3.bar_stat), "rm": ("mammen", S3.bar_stat), "rp": ("perm", S3.bar_stat),
+             "rb": ("block", S3.bar_stat), "rg": ("gjr", S3.bar_stat),
+             "rfs": ("flip", S3.scaled_stat()), "rps": ("perm", S3.scaled_stat()),
+             "rgs": ("gjr", S3.scaled_stat()), "rbs": ("block", S3.scaled_stat()),
+             "rms": ("mammen", S3.scaled_stat())}
+
+
+def recursive_chunk(task):
+    """Tests of price-path rules on a chunk of worlds: the result of `single_chunk`.
+
+    Labels of RECURSIVE are randomisation tests of this task (`lab.stat03.recursive_test`);
+    `s2flip` is the recursive sign randomisation of the frozen STAT-02 candidate, which has no
+    test when the rule cannot be recomputed on one of its paths; labels of METHODS are batch
+    statistics on the observed path.
+    """
+    source, kind, seeds, beta, name, rows_list, n_total, labels, reps = task
+    specs = specs_of(name)
+    out = {}
+    for seed in seeds:
+        ds, _ = world(source, kind, seed, beta, n_total)
+        for rows in rows_list:
+            ex = SZ._head(ds, rows)
+            cache = {}
+            trials = [I.Trial(n, G.compute(n, ex, cache=cache)) for n in specs]
+            taus = [tr.tau() if tr.usable and tr.additive else 0.0 for tr in trials]
+            for label in labels:
+                t0 = time.perf_counter()
+                if label in RECURSIVE:
+                    scheme, stat = RECURSIVE[label]
+                    res = S3.recursive_test(specs, ex, seed, reps, scheme or S3.SCHEME, stat or S3.PATH_STAT)
+                elif label == "s2flip":
+                    T, usable = S2.recursive_flip(specs, ex, reps, S3.world_seed(seed))
+                    got = S2.flip_summary(T)
+                    res = []
+                    for i, tr in enumerate(trials):
+                        why = _unusable(tr)
+                        if why is None and not usable[i]:
+                            why = "price path: the rule could not be recomputed on every randomised path"
+                        res.append({"eligible": why is None, "reasons": [why], "t": float(got["t"][i]),
+                                    "p_upper": float(got["p_upper"][i]), "p_lower": float(got["p_lower"][i]),
+                                    "p_two": float(got["p_two"][i])})
+                else:
+                    res = []
+                    for i, tr in enumerate(trials):
+                        why = _unusable(tr)
+                        res.append({"eligible": False, "reasons": [why]} if why else
+                                   METHODS[label]({"n": specs[i], "tr": tr, "cls": {"class": "price_path"},
+                                                   "cls2": {"class": "price_path", "quiet": False}}))
+                dt = (time.perf_counter() - t0) / len(specs)
+                for i, r in enumerate(res):
+                    key = (i, rows, label, "price_path")
+                    if r["eligible"]:
+                        _add(out, key, _score(r, taus[i]), seconds=dt)
+                    else:
+                        _add(out, key, reason=_reason(r["reasons"][0] if r["reasons"] else ""), seconds=dt)
     return out
 
 
 def merge(parts):
-    """Sum of the results of `single_chunk`."""
+    """Sum of the results of `single_chunk` or `recursive_chunk`."""
     out = {}
     for part in parts:
         for key, rec in part.items():
@@ -206,94 +410,203 @@ def merge(parts):
     return out
 
 
-def single_records(name, tag, acc, true_null=None, class_true=None):
-    """ICD-G `single` records plus the method label, one per (rule, horizon, rows, method, class)."""
+def single_records(name, tag, acc, source, kind, true_null=None):
+    """ICD-G `single` records plus the method label and its cost, one per (rule, horizon, rows,
+    method, assigned class). `tau` is the mean memory of the weights over eligible simulations."""
     specs = specs_of(name)
+    columns = column_truth(source, kind)
     out = []
-    for (i, rows, label, cls), rec in sorted(acc.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2], kv[0][3])):
+    for (i, rows, label, cls), rec in sorted(acc.items()):
         ext = specs[i]["extensions"]
-        seen, eligible, upper, lower, two, sum_t, sum_t2 = rec[:len(COUNTS)]
-        out.append({"world": tag, "true_null": (tag not in ext["not_null"]) if true_null is None else true_null,
-                    "rule": ext["rule"], "method": label,
-                    "class_true": class_true(specs[i]) if class_true else None, "class_assigned": cls,
-                    "horizon": specs[i]["target"]["horizon"], "bars": rows, "tau": None,
+        seen, eligible, upper, lower, two, sum_t, sum_t2, sum_tau, seconds = rec[:len(COUNTS)]
+        null = (tag.split("@")[0] not in ext["not_null"]) if true_null is None else true_null(specs[i])
+        out.append({"world": tag, "true_null": bool(null), "rule": ext["rule"], "method": label,
+                    "class_true": class_true(specs[i], columns), "class_assigned": cls,
+                    "horizon": specs[i]["target"]["horizon"], "bars": rows,
+                    "tau": round(sum_tau / eligible, 3) if eligible else None,
                     "seen": int(seen), "eligible": int(eligible), "dropped": dict(sorted(rec[-1].items())),
                     "upper": int(upper), "lower": int(lower), "two_sided": int(two),
-                    "sum_t": float(sum_t), "sum_t2": float(sum_t2)})
+                    "sum_t": float(sum_t), "sum_t2": float(sum_t2), "seconds": round(seconds, 3)})
     return out
 
 
+def _world_tag(source, kind, beta=0.0):
+    tag = R2.kind_name(source, kind)
+    return tag if beta == 0.0 else f"{tag}@{beta:g}"
+
+
 def measure_single(source, kind, first, sims, name, rows_list, methods, beta=0.0, n_total=None, pool=None,
-                   chunk=25, true_null=None, class_true=None):
-    """ICD-G single records of one world on seeds first .. first + sims - 1."""
+                   chunk=25, true_null=None):
+    """ICD-G single records of one world on seeds first .. first + sims - 1. `true_null` is None
+    (the rule set says in which worlds a rule is not a null), True / False, or a predicate on a spec."""
     n_total = n_total or max(rows_list)
     tasks = [(source, kind, c, beta, name, tuple(rows_list), n_total, tuple(methods))
              for c in R2._chunks(first, sims, chunk)]
     parts = list(pool.map(single_chunk, tasks)) if pool else [single_chunk(t) for t in tasks]
-    tag = R2.kind_name(source, kind)
-    return single_records(name, tag if beta == 0.0 else f"{tag}@{beta:g}", merge(parts), true_null, class_true)
+    null = (lambda n: true_null) if isinstance(true_null, bool) else true_null
+    return single_records(name, _world_tag(source, kind, beta), merge(parts), source, kind, null)
 
 
-# -- recursive tests of price-path rules ----------------------------------------------------------------
-# label -> (scheme of lab.stat03.random_steps, statistic)
-RECURSIVE = {"rf": ("flip", S3.bar_stat), "rm": ("mammen", S3.bar_stat), "rp": ("perm", S3.bar_stat),
-             "rb": ("block", S3.bar_stat), "rg": ("gjr", S3.bar_stat),
-             "rfs": ("flip", S3.scaled_stat()), "rps": ("perm", S3.scaled_stat()),
-             "rgs": ("gjr", S3.scaled_stat()), "rbs": ("block", S3.scaled_stat()),
-             "rms": ("mammen", S3.scaled_stat())}
-
-
-def recursive_chunk(task):
-    """Recursive randomisation tests of one rule set on a chunk of worlds: the result of
-    `single_chunk`, with one label per (scheme, statistic) of RECURSIVE."""
-    source, kind, seeds, beta, name, rows_list, n_total, labels, reps = task
-    specs = specs_of(name)
-    out = {}
-    for seed in seeds:
-        ds, _ = world(source, kind, seed, beta, n_total)
-        for rows in rows_list:
-            ex = SZ._head(ds, rows)
-            for label in labels:
-                scheme, stat = RECURSIVE[label]
-                for i, r in enumerate(S3.recursive_test(specs, ex, seed, reps, scheme, stat)):
-                    rec = out.setdefault((i, rows, label, "price_path"), [0.0] * len(COUNTS) + [{}])
-                    rec[0] += 1
-                    if r["eligible"]:
-                        t = r["t"]
-                        for j, v in enumerate((1.0, r["p_upper"] <= NOMINAL, r["p_lower"] <= NOMINAL,
-                                               r["p_two"] <= NOMINAL, t, t * t)):
-                            rec[1 + j] += v
-                    else:
-                        why = _reason(r["reasons"][0])
-                        rec[-1][why] = rec[-1].get(why, 0) + 1
-    return out
-
-
-def measure_recursive(source, kind, first, sims, name, rows_list, labels, reps=99, beta=0.0, n_total=None,
+def measure_recursive(source, kind, first, sims, name, rows_list, labels, reps=None, beta=0.0, n_total=None,
                       pool=None, chunk=5, true_null=None):
-    """ICD-G single records of recursive tests on seeds first .. first + sims - 1."""
+    """ICD-G single records of tests of price-path rules on seeds first .. first + sims - 1."""
     n_total = n_total or max(rows_list)
+    reps = S3.SINGLE_PATHS if reps is None else reps
     tasks = [(source, kind, c, beta, name, tuple(rows_list), n_total, tuple(labels), reps)
              for c in R2._chunks(first, sims, chunk)]
     parts = list(pool.map(recursive_chunk, tasks)) if pool else [recursive_chunk(t) for t in tasks]
-    tag = R2.kind_name(source, kind)
-    return single_records(name, tag if beta == 0.0 else f"{tag}@{beta:g}", merge(parts), true_null,
-                          lambda n: "price_path")
+    null = (lambda n: true_null) if isinstance(true_null, bool) else true_null
+    return single_records(name, _world_tag(source, kind, beta), merge(parts), source, kind, null)
 
 
-def summarise(records, pooled=("class_assigned",)):
-    """Rows for a table: per record the rates with Wilson intervals and the mean t."""
+# -- families -----------------------------------------------------------------------------------------
+# design -> how the family is judged. `s3` is the candidate with responsive and price-path members
+# two-sided (an undirected family is two-sided for every member anyway); `s3_refuse` leaves
+# responsive members out; `b1`, `i1` and `tier` are the references of STAT-02's own measurement.
+FAMILY_DESIGNS = ("b1", "i1", "tier", "s3", "s3_refuse")
+
+
+def family_specs(family, kind=None):
+    if family == "panel":                 # every rule of the response panel at horizons 7 and 28
+        return specs_of(("resp", None, (7, 28)))
+    return R2._family_specs(family, kind)
+
+
+def _family_labels(specs, truth, source, kind, family):
+    if family == "panel":
+        return np.array(["false"] * len(specs))
+    return R2._labels(specs, truth, source, kind, family)
+
+
+def judge(design, sp, se, ex, seed, trials=None):
+    """(adjusted p, members that took part, class of every member) of one family under a design."""
+    if design in ("s3", "s3_refuse"):
+        res = S3.family_test(sp, se, ex, FLIPS, seed, exclude=("responsive",) if design == "s3_refuse" else ())
+        return res["p_adj"], res["admitted"], res["classes"]
+    trials = trials or [I.Trial(n, s) for n, s in zip(sp, se)]
+    classes = [S2.classify(n, s, S2.sources(n, ex)) for n, s in zip(sp, se)]
+    names = [c["class"] for c in classes]
+    flips = S3.world_seed(seed)           # the references draw their sign patterns from this integer
+    if design == "b1":
+        D = I.legacy_family(sp, se, trials)
+        return E.sign_flip_max_t(E.batch_matrix(D, E.batches(len(D))), FLIPS, flips)["p_adj"], \
+            np.ones(len(sp), dtype=bool), names
+    if design == "i1":
+        D, info = I.family_blocks(sp, se, trials=trials)
+        return E.sign_flip_max_t(E.batch_matrix(D, E.batches(len(D))), FLIPS, flips)["p_adj"], info["admitted"], names
+    res = S2.family_test(sp, se, ex, FLIPS, flips, trials=trials, classes=classes)
+    return res["p_adj"], res["admitted"], names
+
+
+def _family_add(acc, mix, d, p, used, classes, false, true, seconds):
+    pf = p[false & used].min() if (false & used).any() else 1.0
+    pt = p[true & used].min() if (true & used).any() else 1.0
+    acc[d] += (1.0, used.any(), pf <= 0.05, pf <= 0.10, pt <= 0.05, pt <= 0.10, used.sum(), (used & true).sum(),
+               (used & false).sum(), seconds)
+    for c, u in zip(classes, used):
+        if u:
+            mix[d][c] = mix[d].get(c, 0) + 1
+
+
+def family_chunk(task):
+    """One declared family on a chunk of worlds: (acc[design, FAMILY_COUNTS], class mix per design).
+
+    any_false / any_true: searches in which some true-null / some true member is rejected at the
+    level; a search is eligible if at least one member took part.
+    """
+    source, kind, seeds, beta, family, rows, n_total, designs = task
+    specs = family_specs(family, kind)
+    acc = np.zeros((len(designs), len(FAMILY_COUNTS)))
+    mix = [{} for _ in designs]
+    for seed in seeds:
+        ds, truth = world(source, kind, seed, beta, n_total)
+        ex = SZ._head(ds, rows)
+        cache = {}
+        series = [G.compute(n, ex, cache=cache) for n in specs]
+        live = [i for i, s in enumerate(series) if s["valid"].sum() >= MIN_ROWS and s["p"][s["valid"]].std() > 0]
+        sp, se = [specs[i] for i in live], [series[i] for i in live]
+        if not sp:
+            acc[:, 0] += 1
+            continue
+        trials = [I.Trial(n, s) for n, s in zip(sp, se)]
+        labels = _family_labels(sp, truth, source, kind, family)
+        false, true = labels == "false", labels == "true"
+        for d, design in enumerate(designs):
+            t0 = time.perf_counter()
+            p, used, classes = judge(design, sp, se, ex, seed, trials)
+            _family_add(acc, mix, d, p, used, classes, false, true, time.perf_counter() - t0)
+    return acc, mix
+
+
+def cell_chunk(task):
+    """One family cell of the tournament (null, trap, control or boundary: every member is a true
+    null) on a chunk of worlds, judged as the tournament's family pipeline judges it: the declared
+    family on the exploration rows, live members only. The result of `family_chunk`."""
+    from . import tournament as T
+    cell, seeds, designs = task
+    specs = T._specs(cell)
+    acc = np.zeros((len(designs), len(FAMILY_COUNTS)))
+    mix = [{} for _ in designs]
+    for seed in seeds:
+        ds, _ = T.build_world(cell["world"], S3.world_seed(seed))
+        ex = M.head(ds, cell["explore"])
+        cache = {}
+        series = [G.compute(n, ex, cache=cache) for n in specs]
+        keep = T.live(series)
+        sp, se = [specs[i] for i in keep], [series[i] for i in keep]
+        if not sp:
+            acc[:, 0] += 1
+            continue
+        false, true = np.ones(len(sp), dtype=bool), np.zeros(len(sp), dtype=bool)
+        for d, design in enumerate(designs):
+            t0 = time.perf_counter()
+            p, used, classes = judge(design, sp, se, ex, seed)
+            _family_add(acc, mix, d, p, used, classes, false, true, time.perf_counter() - t0)
+    return acc, mix
+
+
+def family_records(world_tag, true_null, family, size, horizon, rows, designs, parts):
+    """ICD-G `family` records plus the design label and its cost, one per design."""
+    acc = sum(p[0] for p in parts)
     out = []
-    for r in records:
-        n = r["eligible"]
-        row = {k: r[k] for k in ("world", "rule", "method", "class_assigned", "horizon", "bars", "seen", "eligible")}
-        if n:
-            row.update(upper=R2.rate(r["upper"], n), lower=R2.rate(r["lower"], n),
-                       two_sided=R2.rate(r["two_sided"], n), mean_t=round(r["sum_t"] / n, 4))
-        out.append(row)
+    for d, design in enumerate(designs):
+        mix = {}
+        for p in parts:
+            for c, k in p[1][d].items():
+                mix[c] = mix.get(c, 0) + k
+        v = dict(zip(FAMILY_COUNTS, acc[d]))
+        out.append({"world": world_tag, "true_null": bool(true_null), "family": family, "method": design,
+                    "size": int(size), "horizon": int(horizon), "bars": int(rows),
+                    "seen": int(v["seen"]), "eligible": int(v["eligible"]),
+                    "any_false_05": int(v["any_false_05"]), "any_false_10": int(v["any_false_10"]),
+                    "any_true_05": int(v["any_true_05"]), "any_true_10": int(v["any_true_10"]),
+                    "admitted_members": int(v["admitted_members"]), "true_members": int(v["true_members"]),
+                    "false_members": int(v["false_members"]), "class_mix": dict(sorted(mix.items())),
+                    "seconds": round(float(v["seconds"]), 3)})
     return out
 
 
+def measure_family(source, kind, first, sims, family, rows, designs, beta=0.0, n_total=None, pool=None, chunk=10):
+    """ICD-G family records of one world on seeds first .. first + sims - 1."""
+    tasks = [(source, kind, c, beta, family, rows, n_total or rows, tuple(designs))
+             for c in R2._chunks(first, sims, chunk)]
+    parts = list(pool.map(family_chunk, tasks)) if pool else [family_chunk(t) for t in tasks]
+    specs = family_specs(family, kind)
+    return family_records(_world_tag(source, kind, beta), beta == 0.0, family, len(specs),
+                          max(n["target"]["horizon"] for n in specs), rows, designs, parts)
+
+
+def measure_cell(cell, first, sims, designs, pool=None, chunk=10):
+    """ICD-G family records of one tournament cell on seeds first .. first + sims - 1."""
+    from . import tournament as T
+    tasks = [(cell, c, tuple(designs)) for c in R2._chunks(first, sims, chunk)]
+    parts = list(pool.map(cell_chunk, tasks)) if pool else [cell_chunk(t) for t in tasks]
+    specs = T._specs(cell)
+    return family_records(cell["id"], True, cell["family"], len(specs), max(n["target"]["horizon"] for n in specs),
+                          cell["explore"], designs, parts)
+
+
+# -- comparison of two result sets (M1) ---------------------------------------------------------------
 def compare_cells(want, got):
     """Field-by-field comparison of two section results (cell -> record).
 
