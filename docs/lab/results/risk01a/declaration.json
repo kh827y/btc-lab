@@ -1,0 +1,551 @@
+{
+ "block_use": {
+  "report": "suite report only, run once after the protocol commit",
+  "test": "unit tests, development pilots, the smoke suite and the fixed table of random-walk quantiles (stream table, seed 0); never reported",
+  "tune": "suite refs (choice of the best simple reference per world) and suite tune (choice of one test per family); nothing else"
+ },
+ "blocks": {
+  "report": [
+   50000000,
+   null
+  ],
+  "test": [
+   0,
+   1000000
+  ],
+  "tune": [
+   1000000,
+   50000000
+  ]
+ },
+ "code_sha256": "cbe1ae192ad869a31fefd0cc0fc1423d69b97dd3f26d8350ce7e592d1df9bbdb",
+ "constants": {
+  "burn": 500,
+  "chunk": 20,
+  "min_batches": 4,
+  "nominal": 0.05,
+  "origin": 1000,
+  "perturb": 0.05,
+  "refit": 365,
+  "refresh": 56,
+  "world_defaults": {
+   "accuracy": 1.0,
+   "base_rho": 0.98,
+   "base_sd": 0.5,
+   "break_factor": 3.0,
+   "break_max": 2,
+   "decline": 3.0,
+   "drift": 0.0005,
+   "garch_a": 0.08,
+   "garch_b": 0.9,
+   "gjr": 0.0,
+   "kappa": 0.0,
+   "ratio": 1.5,
+   "regime_len": 300,
+   "shock": "t5",
+   "sig_rho": 0.95,
+   "state_len": 60,
+   "vol": "const",
+   "vol_hi": 0.045,
+   "vol_lo": 0.015
+  },
+  "world_kinds": {
+   "breaks": {
+    "vol": "breaks"
+   },
+   "const": {
+    "shock": "gauss",
+    "vol": "const"
+   },
+   "decline": {
+    "vol": "decline"
+   },
+   "garch_t": {
+    "vol": "garch"
+   },
+   "leverage": {
+    "garch_a": 0.03,
+    "gjr": 0.1,
+    "vol": "garch"
+   },
+   "regime": {
+    "vol": "regime"
+   },
+   "signal": {
+    "kappa": 0.4,
+    "vol": "signal"
+   },
+   "volstate": {
+    "drift": 0.0,
+    "vol": "volstate"
+   }
+  }
+ },
+ "format": "btc-lab/risk01a-declaration/1",
+ "grids": {
+  "alt_cells": [
+   [
+    "signal:k0.2",
+    "signal",
+    {
+     "kappa": 0.2
+    }
+   ],
+   [
+    "signal:k0.4",
+    "signal",
+    {
+     "kappa": 0.4
+    }
+   ],
+   [
+    "signal:k0.8",
+    "signal",
+    {
+     "kappa": 0.8
+    }
+   ],
+   [
+    "volstate:acc1",
+    "volstate",
+    {
+     "accuracy": 1.0,
+     "ratio": 1.5
+    }
+   ],
+   [
+    "volstate:acc0.75",
+    "volstate",
+    {
+     "accuracy": 0.75,
+     "ratio": 1.5
+    }
+   ]
+  ],
+  "always": [
+   "hln",
+   "sub"
+  ],
+  "bars": [
+   365,
+   700,
+   1065,
+   1500,
+   2500
+  ],
+  "conf9_cells": [
+   [
+    "ratio1:acc1",
+    {
+     "accuracy": 1.0,
+     "ratio": 1.0
+    }
+   ],
+   [
+    "ratio1.5:acc1",
+    {
+     "accuracy": 1.0,
+     "ratio": 1.5
+    }
+   ],
+   [
+    "ratio1.5:acc0.75",
+    {
+     "accuracy": 0.75,
+     "ratio": 1.5
+    }
+   ]
+  ],
+  "drefs": [
+   "emp",
+   "emp365",
+   "imp:uncond",
+   "imp:roll28",
+   "imp:roll90",
+   "imp:roll365",
+   "imp:ewma94",
+   "imp:ewma97",
+   "imp:garch",
+   "imp:har",
+   "fhs:uncond",
+   "fhs:roll28",
+   "fhs:roll90",
+   "fhs:roll365",
+   "fhs:ewma94",
+   "fhs:ewma97",
+   "fhs:garch",
+   "fhs:har"
+  ],
+  "families": {
+   "bm": [
+    "bm12h1",
+    "bm12",
+    "bm8",
+    "bm4"
+   ],
+   "fb": [
+    "fb02",
+    "fb05",
+    "fb10"
+   ],
+   "nw": [
+    "nw1",
+    "nw3"
+   ]
+  },
+  "horizons": [
+   7,
+   28,
+   56,
+   90
+  ],
+  "modes": [
+   "sym_best",
+   "nest_best",
+   "sym_stress"
+  ],
+  "null_features": [
+   "x_ar98",
+   "x_ar999",
+   "x_trend",
+   "x_ar999_z90",
+   "x_trend_z90"
+  ],
+  "null_worlds": [
+   "const",
+   "garch_t",
+   "regime",
+   "breaks",
+   "leverage",
+   "decline"
+  ],
+  "pb_always": [
+   "iid"
+  ],
+  "pb_families": {
+   "bm": [
+    "bm12",
+    "bm8",
+    "bm4"
+   ],
+   "fb": [
+    "fb02",
+    "fb05",
+    "fb10"
+   ]
+  },
+  "pb_tune_tests": [
+   "iid",
+   "fb02",
+   "fb05",
+   "fb10",
+   "bm12",
+   "bm8",
+   "bm4"
+  ],
+  "prefs": [
+   "uncond",
+   "roll28",
+   "roll90",
+   "roll365",
+   "ewma94",
+   "ewma97",
+   "garch",
+   "har",
+   "c:uncond",
+   "c:roll28",
+   "c:roll90",
+   "c:roll365",
+   "c:ewma94",
+   "c:ewma97",
+   "c:garch",
+   "c:har"
+  ],
+  "stationary_features": [
+   "x_ar98",
+   "x_ar999_z90",
+   "x_trend_z90"
+  ],
+  "ts": [
+   "rv/mse_log",
+   "rv/qlike",
+   "rv/pinball",
+   "rv/brier",
+   "rv/log",
+   "rv/crps",
+   "mdd/pinball",
+   "mdd/brier",
+   "mdd/log",
+   "mdd/crps",
+   "min/pinball",
+   "min/brier",
+   "min/log",
+   "min/crps"
+  ],
+  "tune_tests": [
+   "hln",
+   "sub",
+   "nw1",
+   "nw3",
+   "fb02",
+   "fb05",
+   "fb10",
+   "bm12h1",
+   "bm12",
+   "bm8",
+   "bm4"
+  ]
+ },
+ "lanes": {
+  "breaks": 3,
+  "conf9/ratio1.5:acc0.75": 22,
+  "conf9/ratio1.5:acc1": 21,
+  "conf9/ratio1:acc1": 20,
+  "const": 0,
+  "decline": 5,
+  "garch_t": 1,
+  "leverage": 4,
+  "regime": 2,
+  "signal:k0.2": 6,
+  "signal:k0.4": 7,
+  "signal:k0.8": 8,
+  "volstate:acc0.75": 10,
+  "volstate:acc1": 9
+ },
+ "namespace": 128,
+ "reserved": "tuning seeds 20 000 000-49 999 999 and reporting seeds 60 000 000 and above are unused and stay available for a later protocol",
+ "seed_rule": "seed = base + spacing * lane + i, numpy.random.default_rng([128, stream, seed])",
+ "selection_rules": {
+  "best_reference": "per world cell, target/score and horizon: the reference with the lowest mean score over the paths of suite refs at 2 500 prospective bars; point scores choose among prefs, distribution scores among drefs; ties go to the first listed",
+  "tests": "per family, on suite tune: an entry is one null cell (world x feature x mode) at one (target/score, horizon, bars). It passes when the member is computed in at least 90% of the paths and the cell rule holds (sym_best: both one-sided rates with a Wilson upper bound <= 0.075 and |mean t| <= 0.1; nest_best: the upper rate only); a refused entry does not pass. The member with the largest share of passing entries is chosen; members within 0.02 of the largest share are tied and the first listed (the most powerful by construction) wins. Tests outside a family are always reported."
+ },
+ "streams": {
+  "features": 2,
+  "shocks": 0,
+  "signal": 3,
+  "table": 4,
+  "vol": 1
+ },
+ "suites": {
+  "refs": {
+   "alt": 200,
+   "base": 1000000,
+   "block": "tune",
+   "conf9": 0,
+   "null": 200,
+   "ranges": {
+    "breaks": [
+     1300000,
+     1300199
+    ],
+    "const": [
+     1000000,
+     1000199
+    ],
+    "decline": [
+     1500000,
+     1500199
+    ],
+    "garch_t": [
+     1100000,
+     1100199
+    ],
+    "leverage": [
+     1400000,
+     1400199
+    ],
+    "regime": [
+     1200000,
+     1200199
+    ],
+    "signal:k0.2": [
+     1600000,
+     1600199
+    ],
+    "signal:k0.4": [
+     1700000,
+     1700199
+    ],
+    "signal:k0.8": [
+     1800000,
+     1800199
+    ],
+    "volstate:acc0.75": [
+     2000000,
+     2000199
+    ],
+    "volstate:acc1": [
+     1900000,
+     1900199
+    ]
+   },
+   "spacing": 100000
+  },
+  "report": {
+   "alt": 1000,
+   "base": 50000000,
+   "block": "report",
+   "conf9": 2000,
+   "null": 2100,
+   "ranges": {
+    "breaks": [
+     50300000,
+     50302099
+    ],
+    "conf9/ratio1.5:acc0.75": [
+     52200000,
+     52201999
+    ],
+    "conf9/ratio1.5:acc1": [
+     52100000,
+     52101999
+    ],
+    "conf9/ratio1:acc1": [
+     52000000,
+     52001999
+    ],
+    "const": [
+     50000000,
+     50002099
+    ],
+    "decline": [
+     50500000,
+     50502099
+    ],
+    "garch_t": [
+     50100000,
+     50102099
+    ],
+    "leverage": [
+     50400000,
+     50402099
+    ],
+    "regime": [
+     50200000,
+     50202099
+    ],
+    "signal:k0.2": [
+     50600000,
+     50600999
+    ],
+    "signal:k0.4": [
+     50700000,
+     50700999
+    ],
+    "signal:k0.8": [
+     50800000,
+     50800999
+    ],
+    "volstate:acc0.75": [
+     51000000,
+     51000999
+    ],
+    "volstate:acc1": [
+     50900000,
+     50900999
+    ]
+   },
+   "spacing": 100000
+  },
+  "smoke": {
+   "alt": 4,
+   "base": 0,
+   "block": "test",
+   "conf9": 40,
+   "null": 4,
+   "ranges": {
+    "breaks": [
+     30000,
+     30003
+    ],
+    "conf9/ratio1.5:acc0.75": [
+     220000,
+     220039
+    ],
+    "conf9/ratio1.5:acc1": [
+     210000,
+     210039
+    ],
+    "conf9/ratio1:acc1": [
+     200000,
+     200039
+    ],
+    "const": [
+     0,
+     3
+    ],
+    "decline": [
+     50000,
+     50003
+    ],
+    "garch_t": [
+     10000,
+     10003
+    ],
+    "leverage": [
+     40000,
+     40003
+    ],
+    "regime": [
+     20000,
+     20003
+    ],
+    "signal:k0.2": [
+     60000,
+     60003
+    ],
+    "signal:k0.4": [
+     70000,
+     70003
+    ],
+    "signal:k0.8": [
+     80000,
+     80003
+    ],
+    "volstate:acc0.75": [
+     100000,
+     100003
+    ],
+    "volstate:acc1": [
+     90000,
+     90003
+    ]
+   },
+   "spacing": 10000
+  },
+  "tune": {
+   "alt": 0,
+   "base": 10000000,
+   "block": "tune",
+   "conf9": 0,
+   "null": 600,
+   "ranges": {
+    "breaks": [
+     10300000,
+     10300599
+    ],
+    "const": [
+     10000000,
+     10000599
+    ],
+    "decline": [
+     10500000,
+     10500599
+    ],
+    "garch_t": [
+     10100000,
+     10100599
+    ],
+    "leverage": [
+     10400000,
+     10400599
+    ],
+    "regime": [
+     10200000,
+     10200599
+    ]
+   },
+   "spacing": 100000
+  }
+ }
+}
