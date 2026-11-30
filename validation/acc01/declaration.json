@@ -1,0 +1,189 @@
+{
+ "format": "btc-lab/acc01-declaration/1",
+ "task": "ACC-01",
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "b1": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94",
+ "role": "Reproduction and re-measurement only. This file fixes the sampling rules, the seeds and the agreement rule before the runs they govern. It decides nothing about any task.",
+ "statuses": ["agrees", "disagrees", "not reproduced", "not verifiable here"],
+ "tasks": {
+  "DATA-01": {"part": "A", "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94", "commit": "08f8903162298c0b3373319258cc8b940c434274", "handoff": "docs/lab/handoffs/DATA-01.md", "namespace": 105},
+  "DEC-01": {"part": "A", "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94", "commit": "06e55698b3eb51f59ff0116d4b42e1265127ef40", "handoff": "docs/lab/handoffs/DEC-01.md", "namespace": 104},
+  "MEM-01": {"part": "A", "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94", "commit": "84a1fd09d68f8346526a4ae36a74b42a8b57454a", "handoff": "docs/lab/handoffs/MEM-01.md", "namespace": 107},
+  "BENCH-01": {"part": "B", "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94", "commit": "6f632beea389a144dc9aca7ad7a6ad60da19dcea", "handoff": "docs/lab/handoffs/BENCH-01.md", "namespace": 103},
+  "SEARCH-01": {"part": "B", "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94", "commit": "2df9d4756fbb86a25b772a5013eebda8037ba38a", "handoff": "docs/lab/handoffs/SEARCH-01.md", "namespace": 106},
+  "STAT-01": {"part": "B", "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94", "commit": "8573a7fa1365df22586fd0d9db8b7f72be32fbaf", "handoff": "docs/lab/handoffs/STAT-01.md", "namespace": 101},
+  "VAL-01": {"part": "B", "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94", "commit": "32f394d033f57b5727e39fec4df3a16920d873b4", "handoff": "docs/lab/handoffs/VAL-01.md", "namespace": 102},
+  "STAT-02": {"part": "C", "base": "ae7d4a48b77e48ad3d60336eb93e073562b41d65", "commit": "1b0b5143081f50c00b8206a1937f421fc8f45407", "handoff": "docs/lab/handoffs/STAT-02.md", "namespace": 121},
+  "CONF-01A": {"part": "C", "base": "ae7d4a48b77e48ad3d60336eb93e073562b41d65", "commit": "47df02f910e20510b329ee6210a54572f3c33dec", "handoff": "docs/lab/handoffs/CONF-01A.md", "namespace": 123},
+  "GEN-01A": {"part": "C", "base": "ae7d4a48b77e48ad3d60336eb93e073562b41d65", "commit": "c890ca3c879159d7df468ad11ed149b65fc8fd5c", "handoff": "docs/lab/handoffs/GEN-01A.md", "namespace": 122},
+  "GEN-01B": {"part": "C", "base": "c890ca3c879159d7df468ad11ed149b65fc8fd5c", "commit": "aa418b9ed2d68701322aae133420e12ae204cd8e", "handoff": "docs/lab/handoffs/GEN-01B.md", "namespace": 122}
+ },
+ "other_inputs": {"I1 candidate": "379fa5fc885a44376210653d131e35257559f5d2"},
+ "ownership": {
+  "source": "PLAN-01 section 6.2 for wave 1 (plus the task's own handoff file, section 6.2 last paragraph); for Part C the paths each handoff says it owns.",
+  "rule": "git diff --name-only <base>..<commit>; a path is inside when it matches a pattern of `owns` (fnmatch; `**` suffix means everything below). A path matching `core_patch` is a core file: each of its hunks is attributed to the innermost enclosing def or Class.method of the changed lines (new side, or old side for a pure deletion) and is inside when that name is in the allowed list (`*` allows the whole file). Module-level lines and new top-level definitions in a core file are listed as outside the named functions. Commits that touch a core file are listed with the other paths they touch and with the commits that follow them.",
+  "tasks": {
+   "STAT-01": {"owns": ["lab/inference.py", "lab/stress_worlds.py", "lab/sizemap.py", "tests/test_lab_inference*.py", "docs/lab/INFERENCE_VALIDITY.md", "docs/lab/results/stat01/**", "docs/lab/handoffs/STAT-01.md"],
+               "core_patch": {"lab/evaluate.py": ["*"], "lab/comparators.py": ["*"], "lab/engine.py": ["tranche_weights", "differential", "trial_statistics", "family_matrix", "Engine.reserve_check"]},
+               "note": "PLAN-01 allows only the statistical lines of reserve_check; the script lists hunks inside Engine.reserve_check as allowed-function hunks and does not classify lines as statistical."},
+   "VAL-01": {"owns": ["validation/val01/**", "docs/lab/reviews/VAL-01.md", "docs/lab/handoffs/VAL-01.md"], "core_patch": {}},
+   "BENCH-01": {"owns": ["lab/markets/**", "lab/tournament.py", "tests/test_lab_markets*.py", "docs/lab/BENCHMARK_V2.md", "docs/lab/results/bench01/**", "docs/lab/handoffs/BENCH-01.md"], "core_patch": {}},
+   "DEC-01": {"owns": ["lab/decision.py", "tests/test_lab_decision*.py", "docs/lab/DECISION_EVALUATION.md", "docs/lab/handoffs/DEC-01.md"], "core_patch": {}},
+   "DATA-01": {"owns": ["lab/pit/**", "tests/test_lab_pit*.py", "docs/lab/PIT_DATA_MODEL.md", "docs/lab/handoffs/DATA-01.md"], "core_patch": {}},
+   "MEM-01": {"owns": ["lab/memory.py", "lab/campaign.py", "lab/ledger_merge.py", "tests/test_lab_memory*.py", "docs/lab/RESEARCH_MEMORY.md", "docs/lab/handoffs/MEM-01.md"],
+              "core_patch": {"lab/ledger.py": ["*"], "lab/ledger_tools.py": ["*"], "lab/engine.py": ["Engine.open_family", "Engine.decide"], "lab/spec.py": ["concept_key"]},
+              "note": "PLAN-01 allows `_index` and new queries in lab/ledger.py; the file is listed as a whole-file patch surface and any hunk in it is printed for reading."},
+   "SEARCH-01": {"owns": ["lab/adaptive.py", "lab/spaces.py", "tests/test_lab_adaptive*.py", "docs/lab/ADAPTIVE_SEARCH.md", "docs/lab/results/search01/**", "docs/lab/handoffs/SEARCH-01.md"],
+                 "core_patch": {"lab/search.py": ["*"]}},
+   "STAT-02": {"owns": ["lab/stat02*.py", "tests/test_lab_stat02*.py", "docs/lab/results/stat02/**", "docs/lab/handoffs/STAT-02.md"], "core_patch": {}},
+   "CONF-01A": {"owns": ["lab/conf01a.py", "lab/conf01a_worlds.py", "lab/conf01a_sim.py", "lab/conf01a_choice.py", "lab/conf01a_tables.py", "tests/test_lab_conf01a.py", "tests/test_lab_conf01a_sim.py", "tests/test_lab_conf01a_tables.py", "docs/lab/results/conf01a/**", "docs/lab/handoffs/CONF-01A.md"], "core_patch": {}},
+   "GEN-01A": {"owns": ["lab/gen01a_taxonomy.py", "lab/gen01a_grammar.py", "lab/gen01a_generators.py", "lab/gen01a_redundancy.py", "lab/gen01a_proposal.py", "lab/gen01a_worlds.py", "lab/gen01a.py", "tests/test_lab_gen01a.py", "docs/lab/results/gen01a/**", "docs/lab/handoffs/GEN-01A.md"], "core_patch": {}},
+   "GEN-01B": {"owns": ["lab/gen01a*.py", "lab/gen01b_extensions.py", "lab/gen01b_registry.json", "tests/test_lab_gen01a.py", "docs/lab/results/gen01b/**", "docs/lab/handoffs/GEN-01B.md"], "core_patch": {},
+               "note": "The handoff names `lab/gen01a*.py`, `lab/gen01b_extensions.py`, `lab/gen01b_registry.json`, the rebuilt artifacts under docs/lab/results/gen01b/ and its own handoff; tests/test_lab_gen01a.py is the test file it reruns. It states that docs/lab/results/gen01a/ and docs/lab/handoffs/GEN-01A.md are unchanged, which the script checks."}
+  }
+ },
+ "seeds": {
+  "own_namespace": 127,
+  "own_generator": "numpy.random.default_rng([127, stream, seed])",
+  "own_blocks": {
+   "test": {"seeds": [0, 999], "use": "unit tests of the sampler (validation/acc01/test_acc01.py); decides nothing"},
+   "tune": {"seeds": null, "use": "nothing is tuned by this task; no draw"},
+   "report": {"seeds": [50000000, 50000000], "use": "one draw per sampled task: the permutation of its committed cells",
+              "streams": {"BENCH-01": 1, "SEARCH-01": 2, "STAT-01": 3, "VAL-01": 4, "STAT-02": 5, "CONF-01A": 6}}
+  },
+  "coordinator_block": {
+   "integers": [127000000, 127099999],
+   "meaning": "Fresh seed integers passed as the `seed` argument of each task's own generators, so the stream is [that task's namespace, stream, seed] (and [1, stream, seed] where the task calls lab.worlds).",
+   "allocation": {
+    "DEC-01": {"evaluation and claim-ceiling suites": [127000000, 127001999], "identities and pilot arithmetic": [127002000, 127002199],
+               "how": "lab.decision.SEEDS gets one extra in-memory entry {'acc01': 127000000}; the task's own report() and ceilings() then run unchanged with sims 2000 / risk 400 and sims 1000 / risk 500, as the worker ran them."},
+    "MEM-01": {"guard (stream 0)": [127010000, 127010999], "campaign (stream 1)": [127020000, 127020999], "clusters (stream 2)": [127030000, 127030199],
+               "wrappers (stream 3)": [127040000, 127040499], "merge (stream 4)": [127050000, 127050199], "canaries (stream 5)": [127060000, 127060199],
+               "unresolved-item reproductions": [127070000, 127070099],
+               "how": "the module attribute REPORT of tests/test_lab_memory_acceptance.py is set in memory to 127010000; the task's own report(scale=1.0) then runs unchanged."},
+    "DATA-01": {"how": "The selfcheck takes a stream, not a seed offset, and the assignment prescribes `python -m lab.pit.selfcheck --stream 11 --trials 2000 --markets 24`. The fresh draws are therefore [105, 11, seed] with the selfcheck's own seed integers 0-1999, 1000000-1001999 and market seeds 0-23; no integer of the coordinator block is drawn for DATA-01."},
+    "unused": [127080000, 127099999]
+   }
+  },
+  "driver_test_block": {
+   "integers": [127900000, 127999999],
+   "data01_stream": 12,
+   "use": "Tests of the ACC-01 drivers at tiny simulation counts in the tasks' namespaces (DEC-01 base 127900000, MEM-01 base 127900000, DATA-01 stream 12). Disjoint from the coordinator block. Decides nothing and feeds no table."
+  },
+  "confirmation_rule": "validation/acc01/acc01_seeds.py: (1) no handoff, WORKSTREAMS.md entry or task source file contains an integer in 127000000-127099999 in any digit grouping; (2) the seed ranges each handoff or source declares (transcribed in `declared_ranges` with file and line evidence checked by the script) do not intersect the coordinator block or, for DATA-01, stream 11."
+ },
+ "reproduction": {
+  "trees": "BASE is the checkout itself. The task commit is a detached git worktree under data/ACC-01/work/trees/<task> (ignored), created with `git worktree add --detach`; nothing in it is edited.",
+  "exact_match": "Two JSON documents match when they are equal after removing the volatile keys listed per task (wall-clock seconds and git head only). Every other difference is reported: number of differing leaves, the largest absolute numeric difference and the first differing paths.",
+  "part_a": "Each committed result file of DATA-01, DEC-01 and MEM-01 is regenerated in full with the worker's seeds, at the task commit and at BASE. No Part A regeneration is sampled."
+ },
+ "sampling": {
+  "rule": "Units of a task are sorted by id. order = default_rng([127, stream, 50000000]).permutation(number of units). Going through the units in that order, a unit is taken when the total cost so far plus its cost does not exceed the budget, otherwise it is skipped and the pass continues. Cost is the worker's own committed timing of the unit (two-worker elapsed seconds), so the sample does not depend on this machine. Units that cost more than the budget on their own cannot be drawn and are listed as excluded by cost.",
+  "runs_part_b": "Run 1: the sample at BASE with two workers, compared with the committed file. Run 2: the same sample at the task commit with two workers, compared with the committed file. Determinism, on the first sampled unit only: BASE again with two workers and BASE with one worker; both must equal run 1 for that unit.",
+  "runs_part_c": "One run of the sample at BASE with two workers, compared with the committed file.",
+  "no_rerun": "A sampled unit is run once per configuration. An interrupted unit is restarted from the beginning and the restart is disclosed.",
+  "tasks": {
+   "BENCH-01": {"stream": 1, "budget_s": 360, "file": "docs/lab/results/bench01/dev_baseline.json", "units": "keys of `cells`", "cost": "cost.cells[id].wall_s",
+                "runner": "python -m lab.tournament --suite dev --pipeline baseline --cells <ids> --out <work file>; an id is a prefix for the runner, every cell it returns is compared (`scores`)."},
+   "SEARCH-01": {"stream": 2, "budget_s": 360, "file": "docs/lab/results/search01/report.json",
+                 "units": "size/<cell>, power/<cell>, mde_power/<beta>, mde_null/0; the `cost` section holds timings only and is not a unit",
+                 "cost": "elapsed_s[section] divided by the number of units of the section",
+                 "runner": "lab.adaptive.run_cells / run_mde with the task's cell table narrowed in memory to the sampled unit"},
+   "STAT-01": {"stream": 3, "budget_s": 360, "file": "docs/lab/results/stat01/report.json", "units": "entries of `timing` (one resumable build of lab.sizemap.Runner each)", "cost": "the seconds of the entry",
+               "runner": "lab.sizemap.Runner('report', workers, 1.0, <work dir>).single / .family with the arguments lab.sizemap.run uses for that build"},
+   "VAL-01": {"stream": 4, "budget_s": 360, "file": "validation/val01/result.json", "units": "keys of `cells`", "cost": "cells[id].seconds",
+              "runner": "python validation/val01/run.py --cells <ids> --out <work file>; an id is a prefix for the runner, every cell it returns is compared."},
+   "STAT-02": {"stream": 5, "budget_s": 1500, "file": "docs/lab/results/stat02/report.json",
+               "units": "<section>/<k>:<world kind> for every section of lab.stat02_run.PLAN and every world kind k of it (all betas and row counts of that kind), and tournament/<cell id>",
+               "cost": "sections[name].elapsed_s divided by the number of world kinds of the section; for a tournament cell the sum of elapsed_s over its pipelines",
+               "runner": "lab.stat02_run.run_section with the section's configuration narrowed to the sampled world kind (same section index, so the same seeds); lab.stat02_run.run_tournament(only=[cell id])"},
+   "CONF-01A": {"stream": 6, "budget_s": 600, "file": "docs/lab/results/conf01a/report.json", "units": "keys of `seconds` except `total`", "cost": "seconds[key]",
+                "runner": "lab.conf01a_sim.run_size_power / run_comparators / run_search / run_sequential / run_risk with the module's world tables narrowed in memory to the sampled unit"}
+  }
+ },
+ "agreement": {
+  "estimates": "worker = the number in the committed result file; coordinator = the same quantity measured at BASE on the coordinator seeds with at least the worker's number of simulations.",
+  "rate": "counts k/n on both sides, two-sided 95% Wilson interval each; z = (p1 - p2) / sqrt(p (1 - p) (1/n1 + 1/n2)) with p the pooled rate; z = 0 when the pooled rate is 0 or 1 (both rates equal).",
+  "mean": "mean and standard error on both sides, interval mean +/- 1.959964 se; z = (m1 - m2) / sqrt(se1^2 + se2^2).",
+  "exact": "A deterministic quantity (an identity residual against its tolerance, a flag, a hash, a count that does not depend on a seed) agrees when both sides satisfy the same exact statement; it has no z and is not counted in the correction.",
+  "threshold": "A single comparison agrees when |z| <= 3 (two-sided level 2 (1 - Phi(3)) = 0.0026998). With m z-comparisons in a task the Bonferroni-corrected rule keeps that level for the whole task: a comparison agrees when |z| <= z_m = Phi^-1(1 - 0.0026998 / (2 m)); z_1 = 3.",
+  "other_reading": "The uncorrected flag |z| <= 3 is written beside every comparison, so the reading in which 3 is applied to each comparison without widening can be taken from the same table.",
+  "status": "A criterion `agrees` when every exact statement holds on both sides and every z-comparison of the criterion is within z_m; `disagrees` otherwise; `not reproduced` when a required number could not be produced; `not verifiable here` when the criterion cannot be measured in this environment, with the reason.",
+  "secondary": "Where BASE differs from the worker's tree, the same z is also given between BASE on the worker's seeds and BASE on the coordinator seeds (same code, different seeds). It is informational and does not change the status.",
+  "coordinator_side_check": "For DEC-01 the task's own rule (every exact comparison within its Bonferroni z limit at familywise 1%) is evaluated by the task's code on the coordinator seeds and reported as it is.",
+  "comparisons": {
+   "DATA-01": {
+    "worker_files": ["lab/pit/selfcheck_result.json", "lab/pit/selfcheck_stream3.json"],
+    "rates": [
+     ["a", "a_truncation", "violations", "trials"],
+     ["a", "a_truncation", "hash_mismatches", "hash_comparisons"],
+     ["b", "b_latest_value_control.random_stores", "differs_from_as_of", "trials"],
+     ["b", "b_latest_value_control.random_stores", "fails_truncation", "trials"],
+     ["b", "b_latest_value_control.random_stores", "constant_lag_fails_truncation", "trials"],
+     ["b", "b_latest_value_control.revised_fixture", "as_of_violations", "cuts"],
+     ["b", "b_latest_value_control.revised_fixture", "fixtures_where_control_differs", "fixtures"],
+     ["b", "b_latest_value_control.revised_fixture", "fixtures_where_control_fails", "fixtures"],
+     ["c", "c_permissions", "refused", "attempts"],
+     ["e", "e_gaps", "mismatches", "cells_checked"],
+     ["e", "e_gaps", "cells_not_copied", "cells_checked"],
+     ["e", "e_gaps", "late_start_bars_filled", "late_start_bars"],
+     ["f", "f_measurement", "later_knowledge_changed_report", "fixtures"],
+     ["f", "f_measurement", "value_relabelling_changed_report", "fixtures"]
+    ],
+    "exact": [
+     ["a", "a_truncation.pass is true"], ["b", "b_latest_value_control.pass is true"],
+     ["c", "c_permissions.pass, nothing_written and permitted_snapshot_written are true"],
+     ["d", "d_hashes.hashes equal the three recorded anchors on this machine (Linux x86-64 only; other operating systems: not verifiable here)"],
+     ["e", "e_gaps.pass is true"],
+     ["f", "f_measurement.pass is true, outcome_like_keys is empty, times_after_as_of is 0"]
+    ],
+    "m": 28, "m_note": "14 rates against each of the two worker files"
+   },
+   "DEC-01": {
+    "worker_files": ["docs/lab/results/dec01/evaluation_report.json", "docs/lab/results/dec01/claim_ceilings.json"],
+    "means": "(c), (d): every measured mean of evaluation_report.json that carries a closed-form `truth` (the task's 47 exact comparisons); (c) price-reading: `skill` and `value` of cell null_garch_k7_dip, which carry no truth; (c): `skill_sample` and `skill_true_drift` of the three state_power entries of world regime_null in claim_ceilings.json.",
+    "rates": "(c), (d): informational.reject_skill_one_sided_5pct of each of the 11 D1 cells; (c): reject_favourable and reject_unfavourable of the three state_power entries of world regime_null.",
+    "kinds": "Rules that do not read the price: cells null_iid_k7, null_iid_k7_yield, null_garch_k7, null_garch_k28, regime_null_k7, the regime_null risk cells and state rule `regime`. Rules that read the price: cell null_garch_k7_dip and state rules `trend` and `deep_drawdown`. Criterion (c) is reported once for each kind.",
+    "exact": [
+     ["a", "identity residuals on the coordinator-seed worlds are within the tolerances the task's tests and selfcheck use (1e-12 decomposition, 1e-14 skill against the engine's sample covariance, 1e-10 break-even closed form)"],
+     ["b", "lab.decision.pilot_v1 equals the arithmetic of the pilot card recomputed independently in the driver, on synthetic prices drawn from the coordinator-seed worlds, to 1e-9 relative"],
+     ["e", "`illustrative` is true in every regenerated document and the task's label tests pass"],
+     ["f", "documentary criterion: the script records the heading and line of the section of docs/lab/DECISION_EVALUATION.md that lists untestable questions; whether it states them plainly is not verifiable here"]
+    ],
+    "m": 72, "m_note": "47 + 2 + 6 means, 11 + 6 rates"
+   },
+   "MEM-01": {
+    "worker_files": ["docs/lab/results/mem01/acceptance.json"],
+    "rates": [
+     ["a", "a_declaration_guard.honest_family_declared_first"],
+     ["a", "a_declaration_guard.redeclared.<family>.implemented, one per re-declared family (9)"],
+     ["b", "b_vacuous_wrappers.more_candidates_than_unwrapped"],
+     ["b", "b_vacuous_wrappers.more_reserve_budgets_than_unwrapped"],
+     ["b", "b_vacuous_wrappers.more_clusters_than_unwrapped"],
+     ["c", "c_d_merge.order_independent"], ["c", "c_d_merge.idempotent"], ["c", "c_d_merge.conflict_reported"], ["c", "c_d_merge.complete"],
+     ["e", "e_clusters.thresholds.<threshold>.spec_sets_recovered_exactly"],
+     ["e", "pair precision tp/(tp+fp) and pair recall tp/(tp+fn) from e_clusters.thresholds.<threshold>.pairs"],
+     ["f", "f_context_packs.packs_with_a_leak"],
+     ["f", "f_context_packs.canaries_found_in_a_pack / canaries_planted"]
+    ],
+    "exact": [
+     ["a", "a_declaration_guard.honest_family_guard_clean is true; the criterion statement itself (every re-declared `implemented` count <= the honest count) is evaluated on each side"],
+     ["d", "c_d_merge.reserve_queries_granted_after_five_requests.values equals [policy_limit]"]
+    ],
+    "m": 22, "m_note": "1 + 9 + 3 + 4 + 1 + 2 + 2 rates",
+    "unresolved_items": "Two minimal reproductions written by this task (validation/acc01/acc01_mem01.py): (1) a campaign whose trial budget is exhausted while Engine.run keeps accepting trials; (2) a family that is closed and then used again. For each the driver records, from the ledger, whether a promotion (candidate_frozen) is reached and how many reserve looks are granted. Nothing is fixed."
+   }
+  }
+ },
+ "volatile_keys": {
+  "DATA-01": [],
+  "DEC-01": [],
+  "MEM-01": [],
+  "BENCH-01": ["cost"],
+  "SEARCH-01": ["elapsed_s"],
+  "STAT-01": ["elapsed_s", "timing"],
+  "VAL-01": ["seconds", "git_head_at_run"],
+  "STAT-02": ["elapsed_s", "timing"],
+  "CONF-01A": ["seconds"]
+ }
+}
