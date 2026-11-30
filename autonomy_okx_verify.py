@@ -49,7 +49,7 @@ def okx(cache,work,plan_path,receipt_path):
     totals=dict(okx_expected_days=len(labels),okx_receipt_pairs_verified=0,
                 okx_aggregated_days=0,okx_matched_days=0,okx_hours=0,
                 okx_matched_hours=0,okx_trades=0,okx_failed_days=0)
-    for label in labels
+    for label in labels:
         result=dict(day=label)
         try:
             t,c="okx-trades-"+label,"okx-candles-"+label
