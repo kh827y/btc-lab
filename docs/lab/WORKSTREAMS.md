@@ -79,3 +79,40 @@ Exact public review refs verified, task-local comparisons verified (all ahead, n
 Reviewed handoffs, changed-path lists, STAT-02 protocol/matrix/integration and selected actual source functions, GEN proposal/MEM context path, CONF analytic functions and report limits. No independent test execution, full history security audit or simulation reproduction in this review. STAT-02 matrix parsed directly: 8/60 exogenous, 0/61 responsive, 0/9 price-path cells validated for either single-test use on spent reporting seeds. Family test sets admitted on runtime batch/recursive eligibility without a validated family-domain lookup; adapter passes that flag on. Distinguish eligibility from evidence, and do not let two-sided exploratory signals silently substitute directional confirmation. Lagged/nonlinear response can evade classifier; rounding matrix coordinates is not proof of monotonic validity. Matrix-builder corrections after seeing reports require a new frozen protocol and independent seeds. I1 draft PR #62 remains unmerged at 379fa5fc885a44376210653d131e35257559f5d2. G1 blocked.
 
 Recommended next assignments, not yet launched: STAT-03 redesign (preserve all failures, explicit estimands, directional inference, strong/weak alternatives, dependence and family admission; fresh tuning and report seeds), independent complementary statistical approach from common baseline if resources allow (no duplicate broad audit, compare distinct method on fresh synthetic worlds), GEN-01B completion from exact checkpoint (adversarial/property tests, genuine MEM context, fail-closed provenance/boundary checks, audit and full regression). CONF-01A remains useful planning only; full CONF-01 waits for accepted inference. Optional independent preparatory risk-score/continuous-target design may proceed synthetic-only without editing core or claiming validity. Do not start full wave 2 CORE-02/CONF-01/VAL-02 or activate v7 until G1 and dependencies are satisfied. No protected outcomes, new policy, or agent launch. Existing autonomy-install-001 attention remains separate, owner has confirmed imports only, not runner installation.
+
+
+## P1 parallel batch — assigned 30 Nov 2026
+
+Progress against the completion criteria of PLAN-01 is tracked in one place,
+[PROGRESS.md](PROGRESS.md). This section records the batch; it changes no criterion.
+
+Workers now work directly in the official repository on separate branches. Common base
+`integration/p1-prep` at `95514f61bb82d6013dbfe18a4655c6a8d494901f`: I1 candidate `379fa5f` +
+STAT-02 `1b0b514` + GEN-01A/B `aa418b9` + CONF-01A `47df02f` + reviewed main `4f3bbb8`, merged
+without conflict (117 files, all inside the three tasks' own paths), plus the assignment texts.
+It is a staging base, not B2, and nothing in it is accepted. Full suite at its parent `9d13746`
+on Linux: 970 tests, 967 pass, 2 fail, 1 skipped; the failures and the skip are the three open
+I1 items (SEARCH held-out positive control, BENCH planted-effect power, stale SEARCH report).
+
+| ID | Priority | Depends on | Output branch | Allowed paths | Status |
+|---|---|---|---|---|---|
+| STAT-03 | P0 | base only | `dev/stat-03` | `lab/stat03*.py`, `tests/test_lab_stat03*.py`, `docs/lab/results/stat03/` | queued |
+| STAT-04 | P0 | base only | `dev/stat-04` | `lab/stat04*.py`, `tests/test_lab_stat04*.py`, `docs/lab/results/stat04/` | queued |
+| VAL-01B | P1 | base only; blind | `dev/val-01b` | `validation/val01b/`, `docs/lab/reviews/VAL-01B.md` | queued |
+| ACC-01 | P1 | base only | `dev/acc-01` | `validation/acc01/`, `docs/lab/reviews/ACC-01.md` | queued |
+| GEN-01C | P1 | base only (continues `aa418b9`) | `dev/gen-01c` | `lab/gen01a*.py`, `lab/gen01b*`, `lab/gen01c*.py`, `tests/test_lab_gen01*.py`, `docs/lab/results/gen01b/`, `docs/lab/results/gen01c/` | queued |
+| RISK-01A | P2 | base only | `dev/risk-01a` | `lab/risk01a*.py`, `tests/test_lab_risk01a*.py`, `docs/lab/results/risk01a/` | queued |
+| STAT-05 | P2, optional | base only; does not see STAT-03 | `dev/stat-05` | `lab/stat05*.py`, `tests/test_lab_stat05*.py`, `docs/lab/results/stat05/` | queued |
+| R-02A | P3 | base only | `dev/r-02a` | `lab/benchmark.py` (`run` and helpers), `lab/__main__.py` (`benchmark` options), `tests/test_lab_benchmark_params.py` | queued |
+
+Each task also writes `docs/lab/handoffs/<ID>.md`. Assignment texts, common rules, frozen
+interfaces (method adapter ICD-H, measurement file ICD-G) and the namespace registry:
+[assignments/P1/](assignments/P1/README.md). Write sets are disjoint, no task consumes another
+P1 task's output, and no task applies a core patch. Workers open draft pull requests into
+`integration/p1-prep` and never merge. Namespace 130 is reserved for the coordinator's
+acceptance runs.
+
+After the batch: review by PLAN-01 §8.3; composition of method and admission; acceptance run on
+coordinator seeds; VAL-01B cross-check on the composed candidate; owner decision D-STAT-1; core
+patch, probes as tests (R-10), regeneration of the benchmark and SEARCH-01 report; G1 decision.
+Not launched and still waiting for B2: CORE-02, full CONF-01, VAL-02, R-07.
