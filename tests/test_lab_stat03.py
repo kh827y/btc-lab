@@ -593,6 +593,25 @@ class AssessmentTest(unittest.TestCase):
         self.assertEqual(set(doc["single"][0]), set(AS.SINGLE_FIELDS))
         self.assertIn("not met for the method as a whole", AS.markdown(a))
 
+    def test_descriptive_tables_use_the_frozen_status_and_decide_nothing(self):
+        from lab import stat03_report as RP
+        seen = self._single(world="resp", rule="l10_d20_raw", class_true="responsive", class_assigned="responsive",
+                            seen=1500, eligible=1400, dropped={"effective sample": 100})
+        missed = self._single(world="resp", rule="l10_d20_raw", class_true="responsive", seen=700, eligible=650,
+                              dropped={"effective sample": 50})
+        price = self._single(world="null_garch", rule="dip_rank365", class_true="price_path", class_assigned="price_path")
+        result = {"suite": "smoke", "scale": 1.0, "complete": True, "method": "m", "code_sha256": "c" * 64,
+                  "protocol_commit": "p", "units": {
+                      "map_resp|resp": {"section": "map_resp", "type": "single", "single": [seen, missed]},
+                      "path_lab|null_garch": {"section": "path_lab", "type": "path", "single": [price]}}}
+        text = RP.tables(result)
+        self.assertIn("| resp | l10_d20 | linear | 10 | 0.2 | raw | 700 | 68.2% [66.2, 70.1] (1500/2200) |", text)
+        self.assertIn("| responsive -> exogenous, `map_resp` | 0 | 0 | 1 | – | – |", text)
+        self.assertIn("| map_resp | exogenous | class split: the record holds less than 80% of the simulations of its rule "
+                      "| 1 | 700 | 650 |", text)
+        self.assertIn("| null_garch, `s3` | 1 | 0 | 0 | 5.0% | 0.00 |", text)
+        self.assertIn("nothing here decides a criterion", text)
+
 
 if __name__ == "__main__":
     unittest.main()
