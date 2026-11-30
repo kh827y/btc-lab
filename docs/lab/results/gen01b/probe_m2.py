@@ -107,11 +107,14 @@ def long_ledger():
                                        W.binding(ds), ds.id, "F")["specs"][0]["spec"])["status"] == "completed"
                        for i in range(100))
             whole = M.context_pack(ledger, P.CONTEXT_TRIALS)
+            # Sizes are reported against the bound, not as numbers: the record must not depend
+            # on the last digit of a float in a trial outcome.
             return {"trials_completed": done, "trials_in_the_pack_of_mem01": len(whole["trials"]),
-                    "bytes": len(canonical(whole)), "bound": P.CONTEXT_BYTES,
+                    "over_the_bound": len(canonical(whole)) > P.CONTEXT_BYTES, "bound": P.CONTEXT_BYTES,
                     "check_pack": P.check_pack(whole),
-                    "prompt": attempt(lambda: {"trials_shown": len(P.context(ledger)["trials"]),
-                                               "tokens": P.prompt(ledger)["tokens"] > 0})}
+                    "prompt": attempt(lambda: {"given": P.prompt(ledger)["tokens"] > 0,
+                                               "fewer_trials_shown": len(P.context(ledger)["trials"]) < done,
+                                               "fits": len(canonical(P.context(ledger))) <= P.CONTEXT_BYTES})}
 
 
 def probes():
@@ -184,7 +187,8 @@ def probes():
     for _ in range(100_000):
         deep = [deep]
     forged = {"format": "btc-lab/context-pack/1", "trials": [], "families": [], "looks": deep, "sha256": "0" * 64}
-    out["C36_deep_object_offered_as_a_pack"] = attempt(lambda: P.check_pack(forged))
+    out["C36_deep_object_offered_as_a_pack"] = attempt(
+        lambda: {"refused_with_problems_listed": "nesting too deep" in P.check_pack(forged)})
 
     # C37. A declared operator whose parameter `w` may be zero.
     op = {"type": "operator", "id": "rmin", "params": {"w": [0, 10]}, "causal": True,

@@ -80,7 +80,7 @@
  "C35_long_ledger_gives_no_prompt": {
   "trials_completed": 100,
   "trials_in_the_pack_of_mem01": 100,
-  "bytes": 156035,
+  "over_the_bound": true,
   "bound": 120000,
   "check_pack": [
    "more than 120000 bytes"
