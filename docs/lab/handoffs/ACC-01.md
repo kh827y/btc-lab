@@ -1,6 +1,6 @@
 # ACC-01 handoff — independent reproduction and coordinator-seed measurements
 
-Status: **in progress (M1, M2 and M3 done).** This file is rewritten at every milestone. ACC-01 measures and
+Status: **in progress (M1 to M4 done; review document pending).** This file is rewritten at every milestone. ACC-01 measures and
 reports; it decides nothing about any task.
 
 - Branch `dev/acc-01`, BASE `95514f61bb82d6013dbfe18a4655c6a8d494901f` (verified with
@@ -20,8 +20,9 @@ reports; it decides nothing about any task.
 | DATA-01 and DEC-01 drivers and the decision script, frozen before the coordinator seeds | done | `bd1e7c6` |
 | M2 DATA-01 and DEC-01, Part A | done | `56dfa62` |
 | MEM-01 driver with the unresolved-item reproductions, frozen before the coordinator seeds | done | `7955852` |
-| M3 MEM-01, Part A, with the reproductions of its unresolved items | done | this commit |
-| M4 Part B and Part C | not started | |
+| M3 MEM-01, Part A, with the reproductions of its unresolved items | done | `fc92527` |
+| Part B and Part C drivers, frozen before the sampled cells were run | done | `cca0f3d` |
+| M4 Part B and Part C | done | this commit |
 | M5 review document and handoff | not started | |
 
 ## Inputs fetched
@@ -120,6 +121,27 @@ second reserve look; a closed family accepts further trials, is decided again wi
 and receives reserve looks; no world shows a reserve look beyond the policy limit of two per
 concept.
 
+## M4 results in one paragraph (numbers: `results/bench01.json` … `gen01.json`)
+
+Sampled committed cells, same seeds. BENCH-01: 10 of 10 units identical at BASE and at the task
+commit. STAT-01: 5 of 5 identical at both. SEARCH-01: 2 of 2 identical at the task commit, 0 of 2
+at BASE (519 and 237 leaves differ). VAL-01: 11 of 11 identical at the task commit, 0 of 11 at
+BASE; its own tests fail 2 of 18 at BASE and pass at the task commit. Determinism (second run
+with two workers, and one worker against two) holds for the first sampled unit of all four
+tasks. STAT-02: 41 tests pass, `admissibility.json` and `assessment.json` rebuilt byte-identically,
+`report_tables.md` reproduced line for line, code hash equal, 7 of 7 sampled reporting units
+identical. CONF-01A: 71 tests pass, `analytic.json` rebuilt byte-identically, one code hash in
+the three files and in the present code, 25 of 25 sampled units identical. GEN-01A/B: `--check`
+"artifacts match", `--intact` "intact", 44 tests pass. Run times: BENCH-01 514 s, SEARCH-01
+2523 s (above the 30-minute budget, see below), STAT-01 757 s, VAL-01 931 s, STAT-02 1154 s,
+CONF-01A 430 s, GEN-01 29 s.
+
+SEARCH-01 exceeded the budget of 30 minutes: the sample was sized on the worker's own timing
+(355 s for the two units), but the same two units take 478 s and 236 s at BASE with two
+workers, and the one-worker determinism run about twice the first. Nothing was cut after the
+fact; the declared sample was run as declared.
+
 ## Next step
 
-Freeze and run the Part B and Part C drivers (M4).
+Write the review document from the result files, run the full verification (`run.py --all` as a
+second complete run, the ACC-01 tests, the full test suite), final handoff (M5).

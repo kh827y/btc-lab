@@ -1,0 +1,200 @@
+{
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "code_hash": {
+  "equal": true,
+  "lab.stat02_run.code_sha256() at BASE": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647",
+  "report.json": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647"
+ },
+ "committed_file": "docs/lab/results/stat02/report.json",
+ "driver": "validation/acc01/acc01_partc.py",
+ "driver_sha256": "66f1cd6d0a3dc358eba9c242cf03b070d1f7a65917d50e90d5fe2b901f075845",
+ "extra_support_sha256": {
+  "validation/acc01/acc01_parta.py": "258689394271c1952398d5b6db238d57d56ea18b2235bfe2a1b59800b445fd54"
+ },
+ "format": "btc-lab/acc01-result/1",
+ "matrix_rebuild": {
+  "command": "python -m lab.stat02_matrix docs/lab/results/stat02/report.json --out <work> --assess <work>",
+  "exit": 0,
+  "files": {
+   "docs/lab/results/stat02/admissibility.json": {
+    "byte_identical": true,
+    "produced": true
+   },
+   "docs/lab/results/stat02/assessment.json": {
+    "byte_identical": true,
+    "produced": true
+   }
+  }
+ },
+ "result": "stat02",
+ "runner": "lab.stat02_run.run_section with the section's configuration narrowed to the sampled world kind (same section index, so the same seeds); lab.stat02_run.run_tournament(only=[cell id])",
+ "sample": {
+  "generator": [
+   127,
+   5,
+   50000000
+  ],
+  "run_here": 7,
+  "sampled": 7,
+  "share_of_all_units_by_worker_cost": 0.0786,
+  "units": 80,
+  "worker_cost_s": 1495.9
+ },
+ "summary": {
+  "identical_at_base": 7,
+  "not_produced": [],
+  "units": 7
+ },
+ "support_sha256": {
+  "validation/acc01/acc01_common.py": "7716b44f235681db5fa2e9eec8a05b44761209006555e1d2fb52ef5748a8ea70",
+  "validation/acc01/declaration.json": "d32481927c816b411dff25479d3ce6435f8aa429f90bfdb61c3462d448939151"
+ },
+ "tables": {
+  "byte_identical": true,
+  "command": "python docs/lab/results/stat02/summarise.py docs/lab/results/stat02/report.json",
+  "compared_with": "docs/lab/results/stat02/report_tables.md",
+  "differing_lines": 0,
+  "lines_committed": 434,
+  "lines_regenerated": 434
+ },
+ "task": "STAT-02",
+ "test_run": false,
+ "tests": {
+  "command": "python -m unittest tests.test_lab_stat02",
+  "errors": 0,
+  "exit": 0,
+  "failing": [],
+  "failures": 0,
+  "ok": true,
+  "ran": 41,
+  "skipped": 0
+ },
+ "units": [
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 87,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "produced": true,
+    "provenance": {
+     "code_sha256": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647",
+     "section": "tournament"
+    }
+   },
+   "unit": "tournament/trap/B/level@rows2500_regime400_drift0.003_rho0.995",
+   "worker_cost_s": 202.8
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 51,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "produced": true,
+    "provenance": {
+     "code_sha256": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647",
+     "section": "family_resp"
+    }
+   },
+   "unit": "family_resp/0:weak",
+   "worker_cost_s": 185.8
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 27,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "produced": true,
+    "provenance": {
+     "code_sha256": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647",
+     "section": "family_null"
+    }
+   },
+   "unit": "family_null/0:null_iid",
+   "worker_cost_s": 208.0
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 51,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "produced": true,
+    "provenance": {
+     "code_sha256": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647",
+     "section": "family_map"
+    }
+   },
+   "unit": "family_map/6:drift1400",
+   "worker_cost_s": 222.7
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 87,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "produced": true,
+    "provenance": {
+     "code_sha256": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647",
+     "section": "tournament"
+    }
+   },
+   "unit": "tournament/boundary/B/level@rows2500_regime100_drift0.003_rho0.9",
+   "worker_cost_s": 265.2
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 87,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "produced": true,
+    "provenance": {
+     "code_sha256": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647",
+     "section": "tournament"
+    }
+   },
+   "unit": "tournament/market/regime/grid_exogenous",
+   "worker_cost_s": 355.8
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 3003,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "produced": true,
+    "provenance": {
+     "code_sha256": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647",
+     "section": "map_market"
+    }
+   },
+   "unit": "map_market/1:market_regime_drift0.003",
+   "worker_cost_s": 55.6
+  }
+ ]
+}

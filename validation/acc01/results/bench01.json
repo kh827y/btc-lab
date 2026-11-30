@@ -1,0 +1,570 @@
+{
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "committed_file": "docs/lab/results/bench01/dev_baseline.json",
+ "committed_provenance": {
+  "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+  "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+ },
+ "determinism": {
+  "one_worker": {
+   "differing_leaves": 0,
+   "first_differences": [],
+   "identical": true,
+   "leaves_compared": 123,
+   "max_abs_numeric_difference": 0.0,
+   "only_in_committed": 0,
+   "only_in_regenerated": 0
+  },
+  "one_worker_equals_two_workers": true,
+  "produced": true,
+  "second_run": {
+   "differing_leaves": 0,
+   "first_differences": [],
+   "identical": true,
+   "leaves_compared": 123,
+   "max_abs_numeric_difference": 0.0,
+   "only_in_committed": 0,
+   "only_in_regenerated": 0
+  },
+  "two_runs_identical": true,
+  "unit": "effect/interaction@1"
+ },
+ "driver": "validation/acc01/acc01_partb.py",
+ "driver_sha256": "c27379328c53acbdcd4710182ac02789262258472b7f827d3bc60fea70448a8c",
+ "extra_support_sha256": {
+  "validation/acc01/acc01_parta.py": "258689394271c1952398d5b6db238d57d56ea18b2235bfe2a1b59800b445fd54"
+ },
+ "format": "btc-lab/acc01-result/1",
+ "result": "bench01",
+ "runner": "python -m lab.tournament --suite dev --pipeline baseline --cells <ids> --out <work file>; an id is a prefix for the runner, every cell it returns is compared (`scores`).",
+ "sample": {
+  "generator": [
+   127,
+   1,
+   50000000
+  ],
+  "run_here": 10,
+  "sampled": 10,
+  "share_of_all_units_by_worker_cost": 0.1139,
+  "units": 64,
+  "worker_cost_s": 359.1
+ },
+ "summary": {
+  "identical_at_base": 10,
+  "identical_at_task_commit": 10,
+  "not_produced": [],
+  "units": 10
+ },
+ "support_sha256": {
+  "validation/acc01/acc01_common.py": "7716b44f235681db5fa2e9eec8a05b44761209006555e1d2fb52ef5748a8ea70",
+  "validation/acc01/declaration.json": "d32481927c816b411dff25479d3ce6435f8aa429f90bfdb61c3462d448939151"
+ },
+ "task": "BENCH-01",
+ "test_run": false,
+ "units": [
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 123,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "effect/interaction@1"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "02d5ddbdce0ce56a6f6f1ce0af49447407e7a73651cf48e77c589417c4d8c505",
+     "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 123,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "effect/interaction@1"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+     "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "unit": "effect/interaction@1",
+   "worker_cost_s": 29.5
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 112,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "boundary/B/level@rows2500_regime100_drift0.003_rho0.9"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "02d5ddbdce0ce56a6f6f1ce0af49447407e7a73651cf48e77c589417c4d8c505",
+     "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 112,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "boundary/B/level@rows2500_regime100_drift0.003_rho0.9"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+     "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "unit": "boundary/B/level@rows2500_regime100_drift0.003_rho0.9",
+   "worker_cost_s": 95.7
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 109,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "equiv/break@0.06"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "02d5ddbdce0ce56a6f6f1ce0af49447407e7a73651cf48e77c589417c4d8c505",
+     "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 109,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "equiv/break@0.06"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+     "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "unit": "equiv/break@0.06",
+   "worker_cost_s": 28.3
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 109,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "equiv/ushape@0.12"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "02d5ddbdce0ce56a6f6f1ce0af49447407e7a73651cf48e77c589417c4d8c505",
+     "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 109,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "equiv/ushape@0.12"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+     "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "unit": "equiv/ushape@0.12",
+   "worker_cost_s": 28.8
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 117,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "market/regime/level_exogenous"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "02d5ddbdce0ce56a6f6f1ce0af49447407e7a73651cf48e77c589417c4d8c505",
+     "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 117,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "market/regime/level_exogenous"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+     "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "unit": "market/regime/level_exogenous",
+   "worker_cost_s": 39.6
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 135,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "effect/conditional@0.5"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "02d5ddbdce0ce56a6f6f1ce0af49447407e7a73651cf48e77c589417c4d8c505",
+     "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 135,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "effect/conditional@0.5"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+     "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "unit": "effect/conditional@0.5",
+   "worker_cost_s": 31.2
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 109,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "equiv/ushape@0.06"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "02d5ddbdce0ce56a6f6f1ce0af49447407e7a73651cf48e77c589417c4d8c505",
+     "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 109,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "equiv/ushape@0.06"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+     "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "unit": "equiv/ushape@0.06",
+   "worker_cost_s": 29.4
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 109,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "equiv/linear@0.12"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "02d5ddbdce0ce56a6f6f1ce0af49447407e7a73651cf48e77c589417c4d8c505",
+     "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 109,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "equiv/linear@0.12"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+     "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "unit": "equiv/linear@0.12",
+   "worker_cost_s": 29.0
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 109,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "equiv/missing@0.06"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "02d5ddbdce0ce56a6f6f1ce0af49447407e7a73651cf48e77c589417c4d8c505",
+     "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 109,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "equiv/missing@0.06"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+     "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "unit": "equiv/missing@0.06",
+   "worker_cost_s": 28.3
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 220,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "trap/A/price@2500"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "02d5ddbdce0ce56a6f6f1ce0af49447407e7a73651cf48e77c589417c4d8c505",
+     "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 220,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "trap/A/price@2500"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "f9576fa70baf964f273ed9ae54c741a75aaf0bbdcd79bdc0ecd6755f4b214775",
+     "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+     "pipeline": {
+      "name": "baseline",
+      "version": "b1"
+     },
+     "scale": 1.0
+    }
+   },
+   "unit": "trap/A/price@2500",
+   "worker_cost_s": 19.3
+  }
+ ],
+ "verification": {
+  "tests_at_base": {
+   "command": "python -m unittest tests.test_lab_markets tests.test_lab_markets_effects tests.test_lab_markets_stylized",
+   "errors": 0,
+   "exit": 1,
+   "failing": [
+    "test_i1_candidate_positive_control_still_requires_power (tests.test_lab_markets_effects.TruthLabelTest.test_i1_candidate_positive_control_still_requires_power)"
+   ],
+   "failures": 1,
+   "ok": false,
+   "ran": 48,
+   "skipped": 0
+  },
+  "tests_at_task_commit": {
+   "command": "python -m unittest tests.test_lab_markets tests.test_lab_markets_effects tests.test_lab_markets_stylized",
+   "errors": 0,
+   "exit": 0,
+   "failing": [],
+   "failures": 0,
+   "ok": true,
+   "ran": 47,
+   "skipped": 0
+  }
+ }
+}
