@@ -2,43 +2,15 @@
   "version": "public-acquire-v1",
   "items": [
     {
-      "id": "okx-trades-2026-01-03",
-      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260103/BTC-USDT-trades-2026-01-03.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 33554432,
-      "sha256": null
-    },
-    {
-      "id": "okx-candles-2026-01-03",
-      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1767456000000&before=1767366000000&limit=24",
+      "id": "okx-funding-octnov-2026",
+      "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&after=1795910400000&limit=400",
       "revision": "20261130-v1",
       "max_bytes": 1048576,
       "sha256": null
     },
     {
-      "id": "okx-trades-2026-01-02",
-      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260102/BTC-USDT-trades-2026-01-02.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 33554432,
-      "sha256": null
-    },
-    {
-      "id": "okx-candles-2026-01-02",
-      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1767369600000&before=1767279600000&limit=24",
-      "revision": "20261130-v1",
-      "max_bytes": 1048576,
-      "sha256": null
-    },
-    {
-      "id": "okx-trades-2026-01-01",
-      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260101/BTC-USDT-trades-2026-01-01.zip",
-      "revision": "20261130-v1",
-      "max_bytes": 33554432,
-      "sha256": null
-    },
-    {
-      "id": "okx-candles-2026-01-01",
-      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1767283200000&before=1767193200000&limit=24",
+      "id": "binance-funding-octnov-2026",
+      "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&startTime=1790812800000&endTime=1795910399999&limit=1000",
       "revision": "20261130-v1",
       "max_bytes": 1048576,
       "sha256": null
