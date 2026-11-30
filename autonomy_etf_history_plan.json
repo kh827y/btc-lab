@@ -1,0 +1,26 @@
+{
+  "version": "public-acquire-v1",
+  "items": [
+    {
+      "id": "tftc-etf-full-history-20261130",
+      "url": "https://www.tftc.io/bitcoin-etf-flows/data.json",
+      "max_bytes": 8388608,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "tftc-etf-latest-20261130",
+      "url": "https://www.tftc.io/bitcoin-etf-flows/latest.json",
+      "max_bytes": 1048576,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "tftc-etf-methodology-20261130",
+      "url": "https://www.tftc.io/bitcoin-etf-flows/methodology",
+      "max_bytes": 1048576,
+      "revision": "20261130-v1",
+      "sha256": null
+    }
+  ]
+}
