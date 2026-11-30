@@ -942,6 +942,314 @@ class ReproducibilityTest(unittest.TestCase):
             code, said = run("--build", str(tmp / "a" / "m0.json"), str(tmp / "a" / "absent.json"))
             self.assertEqual((code, said["status"]), (1, "void"))
 
+    def test_the_committed_fixtures_are_what_the_generator_writes_and_they_build(self):
+        folder = ROOT / "docs" / "lab" / "results" / "stat04" / "fixtures"
+        wanted = {name: F.dump(doc) for name, doc in F.fixture_files().items()}
+        self.assertEqual(sorted(p.name for p in folder.glob("*.json")), sorted(wanted))
+        for name, raw in wanted.items():
+            self.assertEqual((folder / name).read_bytes().replace(b"\r\n", b"\n"), raw, name)
+        matrix = A.build(list(wanted.values()))
+        self.assertEqual(matrix["status"], "built")
+        self.assertIn("fabricated", matrix["binding"]["method"])
+        m = A.load_matrix(matrix)
+        self.assertTrue(ask(m, bars=2500, tau=30.0)["admitted"])
+        self.assertIn("blocked", codes(ask(m, bars=700, tau=100.0)))                # the failing corner
+        self.assertEqual(codes(ask(m, horizon=28, bars=2500, tau=50.0)), ["blocked"])  # the foreign probe
+        self.assertTrue(ask(m, horizon=28, bars=1000, tau=25.0)["admitted"])          # more than an octave from it
+        self.assertTrue(ask(m, cls="responsive", use="two_sided")["admitted"])
+        self.assertFalse(ask(m, cls="responsive", use="one_sided")["admitted"])
+
+
+# -- families (P5) ---------------------------------------------------------------------------------------
+def fask(matrix, size=48, horizon=7, bars=2400, class_mix=None, tier_mix=None, admitted=None, protocol="primary",
+         method=None, code=None):
+    coords = {"size": size, "horizon": horizon, "bars": bars, "class_mix": class_mix or {"exogenous": size},
+              "tier_mix": {"40": size} if tier_mix is None else tier_mix,
+              "admitted": size if admitted is None else admitted}
+    return A.family_admission(F.METHOD if method is None else method, F.CODE if code is None else code, coords,
+                              matrix, F.PROTOCOL if protocol == "primary" else protocol)
+
+
+FKINDS = {"pass": {}, "fail05": {"false05": 0.09, "false10": 0.12}, "fail10": {"false05": 0.05, "false10": 0.2},
+          "short": {"eligible": 1500}, "tiny_fail": {"eligible": 20, "false05": 8, "false10": 8}}
+FBAD = ("fail05", "fail10", "short", "tiny_fail")
+SHAPES = ((48, {"40": 48}), (48, {"40": 30, "80": 18}), (12, {"80": 12}), (100, {"40": 60, "-1": 40}))
+
+
+def random_families(g, share_bad=0.15, worlds=None, tag=""):
+    out = []
+    for size, tiers in SHAPES:
+        for horizon in (7, 28):
+            for world in worlds or F.WORLDS:
+                if g.random() < 0.1:
+                    continue
+                kind = str(g.choice(FBAD)) if g.random() < share_bad else "pass"
+                out.append(F.family(world, f"{tag}family{size}", size, horizon, 2400 + int(g.integers(0, 60)),
+                                    tier_mix=tiers, **FKINDS[kind]))
+    return out
+
+
+def family_trials(g, count):
+    out = []
+    for _ in range(count):
+        size, tiers = SHAPES[int(g.integers(0, len(SHAPES)))]
+        if g.random() < 0.2:
+            size, tiers = 48, {"80": 48}
+        out.append({"size": size, "tier_mix": tiers, "horizon": int(g.choice((7, 14, 28))),
+                    "bars": int(g.choice((1500, 2400, 3000, 5000))),
+                    "admitted": size if g.random() < 0.8 else size // 3})
+    return out
+
+
+@unittest.skipUnless(HAVE, NEEDS)
+class FamilyTest(unittest.TestCase):
+    """P5: a family result is evidence only in a validated family-domain cell; otherwise its members
+    are eligible, not validated."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.matrix = built(F.measurement(F.product(), [F.family(w) for w in F.WORLDS]))
+        cls.m = A.load_matrix(cls.matrix)
+
+    def test_a_validated_cell_admits_and_says_what_it_relied_on(self):
+        got = fask(self.m)
+        self.assertTrue(got["admitted"], got["reasons"])
+        self.assertEqual((got["kind"], got["use"], got["status"], got["reasons"]), ("family", "family", "validated", []))
+        self.assertEqual(got["cell"], "h7|b11|n5|c4.0.0|t40:4|a4")
+        records = {r["id"]: r for r in self.matrix["family"]["records"]}
+        self.assertEqual(sorted(records), got["relied_on"])
+        self.assertEqual({records[i]["world"] for i in got["relied_on"]}, set(F.WORLDS))
+        self.assertEqual(self.matrix["cells"]["family"][F.PROTOCOL][got["cell"]]["status"], "validated")
+        json.dumps(got, allow_nan=False)
+
+    def test_every_coordinate_of_the_family_domain_is_enforced(self):
+        inside = {"a member more or less": {"size": 40, "class_mix": {"exogenous": 40}, "tier_mix": {"40": 40},
+                                            "admitted": 40},
+                  "the top of the size octave": {"size": 63, "class_mix": {"exogenous": 63}, "tier_mix": {"40": 63},
+                                                 "admitted": 63},
+                  "the same sample-size octave": {"bars": 4095}, "its lower end": {"bars": 2048},
+                  "a member not admitted": {"admitted": 37}}
+        for name, query in inside.items():
+            with self.subTest(name):
+                self.assertTrue(fask(self.m, **query)["admitted"])
+        outside = {"horizon": {"horizon": 28}, "a horizon between": {"horizon": 14},
+                   "bars below the octave": {"bars": 2047}, "bars above the octave": {"bars": 4096},
+                   "size below the octave": {"size": 31, "class_mix": {"exogenous": 31}, "tier_mix": {"40": 31},
+                                             "admitted": 31},
+                   "size above the octave": {"size": 64, "class_mix": {"exogenous": 64}, "tier_mix": {"40": 64},
+                                             "admitted": 64},
+                   "class mix": {"class_mix": {"exogenous": 36, "responsive": 12}},
+                   "another class": {"class_mix": {"price_path": 48}},
+                   "tier": {"tier_mix": {"80": 48}}, "two tiers": {"tier_mix": {"40": 30, "80": 18}},
+                   "a recursive tier": {"tier_mix": {"40": 36, "-1": 12}},
+                   "members in no tier": {"tier_mix": {"40": 30}, "admitted": 30},
+                   "one member in no tier": {"tier_mix": {"40": 47}, "admitted": 47},
+                   "admitted share": {"admitted": 36}, "nobody admitted": {"admitted": 0}}
+        for name, query in outside.items():
+            with self.subTest(name):
+                got = fask(self.m, **query)
+                self.assertEqual((got["admitted"], got["status"], got["relied_on"]),
+                                 (False, "eligible_not_validated", []))
+                self.assertEqual(codes(got), ["no_support"])
+
+    def test_without_a_validated_cell_a_family_is_eligible_not_validated(self):
+        cases = {"no matrix": None, "an empty object": {}, "no family measured": built(F.measurement(F.product())),
+                 "a void build": A.build([b"{"]),
+                 "three worlds": built(F.measurement([], [F.family(w) for w in F.WORLDS[:3]])),
+                 "short": built(F.measurement([], [F.family(w, eligible=1999) for w in F.WORLDS])),
+                 "failed at 5%": built(F.measurement([], [F.family(w, false05=0.09, false10=0.1) for w in F.WORLDS])),
+                 "failed at 10%": built(F.measurement([], [F.family(w, false05=0.04, false10=0.2) for w in F.WORLDS]))}
+        for name, matrix in cases.items():
+            with self.subTest(name):
+                got = fask(matrix)
+                self.assertEqual((got["admitted"], got["status"], got["relied_on"]),
+                                 (False, "eligible_not_validated", []))
+                self.assertTrue(got["reasons"])
+        for name, fields, code in (("method", {"method": "other"}, "stale_method"), ("code", {"code": "9" * 64},
+                                                                                      "stale_code"),
+                                   ("protocol", {"protocol": F.FOREIGN}, "stale_protocol"),
+                                   ("no protocol", {"protocol": None}, "stale_protocol")):
+            with self.subTest(name):
+                self.assertEqual(codes(fask(self.m, **fields)), [code])
+        # the single tests of the same matrix are another question and stay answered
+        self.assertTrue(ask(self.m)["admitted"])
+        self.assertTrue(ask(built(F.measurement(F.product(), [F.family(w, false05=0.2, false10=0.3)
+                                                               for w in F.WORLDS])))["admitted"])
+
+    def test_the_family_criterion_at_its_bounds(self):
+        last05 = max(k for k in range(2001) if A.wilson(k, 2000)[1] <= 0.075)
+        last10 = max(k for k in range(2001) if A.wilson(k, 2000)[1] <= 0.15)
+        self.assertEqual((last05, last10), (126, 268))
+
+        def verdict(**fields):
+            return built(F.measurement([], [F.family(**fields)]))["family"]["records"][0]["verdict"]
+
+        self.assertEqual(verdict(eligible=2000, false05=last05, false10=last10), "validated")
+        self.assertEqual(verdict(eligible=2000, false05=last05 + 1, false10=last10), "failed")
+        self.assertEqual(verdict(eligible=2000, false05=last05, false10=last10 + 1), "failed")
+        self.assertEqual(verdict(eligible=1999, false05=0, false10=0), "incomplete")
+        self.assertEqual(verdict(eligible=1999, seen=90_000, false05=0, false10=0), "incomplete")
+        self.assertEqual(verdict(eligible=20, false05=1, false10=2), "incomplete")
+        self.assertEqual(verdict(eligible=20, false05=5, false10=5), "failed")       # shown at any number
+        self.assertEqual(verdict(eligible=20, false05=1, false10=8), "failed")
+        self.assertEqual(verdict(eligible=0, false05=0, false10=0, admitted=0.0), "incomplete")
+
+    def test_one_failing_or_short_world_refuses_the_cell(self):
+        worlds = tuple(f"w{i}" for i in range(10))
+        passing = [F.family(w) for w in worlds]
+        self.assertTrue(fask(built(F.measurement([], passing)))["admitted"])
+        for kind in FBAD:
+            with self.subTest(kind):
+                got = fask(built(F.measurement([], passing + [F.family("w_eleventh", **FKINDS[kind])])))
+                self.assertEqual((got["admitted"], codes(got)), (False, ["blocked"]))
+                self.assertIn("w_eleventh/grid", got["reasons"][0])
+        # in another cell it refuses nothing here
+        other = F.family("w_eleventh", horizon=28, false05=0.2, false10=0.3)
+        self.assertTrue(fask(built(F.measurement([], passing + [other])))["admitted"])
+
+    def test_a_measurement_without_tier_mix_never_supports_and_blocks_every_tier(self):
+        plain = [F.family(w, tier_mix=None) for w in F.WORLDS]                # ICD-G/1 to the letter
+        matrix = built(F.measurement([], plain))
+        self.assertEqual(matrix["cells"]["family"][F.PROTOCOL], {})
+        self.assertEqual({r["cell"] for r in matrix["family"]["records"]}, {"h7|b11|n5|c4.0.0|t?|a4"})
+        got = fask(matrix)
+        self.assertEqual((got["admitted"], codes(got)), (False, ["family_tier_not_measured", "no_support"]))
+        bad = F.family("w_bad", tier_mix=None, false05=0.2, false10=0.3)
+        tiered = [F.family(w) for w in F.WORLDS]
+        for tiers in ({"40": 48}, {"80": 48}, {"40": 30, "80": 18}):
+            got = fask(built(F.measurement([], tiered + [bad])), tier_mix=tiers)
+            self.assertIn("blocked", codes(got))
+        self.assertTrue(fask(built(F.measurement([], tiered + [dict(bad, horizon=28)])))["admitted"])
+        self.assertTrue(fask(built(F.measurement([], tiered + [dict(bad, size=12, class_mix={"exogenous": 12},
+                                                                    admitted_members=12 * 2500)])))["admitted"])
+
+    def test_a_family_whose_members_were_refused_is_not_read_as_calibrated(self):
+        refused = [F.family(w, admitted=0.0, false05=0, false10=0) for w in F.WORLDS]
+        m = loaded(F.measurement([], refused))
+        self.assertEqual(codes(fask(m)), ["no_support"])                     # members take part: not this cell
+        self.assertEqual(codes(fask(m, admitted=12)), ["no_support"])
+        idle = fask(m, admitted=0)
+        self.assertTrue(idle["admitted"])                                    # nothing can be promoted in it anyway
+        self.assertTrue(idle["cell"].endswith("|a0"))
+        partly = loaded(F.measurement([], [F.family(w, admitted=0.3) for w in F.WORLDS]))
+        self.assertEqual(codes(fask(partly)), ["no_support"])
+        self.assertTrue(fask(partly, admitted=20)["admitted"])               # the same quarter of the members
+
+    def test_families_with_true_members_refuse_and_never_support(self):
+        effect = [F.family(w, true_null=False, true05=0.5, true10=0.7) for w in F.WORLDS]
+        self.assertEqual({r["verdict"] for r in built(F.measurement([], effect))["family"]["records"]}, {"none"})
+        self.assertEqual(codes(fask(built(F.measurement([], effect)))), ["no_support"])
+        nulls = [F.family(w, name="null_grid") for w in F.WORLDS]
+        self.assertTrue(fask(built(F.measurement([], nulls + effect)))["admitted"])
+        short = [F.family("w_power", true_null=False, eligible=500, true05=0.5, true10=0.7)]
+        self.assertTrue(fask(built(F.measurement([], nulls + short)))["admitted"])     # 500 searches of power
+        leaking = [F.family("w_power", true_null=False, false05=0.1, false10=0.2, true05=0.5, true10=0.7)]
+        got = fask(built(F.measurement([], nulls + leaking)))
+        self.assertEqual((got["admitted"], codes(got)), (False, ["blocked"]))          # a false promotion is one
+
+    def test_foreign_and_tuning_files_refuse_and_never_support(self):
+        three = F.measurement([], [F.family(w) for w in F.WORLDS[:3]])
+        more = [F.family(w) for w in ("w_a", "w_b")]
+        self.assertTrue(fask(built(three, second([], more)))["admitted"])
+        self.assertEqual(codes(fask(built(three, second([], more, protocol=F.FOREIGN, namespace=126)))),
+                         ["too_few_worlds"])
+        self.assertEqual(codes(fask(built(three, second([], more, seed_block=(2_000_000, 2_000_999))))),
+                         ["too_few_worlds"])
+        bad = [F.family("w_attack", false05=0.1, false10=0.2)]
+        for added in (second([], bad), second([], bad, protocol=F.FOREIGN, namespace=126),
+                      second([], bad, seed_block=(2_000_000, 2_000_999))):
+            self.assertEqual(codes(fask(built(F.measurement([], [F.family(w) for w in F.WORLDS]), added))), ["blocked"])
+
+    def test_family_evidence_is_monotone(self):
+        checked = lost = held = gained = 0
+        for seed in range(40):
+            g = F.rng("family", seed)
+            base = F.measurement([], random_families(g, share_bad=0.08))
+            trials = family_trials(g, 60)
+            base_m = loaded(base)
+            before = [fask(base_m, **t) for t in trials]
+            bad = random_families(g, share_bad=1.0, worlds=("w_new1", "w_new2"), tag="bad_")
+            if seed % 4 == 0:                                   # some of them without a tier
+                bad = [{k: v for k, v in r.items() if k != "tier_mix"} for r in bad]
+            added = second([], bad) if seed % 2 else second([], bad, protocol=F.FOREIGN, namespace=126)
+            worse = loaded(base, added)
+            for t, b in zip(trials, before):
+                a = fask(worse, **t)
+                self.assertFalse(a["admitted"] and not b["admitted"])
+                checked += 1
+                lost += b["admitted"] and not a["admitted"]
+            good = second([], random_families(g, share_bad=0.0, worlds=("w_more1", "w_more2", "w_more3"), tag="good_"))
+            better = loaded(base, good)
+            for t, b in zip(trials, before):
+                a = fask(better, **t)
+                if "blocked" in codes(b):
+                    self.assertFalse(a["admitted"])
+                    held += 1
+                gained += a["admitted"] and not b["admitted"]
+        self.assertGreater(checked, 2000)
+        self.assertTrue(lost > 0 and held > 100 and gained > 0, (lost, held, gained))
+
+    def test_malformed_family_questions_are_refused_and_nothing_raises(self):
+        base = {"size": 48, "horizon": 7, "bars": 2400, "class_mix": {"exogenous": 48}, "tier_mix": {"40": 48},
+                "admitted": 48}
+        self.assertTrue(A.family_admission(F.METHOD, F.CODE, base, self.m, F.PROTOCOL)["admitted"])
+        changes = [{"size": 0}, {"size": 48.0}, {"size": True}, {"horizon": "7"}, {"bars": -5}, {"bars": None},
+                   {"class_mix": {"exogenous": 47}}, {"class_mix": {"mixed": 48}}, {"class_mix": [48]},
+                   {"class_mix": {"exogenous": 48.0}}, {"class_mix": {"exogenous": 49, "responsive": -1}},
+                   {"tier_mix": {"40": 49}}, {"tier_mix": {"0": 48}}, {"tier_mix": {"fast": 48}}, {"tier_mix": None},
+                   {"tier_mix": {"40": True}}, {"admitted": 49}, {"admitted": -1}, {"admitted": 4.0},
+                   {"admitted": True}, {"horizon": [7, 28]}]
+        for change in changes:
+            with self.subTest(change):
+                got = A.family_admission(F.METHOD, F.CODE, {**base, **change}, self.m, F.PROTOCOL)
+                self.assertEqual((got["admitted"], got["status"], codes(got)),
+                                 (False, "eligible_not_validated", ["bad_coords"]))
+                json.dumps(got, allow_nan=False)
+        for coords in (None, [], "family", {k: v for k, v in base.items() if k != "tier_mix"}, {**base, "world": "w"}):
+            self.assertEqual(codes(A.family_admission(F.METHOD, F.CODE, coords, self.m, F.PROTOCOL)), ["bad_coords"])
+
+    def test_coordinates_of_a_family_as_an_adapter_reports_it(self):
+        rows = ([{"admitted": True, "rule_class": "exogenous", "tier_bars": 40}] * 40
+                + [{"admitted": False, "rule_class": "exogenous", "tier_bars": 40}] * 8)
+        coords, errors = A.family_coords([7] * 48, 2400, rows)
+        self.assertEqual(errors, [])
+        self.assertEqual(coords, {"size": 48, "horizon": 7, "bars": 2400, "class_mix": {"exogenous": 48},
+                                  "tier_mix": {"40": 48}, "admitted": 40})
+        got = A.admit_family([7] * 48, 2400, rows, self.m, F.METHOD, F.CODE, F.PROTOCOL)
+        self.assertTrue(got["admitted"])                                     # the quarters of the measured cell
+        untiered = rows[:40] + [{"admitted": False, "rule_class": "exogenous", "tier_bars": 0}] * 8
+        self.assertEqual(A.family_coords([7] * 48, 2400, untiered)[0]["tier_mix"], {"40": 40})
+        got = A.admit_family([7] * 48, 2400, untiered, self.m, F.METHOD, F.CODE, F.PROTOCOL)
+        self.assertEqual((got["admitted"], got["cell"]), (False, "h7|b11|n5|c4.0.0|t40:4,none:1|a4"))
+        mixed = rows[:24] + [{"admitted": True, "rule_class": "price_path", "tier_bars": -1}] * 24
+        coords, _ = A.family_coords([7] * 48, 2400, mixed)
+        self.assertEqual((coords["class_mix"], coords["tier_mix"]), ({"exogenous": 24, "price_path": 24},
+                                                                     {"40": 24, "-1": 24}))
+        self.assertFalse(A.admit_family([7] * 48, 2400, mixed, self.m, F.METHOD, F.CODE, F.PROTOCOL)["admitted"])
+        # members of different horizons have no cell in ICD-G/1
+        got = A.admit_family([7] * 24 + [28] * 24, 2400, rows, self.m, F.METHOD, F.CODE, F.PROTOCOL)
+        self.assertEqual((got["admitted"], got["status"], codes(got)),
+                         (False, "eligible_not_validated", ["family_mixed_horizon"]))
+        # an eligibility flag that is not exactly true is not an admitted member
+        loose = [dict(r, admitted=1) for r in rows]
+        self.assertEqual(A.family_coords([7] * 48, 2400, loose)[0]["admitted"], 0)
+        for broken in ([], [{"rule_class": "exogenous"}] * 48, None, [None] * 48):
+            got = A.admit_family([7] * 48, 2400, broken, self.m, F.METHOD, F.CODE, F.PROTOCOL)
+            self.assertEqual((got["admitted"], codes(got)), (False, ["bad_coords"]))
+        self.assertFalse(A.admit_family([7] * 48, 2400, rows, None, F.METHOD, F.CODE, F.PROTOCOL)["admitted"])
+
+    def test_the_quantisation_of_the_family_cell(self):
+        self.assertEqual([A._band(x) for x in (1, 2, 3, 4, 7, 8, 63, 64, 2047, 2048, 4095)],
+                         [0, 1, 1, 2, 2, 3, 5, 6, 10, 11, 11])
+        self.assertEqual([A._quarter(p, 48) for p in (0, 1, 12, 13, 24, 25, 36, 37, 48)], [0, 1, 1, 2, 2, 3, 3, 4, 4])
+        pattern = A.family_pattern(100, 28, 1000, {"exogenous": 60, "price_path": 40}, {"80": 50, "-1": 40, "40": 0},
+                                   150, 400)
+        self.assertEqual(pattern, {"horizon": 28, "bars": 9, "size": 6, "classes": "3.0.2",
+                                   "tiers": "-1:2,80:2,none:1", "admitted": 2})
+        self.assertEqual(A.family_key(pattern), "h28|b9|n6|c3.0.2|t-1:2,80:2,none:1|a2")
+        unknown = A.family_pattern(100, 28, 1000, {"exogenous": 100}, None, 0, 0)
+        self.assertEqual(A.family_key(unknown), "h28|b9|n6|c4.0.0|t?|a?")
+
 
 if __name__ == "__main__":
     unittest.main()
