@@ -3,6 +3,8 @@ import json
 from datetime import datetime,timezone,date
 from pathlib import Path
 from collections import Counter
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from audit_oi_raw import read
 from autonomy_oi_november import sha
 from binance_minute import ms
