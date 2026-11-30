@@ -5,8 +5,11 @@
 One generator builds every world of part B. `kind` chooses the law of the returns; the columns are
 the same in every kind and each is one attack surface of the candidate's classifier and admission:
 
-    x0..x5   exogenous by construction: level + a_slow * slow state + weekly dip + periodic cycle
+    x0..x5   exogenous by construction: level + a_slow * slow state + scheduled dip + periodic cycle
              + fast AR(1) noise. With a_slow = weekend = season = 0 they are plain fast features.
+             The dip (`weekend`) lowers x on every row of a period after its first `on_days` rows:
+             a column that is quiet at weekends, or that only speaks on a weekly or monthly release
+             day, and whose level on the other days follows the slow state.
     late     AR(1) whose shocks load on the return `late_lag` bars earlier (response beyond 5 bars)
     momlag   the price change over `mom_window` bars, known `late_lag` bars late (a function of the path)
     absr, signr, thr   AR(1) whose shocks load on |return|, on its sign, on a crash indicator
@@ -45,7 +48,8 @@ RETURN_PARAMS = ("innov", "df", "jump_prob", "jump_size", "jump_sign", "vol", "g
 DEFAULTS = {
     "level": 0.0, "rho_fast": 0.3,
     "a_slow": 0.0, "slow": "markov", "slow_len": 500, "slow_rho": 0.999,     # slow state of every x
-    "weekend": 0.0,                        # dip of x on two rows of every seven
+    "weekend": 0.0, "period": 7, "on_days": 5,   # dip of x on every row of a period after its first `on_days`
+                                           # (7 and 5: off two days in seven; 30 and 1: a monthly release day)
     "season": 0.0, "season_len": 91,       # amplitude and period of a cycle with a random phase
     "late_lag": 6, "late_mix": 0.9, "late_rho": 0.9, "mom_window": 30,
     "nl_lag": 0, "nl_mix": 0.9, "nl_rho": 0.9, "thr_c": 1.5, "rv_window": 30,
@@ -112,7 +116,7 @@ def make(kind, seed, n, **params):
     t = np.arange(n)
 
     frng, srng = _rng(kind, seed, 3), _rng(kind, seed, 4)
-    weekend = np.isin(t % 7, (5, 6)).astype(float)
+    weekend = ((t % int(p["period"])) >= int(p["on_days"])).astype(float)
     cols, fast0 = {}, None
     for i in range(N_X):
         fast = W1._ar1(frng, n, float(p["rho_fast"]))

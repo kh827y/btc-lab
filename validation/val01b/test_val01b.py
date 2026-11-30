@@ -16,6 +16,8 @@ import numpy as np
 
 from validation.val01b import HERE, NAMESPACE
 from validation.val01b import adapters as A
+from validation.val01b import attack_worlds as AW
+from validation.val01b import attacks as AT
 from validation.val01b import decide as D
 from validation.val01b import xcheck as X
 
@@ -310,6 +312,98 @@ class Stat02Adapter(unittest.TestCase):
             fam = self.s2.family(A.Sim(world(c["id"], seed)), specs, SIDES(specs))
             found = found or bool((fam["eligible"] & ~fam["validated"]).any())
         self.assertTrue(found)                                 # runtime-admitted members outside validated cells
+
+
+class AttackWorlds(unittest.TestCase):
+    def test_deterministic_labelled_and_strict_about_parameters(self):
+        a, ta = AW.make("regime", 5, 900, a_slow=1.0, weekend=6.0)
+        b, _ = AW.make("regime", 5, 900, a_slow=1.0, weekend=6.0)
+        for k in a.columns:
+            np.testing.assert_array_equal(a.columns[k], b.columns[k])
+        self.assertEqual((ta["null"], AW.make("n1", 5, 400)[1]["null"], AW.make("planted", 5, 400)[1]["null"]),
+                         ("N2", "N1", None))
+        self.assertEqual(ta["class"]["x0"], "exogenous")
+        self.assertNotIn("late", ta["null_columns"])            # a function of the returns is not null under N2
+        self.assertIn("late", AW.make("n1", 5, 400)[1]["null_columns"])
+        with self.assertRaises(ValueError):
+            AW.make("n1", 5, 400, no_such_parameter=1)
+
+    def test_exogenous_columns_do_not_depend_on_the_return_law(self):
+        a = AW.make("n1", 7, 600, innov="gauss", vol="const")[0]
+        b = AW.make("n1", 7, 600, innov="jump", gjr=0.1, garch_a=0.03)[0]
+        np.testing.assert_array_equal(a.columns["x3"], b.columns["x3"])
+        self.assertFalse(np.array_equal(a.columns["close"], b.columns["close"]))
+
+    def test_schedule_and_missing_bars(self):
+        ds = AW.make("n1", 9, 700, weekend=8.0, period=30, on_days=1, price_gaps=7, late_start=0.5)[0]
+        x = ds.columns["x1"]
+        self.assertTrue(np.isnan(x[:350]).all())
+        on = np.flatnonzero(x[350:] > -4.0) + 350
+        self.assertTrue((on % 30 == 0).all())
+        self.assertEqual(int(np.isnan(ds.columns["close"]).sum()), 7)
+
+    def test_finding_a_response_six_bars_late_is_classified_exogenous(self):
+        """The classifier inspects lags 0 to 5 of the changes of an input; lag 6 is not seen."""
+        seen = {}
+        for lag in (1, 6):
+            ds = AW.make("n1", 11, 2500, late_lag=lag, late_rho=0.0, late_mix=0.9)[0]
+            n = AT.rule("late", 7)
+            series = G.compute(n, ds)
+            r = np.diff(np.log(ds.columns["close"]))
+            change = np.diff(ds.columns["late"])
+            self.assertGreater(abs(np.corrcoef(change[lag:], r[:len(r) - lag])[0, 1]), 0.5)
+            seen[lag] = S.classify(n, series, S.sources(n, ds))["class"]
+        self.assertEqual(seen, {1: "responsive", 6: "exogenous"})
+
+    def test_finding_a_release_schedule_hides_a_slow_state_from_the_memory_estimate(self):
+        """Weights of a rule that is on for h bars after a release never overlap themselves h bars later,
+        so the autocorrelation sum of lab.inference.memory stops at h whatever the slow state does."""
+        s2 = A.load("stat02")
+        tau = {}
+        for name, params in (("plain", {"rho_fast": 0.0, "a_slow": 2.5}), ("release", AT.sched(7))):
+            got = []
+            for seed in range(20, 26):
+                r = s2.single(A.Sim(AW.make("regime", seed, 2500, **params)[0]), AT.rule("x0", 3))
+                got.append((r["tau"], r["validated"][0]))
+            tau[name] = got
+        self.assertTrue(all(t < 4.0 and ok for t, ok in tau["release"]))        # admitted: h7 | bars2000 | tau16
+        self.assertGreater(float(np.median([t for t, _ in tau["plain"]])), 64.0)
+        self.assertFalse(any(ok for _, ok in tau["plain"]))
+
+
+class Attacks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not any(c["stage"] == "tune" for c in AT.CELLS.values()):
+            AT.tuning()
+
+    def test_cells_stay_inside_their_declared_seed_blocks(self):
+        decl = json.loads((HERE / "seeds.json").read_text(encoding="utf-8"))["blocks"]
+        names = {"tune": "attacks_tune", "report": "attacks_report", "power": "power_report"}
+        seen = {}
+        for c in AT.CELLS.values():
+            block = decl[names[c["block"]]]
+            first = c["seed0"]["report" if c["stage"] == "report" else "tune"]
+            self.assertGreaterEqual(first, block["first"])
+            self.assertLessEqual(first + c["sims"] - 1, block["last"])
+            self.assertLessEqual(c["sims"], block["seeds_per_cell"])
+            self.assertNotIn((c["block"], first), seen)
+            seen[(c["block"], first)] = c["id"]
+            self.assertGreaterEqual(c["seed0"]["dev"], decl["attacks_dev"]["first"])
+            self.assertLessEqual(c["seed0"]["dev"] + AT.SEEDS["dev"][1] - 1, decl["attacks_dev"]["last"])
+        self.assertEqual(set(range(1, 10)) - {8}, {c["attack_class"] for c in AT.CELLS.values()} - {8})
+
+    def test_lookup_checks_report_what_the_lookup_does(self):
+        checks = {c["check"]: c for c in AT.lookup_checks()}
+        self.assertEqual(len(checks), 7)
+        sites = checks["call sites: which of them consult the matrix"]
+        self.assertEqual(sites["severity"], "major")
+        self.assertEqual([k for k, v in sites["observed"]["consults_matrix"].items() if v],
+                         ["lab.stat02_engine.single_test"])
+        self.assertTrue(checks["altered matrix: one failed cell rewritten to validated"]["finding"])
+        closed = checks["absent, truncated, empty or malformed matrix file"]["observed"]["admitted_with"]
+        for name in ("absent.json", "truncated.json", "empty.json"):
+            self.assertEqual(closed[name], {"one_sided": False, "two_sided": False})
 
 
 class Runner(unittest.TestCase):

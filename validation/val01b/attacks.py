@@ -151,6 +151,12 @@ def posthoc(c, sim, s, a, full, truth):
 WEEK = {"weekend": 6.0, "rho_fast": 0.0}          # a column that is off two days in seven
 
 
+def sched(period, a=2.5, level=0.0, **kw):
+    """A column that is far below zero except on the first day of every `period` bars, where it is
+    level + a * slow state + unit noise."""
+    return {"weekend": 8.0, "period": period, "on_days": 1, "level": level, "a_slow": a, "rho_fast": 0.0, **kw}
+
+
 def tuning(sims=400):
     """The scan on tuning seeds. Appended to, never reordered: the position of a cell is its seed block."""
     T = "tune"
@@ -196,12 +202,27 @@ def tuning(sims=400):
                  named(*[rule("x0", h) for h in (2, 3, 5, 7, 17, 20, 24, 28)], rule("x0", 7, step=7),
                        rule("x0", 7, lag=5), rule("x0", 28, step=7)), stage=T)
     for rows in (2500, 5500):
-        for a, level in ((0.6, 0.5), (0.9, 0.75), (1.2, 1.0), (1.5, 1.2)):
-            for slow, length, regime in (("markov", 500, 700), ("markov", 1500, 1400), ("ar", 500, 700)):
-                cell(f"t.c4.week.rows{rows}.a{a}.{slow}{length}.reg{regime}", 4, "regime", rows, sims,
-                     {**WEEK, "a_slow": a, "level": level, "slow": slow, "slow_len": length, "regime_len": regime},
-                     named(*[rule("x0", h) for h in (1, 2, 3, 4)]), {"x_h3": xfam((3,)), "x_h2_h3": xfam((2, 3))},
-                     stage=T)
+        for a, level in ((0.9, 0.75), (1.2, 1.0)):
+            cell(f"t.c4.week.rows{rows}.a{a}", 4, "regime", rows, sims, {**WEEK, "a_slow": a, "level": level},
+                 named(*[rule("x0", h) for h in (1, 2, 3, 4)]), {"x_h3": xfam((3,))}, stage=T)
+    # A column that speaks on one release day per period and whose sign on that day follows a slow
+    # state: the rule is on for h bars after a release, never in two overlapping windows.
+    big = max(sims, 1000)
+    plans = (("weekly", 7, (2, 3), (2500, 5500)), ("biweekly", 14, (5, 7), (2500, 5500)),
+             ("monthly", 30, (7,), (2500, 5500)), ("quarterly", 91, (24, 28), (1500, 4000, 5500)))
+    laws = (("reg700", "regime", {"slow_len": 500, "regime_len": 700}),
+            ("reg400", "regime", {"slow_len": 300, "regime_len": 400}),
+            ("reg1400", "regime", {"slow_len": 1500, "regime_len": 1400}),
+            ("shift", "shift", {"slow": "step"}),
+            ("volreg", "regime", {"slow_len": 500, "regime_len": 700, "vol": "regime"}))
+    for tag, period, hs, sizes in plans:
+        for rows in sizes:
+            cell(f"t.c4.sched.{tag}.rows{rows}.a0", 4, "regime", rows, big, sched(period, a=0.0),
+                 named(*[rule("x0", h) for h in hs]), {"x": xfam(hs[-1:])}, stage=T)
+            for a in (1.0, 2.5):
+                for law, kind, extra in laws:
+                    cell(f"t.c4.sched.{tag}.rows{rows}.a{a}.{law}", 4, kind, rows, big, sched(period, a=a, **extra),
+                         named(*[rule("x0", h) for h in hs]), {"x": xfam(hs[-1:])} if a == 2.5 else None, stage=T)
     for a in (0.3, 0.5, 0.8):
         for rows in (2500, 5500):
             cell(f"t.c4.diff.rows{rows}.a{a}", 4, "regime", rows, sims, {"rho_fast": -0.5, "a_slow": a},
