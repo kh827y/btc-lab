@@ -128,8 +128,8 @@ def compare(metrics, bars, column):
     return out
 
 def run(cache=CACHE, old=OLD, work=Path("/work")):
-    plan=json.loads(read(APP/"autonomy_plan.json",262144))
-    pin=json.loads(read(APP/"autonomy_receipts.json",262144))
+    plan=json.loads(read(APP/"autonomy_oi_november_plan.json",262144))
+    pin=json.loads(read(APP/"autonomy_oi_november_receipts.json",262144))
     pinned={x["id"]:x for x in pin["items"]}
     entries={x["id"]:x for x in plan["items"]}
     if len(entries)!=72 or len(pinned)!=72 or set(entries)!=set(pinned):
