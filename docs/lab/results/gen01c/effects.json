@@ -1,0 +1,3322 @@
+{
+ "alpha": 0.05,
+ "assumptions": {
+  "decline": {
+   "depth": 0.1,
+   "on": [
+    0.5,
+    0.2
+   ]
+  },
+  "kurtosis": [
+   3.0,
+   9.0
+  ],
+  "on": [
+   0.5,
+   0.1
+  ],
+  "persistent_state": {
+   "length": 400,
+   "rho": 0.98,
+   "stress": 0.01
+  },
+  "plausible_vol_ratio": 1.5
+ },
+ "bars": [
+  700,
+  1200,
+  2500,
+  4000
+ ],
+ "code": {
+  "files": {
+   "lab/conf01a.py": "54ff83e5e4c5b9c03a40efb1723f6ae4273d370e86356f0fd7b351fda3154ee5",
+   "lab/gen01a_generators.py": "89962fe6a3634b64b5813b07e86fdd126cd726743454f9cd02769fe9daf6e66d",
+   "lab/gen01a_grammar.py": "539e010c2740ab9b734f4852c93c8864cf3e9ff6059a79cc0a23eaeb1c7a6eea",
+   "lab/gen01a_taxonomy.py": "8ac1b1a11c8108ad18a96b4d4842f7c841f5399a7385983e4d559e0719d847c7",
+   "lab/gen01c_effects.py": "2569f3cb4099fe2ad8ff361bc61076a4272218f7e8788a7745fd9ceeefe62234"
+  },
+  "sha256": "d59ec1528d92d72f21d8cb56f4696f43fde69b07ff15839d28381e089e0dec16"
+ },
+ "daily_vol": 0.03,
+ "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+ "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+ "not": "not a measurement, not a simulation, not a statement about any market; no random draw",
+ "plausible_timing_sharpe": [
+  0.2,
+  1.0
+ ],
+ "power": 0.8,
+ "schema": "btc-lab/gen01c-effects/1",
+ "search01": {
+  "batches": 40,
+  "effective_tests": {
+   "1x1": 0.991227407405,
+   "1x48": 12.4091012228,
+   "1x6": 3.27368832723,
+   "24x1": 19.5626392816,
+   "24x48": 314.61051443,
+   "24x6": 69.3613075893,
+   "6x1": 5.41300593681,
+   "6x48": 78.7846735429,
+   "6x6": 18.6081500527,
+   "96x1": 69.185244864,
+   "96x48": 1193.35576134,
+   "96x6": 248.457166045
+  },
+  "file": "docs/lab/results/search01/report.json",
+  "level": "two-sided 10% (the critical values of one-sided 5%)",
+  "ratio": {
+   "1x1": 0.0836,
+   "1x48": 0.09,
+   "1x6": 0.0857692307692,
+   "24x1": 0.13,
+   "24x48": 0.139811320755,
+   "24x6": 0.1326,
+   "6x1": 0.110735294118,
+   "6x48": 0.119491525424,
+   "6x6": 0.112702702703,
+   "96x1": 0.145147058824,
+   "96x48": 0.155294117647,
+   "96x6": 0.148153846154
+  },
+  "result_sha256": "e74c7556d1505501981e2bb3135ecce3cb8806badcb82f12204cba6af3911cce",
+  "rows": 2500,
+  "sha256": "406582dba09044d6f88feeac7dad14aff5765ebd4f5bbb816da106533f9a7a0b",
+  "sharpe_per_ratio": 19.104973174521533
+ },
+ "task": "GEN-01C",
+ "taxonomy_sha256": "6c7560c13c5ea0505af90456203e698c0b808e9864ea68b2cb956bd3ee3c4768",
+ "themes": [
+  {
+   "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+   "tables": {
+    "timing_sharpe": {
+     "applies_to": [
+      "reversal",
+      "trend_continuation"
+     ],
+     "horizon": 28,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.2631,
+        "mde_gap_h28_on_0.5": 0.1579,
+        "mde_timing_sharpe": 1.7955,
+        "power_at_timing_sharpe_1": 0.3974,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.1622,
+        "search01_sharpe_of_true_signal": 3.0995
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.201,
+        "mde_gap_h28_on_0.5": 0.1206,
+        "mde_timing_sharpe": 1.3713,
+        "power_at_timing_sharpe_1": 0.5668,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1214,
+        "search01_sharpe_of_true_signal": 2.3197
+       },
+       {
+        "bars": 2500,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1392,
+        "mde_gap_h28_on_0.5": 0.0835,
+        "mde_timing_sharpe": 0.9501,
+        "power_at_timing_sharpe_1": 0.8345,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0836,
+        "search01_sharpe_of_true_signal": 1.5972
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1101,
+        "mde_gap_h28_on_0.5": 0.066,
+        "mde_timing_sharpe": 0.7511,
+        "power_at_timing_sharpe_1": 0.9521,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0661,
+        "search01_sharpe_of_true_signal": 1.2627
+       }
+      ],
+      "searched universe theme_trend_confirmation_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.4034,
+        "mde_gap_h28_on_0.1": 0.3434,
+        "mde_gap_h28_on_0.5": 0.2061,
+        "mde_timing_sharpe": 2.3432,
+        "power_at_timing_sharpe_1": 0.1542,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2166,
+        "search01_sharpe_of_true_signal": 4.1389
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 2.4034,
+        "mde_gap_h28_on_0.1": 0.2623,
+        "mde_gap_h28_on_0.5": 0.1574,
+        "mde_timing_sharpe": 1.7897,
+        "power_at_timing_sharpe_1": 0.2775,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1582,
+        "search01_sharpe_of_true_signal": 3.0227
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.4034,
+        "mde_gap_h28_on_0.1": 0.1817,
+        "mde_gap_h28_on_0.5": 0.109,
+        "mde_timing_sharpe": 1.2399,
+        "power_at_timing_sharpe_1": 0.5846,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.1081,
+        "search01_sharpe_of_true_signal": 2.0659
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 2.4034,
+        "mde_gap_h28_on_0.1": 0.1437,
+        "mde_gap_h28_on_0.5": 0.0862,
+        "mde_timing_sharpe": 0.9802,
+        "power_at_timing_sharpe_1": 0.8178,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0855,
+        "search01_sharpe_of_true_signal": 1.6332
+       }
+      ],
+      "searched universe theme_trend_confirmation_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.857,
+        "mde_gap_h28_on_0.1": 0.3914,
+        "mde_gap_h28_on_0.5": 0.2349,
+        "mde_timing_sharpe": 2.6708,
+        "power_at_timing_sharpe_1": 0.0705,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2293,
+        "search01_sharpe_of_true_signal": 4.3805
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.857,
+        "mde_gap_h28_on_0.1": 0.299,
+        "mde_gap_h28_on_0.5": 0.1794,
+        "mde_timing_sharpe": 2.0399,
+        "power_at_timing_sharpe_1": 0.1483,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1641,
+        "search01_sharpe_of_true_signal": 3.1358
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.857,
+        "mde_gap_h28_on_0.1": 0.2071,
+        "mde_gap_h28_on_0.5": 0.1243,
+        "mde_timing_sharpe": 1.4133,
+        "power_at_timing_sharpe_1": 0.4052,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.1115,
+        "search01_sharpe_of_true_signal": 2.1306
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.857,
+        "mde_gap_h28_on_0.1": 0.1637,
+        "mde_gap_h28_on_0.5": 0.0982,
+        "mde_timing_sharpe": 1.1173,
+        "power_at_timing_sharpe_1": 0.6749,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0882,
+        "search01_sharpe_of_true_signal": 1.6844
+       }
+      ]
+     }
+    },
+    "timing_sharpe_persistent_state": {
+     "assumption": {
+      "design_effect": 1.8458,
+      "length": 400,
+      "rho": 0.98,
+      "stress": 0.01
+     },
+     "horizon": 28,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.3575,
+        "mde_gap_h28_on_0.5": 0.2145,
+        "mde_timing_sharpe": 2.4393,
+        "power_at_timing_sharpe_1": 0.2658
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.273,
+        "mde_gap_h28_on_0.5": 0.1638,
+        "mde_timing_sharpe": 1.8631,
+        "power_at_timing_sharpe_1": 0.3782
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1892,
+        "mde_gap_h28_on_0.5": 0.1135,
+        "mde_timing_sharpe": 1.2908,
+        "power_at_timing_sharpe_1": 0.6108
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1496,
+        "mde_gap_h28_on_0.5": 0.0897,
+        "mde_timing_sharpe": 1.0204,
+        "power_at_timing_sharpe_1": 0.7858
+       }
+      ],
+      "searched universe theme_trend_confirmation_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.4034,
+        "mde_gap_h28_on_0.1": 0.4666,
+        "mde_gap_h28_on_0.5": 0.2799,
+        "mde_timing_sharpe": 3.1835,
+        "power_at_timing_sharpe_1": 0.0832
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.4034,
+        "mde_gap_h28_on_0.1": 0.3563,
+        "mde_gap_h28_on_0.5": 0.2138,
+        "mde_timing_sharpe": 2.4314,
+        "power_at_timing_sharpe_1": 0.1426
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.4034,
+        "mde_gap_h28_on_0.1": 0.2469,
+        "mde_gap_h28_on_0.5": 0.1481,
+        "mde_timing_sharpe": 1.6845,
+        "power_at_timing_sharpe_1": 0.3167
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.4034,
+        "mde_gap_h28_on_0.1": 0.1952,
+        "mde_gap_h28_on_0.5": 0.1171,
+        "mde_timing_sharpe": 1.3317,
+        "power_at_timing_sharpe_1": 0.5133
+       }
+      ],
+      "searched universe theme_trend_confirmation_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.857,
+        "mde_gap_h28_on_0.1": 0.5318,
+        "mde_gap_h28_on_0.5": 0.3191,
+        "mde_timing_sharpe": 3.6285,
+        "power_at_timing_sharpe_1": 0.0331
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.857,
+        "mde_gap_h28_on_0.1": 0.4062,
+        "mde_gap_h28_on_0.5": 0.2437,
+        "mde_timing_sharpe": 2.7713,
+        "power_at_timing_sharpe_1": 0.064
+       },
+       {
+        "bars": 2500,
+        "class": "descriptive",
+        "critical_z": 2.857,
+        "mde_gap_h28_on_0.1": 0.2814,
+        "mde_gap_h28_on_0.5": 0.1688,
+        "mde_timing_sharpe": 1.92,
+        "power_at_timing_sharpe_1": 0.176
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.857,
+        "mde_gap_h28_on_0.1": 0.2225,
+        "mde_gap_h28_on_0.5": 0.1335,
+        "mde_timing_sharpe": 1.5179,
+        "power_at_timing_sharpe_1": 0.3371
+       }
+      ]
+     }
+    }
+   },
+   "taxonomy_theme": "trend_confirmation",
+   "theme": "trend confirmation",
+   "universes": [
+    {
+     "classes": {
+      "reversal": 3,
+      "trend_continuation": 5
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_trend_confirmation_core",
+      "params": {
+       "themes": [
+        "trend_confirmation"
+       ],
+       "tier": "core"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 6.2896,
+     "features": 5,
+     "horizons": {
+      "28": 8
+     },
+     "id": "theme_trend_confirmation_core",
+     "members_sha256": "62fcb3687d815804bab5f183fc07cd388ddf3b5bbf2929ef44059a94bca21d03",
+     "no_valid_test_yet": {
+      "either": 8,
+      "of": 8,
+      "price_derived": 8,
+      "return_responsive": 5,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "913bc64690da0aa380804e5e27f7062b8c5d939bfb956676c175b852bf6aa074",
+      "class": "trend_continuation",
+      "horizon": 28,
+      "title": "TRD-1 close:above_ma[w=200] h28"
+     },
+     "sha256": "49ed01e4e9ceefa7ace9ffedc280f04891747bdd7bbedfe7ce4dfc51611992ea",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 8,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 1.6
+    },
+    {
+     "classes": {
+      "reversal": 24,
+      "trend_continuation": 32
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_trend_confirmation_ladder",
+      "params": {
+       "themes": [
+        "trend_confirmation"
+       ],
+       "tier": "ladder"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 23.9642,
+     "features": 5,
+     "horizons": {
+      "28": 28,
+      "90": 28
+     },
+     "id": "theme_trend_confirmation_ladder",
+     "members_sha256": "a7af6667627b84f931906995c1f65cfcb852f722fd3589e8fd97715592161269",
+     "no_valid_test_yet": {
+      "either": 56,
+      "of": 56,
+      "price_derived": 56,
+      "return_responsive": 40,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "913bc64690da0aa380804e5e27f7062b8c5d939bfb956676c175b852bf6aa074",
+      "class": "trend_continuation",
+      "horizon": 28,
+      "title": "TRD-1 close:above_ma[w=200] h28"
+     },
+     "sha256": "f7082cf879bb20a78d4d7ba40c5539739d1016a04fbf005642d48d6e7b2c3265",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 56,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 11.2
+    }
+   ],
+   "verdict": {
+    "best_case_only": true,
+    "first_length": {
+     "timing_sharpe": {
+      "criterion": "80% power at a timing Sharpe of 1, the top of the planning range",
+      "first_bars": {
+       "one prespecified member": 2500,
+       "searched universe theme_trend_confirmation_core": 4000,
+       "searched universe theme_trend_confirmation_ladder": null
+      }
+     },
+     "timing_sharpe_persistent_state": {
+      "criterion": "the same with the variance of a persistent state",
+      "first_bars": {
+       "one prespecified member": null,
+       "searched universe theme_trend_confirmation_core": null,
+       "searched universe theme_trend_confirmation_ladder": null
+      }
+     }
+    },
+    "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+    "reason": "80% power at a timing Sharpe of 1, the top of the planning range: one prespecified member from 2500 bars, searched universe theme_trend_confirmation_core from 4000 bars, searched universe theme_trend_confirmation_ladder at no length; the same with the variance of a persistent state: one prespecified member at no length, searched universe theme_trend_confirmation_core at no length, searched universe theme_trend_confirmation_ladder at no length",
+    "return_targets_best_case_only": true,
+    "testable_at_a_plausible_effect": true
+   }
+  },
+  {
+   "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+   "tables": {
+    "timing_sharpe": {
+     "applies_to": [
+      "expected_return",
+      "reversal"
+     ],
+     "horizon": 28,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.2631,
+        "mde_gap_h28_on_0.5": 0.1579,
+        "mde_timing_sharpe": 1.7955,
+        "power_at_timing_sharpe_1": 0.3974,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.1622,
+        "search01_sharpe_of_true_signal": 3.0995
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.201,
+        "mde_gap_h28_on_0.5": 0.1206,
+        "mde_timing_sharpe": 1.3713,
+        "power_at_timing_sharpe_1": 0.5668,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1214,
+        "search01_sharpe_of_true_signal": 2.3197
+       },
+       {
+        "bars": 2500,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1392,
+        "mde_gap_h28_on_0.5": 0.0835,
+        "mde_timing_sharpe": 0.9501,
+        "power_at_timing_sharpe_1": 0.8345,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0836,
+        "search01_sharpe_of_true_signal": 1.5972
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1101,
+        "mde_gap_h28_on_0.5": 0.066,
+        "mde_timing_sharpe": 0.7511,
+        "power_at_timing_sharpe_1": 0.9521,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0661,
+        "search01_sharpe_of_true_signal": 1.2627
+       }
+      ],
+      "searched universe theme_dip_in_uptrend_core": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 2.2024,
+        "mde_gap_h28_on_0.1": 0.3222,
+        "mde_gap_h28_on_0.5": 0.1933,
+        "mde_timing_sharpe": 2.1981,
+        "power_at_timing_sharpe_1": 0.2068,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2062,
+        "search01_sharpe_of_true_signal": 3.9385
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 2.2024,
+        "mde_gap_h28_on_0.1": 0.246,
+        "mde_gap_h28_on_0.5": 0.1476,
+        "mde_timing_sharpe": 1.6788,
+        "power_at_timing_sharpe_1": 0.3486,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1517,
+        "search01_sharpe_of_true_signal": 2.8981
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.2024,
+        "mde_gap_h28_on_0.1": 0.1705,
+        "mde_gap_h28_on_0.5": 0.1023,
+        "mde_timing_sharpe": 1.1631,
+        "power_at_timing_sharpe_1": 0.6608,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.1039,
+        "search01_sharpe_of_true_signal": 1.9852
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 2.2024,
+        "mde_gap_h28_on_0.1": 0.1348,
+        "mde_gap_h28_on_0.5": 0.0809,
+        "mde_timing_sharpe": 0.9195,
+        "power_at_timing_sharpe_1": 0.8661,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0821,
+        "search01_sharpe_of_true_signal": 1.5694
+       }
+      ],
+      "searched universe theme_dip_in_uptrend_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.7824,
+        "mde_gap_h28_on_0.1": 0.3835,
+        "mde_gap_h28_on_0.5": 0.2301,
+        "mde_timing_sharpe": 2.6169,
+        "power_at_timing_sharpe_1": 0.0811,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2204,
+        "search01_sharpe_of_true_signal": 4.2108
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.7824,
+        "mde_gap_h28_on_0.1": 0.2929,
+        "mde_gap_h28_on_0.5": 0.1758,
+        "mde_timing_sharpe": 1.9987,
+        "power_at_timing_sharpe_1": 0.1662,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1583,
+        "search01_sharpe_of_true_signal": 3.0251
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.7824,
+        "mde_gap_h28_on_0.1": 0.2029,
+        "mde_gap_h28_on_0.5": 0.1218,
+        "mde_timing_sharpe": 1.3847,
+        "power_at_timing_sharpe_1": 0.4344,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.1077,
+        "search01_sharpe_of_true_signal": 2.0575
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.7824,
+        "mde_gap_h28_on_0.1": 0.1604,
+        "mde_gap_h28_on_0.5": 0.0963,
+        "mde_timing_sharpe": 1.0947,
+        "power_at_timing_sharpe_1": 0.7013,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0851,
+        "search01_sharpe_of_true_signal": 1.6266
+       }
+      ]
+     }
+    },
+    "timing_sharpe_persistent_state": {
+     "assumption": {
+      "design_effect": 1.8458,
+      "length": 400,
+      "rho": 0.98,
+      "stress": 0.01
+     },
+     "horizon": 28,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.3575,
+        "mde_gap_h28_on_0.5": 0.2145,
+        "mde_timing_sharpe": 2.4393,
+        "power_at_timing_sharpe_1": 0.2658
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.273,
+        "mde_gap_h28_on_0.5": 0.1638,
+        "mde_timing_sharpe": 1.8631,
+        "power_at_timing_sharpe_1": 0.3782
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1892,
+        "mde_gap_h28_on_0.5": 0.1135,
+        "mde_timing_sharpe": 1.2908,
+        "power_at_timing_sharpe_1": 0.6108
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1496,
+        "mde_gap_h28_on_0.5": 0.0897,
+        "mde_timing_sharpe": 1.0204,
+        "power_at_timing_sharpe_1": 0.7858
+       }
+      ],
+      "searched universe theme_dip_in_uptrend_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.2024,
+        "mde_gap_h28_on_0.1": 0.4377,
+        "mde_gap_h28_on_0.5": 0.2626,
+        "mde_timing_sharpe": 2.9863,
+        "power_at_timing_sharpe_1": 0.1184
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.2024,
+        "mde_gap_h28_on_0.1": 0.3343,
+        "mde_gap_h28_on_0.5": 0.2006,
+        "mde_timing_sharpe": 2.2808,
+        "power_at_timing_sharpe_1": 0.1928
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.2024,
+        "mde_gap_h28_on_0.1": 0.2316,
+        "mde_gap_h28_on_0.5": 0.139,
+        "mde_timing_sharpe": 1.5802,
+        "power_at_timing_sharpe_1": 0.3912
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.2024,
+        "mde_gap_h28_on_0.1": 0.1831,
+        "mde_gap_h28_on_0.5": 0.1099,
+        "mde_timing_sharpe": 1.2493,
+        "power_at_timing_sharpe_1": 0.5926
+       }
+      ],
+      "searched universe theme_dip_in_uptrend_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.7824,
+        "mde_gap_h28_on_0.1": 0.5211,
+        "mde_gap_h28_on_0.5": 0.3126,
+        "mde_timing_sharpe": 3.5553,
+        "power_at_timing_sharpe_1": 0.0389
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.7824,
+        "mde_gap_h28_on_0.1": 0.398,
+        "mde_gap_h28_on_0.5": 0.2388,
+        "mde_timing_sharpe": 2.7154,
+        "power_at_timing_sharpe_1": 0.0738
+       },
+       {
+        "bars": 2500,
+        "class": "descriptive",
+        "critical_z": 2.7824,
+        "mde_gap_h28_on_0.1": 0.2757,
+        "mde_gap_h28_on_0.5": 0.1654,
+        "mde_timing_sharpe": 1.8813,
+        "power_at_timing_sharpe_1": 0.196
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.7824,
+        "mde_gap_h28_on_0.1": 0.218,
+        "mde_gap_h28_on_0.5": 0.1308,
+        "mde_timing_sharpe": 1.4873,
+        "power_at_timing_sharpe_1": 0.3648
+       }
+      ]
+     }
+    }
+   },
+   "taxonomy_theme": "dip_in_uptrend",
+   "theme": "corrections within a trend",
+   "universes": [
+    {
+     "classes": {
+      "expected_return": 2,
+      "reversal": 2
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_dip_in_uptrend_core",
+      "params": {
+       "themes": [
+        "dip_in_uptrend"
+       ],
+       "tier": "core"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 3.6864,
+     "features": 4,
+     "horizons": {
+      "28": 1,
+      "7": 3
+     },
+     "id": "theme_dip_in_uptrend_core",
+     "members_sha256": "1df79fb9cf6e66b61bb20721d2395c3c33d4144d2ff06e60c7bd15bd62754d62",
+     "no_valid_test_yet": {
+      "either": 4,
+      "of": 4,
+      "price_derived": 4,
+      "return_responsive": 3,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "19c4fcb4b21c0c1ddce6c1606350926d5a6205b3aceea3da3038abb02600d220",
+      "class": "expected_return",
+      "horizon": 28,
+      "title": "DIP-1 close:above_ma[w=200] close:sell_off[k=7,w=365] h28"
+     },
+     "sha256": "65845b032e9e87de4633e07779866b41551a02aa9bc6de1b73c822d3e1420838",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 4,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 1.0
+    },
+    {
+     "classes": {
+      "expected_return": 20,
+      "reversal": 24
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_dip_in_uptrend_ladder",
+      "params": {
+       "themes": [
+        "dip_in_uptrend"
+       ],
+       "tier": "ladder"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 18.9865,
+     "features": 4,
+     "horizons": {
+      "14": 12,
+      "28": 16,
+      "7": 12,
+      "90": 4
+     },
+     "id": "theme_dip_in_uptrend_ladder",
+     "members_sha256": "28de712547fb932253e2286eddf238cc5ab3835404dcd60db8412ce4b46c83cc",
+     "no_valid_test_yet": {
+      "either": 44,
+      "of": 44,
+      "price_derived": 44,
+      "return_responsive": 36,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "19c4fcb4b21c0c1ddce6c1606350926d5a6205b3aceea3da3038abb02600d220",
+      "class": "expected_return",
+      "horizon": 28,
+      "title": "DIP-1 close:above_ma[w=200] close:sell_off[k=7,w=365] h28"
+     },
+     "sha256": "e3724b5e7c078324774e45c7a86c42471607224d97c3694cb7ec902112ba53a1",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 44,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 11.0
+    }
+   ],
+   "verdict": {
+    "best_case_only": true,
+    "first_length": {
+     "timing_sharpe": {
+      "criterion": "80% power at a timing Sharpe of 1, the top of the planning range",
+      "first_bars": {
+       "one prespecified member": 2500,
+       "searched universe theme_dip_in_uptrend_core": 4000,
+       "searched universe theme_dip_in_uptrend_ladder": null
+      }
+     },
+     "timing_sharpe_persistent_state": {
+      "criterion": "the same with the variance of a persistent state",
+      "first_bars": {
+       "one prespecified member": null,
+       "searched universe theme_dip_in_uptrend_core": null,
+       "searched universe theme_dip_in_uptrend_ladder": null
+      }
+     }
+    },
+    "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+    "reason": "80% power at a timing Sharpe of 1, the top of the planning range: one prespecified member from 2500 bars, searched universe theme_dip_in_uptrend_core from 4000 bars, searched universe theme_dip_in_uptrend_ladder at no length; the same with the variance of a persistent state: one prespecified member at no length, searched universe theme_dip_in_uptrend_core at no length, searched universe theme_dip_in_uptrend_ladder at no length",
+    "return_targets_best_case_only": true,
+    "testable_at_a_plausible_effect": true
+   }
+  },
+  {
+   "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+   "tables": {
+    "episodes": {
+     "horizon": 90,
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "min_episodes": 12,
+     "perfect_record_needs": 5,
+     "rows": [
+      {
+       "bars": 700,
+       "class": "descriptive",
+       "expected_episodes": 0.4344,
+       "mde_excess_return_h90": null,
+       "threshold": -0.5,
+       "window": 365
+      },
+      {
+       "bars": 700,
+       "class": "descriptive",
+       "expected_episodes": 1.0236,
+       "mde_excess_return_h90": null,
+       "threshold": -0.3,
+       "window": 365
+      },
+      {
+       "bars": 1200,
+       "class": "descriptive",
+       "expected_episodes": 0.7447,
+       "mde_excess_return_h90": null,
+       "threshold": -0.5,
+       "window": 365
+      },
+      {
+       "bars": 1200,
+       "class": "descriptive",
+       "expected_episodes": 1.7548,
+       "mde_excess_return_h90": null,
+       "threshold": -0.3,
+       "window": 365
+      },
+      {
+       "bars": 2500,
+       "class": "descriptive",
+       "expected_episodes": 1.5515,
+       "mde_excess_return_h90": null,
+       "threshold": -0.5,
+       "window": 365
+      },
+      {
+       "bars": 2500,
+       "class": "descriptive",
+       "expected_episodes": 3.6558,
+       "mde_excess_return_h90": 0.6538,
+       "threshold": -0.3,
+       "window": 365
+      },
+      {
+       "bars": 4000,
+       "class": "descriptive",
+       "expected_episodes": 2.4824,
+       "mde_excess_return_h90": null,
+       "threshold": -0.5,
+       "window": 365
+      },
+      {
+       "bars": 4000,
+       "class": "descriptive",
+       "expected_episodes": 5.8492,
+       "mde_excess_return_h90": 0.3869,
+       "threshold": -0.3,
+       "window": 365
+      }
+     ]
+    },
+    "timing_sharpe": {
+     "applies_to": [
+      "expected_return",
+      "reversal"
+     ],
+     "horizon": 90,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h90_on_0.1": 0.8458,
+        "mde_gap_h90_on_0.5": 0.5075,
+        "mde_timing_sharpe": 1.7955,
+        "power_at_timing_sharpe_1": 0.3974,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.1622,
+        "search01_sharpe_of_true_signal": 3.0995
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h90_on_0.1": 0.646,
+        "mde_gap_h90_on_0.5": 0.3876,
+        "mde_timing_sharpe": 1.3713,
+        "power_at_timing_sharpe_1": 0.5668,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1214,
+        "search01_sharpe_of_true_signal": 2.3197
+       },
+       {
+        "bars": 2500,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h90_on_0.1": 0.4476,
+        "mde_gap_h90_on_0.5": 0.2685,
+        "mde_timing_sharpe": 0.9501,
+        "power_at_timing_sharpe_1": 0.8345,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0836,
+        "search01_sharpe_of_true_signal": 1.5972
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h90_on_0.1": 0.3538,
+        "mde_gap_h90_on_0.5": 0.2123,
+        "mde_timing_sharpe": 0.7511,
+        "power_at_timing_sharpe_1": 0.9521,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0661,
+        "search01_sharpe_of_true_signal": 1.2627
+       }
+      ],
+      "searched universe theme_deep_drawdown_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.3482,
+        "mde_gap_h90_on_0.1": 1.0851,
+        "mde_gap_h90_on_0.5": 0.6511,
+        "mde_timing_sharpe": 2.3034,
+        "power_at_timing_sharpe_1": 0.1677,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2212,
+        "search01_sharpe_of_true_signal": 4.2267
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 2.3482,
+        "mde_gap_h90_on_0.1": 0.8288,
+        "mde_gap_h90_on_0.5": 0.4973,
+        "mde_timing_sharpe": 1.7592,
+        "power_at_timing_sharpe_1": 0.2963,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1619,
+        "search01_sharpe_of_true_signal": 3.0934
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.3482,
+        "mde_gap_h90_on_0.1": 0.5742,
+        "mde_gap_h90_on_0.5": 0.3445,
+        "mde_timing_sharpe": 1.2188,
+        "power_at_timing_sharpe_1": 0.606,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.1107,
+        "search01_sharpe_of_true_signal": 2.1156
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 2.3482,
+        "mde_gap_h90_on_0.1": 0.4539,
+        "mde_gap_h90_on_0.5": 0.2724,
+        "mde_timing_sharpe": 0.9636,
+        "power_at_timing_sharpe_1": 0.832,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0875,
+        "search01_sharpe_of_true_signal": 1.6725
+       }
+      ],
+      "searched universe theme_deep_drawdown_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.8208,
+        "mde_gap_h90_on_0.1": 1.2458,
+        "mde_gap_h90_on_0.5": 0.7475,
+        "mde_timing_sharpe": 2.6446,
+        "power_at_timing_sharpe_1": 0.0755,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2325,
+        "search01_sharpe_of_true_signal": 4.4419
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.8208,
+        "mde_gap_h90_on_0.1": 0.9515,
+        "mde_gap_h90_on_0.5": 0.5709,
+        "mde_timing_sharpe": 2.0199,
+        "power_at_timing_sharpe_1": 0.1568,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1667,
+        "search01_sharpe_of_true_signal": 3.1854
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.8208,
+        "mde_gap_h90_on_0.1": 0.6592,
+        "mde_gap_h90_on_0.5": 0.3955,
+        "mde_timing_sharpe": 1.3994,
+        "power_at_timing_sharpe_1": 0.4193,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.1133,
+        "search01_sharpe_of_true_signal": 2.1654
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.8208,
+        "mde_gap_h90_on_0.1": 0.5212,
+        "mde_gap_h90_on_0.5": 0.3127,
+        "mde_timing_sharpe": 1.1063,
+        "power_at_timing_sharpe_1": 0.6878,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0896,
+        "search01_sharpe_of_true_signal": 1.7119
+       }
+      ]
+     }
+    },
+    "timing_sharpe_persistent_state": {
+     "assumption": {
+      "design_effect": 2.229,
+      "length": 400,
+      "rho": 0.98,
+      "stress": 0.01
+     },
+     "horizon": 90,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h90_on_0.1": 1.2628,
+        "mde_gap_h90_on_0.5": 0.7577,
+        "mde_timing_sharpe": 2.6806,
+        "power_at_timing_sharpe_1": 0.2366
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h90_on_0.1": 0.9645,
+        "mde_gap_h90_on_0.5": 0.5787,
+        "mde_timing_sharpe": 2.0474,
+        "power_at_timing_sharpe_1": 0.3335
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h90_on_0.1": 0.6682,
+        "mde_gap_h90_on_0.5": 0.4009,
+        "mde_timing_sharpe": 1.4185,
+        "power_at_timing_sharpe_1": 0.543
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h90_on_0.1": 0.5283,
+        "mde_gap_h90_on_0.5": 0.317,
+        "mde_timing_sharpe": 1.1214,
+        "power_at_timing_sharpe_1": 0.7165
+       }
+      ],
+      "searched universe theme_deep_drawdown_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.3482,
+        "mde_gap_h90_on_0.1": 1.62,
+        "mde_gap_h90_on_0.5": 0.972,
+        "mde_timing_sharpe": 3.439,
+        "power_at_timing_sharpe_1": 0.0777
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.3482,
+        "mde_gap_h90_on_0.1": 1.2373,
+        "mde_gap_h90_on_0.5": 0.7424,
+        "mde_timing_sharpe": 2.6265,
+        "power_at_timing_sharpe_1": 0.1284
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.3482,
+        "mde_gap_h90_on_0.1": 0.8572,
+        "mde_gap_h90_on_0.5": 0.5143,
+        "mde_timing_sharpe": 1.8197,
+        "power_at_timing_sharpe_1": 0.2758
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.3482,
+        "mde_gap_h90_on_0.1": 0.6777,
+        "mde_gap_h90_on_0.5": 0.4066,
+        "mde_timing_sharpe": 1.4386,
+        "power_at_timing_sharpe_1": 0.4479
+       }
+      ],
+      "searched universe theme_deep_drawdown_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.8208,
+        "mde_gap_h90_on_0.1": 1.86,
+        "mde_gap_h90_on_0.5": 1.116,
+        "mde_timing_sharpe": 3.9484,
+        "power_at_timing_sharpe_1": 0.0292
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.8208,
+        "mde_gap_h90_on_0.1": 1.4206,
+        "mde_gap_h90_on_0.5": 0.8524,
+        "mde_timing_sharpe": 3.0156,
+        "power_at_timing_sharpe_1": 0.0541
+       },
+       {
+        "bars": 2500,
+        "class": "descriptive",
+        "critical_z": 2.8208,
+        "mde_gap_h90_on_0.1": 0.9842,
+        "mde_gap_h90_on_0.5": 0.5905,
+        "mde_timing_sharpe": 2.0893,
+        "power_at_timing_sharpe_1": 0.1428
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.8208,
+        "mde_gap_h90_on_0.1": 0.7781,
+        "mde_gap_h90_on_0.5": 0.4669,
+        "mde_timing_sharpe": 1.6517,
+        "power_at_timing_sharpe_1": 0.2731
+       }
+      ]
+     }
+    }
+   },
+   "taxonomy_theme": "deep_drawdown",
+   "theme": "deep drawdowns",
+   "universes": [
+    {
+     "classes": {
+      "expected_return": 5,
+      "reversal": 1
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_deep_drawdown_core",
+      "params": {
+       "themes": [
+        "deep_drawdown"
+       ],
+       "tier": "core"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 5.413,
+     "features": 6,
+     "horizons": {
+      "28": 1,
+      "90": 5
+     },
+     "id": "theme_deep_drawdown_core",
+     "members_sha256": "39a01cc784c6a301b44dcd3a100d53898a3c3a52348747ba39658409d8ccf8a0",
+     "no_valid_test_yet": {
+      "either": 6,
+      "of": 6,
+      "price_derived": 6,
+      "return_responsive": 1,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "03e8fbf3f6981b58638c34cd623814551b2417a3add1158420a224cf7b9bc525",
+      "class": "expected_return",
+      "horizon": 90,
+      "title": "DDN-1 drawdown:deep[v=-0.5] h90"
+     },
+     "sha256": "3f87df8b304d1e3fb888669531b5c61bd34fdd676b9057e952dbef60077a306b",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 6,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 1.0
+    },
+    {
+     "classes": {
+      "expected_return": 28,
+      "reversal": 16
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_deep_drawdown_ladder",
+      "params": {
+       "themes": [
+        "deep_drawdown"
+       ],
+       "tier": "ladder"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 21.3887,
+     "features": 6,
+     "horizons": {
+      "180": 14,
+      "28": 8,
+      "90": 22
+     },
+     "id": "theme_deep_drawdown_ladder",
+     "members_sha256": "ebaebe5a30fb4658b155add8f1928b38188bf71ed783f90f103e36b50b2e8c15",
+     "no_valid_test_yet": {
+      "either": 44,
+      "of": 44,
+      "price_derived": 44,
+      "return_responsive": 16,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "03e8fbf3f6981b58638c34cd623814551b2417a3add1158420a224cf7b9bc525",
+      "class": "expected_return",
+      "horizon": 90,
+      "title": "DDN-1 drawdown:deep[v=-0.5] h90"
+     },
+     "sha256": "ac6aafad9f842e1e5e1899dd83f242d2a49d5c1fba9e28673d142438d1b0bb8d",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 44,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 7.3333
+    }
+   ],
+   "verdict": {
+    "best_case_only": false,
+    "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+    "reason": "at most 5.8 independent episodes are expected in 4000 bars and 12 are the least a test is run on; the timing tables of the theme do not apply to a state this rare",
+    "return_targets_best_case_only": false,
+    "testable_at_a_plausible_effect": false
+   }
+  },
+  {
+   "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+   "tables": {
+    "decline_probability": {
+     "assumption": {
+      "depth": 0.1,
+      "on": [
+       0.5,
+       0.2
+      ]
+     },
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": null,
+        "mde_probability_increase_on_0.5": 0.4192,
+        "windows": 25
+       },
+       {
+        "bars": 1200,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": 0.4099,
+        "mde_probability_increase_on_0.5": 0.3429,
+        "windows": 42
+       },
+       {
+        "bars": 2500,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": 0.304,
+        "mde_probability_increase_on_0.5": 0.248,
+        "windows": 89
+       },
+       {
+        "bars": 4000,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": 0.2472,
+        "mde_probability_increase_on_0.5": 0.2001,
+        "windows": 142
+       }
+      ],
+      "searched universe theme_overheating_core": [
+       {
+        "bars": 700,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": null,
+        "mde_probability_increase_on_0.5": null,
+        "windows": 25
+       },
+       {
+        "bars": 1200,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": null,
+        "mde_probability_increase_on_0.5": 0.435,
+        "windows": 42
+       },
+       {
+        "bars": 2500,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": 0.397,
+        "mde_probability_increase_on_0.5": 0.3233,
+        "windows": 89
+       },
+       {
+        "bars": 4000,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": 0.3267,
+        "mde_probability_increase_on_0.5": 0.2637,
+        "windows": 142
+       }
+      ],
+      "searched universe theme_overheating_ladder": [
+       {
+        "bars": 700,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": null,
+        "mde_probability_increase_on_0.5": null,
+        "windows": 25
+       },
+       {
+        "bars": 1200,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": null,
+        "mde_probability_increase_on_0.5": null,
+        "windows": 42
+       },
+       {
+        "bars": 2500,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": 0.4356,
+        "mde_probability_increase_on_0.5": 0.3548,
+        "windows": 89
+       },
+       {
+        "bars": 4000,
+        "base_probability": 0.5287,
+        "horizon": 28,
+        "mde_probability_increase_on_0.2": 0.361,
+        "mde_probability_increase_on_0.5": 0.2909,
+        "windows": 142
+       }
+      ]
+     }
+    },
+    "timing_sharpe": {
+     "applies_to": [
+      "expected_return",
+      "reversal"
+     ],
+     "horizon": 28,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.2631,
+        "mde_gap_h28_on_0.5": 0.1579,
+        "mde_timing_sharpe": 1.7955,
+        "power_at_timing_sharpe_1": 0.3974,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.1622,
+        "search01_sharpe_of_true_signal": 3.0995
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.201,
+        "mde_gap_h28_on_0.5": 0.1206,
+        "mde_timing_sharpe": 1.3713,
+        "power_at_timing_sharpe_1": 0.5668,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1214,
+        "search01_sharpe_of_true_signal": 2.3197
+       },
+       {
+        "bars": 2500,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1392,
+        "mde_gap_h28_on_0.5": 0.0835,
+        "mde_timing_sharpe": 0.9501,
+        "power_at_timing_sharpe_1": 0.8345,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0836,
+        "search01_sharpe_of_true_signal": 1.5972
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1101,
+        "mde_gap_h28_on_0.5": 0.066,
+        "mde_timing_sharpe": 0.7511,
+        "power_at_timing_sharpe_1": 0.9521,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0661,
+        "search01_sharpe_of_true_signal": 1.2627
+       }
+      ],
+      "searched universe theme_overheating_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.5104,
+        "mde_gap_h28_on_0.1": 0.3547,
+        "mde_gap_h28_on_0.5": 0.2128,
+        "mde_timing_sharpe": 2.4205,
+        "power_at_timing_sharpe_1": 0.1302,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2341,
+        "search01_sharpe_of_true_signal": 4.4719
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 2.5104,
+        "mde_gap_h28_on_0.1": 0.2709,
+        "mde_gap_h28_on_0.5": 0.1626,
+        "mde_timing_sharpe": 1.8487,
+        "power_at_timing_sharpe_1": 0.2428,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1702,
+        "search01_sharpe_of_true_signal": 3.2518
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.5104,
+        "mde_gap_h28_on_0.1": 0.1877,
+        "mde_gap_h28_on_0.5": 0.1126,
+        "mde_timing_sharpe": 1.2808,
+        "power_at_timing_sharpe_1": 0.5425,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.1162,
+        "search01_sharpe_of_true_signal": 2.2196
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.5104,
+        "mde_gap_h28_on_0.1": 0.1484,
+        "mde_gap_h28_on_0.5": 0.089,
+        "mde_timing_sharpe": 1.0126,
+        "power_at_timing_sharpe_1": 0.7882,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0918,
+        "search01_sharpe_of_true_signal": 1.7547
+       }
+      ],
+      "searched universe theme_overheating_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.8986,
+        "mde_gap_h28_on_0.1": 0.3958,
+        "mde_gap_h28_on_0.5": 0.2375,
+        "mde_timing_sharpe": 2.7008,
+        "power_at_timing_sharpe_1": 0.065,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2436,
+        "search01_sharpe_of_true_signal": 4.6549
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.8986,
+        "mde_gap_h28_on_0.1": 0.3023,
+        "mde_gap_h28_on_0.5": 0.1814,
+        "mde_timing_sharpe": 2.0628,
+        "power_at_timing_sharpe_1": 0.1389,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1741,
+        "search01_sharpe_of_true_signal": 3.3254
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.8986,
+        "mde_gap_h28_on_0.1": 0.2095,
+        "mde_gap_h28_on_0.5": 0.1257,
+        "mde_timing_sharpe": 1.4291,
+        "power_at_timing_sharpe_1": 0.3892,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.1182,
+        "search01_sharpe_of_true_signal": 2.258
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.8986,
+        "mde_gap_h28_on_0.1": 0.1656,
+        "mde_gap_h28_on_0.5": 0.0994,
+        "mde_timing_sharpe": 1.1298,
+        "power_at_timing_sharpe_1": 0.6598,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0934,
+        "search01_sharpe_of_true_signal": 1.7851
+       }
+      ]
+     }
+    },
+    "timing_sharpe_persistent_state": {
+     "assumption": {
+      "design_effect": 1.8458,
+      "length": 400,
+      "rho": 0.98,
+      "stress": 0.01
+     },
+     "horizon": 28,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.3575,
+        "mde_gap_h28_on_0.5": 0.2145,
+        "mde_timing_sharpe": 2.4393,
+        "power_at_timing_sharpe_1": 0.2658
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.273,
+        "mde_gap_h28_on_0.5": 0.1638,
+        "mde_timing_sharpe": 1.8631,
+        "power_at_timing_sharpe_1": 0.3782
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1892,
+        "mde_gap_h28_on_0.5": 0.1135,
+        "mde_timing_sharpe": 1.2908,
+        "power_at_timing_sharpe_1": 0.6108
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h28_on_0.1": 0.1496,
+        "mde_gap_h28_on_0.5": 0.0897,
+        "mde_timing_sharpe": 1.0204,
+        "power_at_timing_sharpe_1": 0.7858
+       }
+      ],
+      "searched universe theme_overheating_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.5104,
+        "mde_gap_h28_on_0.1": 0.4819,
+        "mde_gap_h28_on_0.5": 0.2892,
+        "mde_timing_sharpe": 3.2884,
+        "power_at_timing_sharpe_1": 0.068
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.5104,
+        "mde_gap_h28_on_0.1": 0.3681,
+        "mde_gap_h28_on_0.5": 0.2209,
+        "mde_timing_sharpe": 2.5116,
+        "power_at_timing_sharpe_1": 0.1198
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.5104,
+        "mde_gap_h28_on_0.1": 0.255,
+        "mde_gap_h28_on_0.5": 0.153,
+        "mde_timing_sharpe": 1.7401,
+        "power_at_timing_sharpe_1": 0.2796
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.5104,
+        "mde_gap_h28_on_0.1": 0.2016,
+        "mde_gap_h28_on_0.5": 0.121,
+        "mde_timing_sharpe": 1.3756,
+        "power_at_timing_sharpe_1": 0.4706
+       }
+      ],
+      "searched universe theme_overheating_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.8986,
+        "mde_gap_h28_on_0.1": 0.5378,
+        "mde_gap_h28_on_0.5": 0.3227,
+        "mde_timing_sharpe": 3.6693,
+        "power_at_timing_sharpe_1": 0.0301
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.8986,
+        "mde_gap_h28_on_0.1": 0.4107,
+        "mde_gap_h28_on_0.5": 0.2464,
+        "mde_timing_sharpe": 2.8025,
+        "power_at_timing_sharpe_1": 0.0589
+       },
+       {
+        "bars": 2500,
+        "class": "descriptive",
+        "critical_z": 2.8986,
+        "mde_gap_h28_on_0.1": 0.2846,
+        "mde_gap_h28_on_0.5": 0.1707,
+        "mde_timing_sharpe": 1.9416,
+        "power_at_timing_sharpe_1": 0.1655
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.8986,
+        "mde_gap_h28_on_0.1": 0.225,
+        "mde_gap_h28_on_0.5": 0.135,
+        "mde_timing_sharpe": 1.535,
+        "power_at_timing_sharpe_1": 0.3221
+       }
+      ]
+     }
+    },
+    "volatility_ratio": {
+     "applies_to": [
+      "volatility"
+     ],
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.248,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.5574,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1421,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.3045
+       },
+       {
+        "bars": 1200,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1843,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.4027,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1068,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.2251
+       },
+       {
+        "bars": 2500,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1244,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.2642,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0729,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.151
+       },
+       {
+        "bars": 4000,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.0971,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.2036,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0572,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.1176
+       }
+      ],
+      "searched universe theme_overheating_core": [
+       {
+        "bars": 700,
+        "critical_z": 2.5104,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.348,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.8171,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1962,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.431
+       },
+       {
+        "bars": 1200,
+        "critical_z": 2.5104,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.2562,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.578,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1466,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.3148
+       },
+       {
+        "bars": 2500,
+        "critical_z": 2.5104,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1712,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.3717,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0994,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.2088
+       },
+       {
+        "bars": 4000,
+        "critical_z": 2.5104,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1331,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.2838,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0778,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.1617
+       }
+      ],
+      "searched universe theme_overheating_ladder": [
+       {
+        "bars": 700,
+        "critical_z": 2.8986,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.3954,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.9472,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.2213,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.4916
+       },
+       {
+        "bars": 1200,
+        "critical_z": 2.8986,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.2898,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.6636,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.165,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.3572
+       },
+       {
+        "bars": 2500,
+        "critical_z": 2.8986,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1928,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.4228,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1116,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.2356
+       },
+       {
+        "bars": 4000,
+        "critical_z": 2.8986,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1496,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.3215,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0872,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.1821
+       }
+      ]
+     }
+    }
+   },
+   "taxonomy_theme": "overheating",
+   "theme": "overheating",
+   "universes": [
+    {
+     "classes": {
+      "expected_return": 7,
+      "reversal": 1,
+      "volatility": 2
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_overheating_core",
+      "params": {
+       "themes": [
+        "overheating"
+       ],
+       "tier": "core"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 8.4802,
+     "features": 9,
+     "horizons": {
+      "28": 6,
+      "7": 2,
+      "90": 2
+     },
+     "id": "theme_overheating_core",
+     "members_sha256": "2d01be40556cc51900c59d1817d7574681b922976e76a075f2697e748a038633",
+     "no_valid_test_yet": {
+      "either": 10,
+      "of": 10,
+      "price_derived": 10,
+      "return_responsive": 5,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "b904c4d1c82986443b32a9bfcfa15a12f294b4612150f8fa79ebc593cb188081",
+      "class": "expected_return",
+      "horizon": 28,
+      "title": "OVH-1 funding_rate:high[w=90] h28"
+     },
+     "sha256": "61d4c3be28cd4d6d833ff53e46f095e0dca10327bc58b350a4ad0f8b44d855fc",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 10,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 1.1111
+    },
+    {
+     "classes": {
+      "expected_return": 34,
+      "reversal": 8,
+      "volatility": 12
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_overheating_ladder",
+      "params": {
+       "themes": [
+        "overheating"
+       ],
+       "tier": "ladder"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 27.3421,
+     "features": 9,
+     "horizons": {
+      "14": 4,
+      "180": 4,
+      "28": 21,
+      "7": 4,
+      "90": 21
+     },
+     "id": "theme_overheating_ladder",
+     "members_sha256": "ecb17665a68a83da3a6302062398a3977d48797ec9590581b4bb54a7984d577e",
+     "no_valid_test_yet": {
+      "either": 54,
+      "of": 54,
+      "price_derived": 54,
+      "return_responsive": 24,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "b904c4d1c82986443b32a9bfcfa15a12f294b4612150f8fa79ebc593cb188081",
+      "class": "expected_return",
+      "horizon": 28,
+      "title": "OVH-1 funding_rate:high[w=90] h28"
+     },
+     "sha256": "2cdd21b0fa5f24d4c31be71ba3e6ae2943406cd9749af6a8ab86ce3aa305bc6e",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 54,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 6.0
+    }
+   ],
+   "verdict": {
+    "best_case_only": false,
+    "first_length": {
+     "timing_sharpe": {
+      "criterion": "80% power at a timing Sharpe of 1, the top of the planning range",
+      "first_bars": {
+       "one prespecified member": 2500,
+       "searched universe theme_overheating_core": null,
+       "searched universe theme_overheating_ladder": null
+      }
+     },
+     "timing_sharpe_persistent_state": {
+      "criterion": "the same with the variance of a persistent state",
+      "first_bars": {
+       "one prespecified member": null,
+       "searched universe theme_overheating_core": null,
+       "searched universe theme_overheating_ladder": null
+      }
+     },
+     "volatility_ratio": {
+      "criterion": "a volatility ratio of 1.5 under heavy tails, for the risk targets",
+      "first_bars": {
+       "one prespecified member": 700,
+       "searched universe theme_overheating_core": 700,
+       "searched universe theme_overheating_ladder": 700
+      }
+     }
+    },
+    "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+    "reason": "80% power at a timing Sharpe of 1, the top of the planning range: one prespecified member from 2500 bars, searched universe theme_overheating_core at no length, searched universe theme_overheating_ladder at no length; the same with the variance of a persistent state: one prespecified member at no length, searched universe theme_overheating_core at no length, searched universe theme_overheating_ladder at no length; a volatility ratio of 1.5 under heavy tails, for the risk targets: one prespecified member from 700 bars, searched universe theme_overheating_core from 700 bars, searched universe theme_overheating_ladder from 700 bars",
+    "return_targets_best_case_only": true,
+    "testable_at_a_plausible_effect": true
+   }
+  },
+  {
+   "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+   "tables": {
+    "decline_probability": {
+     "assumption": {
+      "depth": 0.1,
+      "on": [
+       0.5,
+       0.2
+      ]
+     },
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.2829,
+        "mde_probability_increase_on_0.5": 0.2301,
+        "windows": 100
+       },
+       {
+        "bars": 1200,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.213,
+        "mde_probability_increase_on_0.5": 0.1722,
+        "windows": 171
+       },
+       {
+        "bars": 2500,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.1442,
+        "mde_probability_increase_on_0.5": 0.1159,
+        "windows": 357
+       },
+       {
+        "bars": 4000,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.1125,
+        "mde_probability_increase_on_0.5": 0.0903,
+        "windows": 571
+       }
+      ],
+      "searched universe theme_regime_transition_core": [
+       {
+        "bars": 700,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.3832,
+        "mde_probability_increase_on_0.5": 0.3186,
+        "windows": 100
+       },
+       {
+        "bars": 1200,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.2896,
+        "mde_probability_increase_on_0.5": 0.2385,
+        "windows": 171
+       },
+       {
+        "bars": 2500,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.1961,
+        "mde_probability_increase_on_0.5": 0.16,
+        "windows": 357
+       },
+       {
+        "bars": 4000,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.1529,
+        "mde_probability_increase_on_0.5": 0.1242,
+        "windows": 571
+       }
+      ],
+      "searched universe theme_regime_transition_ladder": [
+       {
+        "bars": 700,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.4348,
+        "mde_probability_increase_on_0.5": 0.3644,
+        "windows": 100
+       },
+       {
+        "bars": 1200,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.3293,
+        "mde_probability_increase_on_0.5": 0.2734,
+        "windows": 171
+       },
+       {
+        "bars": 2500,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.2231,
+        "mde_probability_increase_on_0.5": 0.1832,
+        "windows": 357
+       },
+       {
+        "bars": 4000,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.174,
+        "mde_probability_increase_on_0.5": 0.1421,
+        "windows": 571
+       }
+      ]
+     }
+    },
+    "timing_sharpe": {
+     "applies_to": [
+      "expected_return"
+     ],
+     "horizon": 7,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0658,
+        "mde_gap_h7_on_0.5": 0.0395,
+        "mde_timing_sharpe": 1.7955,
+        "power_at_timing_sharpe_1": 0.3974,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.1622,
+        "search01_sharpe_of_true_signal": 3.0995
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0502,
+        "mde_gap_h7_on_0.5": 0.0301,
+        "mde_timing_sharpe": 1.3713,
+        "power_at_timing_sharpe_1": 0.5668,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1214,
+        "search01_sharpe_of_true_signal": 2.3197
+       },
+       {
+        "bars": 2500,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0348,
+        "mde_gap_h7_on_0.5": 0.0209,
+        "mde_timing_sharpe": 0.9501,
+        "power_at_timing_sharpe_1": 0.8345,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0836,
+        "search01_sharpe_of_true_signal": 1.5972
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0275,
+        "mde_gap_h7_on_0.5": 0.0165,
+        "mde_timing_sharpe": 0.7511,
+        "power_at_timing_sharpe_1": 0.9521,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0661,
+        "search01_sharpe_of_true_signal": 1.2627
+       }
+      ],
+      "searched universe theme_regime_transition_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.5104,
+        "mde_gap_h7_on_0.1": 0.0887,
+        "mde_gap_h7_on_0.5": 0.0532,
+        "mde_timing_sharpe": 2.4205,
+        "power_at_timing_sharpe_1": 0.1302,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2341,
+        "search01_sharpe_of_true_signal": 4.4719
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 2.5104,
+        "mde_gap_h7_on_0.1": 0.0677,
+        "mde_gap_h7_on_0.5": 0.0406,
+        "mde_timing_sharpe": 1.8487,
+        "power_at_timing_sharpe_1": 0.2428,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1702,
+        "search01_sharpe_of_true_signal": 3.2518
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.5104,
+        "mde_gap_h7_on_0.1": 0.0469,
+        "mde_gap_h7_on_0.5": 0.0282,
+        "mde_timing_sharpe": 1.2808,
+        "power_at_timing_sharpe_1": 0.5425,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.1162,
+        "search01_sharpe_of_true_signal": 2.2196
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.5104,
+        "mde_gap_h7_on_0.1": 0.0371,
+        "mde_gap_h7_on_0.5": 0.0223,
+        "mde_timing_sharpe": 1.0126,
+        "power_at_timing_sharpe_1": 0.7882,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0918,
+        "search01_sharpe_of_true_signal": 1.7547
+       }
+      ],
+      "searched universe theme_regime_transition_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.9553,
+        "mde_gap_h7_on_0.1": 0.1005,
+        "mde_gap_h7_on_0.5": 0.0603,
+        "mde_timing_sharpe": 2.7418,
+        "power_at_timing_sharpe_1": 0.0582,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2463,
+        "search01_sharpe_of_true_signal": 4.7054
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.9553,
+        "mde_gap_h7_on_0.1": 0.0767,
+        "mde_gap_h7_on_0.5": 0.046,
+        "mde_timing_sharpe": 2.0941,
+        "power_at_timing_sharpe_1": 0.1267,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1754,
+        "search01_sharpe_of_true_signal": 3.3519
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.9553,
+        "mde_gap_h7_on_0.1": 0.0532,
+        "mde_gap_h7_on_0.5": 0.0319,
+        "mde_timing_sharpe": 1.4508,
+        "power_at_timing_sharpe_1": 0.3676,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.119,
+        "search01_sharpe_of_true_signal": 2.2741
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.9553,
+        "mde_gap_h7_on_0.1": 0.042,
+        "mde_gap_h7_on_0.5": 0.0252,
+        "mde_timing_sharpe": 1.147,
+        "power_at_timing_sharpe_1": 0.6387,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0941,
+        "search01_sharpe_of_true_signal": 1.7979
+       }
+      ]
+     }
+    },
+    "timing_sharpe_persistent_state": {
+     "assumption": {
+      "design_effect": 1.6721,
+      "length": 400,
+      "rho": 0.98,
+      "stress": 0.01
+     },
+     "horizon": 7,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0851,
+        "mde_gap_h7_on_0.5": 0.051,
+        "mde_timing_sharpe": 2.3218,
+        "power_at_timing_sharpe_1": 0.283
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.065,
+        "mde_gap_h7_on_0.5": 0.039,
+        "mde_timing_sharpe": 1.7733,
+        "power_at_timing_sharpe_1": 0.4041
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.045,
+        "mde_gap_h7_on_0.5": 0.027,
+        "mde_timing_sharpe": 1.2286,
+        "power_at_timing_sharpe_1": 0.6477
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0356,
+        "mde_gap_h7_on_0.5": 0.0214,
+        "mde_timing_sharpe": 0.9713,
+        "power_at_timing_sharpe_1": 0.82
+       }
+      ],
+      "searched universe theme_regime_transition_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.5104,
+        "mde_gap_h7_on_0.1": 0.1147,
+        "mde_gap_h7_on_0.5": 0.0688,
+        "mde_timing_sharpe": 3.1299,
+        "power_at_timing_sharpe_1": 0.075
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.5104,
+        "mde_gap_h7_on_0.1": 0.0876,
+        "mde_gap_h7_on_0.5": 0.0526,
+        "mde_timing_sharpe": 2.3905,
+        "power_at_timing_sharpe_1": 0.1339
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.5104,
+        "mde_gap_h7_on_0.1": 0.0607,
+        "mde_gap_h7_on_0.5": 0.0364,
+        "mde_timing_sharpe": 1.6562,
+        "power_at_timing_sharpe_1": 0.3133
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.5104,
+        "mde_gap_h7_on_0.1": 0.048,
+        "mde_gap_h7_on_0.5": 0.0288,
+        "mde_timing_sharpe": 1.3093,
+        "power_at_timing_sharpe_1": 0.5198
+       }
+      ],
+      "searched universe theme_regime_transition_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.9553,
+        "mde_gap_h7_on_0.1": 0.1299,
+        "mde_gap_h7_on_0.5": 0.0779,
+        "mde_timing_sharpe": 3.5454,
+        "power_at_timing_sharpe_1": 0.0298
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.9553,
+        "mde_gap_h7_on_0.1": 0.0992,
+        "mde_gap_h7_on_0.5": 0.0595,
+        "mde_timing_sharpe": 2.7079,
+        "power_at_timing_sharpe_1": 0.0602
+       },
+       {
+        "bars": 2500,
+        "class": "descriptive",
+        "critical_z": 2.9553,
+        "mde_gap_h7_on_0.1": 0.0687,
+        "mde_gap_h7_on_0.5": 0.0412,
+        "mde_timing_sharpe": 1.8761,
+        "power_at_timing_sharpe_1": 0.1758
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.9553,
+        "mde_gap_h7_on_0.1": 0.0543,
+        "mde_gap_h7_on_0.5": 0.0326,
+        "mde_timing_sharpe": 1.4832,
+        "power_at_timing_sharpe_1": 0.3463
+       }
+      ]
+     }
+    },
+    "volatility_ratio": {
+     "applies_to": [
+      "downside_risk",
+      "volatility"
+     ],
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.248,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.5574,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1421,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.3045
+       },
+       {
+        "bars": 1200,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1843,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.4027,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1068,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.2251
+       },
+       {
+        "bars": 2500,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1244,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.2642,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0729,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.151
+       },
+       {
+        "bars": 4000,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.0971,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.2036,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0572,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.1176
+       }
+      ],
+      "searched universe theme_regime_transition_core": [
+       {
+        "bars": 700,
+        "critical_z": 2.5104,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.348,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.8171,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1962,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.431
+       },
+       {
+        "bars": 1200,
+        "critical_z": 2.5104,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.2562,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.578,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1466,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.3148
+       },
+       {
+        "bars": 2500,
+        "critical_z": 2.5104,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1712,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.3717,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0994,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.2088
+       },
+       {
+        "bars": 4000,
+        "critical_z": 2.5104,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1331,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.2838,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0778,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.1617
+       }
+      ],
+      "searched universe theme_regime_transition_ladder": [
+       {
+        "bars": 700,
+        "critical_z": 2.9553,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.4025,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.967,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.225,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.5007
+       },
+       {
+        "bars": 1200,
+        "critical_z": 2.9553,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.2948,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.6765,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1677,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.3635
+       },
+       {
+        "bars": 2500,
+        "critical_z": 2.9553,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.196,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.4304,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1134,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.2396
+       },
+       {
+        "bars": 4000,
+        "critical_z": 2.9553,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.152,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.3271,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0886,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.1851
+       }
+      ]
+     }
+    }
+   },
+   "taxonomy_theme": "regime_transition",
+   "theme": "regime transition",
+   "universes": [
+    {
+     "classes": {
+      "downside_risk": 3,
+      "expected_return": 6,
+      "volatility": 1
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_regime_transition_core",
+      "params": {
+       "themes": [
+        "regime_transition"
+       ],
+       "tier": "core"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 8.4802,
+     "features": 9,
+     "horizons": {
+      "28": 7,
+      "7": 3
+     },
+     "id": "theme_regime_transition_core",
+     "members_sha256": "5638e305402d94b9ff3d3381a75d281408d51978733a3fae6cda94d65c64392f",
+     "no_valid_test_yet": {
+      "either": 9,
+      "of": 10,
+      "price_derived": 7,
+      "return_responsive": 3,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "3cd7bc5bd1e0d095ef81f5494f2cb5e7cca37e7a3abdc263137e676db303d619",
+      "class": "volatility",
+      "horizon": 7,
+      "title": "REG-1 realized_vol:low[w=90] h7"
+     },
+     "sha256": "8ec29b872c0a35c17553ca7ab4f6b76506bc084863743c3f73f94ce56a932261",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 10,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 1.1111
+    },
+    {
+     "classes": {
+      "downside_risk": 28,
+      "expected_return": 36,
+      "volatility": 6
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_regime_transition_ladder",
+      "params": {
+       "themes": [
+        "regime_transition"
+       ],
+       "tier": "ladder"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 32.82,
+     "features": 9,
+     "horizons": {
+      "14": 10,
+      "28": 30,
+      "7": 10,
+      "90": 20
+     },
+     "id": "theme_regime_transition_ladder",
+     "members_sha256": "b5fc93d2a36bb57d359ada8e62812eae5b8d147e0c9d1b99bb305314a6adeb70",
+     "no_valid_test_yet": {
+      "either": 66,
+      "of": 70,
+      "price_derived": 58,
+      "return_responsive": 20,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "3cd7bc5bd1e0d095ef81f5494f2cb5e7cca37e7a3abdc263137e676db303d619",
+      "class": "volatility",
+      "horizon": 7,
+      "title": "REG-1 realized_vol:low[w=90] h7"
+     },
+     "sha256": "d5c2ffc29160c88eb9d0ea04d6807ae95bb1c7f0734c513cfdf1a0c978cd5ea3",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 70,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 7.7778
+    }
+   ],
+   "verdict": {
+    "best_case_only": false,
+    "first_length": {
+     "timing_sharpe": {
+      "criterion": "80% power at a timing Sharpe of 1, the top of the planning range",
+      "first_bars": {
+       "one prespecified member": 2500,
+       "searched universe theme_regime_transition_core": null,
+       "searched universe theme_regime_transition_ladder": null
+      }
+     },
+     "timing_sharpe_persistent_state": {
+      "criterion": "the same with the variance of a persistent state",
+      "first_bars": {
+       "one prespecified member": 4000,
+       "searched universe theme_regime_transition_core": null,
+       "searched universe theme_regime_transition_ladder": null
+      }
+     },
+     "volatility_ratio": {
+      "criterion": "a volatility ratio of 1.5 under heavy tails, for the risk targets",
+      "first_bars": {
+       "one prespecified member": 700,
+       "searched universe theme_regime_transition_core": 700,
+       "searched universe theme_regime_transition_ladder": 1200
+      }
+     }
+    },
+    "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+    "reason": "80% power at a timing Sharpe of 1, the top of the planning range: one prespecified member from 2500 bars, searched universe theme_regime_transition_core at no length, searched universe theme_regime_transition_ladder at no length; the same with the variance of a persistent state: one prespecified member from 4000 bars, searched universe theme_regime_transition_core at no length, searched universe theme_regime_transition_ladder at no length; a volatility ratio of 1.5 under heavy tails, for the risk targets: one prespecified member from 700 bars, searched universe theme_regime_transition_core from 700 bars, searched universe theme_regime_transition_ladder from 1200 bars",
+    "return_targets_best_case_only": false,
+    "testable_at_a_plausible_effect": true
+   }
+  },
+  {
+   "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+   "tables": {
+    "decline_probability": {
+     "assumption": {
+      "depth": 0.1,
+      "on": [
+       0.5,
+       0.2
+      ]
+     },
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.2829,
+        "mde_probability_increase_on_0.5": 0.2301,
+        "windows": 100
+       },
+       {
+        "bars": 1200,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.213,
+        "mde_probability_increase_on_0.5": 0.1722,
+        "windows": 171
+       },
+       {
+        "bars": 2500,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.1442,
+        "mde_probability_increase_on_0.5": 0.1159,
+        "windows": 357
+       },
+       {
+        "bars": 4000,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.1125,
+        "mde_probability_increase_on_0.5": 0.0903,
+        "windows": 571
+       }
+      ],
+      "searched universe theme_decline_risk_core": [
+       {
+        "bars": 700,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.3878,
+        "mde_probability_increase_on_0.5": 0.3226,
+        "windows": 100
+       },
+       {
+        "bars": 1200,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.2931,
+        "mde_probability_increase_on_0.5": 0.2416,
+        "windows": 171
+       },
+       {
+        "bars": 2500,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.1985,
+        "mde_probability_increase_on_0.5": 0.162,
+        "windows": 357
+       },
+       {
+        "bars": 4000,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.1548,
+        "mde_probability_increase_on_0.5": 0.1258,
+        "windows": 571
+       }
+      ],
+      "searched universe theme_decline_risk_ladder": [
+       {
+        "bars": 700,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.435,
+        "mde_probability_increase_on_0.5": 0.3647,
+        "windows": 100
+       },
+       {
+        "bars": 1200,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.3296,
+        "mde_probability_increase_on_0.5": 0.2735,
+        "windows": 171
+       },
+       {
+        "bars": 2500,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.2233,
+        "mde_probability_increase_on_0.5": 0.1834,
+        "windows": 357
+       },
+       {
+        "bars": 4000,
+        "base_probability": 0.2077,
+        "horizon": 7,
+        "mde_probability_increase_on_0.2": 0.1741,
+        "mde_probability_increase_on_0.5": 0.1422,
+        "windows": 571
+       }
+      ]
+     }
+    },
+    "timing_sharpe": {
+     "applies_to": [
+      "expected_return"
+     ],
+     "horizon": 7,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0658,
+        "mde_gap_h7_on_0.5": 0.0395,
+        "mde_timing_sharpe": 1.7955,
+        "power_at_timing_sharpe_1": 0.3974,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.1622,
+        "search01_sharpe_of_true_signal": 3.0995
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0502,
+        "mde_gap_h7_on_0.5": 0.0301,
+        "mde_timing_sharpe": 1.3713,
+        "power_at_timing_sharpe_1": 0.5668,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1214,
+        "search01_sharpe_of_true_signal": 2.3197
+       },
+       {
+        "bars": 2500,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0348,
+        "mde_gap_h7_on_0.5": 0.0209,
+        "mde_timing_sharpe": 0.9501,
+        "power_at_timing_sharpe_1": 0.8345,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0836,
+        "search01_sharpe_of_true_signal": 1.5972
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0275,
+        "mde_gap_h7_on_0.5": 0.0165,
+        "mde_timing_sharpe": 0.7511,
+        "power_at_timing_sharpe_1": 0.9521,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0661,
+        "search01_sharpe_of_true_signal": 1.2627
+       }
+      ],
+      "searched universe theme_decline_risk_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.5498,
+        "mde_gap_h7_on_0.1": 0.0897,
+        "mde_gap_h7_on_0.5": 0.0538,
+        "mde_timing_sharpe": 2.449,
+        "power_at_timing_sharpe_1": 0.122,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2398,
+        "search01_sharpe_of_true_signal": 4.5818
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 2.5498,
+        "mde_gap_h7_on_0.1": 0.0685,
+        "mde_gap_h7_on_0.5": 0.0411,
+        "mde_timing_sharpe": 1.8704,
+        "power_at_timing_sharpe_1": 0.2307,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1741,
+        "search01_sharpe_of_true_signal": 3.3262
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.5498,
+        "mde_gap_h7_on_0.1": 0.0475,
+        "mde_gap_h7_on_0.5": 0.0285,
+        "mde_timing_sharpe": 1.2959,
+        "power_at_timing_sharpe_1": 0.5268,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.1188,
+        "search01_sharpe_of_true_signal": 2.2693
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.5498,
+        "mde_gap_h7_on_0.1": 0.0375,
+        "mde_gap_h7_on_0.5": 0.0225,
+        "mde_timing_sharpe": 1.0245,
+        "power_at_timing_sharpe_1": 0.7765,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0939,
+        "search01_sharpe_of_true_signal": 1.794
+       }
+      ],
+      "searched universe theme_decline_risk_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.9578,
+        "mde_gap_h7_on_0.1": 0.1005,
+        "mde_gap_h7_on_0.5": 0.0603,
+        "mde_timing_sharpe": 2.7435,
+        "power_at_timing_sharpe_1": 0.0579,
+        "search01_batches": 17,
+        "search01_daily_ratio": 0.2504,
+        "search01_sharpe_of_true_signal": 4.7841
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.9578,
+        "mde_gap_h7_on_0.1": 0.0768,
+        "mde_gap_h7_on_0.5": 0.0461,
+        "mde_timing_sharpe": 2.0954,
+        "power_at_timing_sharpe_1": 0.1262,
+        "search01_batches": 30,
+        "search01_daily_ratio": 0.1784,
+        "search01_sharpe_of_true_signal": 3.4076
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.9578,
+        "mde_gap_h7_on_0.1": 0.0532,
+        "mde_gap_h7_on_0.5": 0.0319,
+        "mde_timing_sharpe": 1.4517,
+        "power_at_timing_sharpe_1": 0.3667,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.121,
+        "search01_sharpe_of_true_signal": 2.3118
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.9578,
+        "mde_gap_h7_on_0.1": 0.0421,
+        "mde_gap_h7_on_0.5": 0.0252,
+        "mde_timing_sharpe": 1.1477,
+        "power_at_timing_sharpe_1": 0.6378,
+        "search01_batches": 40,
+        "search01_daily_ratio": 0.0957,
+        "search01_sharpe_of_true_signal": 1.8277
+       }
+      ]
+     }
+    },
+    "timing_sharpe_persistent_state": {
+     "assumption": {
+      "design_effect": 1.6721,
+      "length": 400,
+      "rho": 0.98,
+      "stress": 0.01
+     },
+     "horizon": 7,
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0851,
+        "mde_gap_h7_on_0.5": 0.051,
+        "mde_timing_sharpe": 2.3218,
+        "power_at_timing_sharpe_1": 0.283
+       },
+       {
+        "bars": 1200,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.065,
+        "mde_gap_h7_on_0.5": 0.039,
+        "mde_timing_sharpe": 1.7733,
+        "power_at_timing_sharpe_1": 0.4041
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.045,
+        "mde_gap_h7_on_0.5": 0.027,
+        "mde_timing_sharpe": 1.2286,
+        "power_at_timing_sharpe_1": 0.6477
+       },
+       {
+        "bars": 4000,
+        "class": "confirmable",
+        "critical_z": 1.6449,
+        "mde_gap_h7_on_0.1": 0.0356,
+        "mde_gap_h7_on_0.5": 0.0214,
+        "mde_timing_sharpe": 0.9713,
+        "power_at_timing_sharpe_1": 0.82
+       }
+      ],
+      "searched universe theme_decline_risk_core": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.5498,
+        "mde_gap_h7_on_0.1": 0.116,
+        "mde_gap_h7_on_0.5": 0.0696,
+        "mde_timing_sharpe": 3.1668,
+        "power_at_timing_sharpe_1": 0.0696
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.5498,
+        "mde_gap_h7_on_0.1": 0.0886,
+        "mde_gap_h7_on_0.5": 0.0532,
+        "mde_timing_sharpe": 2.4187,
+        "power_at_timing_sharpe_1": 0.1256
+       },
+       {
+        "bars": 2500,
+        "class": "pooled",
+        "critical_z": 2.5498,
+        "mde_gap_h7_on_0.1": 0.0614,
+        "mde_gap_h7_on_0.5": 0.0368,
+        "mde_timing_sharpe": 1.6757,
+        "power_at_timing_sharpe_1": 0.2995
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.5498,
+        "mde_gap_h7_on_0.1": 0.0485,
+        "mde_gap_h7_on_0.5": 0.0291,
+        "mde_timing_sharpe": 1.3248,
+        "power_at_timing_sharpe_1": 0.5041
+       }
+      ],
+      "searched universe theme_decline_risk_ladder": [
+       {
+        "bars": 700,
+        "class": "descriptive",
+        "critical_z": 2.9578,
+        "mde_gap_h7_on_0.1": 0.13,
+        "mde_gap_h7_on_0.5": 0.078,
+        "mde_timing_sharpe": 3.5477,
+        "power_at_timing_sharpe_1": 0.0296
+       },
+       {
+        "bars": 1200,
+        "class": "descriptive",
+        "critical_z": 2.9578,
+        "mde_gap_h7_on_0.1": 0.0993,
+        "mde_gap_h7_on_0.5": 0.0596,
+        "mde_timing_sharpe": 2.7096,
+        "power_at_timing_sharpe_1": 0.0599
+       },
+       {
+        "bars": 2500,
+        "class": "descriptive",
+        "critical_z": 2.9578,
+        "mde_gap_h7_on_0.1": 0.0688,
+        "mde_gap_h7_on_0.5": 0.0413,
+        "mde_timing_sharpe": 1.8773,
+        "power_at_timing_sharpe_1": 0.1752
+       },
+       {
+        "bars": 4000,
+        "class": "pooled",
+        "critical_z": 2.9578,
+        "mde_gap_h7_on_0.1": 0.0544,
+        "mde_gap_h7_on_0.5": 0.0326,
+        "mde_timing_sharpe": 1.4841,
+        "power_at_timing_sharpe_1": 0.3454
+       }
+      ]
+     }
+    },
+    "volatility_ratio": {
+     "applies_to": [
+      "downside_risk"
+     ],
+     "kind": "one-sided test of the declared sign at 5%, 80% power; one member: an efficient z-test; searched universe: maximum over the universe at a family-wise 5% with SEARCH-01's effective number of tests",
+     "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+     "rows": {
+      "one prespecified member": [
+       {
+        "bars": 700,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.248,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.5574,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1421,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.3045
+       },
+       {
+        "bars": 1200,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1843,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.4027,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1068,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.2251
+       },
+       {
+        "bars": 2500,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1244,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.2642,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0729,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.151
+       },
+       {
+        "bars": 4000,
+        "critical_z": 1.6449,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.0971,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.2036,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0572,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.1176
+       }
+      ],
+      "searched universe theme_decline_risk_core": [
+       {
+        "bars": 700,
+        "critical_z": 2.5498,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.3527,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.8299,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1988,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.437
+       },
+       {
+        "bars": 1200,
+        "critical_z": 2.5498,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.2596,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.5865,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1485,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.3191
+       },
+       {
+        "bars": 2500,
+        "critical_z": 2.5498,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1734,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.3768,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1007,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.2115
+       },
+       {
+        "bars": 4000,
+        "critical_z": 2.5498,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1347,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.2876,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0788,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.1638
+       }
+      ],
+      "searched universe theme_decline_risk_ladder": [
+       {
+        "bars": 700,
+        "critical_z": 2.9578,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.4028,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.9679,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.2252,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.5011
+       },
+       {
+        "bars": 1200,
+        "critical_z": 2.9578,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.295,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.677,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1678,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.3637
+       },
+       {
+        "bars": 2500,
+        "critical_z": 2.9578,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1961,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.4308,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.1134,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.2398
+       },
+       {
+        "bars": 4000,
+        "critical_z": 2.9578,
+        "mde_vol_ratio_on_0.1_kurtosis_3": 1.1521,
+        "mde_vol_ratio_on_0.1_kurtosis_9": 1.3274,
+        "mde_vol_ratio_on_0.5_kurtosis_3": 1.0887,
+        "mde_vol_ratio_on_0.5_kurtosis_9": 1.1852
+       }
+      ]
+     }
+    }
+   },
+   "taxonomy_theme": "decline_risk",
+   "theme": "risk",
+   "universes": [
+    {
+     "classes": {
+      "downside_risk": 8,
+      "expected_return": 3
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_decline_risk_core",
+      "params": {
+       "themes": [
+        "decline_risk"
+       ],
+       "tier": "core"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 9.4932,
+     "features": 11,
+     "horizons": {
+      "28": 6,
+      "7": 5
+     },
+     "id": "theme_decline_risk_core",
+     "members_sha256": "5e7bcfa7f862111277ac2521a3eeed0ab56612ed74123b7a30d1eea4da1b8af1",
+     "no_valid_test_yet": {
+      "either": 9,
+      "of": 11,
+      "price_derived": 8,
+      "return_responsive": 5,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "ae82efbd576dae919a46e78834f20744db22cb23becafbaf7f274a6d380a3a1c",
+      "class": "downside_risk",
+      "horizon": 7,
+      "title": "RSK-1 realized_vol:high[w=90] h7"
+     },
+     "sha256": "719a342b8d84192cbd72ad82c193448b49227aea291e995f9ba62ee0694a9eae",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 11,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 1.0
+    },
+    {
+     "classes": {
+      "downside_risk": 54,
+      "expected_return": 12
+     },
+     "declaration": {
+      "closed": false,
+      "generator": "mechanisms",
+      "id": "theme_decline_risk_ladder",
+      "params": {
+       "themes": [
+        "decline_risk"
+       ],
+       "tier": "ladder"
+      },
+      "space": "btc-lab/research-space/0"
+     },
+     "effective_tests": 33.0785,
+     "features": 11,
+     "horizons": {
+      "14": 10,
+      "28": 28,
+      "7": 10,
+      "90": 18
+     },
+     "id": "theme_decline_risk_ladder",
+     "members_sha256": "62bf41fb89cbb1a548633c602d42f94ff7a508eb827c6794e6d08b5eac7448a2",
+     "no_valid_test_yet": {
+      "either": 58,
+      "of": 66,
+      "price_derived": 52,
+      "return_responsive": 34,
+      "source": "price or derived from close in the taxonomy; RESPONSIVE in lab.gen01a_worlds"
+     },
+     "prespecified_member": {
+      "claim_id": "ae82efbd576dae919a46e78834f20744db22cb23becafbaf7f274a6d380a3a1c",
+      "class": "downside_risk",
+      "horizon": 7,
+      "title": "RSK-1 realized_vol:high[w=90] h7"
+     },
+     "sha256": "e499f48d80b249969803698c91d6a492accd2eb0f31313ec85b6b49339eb4f92",
+     "shape": "features: distinct sets of concepts; variants: members per set (thresholds, horizons)",
+     "size": 66,
+     "unit": "exact structures, not independent tests",
+     "variants_per_feature": 6.0
+    }
+   ],
+   "verdict": {
+    "best_case_only": false,
+    "first_length": {
+     "timing_sharpe": {
+      "criterion": "80% power at a timing Sharpe of 1, the top of the planning range",
+      "first_bars": {
+       "one prespecified member": 2500,
+       "searched universe theme_decline_risk_core": null,
+       "searched universe theme_decline_risk_ladder": null
+      }
+     },
+     "timing_sharpe_persistent_state": {
+      "criterion": "the same with the variance of a persistent state",
+      "first_bars": {
+       "one prespecified member": 4000,
+       "searched universe theme_decline_risk_core": null,
+       "searched universe theme_decline_risk_ladder": null
+      }
+     },
+     "volatility_ratio": {
+      "criterion": "a volatility ratio of 1.5 under heavy tails, for the risk targets",
+      "first_bars": {
+       "one prespecified member": 700,
+       "searched universe theme_decline_risk_core": 700,
+       "searched universe theme_decline_risk_ladder": 1200
+      }
+     }
+    },
+    "label": "planning value: assumes a valid test of the stated kind, which does not exist yet for price-derived and return-responsive rules",
+    "reason": "80% power at a timing Sharpe of 1, the top of the planning range: one prespecified member from 2500 bars, searched universe theme_decline_risk_core at no length, searched universe theme_decline_risk_ladder at no length; the same with the variance of a persistent state: one prespecified member from 4000 bars, searched universe theme_decline_risk_core at no length, searched universe theme_decline_risk_ladder at no length; a volatility ratio of 1.5 under heavy tails, for the risk targets: one prespecified member from 700 bars, searched universe theme_decline_risk_core from 700 bars, searched universe theme_decline_risk_ladder from 1200 bars",
+    "return_targets_best_case_only": false,
+    "testable_at_a_plausible_effect": true
+   }
+  }
+ ]
+}
