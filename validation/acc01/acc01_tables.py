@@ -73,7 +73,8 @@ def diffcell(e):
     if not e.get("produced", True) or e.get("identical") is None:
         return "not produced"
     if e.get("byte_identical") or e["identical"]:
-        return "identical" + (f" ({e['leaves_compared']} leaves)" if "leaves_compared" in e else "")
+        return ("byte-identical" if e.get("byte_identical") else "identical") \
+            + (f" ({e['leaves_compared']} leaves)" if "leaves_compared" in e else "")
     extra = e.get("only_in_committed", 0) + e.get("only_in_regenerated", 0)
     return (f"{e['differing_leaves']} of {e['leaves_compared']} leaves differ"
             + (f" ({extra} keys on one side only)" if extra else "") + f"; largest numeric difference {g(e['max_abs_numeric_difference'])}")
@@ -153,6 +154,8 @@ def part_a(task, doc, agr):
     rows = []
     for c in agr["criteria"]:
         name = f"({c['criterion']})" + (f" {c['group_label']}" if c["group_label"] else "")
+        if task == "DATA-01" and c["criterion"] == "d":
+            name = "(d) the recorded hashes, on this operating system only"
         t, b = c["task_commit_reproduces_worker"], c["base_reproduces_worker"]
         rows.append([name, c["z_comparisons"], f"{c['exact_hold_on_both_sides']} of {c['exact_statements']}",
                      f"{g(c['largest_abs_z'])}" + (f" (`{c['largest_abs_z_id']}`)" if c["largest_abs_z_id"] else ""),

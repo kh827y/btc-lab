@@ -83,8 +83,8 @@ Rendered by `validation/acc01/acc01_tables.py` from the result files in this dir
 
 | Committed file | Command (worker's seeds) | At the task commit | At BASE |
 |---|---|---|---|
-| `lab/pit/selfcheck_result.json` | `python -m lab.pit.selfcheck ` | identical (67 leaves) | identical (67 leaves) |
-| `lab/pit/selfcheck_stream3.json` | `python -m lab.pit.selfcheck --stream 3 --trials 2000 --markets 24` | identical (67 leaves) | identical (67 leaves) |
+| `lab/pit/selfcheck_result.json` | `python -m lab.pit.selfcheck ` | byte-identical (67 leaves) | byte-identical (67 leaves) |
+| `lab/pit/selfcheck_stream3.json` | `python -m lab.pit.selfcheck --stream 3 --trials 2000 --markets 24` | byte-identical (67 leaves) | byte-identical (67 leaves) |
 
 ## data01_status
 
@@ -95,7 +95,7 @@ Comparisons with a z: 28 (declared 28); Bonferroni-corrected limit |z| ≤ 3.899
 | (a) | 4 | 2 of 2 | 0 (`a/a_truncation.violations@stream2`) | 0 | 0 | 4 of 4 | 4 of 4 | 0 | agrees |
 | (b) | 12 | 2 of 2 | 0.817 (`b/b_latest_value_control.random_stores.differs_from_as_of@stream2`) | 0 | 0 | 12 of 12 | 12 of 12 | 0 | agrees |
 | (c) | 2 | 2 of 2 | 0 (`c/c_permissions.refused@stream2`) | 0 | 0 | 2 of 2 | 2 of 2 | 0 | agrees |
-| (d) | 0 | 2 of 2 | – | 0 | 0 | 0 of 0 | 0 of 0 | – | agrees |
+| (d) the recorded hashes, on this operating system only | 0 | 2 of 2 | – | 0 | 0 | 0 of 0 | 0 of 0 | – | agrees |
 | (e) | 6 | 2 of 2 | 0 (`e/e_gaps.mismatches@stream2`) | 0 | 0 | 6 of 6 | 6 of 6 | 0 | agrees |
 | (f) | 4 | 2 of 2 | 0 (`f/f_measurement.later_knowledge_changed_report@stream2`) | 0 | 0 | 4 of 4 | 4 of 4 | 0 | agrees |
 | (d) snapshot hashes are identical across operating systems. Reason: one operating system (Linux x86-64) in this workspace; the three recorded snapshot hashes are reproduced on it at the task commit and at BASE, see criterion d | – | – | – | – | – | – | – | – | not verifiable here |
