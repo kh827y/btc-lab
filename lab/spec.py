@@ -429,11 +429,17 @@ def used_features(n):
 
 
 def concept_key(n):
-    """Coarse lineage key: which raw columns and which target a spec is about.
+    """Coarse lineage key: which raw columns the signal reads and which target a spec is about.
 
     Reserve-query budgets attach to this key, not to the free-text family label, so that
-    re-parameterising a tested idea cannot buy fresh looks at protected data.
+    re-parameterising a tested idea cannot buy fresh looks at protected data. Columns that only
+    condition or control a rule are left out: wrapping a tested idea in a condition or a
+    control is not a new concept. Rules that evade the key by other means are caught by
+    behaviour (lab/memory.py).
     """
-    used = used_features(n)
+    sig = n["signal"]
+    used = {sig["feature"]} if sig["kind"] == "feature" else set(sig.get("features", []))
+    for pair in sig.get("interactions", []):
+        used.update(pair)
     sources = sorted({f["source"] for f in n["features"] if f["name"] in used})
     return digest({"sources": sources, "target": [n["target"]["source"], n["target"]["kind"]]})[:20]

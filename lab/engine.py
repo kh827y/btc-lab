@@ -12,8 +12,10 @@ from numpy.lib.stride_tricks import sliding_window_view
 from scipy import stats
 
 from . import ENGINE
+from . import campaign as campaign_rules
 from . import evaluate as E
 from . import features as F
+from . import inference as I
 from . import policy as P
 from .access import AccessError, Dataset
 from .canonical import canonical, digest, plain, sha256_hex
@@ -153,32 +155,38 @@ def tranche_weights(n, series):
     """w[s]: summed centred positions of the tranches held over bar s.
 
     A decision at bar t is held over bars t+L+1 .. t+L+h, so bar s carries the decisions made
-    at s-L-h .. s-L-1, all of them known before bar s opens.
+    at s-L-h .. s-L-1, all of them known before bar s opens. Each position is centred by the
+    mean of the positions decided up to its own bar, never by a mean that includes later bars
+    (STAT-01: the full-sample mean made the statistic biased for rules driven by past returns).
     """
-    lag, h, v = n["target"]["execution_lag"], n["target"]["horizon"], series["valid"]
-    centred = np.where(v, series["p"] - series["p"][v].mean(), 0.0)
-    cs = np.concatenate([[0.0], np.cumsum(centred)])
-    idx = np.arange(len(centred))
-    return cs[np.clip(idx - lag, 0, None)] - cs[np.clip(idx - lag - h, 0, None)]
+    tr = I.Trial(n, series)
+    w = np.zeros(len(series["valid"]))
+    if tr.rows:
+        w[tr.lo:tr.hi] = tr.weights()
+    return w
 
 
 def differential(n, series):
     """The series inference is run on: (values, purge gap, first row).
 
     For forward log returns the overlapping decisions are rewritten as one term per bar,
-    e[s] = w[s] * (r[s] - mean r). The sum is unchanged, sum_s e[s] = sum_t (p[t] - mean p) *
-    y[t], but when returns are unpredictable each term has mean zero given the past, so the
-    terms are uncorrelated however long the horizon and however persistent the feature
-    (the aggregation of Hodrick, 1992, and Britten-Jones, Neuberger and Nolte, 2011).
-    Other targets keep the per-decision series and are purged by the label overlap.
+    e[s] = w[s] * (r[s] - mean of the returns after s), with w[s] known before bar s. When
+    returns are unpredictable each term has mean zero given the past, whatever the horizon,
+    the persistence of the feature and the way positions depend on earlier prices (the
+    aggregation of Hodrick, 1992, and Britten-Jones, Neuberger and Nolte, 2011, with causal
+    centring). The terms are then summed in blocks, so that the batch rule of
+    lab.evaluate.batches yields batches as long as the memory of the weights requires
+    (lab.inference.batch_need); with fast weights the block is one bar. A bar without a return
+    drops the decisions that hold it and nothing else.
+    Other targets keep the per-decision series and are purged by the label overlap; that path
+    is not admitted for promotion (docs/lab/INFERENCE_VALIDITY.md).
     """
     if not series["additive"]:
         return decision_series(series), overlap_rows(n), None
-    rows = np.flatnonzero(series["valid"])
-    lo = rows[0] + n["target"]["execution_lag"] + 1
-    hi = rows[-1] + maturity_rows(n) + 1
-    r = series["r"][lo:hi]
-    return tranche_weights(n, series)[lo:hi] * (r - r.mean()), 0, int(lo)
+    tr = I.Trial(n, series)
+    if not tr.rows:
+        raise ValueError("no valid decision rows")
+    return I.corrected_series(tr)[0], 0, tr.lo
 
 
 def causality_violation(n, ds, fractions=(0.6, 0.85)):
@@ -201,29 +209,48 @@ def causality_violation(n, ds, fractions=(0.6, 0.85)):
 
 def trial_statistics(n, ds, series, policy):
     """Single-trial numbers. They are unadjusted for selection: grade E1 at best."""
-    valid, rows = series["valid"], int(series["valid"].sum())
+    tr = I.Trial(n, series)        # drops decisions that hold a bar without a return
+    valid, rows = tr.valid, tr.rows
     coverage = rows / max(1, int(series["eligible"].sum()))
     used = used_features(n)
     pit = {ds.meta["columns"][f["source"]]["pit"] for f in n["features"] if f["name"] in used}
     flags = ["pit_unverified"] if pit - {"verified", "synthetic"} else []
     out = {"rows": rows, "coverage": coverage, "flags": flags}
+    if tr.gap_rows:
+        out["price_gap_rows"] = tr.gap_rows
+        flags.append("price_gaps")
     p = series["p"][valid]
     if rows < n["evaluation"]["min_obs"] or 1.0 - coverage > n["missing"]["max_fraction"] \
             or float(p.std()) == 0.0:
         return {**out, "verdict": "insufficient_data"}
     y = series["y"][valid]
-    cov = float(((p - p.mean()) * (y - y.mean())).mean())
-    d, gap, _ = differential(n, series)
+    sample_cov = float(((p - p.mean()) * (y - y.mean())).mean())
+    d, gap, _ = differential(n, dict(series, valid=valid))
+    if len(d) < 4:
+        return {**out, "verdict": "insufficient_data"}
     bm = E.batch_means(d, E.batches(len(d), gap), gap)
+    if series["additive"]:
+        # The estimate the test is about: causal weights times forward-demeaned returns, per
+        # decision. It has mean zero when returns are unpredictable; the sample covariance,
+        # kept below for description, does not for rules driven by past returns.
+        res = I.causal_block(tr)
+        cov, reasons = res["sum"] / rows, I.REGISTRY["causal_block"].admissible(tr, res)
+        out.update(weight_memory=res["tau"], block_bars=res["block"], batch_bars=res["batch_bars"])
+    else:
+        cov, reasons = sample_cov, I.REGISTRY["per_decision"].admissible(tr, None)
     se = abs(cov / bm["t"]) if bm["t"] else float("inf")
     crit = float(stats.t.ppf(0.975, bm["q"] - 1))
     lo, hi = cov - crit * se, cov + crit * se
-    out.update(timing_cov=cov, exposure=float(p.mean()),
-               correlation=cov / float(p.std() * y.std()) if float(y.std()) > 0 else 0.0,
+    out.update(timing_cov=cov, timing_cov_sample=sample_cov, exposure=float(p.mean()),
+               correlation=sample_cov / float(p.std() * y.std()) if float(y.std()) > 0 else 0.0,
                inference="per_bar_tranche_series" if series["additive"] else "per_decision_purged",
+               inference_method="causal_block" if series["additive"] else "per_decision",
+               admitted=not reasons, admission=reasons,
                nonoverlapping_windows=rows * n["data"]["step"] // n["target"]["horizon"],
                t=bm["t"], p_two=bm["p_two"], se=se, batches=bm["q"], purge_gap=gap,
                ci95=[lo, hi], mde80=float((crit + stats.t.ppf(0.8, bm["q"] - 1)) * se))
+    if reasons:
+        flags.append("not_admitted")
     if np.isin(p, (0.0, 1.0)).all():
         on = p == 1.0
         out.update(mean_on=float(y[on].mean()), mean_off=float(y[~on].mean()),
@@ -239,7 +266,9 @@ def trial_statistics(n, ds, series, policy):
     sign = n["hypothesis"]["expected_sign"]
     out["sign_matches_hypothesis"] = None if sign == "any" else bool((cov > 0) == (sign == "+"))
     mue = n["evaluation"]["minimum_useful_effect"]
-    if bm["p_two"] <= 0.05:
+    if reasons:
+        out["verdict"] = "inconclusive"        # computed and recorded, but the test is not admitted
+    elif bm["p_two"] <= 0.05:
         out["verdict"] = "unadjusted_signal"
     elif mue is not None and max(abs(lo), abs(hi)) < mue:
         out["verdict"] = "bounded_null"        # a useful effect is excluded, not merely unseen
@@ -251,20 +280,13 @@ def trial_statistics(n, ds, series, policy):
 def family_matrix(specs, series):
     """Inference series of a whole family on one contiguous calendar, and the purge gap.
 
-    Rows where a configuration holds nothing contribute zero. If any member needs the
-    per-decision form, every member uses it, so one set of batches serves the family.
+    Rows where a configuration holds nothing contribute zero. The members share the longest
+    block any admitted member needs, so one set of batches serves the family. A member whose
+    statistic is not admitted (per-decision path, fitted signal, or weights too slow for
+    lab.inference.Q_FAMILY batches) gets a column of zeros: it stays in the record, the sign-flip
+    test gives it p = 1, and it cannot be promoted.
     """
-    additive = all(s["additive"] for s in series)
-    cols = np.zeros((len(series[0]["valid"]), len(series)))
-    for k, (n, s) in enumerate(zip(specs, series)):
-        if additive:
-            d, _, lo = differential(n, s)
-            cols[lo:lo + len(d), k] = d
-        else:
-            cols[s["valid"], k] = decision_series(s)
-    rows = np.flatnonzero(np.abs(cols).sum(axis=1) > 0)
-    gap = 0 if additive else max(overlap_rows(n) for n in specs)
-    return cols[rows[0]:rows[-1] + 1], gap
+    return I.family_blocks(specs, series)[0], 0
 
 
 class Engine:
@@ -287,25 +309,20 @@ class Engine:
             "t_max": manifest["t_max"], "columns": cols})
 
     # -- families -------------------------------------------------------------------------------
-    def open_family(self, family, title, question, generator, search_mode, specs=None):
+    def open_family(self, family, title, question, generator, search_mode, specs=None,
+                    campaign=None, alpha=None, reopens=None):
         """Declare a unit of multiplicity before any of its outcomes exist.
 
         search_mode "fixed": the complete set of computations is listed now, so selection inside
         the family can be quantified. "adaptive": later trials may depend on earlier results;
         enumerated adjustment is then only a lower bound on the selection effect.
+
+        Saying "fixed" is not enough: the declaration records whether any outcome on the
+        family's rows was already in the ledger (`guard`), and only a family declared first is
+        quantified. Campaign budgets, family levels and reopening links are in lab/campaign.py.
         """
-        if search_mode not in ("fixed", "adaptive"):
-            raise ValueError("search_mode must be fixed or adaptive")
-        universe = sorted({compute_id(normalize(s)) for s in specs}) if search_mode == "fixed" else None
-        body = {"family": family, "title": title, "question": question, "generator": generator,
-                "search_mode": search_mode, "universe": universe,
-                "policy": P.policy_id(self.policy)}
-        known = self.ledger.families.get(family)
-        if known:
-            if known["body"] != plain(body):
-                raise ValueError(f"family {family} is already open with a different declaration")
-            return known["body"]
-        return self.ledger.append("family_opened", body)["body"]
+        return campaign_rules.open_family(self, family, title, question, generator, search_mode,
+                                          specs, campaign=campaign, alpha=alpha, reopens=reopens)
 
     # -- trials ---------------------------------------------------------------------------------
     def run(self, spec):
@@ -454,35 +471,13 @@ class Engine:
         return self.ledger.append("family_evaluated", body)["body"]
 
     def decide(self, family):
-        """Apply the promotion rule and record why each candidate was promoted or held."""
-        fam, cfg = self.ledger.families[family], self.policy["exploration"]
-        ev = fam["evaluation"]
-        if ev is None:
-            raise ValueError("evaluate the family first")
-        quantified = ev["search_mode"] == "fixed" and ev["universe_complete"]
-        promoted, held, seen = [], [], set()
-        for row in sorted(ev["trials"], key=lambda r: (r["p_sign_flip"], -abs(r["t_batch"]))):
-            if row["p_sign_flip"] > cfg["promotion_alpha"]:
-                continue
-            flags = self.ledger.trials[row["trial_key"]]["result"]["result"]["flags"]
-            reason = None
-            if not quantified:
-                reason = "selection not quantified: family is adaptive or its universe is incomplete"
-            elif {"suspect_leak", "few_episodes", "pit_unverified"} & set(flags):
-                reason = "flags: " + ", ".join(sorted(flags))
-            elif cfg["one_candidate_per_concept"] and row["concept"] in seen:
-                reason = "redundant: a stronger configuration of the same concept was promoted"
-            if reason:
-                held.append({"trial_key": row["trial_key"], "reason": reason})
-            else:
-                seen.add(row["concept"])
-                promoted.append(row["trial_key"])
-        body = {"family": family, "rule": {"method": cfg["promotion_method"],
-                                           "alpha": cfg["promotion_alpha"]},
-                "promoted": promoted, "held": held, "grade": "E2" if promoted else None,
-                "not_promoted": ev["evaluated"] - len(promoted) - len(held),
-                "decided_by": "policy:auto", "policy": P.policy_id(self.policy)}
-        return self.ledger.append("decision", body)["body"]
+        """Apply the promotion rule and record why each candidate was promoted or held.
+
+        The rule is lab/campaign.py `decide`: a fixed, complete family declared before any
+        outcome on its rows; the family's own level inside its campaign budget; one candidate
+        per concept and per behaviour, across the families of this ledger.
+        """
+        return campaign_rules.decide(self, family)
 
     def freeze(self, trial_key, plan=None):
         """Freeze a promoted candidate. Publish the returned record hash as an external anchor."""
@@ -533,8 +528,11 @@ class Engine:
         rows = int(series["valid"].sum())
         windows = rows * n["data"]["step"] // n["target"]["horizon"]
         detail = {"candidate": candidate, "rows": rows, "nonoverlapping_windows": windows}
-        if windows < lim["min_nonoverlapping_windows"] or float(series["p"][series["valid"]].std()) == 0.0:
-            outcome = "inconclusive"
+        check = I.run("causal_block", n, series)
+        detail.update(admitted=check["admitted"], admission=check["reasons"])
+        if windows < lim["min_nonoverlapping_windows"] or float(series["p"][series["valid"]].std()) == 0.0 \
+                or not check["admitted"]:
+            outcome = "inconclusive"           # includes a statistic that is not admitted on these rows
         else:
             d, gap, _ = differential(n, series)
             bm = E.batch_means(d, E.batches(len(d), gap), gap)

@@ -271,11 +271,22 @@ class EngineTest(unittest.TestCase):
         bars, gap, first = G.differential(spec, series)
         per_decision = G.decision_series(series)
         self.assertEqual(gap, 0)
-        self.assertAlmostEqual(bars.sum(), per_decision.sum(), delta=1e-9 * abs(per_decision).sum())
+        # STAT-01 core patch: causal centring. The sum is no longer the full-sample-centred
+        # overlapping sum (that identity is what biased return-driven rules); it is the sum of
+        # weights known in advance times forward-demeaned returns, which is still a combination
+        # of the returns whose coefficients sum to zero. This rule has fast weights: one bar per block.
+        from lab import inference as I
         weights = G.tranche_weights(spec, series)
         rows = np.flatnonzero(series["valid"])
+        self.assertEqual(I.corrected_series(I.Trial(spec, series))[1]["block"], 1)
+        r = series["r"][first:first + len(bars)]
+        later = np.array([r[k + 1:].mean() for k in range(len(r) - 1)] + [r[-1]])
+        self.assertAlmostEqual(bars.sum(), float((weights[first:first + len(bars)] * (r - later)).sum()),
+                               delta=1e-9 * abs(per_decision).sum())
+        coef = I.zero_sum(weights[first:first + len(bars)])
+        self.assertAlmostEqual(coef.sum(), 0.0, delta=1e-9 * np.abs(coef).sum())
+        self.assertAlmostEqual(bars.sum(), float(coef @ r), delta=1e-9 * abs(per_decision).sum())
         self.assertTrue((weights[:rows[0] + 2] == 0).all())               # nothing held before entry
-        self.assertAlmostEqual(weights.sum(), 0.0, delta=1e-6)
         acf = lambda x: np.corrcoef(x[1:], x[:-1])[0, 1]
         self.assertGreater(acf(per_decision), 0.7)                        # overlap: heavy dependence
         self.assertLess(abs(acf(bars)), 0.1)                              # removed by construction
@@ -285,7 +296,8 @@ class EngineTest(unittest.TestCase):
         d, gap, _ = G.differential(low, G.compute(low, ds))
         self.assertEqual(gap, 27)                                         # purged, not switchable
         D, family_gap = G.family_matrix([spec, low], [series, G.compute(low, ds)])
-        self.assertEqual((family_gap, D.shape[1]), (27, 2))
+        self.assertEqual((family_gap, D.shape[1]), (0, 2))
+        self.assertTrue((D[:, 1] == 0).all() and np.abs(D[:, 0]).sum() > 0)   # per-decision path: not admitted
 
     def test_target_definitions(self):
         price = np.array([100.0, 110.0, 99.0, 121.0, 108.9, 130.0])

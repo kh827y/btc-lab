@@ -58,7 +58,8 @@
   "protected_paths": [
     "lab/policy_v7_proposed.json", "lab/policy.py", "lab/canonical.py", "lab/spec.py",
     "lab/features.py", "lab/access.py", "lab/ledger.py", "lab/evaluate.py", "lab/engine.py",
-    "lab/benchmark.py", "lab/comparators.py", "lab/legacy_exposure.json"
+    "lab/benchmark.py", "lab/comparators.py", "lab/legacy_exposure.json",
+    "lab/inference.py", "lab/campaign.py", "lab/memory.py", "lab/ledger_merge.py"
   ],
   "optimizable_paths": ["lab/search.py", "lab/worlds.py", "lab/demo.py"]
 }
