@@ -1,0 +1,41 @@
+{
+  "manifest_sha256": "98aef66c1c50b8cb41912349d76c3a944cc093402d867cef37af6c443b64ea41",
+  "items": [
+    {
+      "id": "cftc-cot-special-announcements",
+      "cache_key": "c4fd1004728090ad79b6eafb0709399121a9cc3d03506d7f65d4b644b4177dab",
+      "sha256": "74a08b7d6eb6c043cd7446c19fc89ee24df63324f132edb77b48850fed8368d2",
+      "bytes": 124964
+    },
+    {
+      "id": "cftc-cot-2019-backlog",
+      "cache_key": "bc90fb1b4189352b5f480763a002e47bdf46bad80248acc771f56957f589008b",
+      "sha256": "e1cb7bf3a1f90aa2915683ff1381b0f1169cdf2761d6dee5593f9b865aa0fcb4",
+      "bytes": 36909
+    },
+    {
+      "id": "cftc-cot-2025-backlog-revised",
+      "cache_key": "7ae3acb63aa77df26b6e8382ee77d0a95136bf996d8b345623b3184cce05a098",
+      "sha256": "940b90c6c00ac3ba278ff90259d23ad5546972b3eb1ed94fbb0851c3dd536f47",
+      "bytes": 43280
+    },
+    {
+      "id": "cftc-cot-2025-backlog-original",
+      "cache_key": "648a8b6711aad4bb37a6c6447d58216c6beaad8f9cf0d2046e7d490f5f02351f",
+      "sha256": "cce9c5aab95ffa9c3cfc0de316dbfd2fe2394b3eed1f4759a36e17340ded4c25",
+      "bytes": 53051
+    },
+    {
+      "id": "cftc-cot-2026-release-schedule",
+      "cache_key": "4c8a330cde8977e95e6a21b4947d3fd00dbbcb2705ee2361d61b9a372c6e5126",
+      "sha256": "af771106d8b21533f0e361e04c1271329c93ce7d39c39aa181a7c829e0ac04bb",
+      "bytes": 47880
+    },
+    {
+      "id": "cftc-cot-2026-semiweekly-announcement",
+      "cache_key": "13ba0896b3e83bf5e4f1469d37fb1d352a85d539007ca24b5e349f2e639d0594",
+      "sha256": "4fb7ec878f61f9c12444c760326a2e0c2fd7cca0199f04a70f4e9770c5e06521",
+      "bytes": 33927
+    }
+  ]
+}
