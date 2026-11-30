@@ -9,7 +9,9 @@ The same harness compares anything that produces promotions: generators, search 
 statistical rules, promotion policies. Protected runs use seeds derived from a key that
 optimisers never hold and return aggregates only.
 """
+import copy
 import json
+import re
 import time
 from concurrent.futures import ProcessPoolExecutor
 
@@ -41,12 +43,74 @@ TRUE = {"linear": _LEVEL, "break": _LEVEL, "missing": _LEVEL, "regime": _LEVEL, 
         "interaction": {"pair"}}
 AMBIGUOUS = {"threshold": {"absz"}, "ushape": {"tail"}}
 _SPECS = {}
+# The search of run(): its arguments default to these, the configuration of benchmark_dev.json.
+HORIZONS = (7, 28)
+FAMILIES = ("grid", "windows")
+MIN_ROWS = 100                 # valid exploration rows below which a world does not test a rule
+RESERVE_LABELS = 8             # non-overlapping labels below which a reserve check is inconclusive
+# Long windows of the "windows" family, in the order tiers are added. A tier's short window is a
+# third of its long one, so with long windows in 60..179 no rule is produced twice.
+WINDOWS = (90, 60, 120, 70, 110, 80, 100, 130, 140, 150, 160, 170)
+WINDOWS_VERSION = "grid-windows-v1"
+_DEFAULT = (N_EXPLORE, N_TOTAL, HORIZONS, "grid", None)
 
 
-def grid_specs():
-    if "grid" not in _SPECS:
-        _SPECS["grid"] = [normalize(s) for s in search.grid("BENCH", "world")]
-    return _SPECS["grid"]
+def _generator(family):
+    return search.GRID_VERSION if family == "grid" else f"{WINDOWS_VERSION}+{search.GRID_VERSION}"
+
+
+def _family(name, horizons, size):
+    """Raw specs of a named family at these horizons.
+
+    grid     lab.search.grid: 51 configurations per horizon.
+    windows  `size` configurations in whole tiers of the grid, one per long window of WINDOWS.
+             A tier is the grid with its 90-row window replaced by w and its 30-row window by
+             w // 3, so every rule keeps the variant and sources that give it a truth label.
+    """
+    tier = len(search.grid("BENCH", "world", horizons=horizons))
+    if not tier:
+        raise ValueError("empty family: at least one horizon is required")
+    if name == "grid":
+        if size not in (None, tier):
+            raise ValueError(f"the grid family has {tier} configurations at these horizons, "
+                             f"not {size!r}")
+        return search.grid("BENCH", "world", horizons=horizons)
+    if name != "windows":
+        raise ValueError(f"unknown family {name!r}: expected one of {FAMILIES}")
+    if type(size) is not int or size < 1:
+        raise ValueError(f"empty family: the windows family needs a positive size, not {size!r}")
+    if size % tier or size // tier > len(WINDOWS):
+        raise ValueError(f"the windows family comes in whole tiers of {tier} configurations at "
+                         f"these horizons, up to {tier * len(WINDOWS)}; {size} is not one")
+    out = []
+    for w in WINDOWS[:size // tier]:
+        new = {"90": str(w), "30": str(w // 3)}
+        rename = lambda text: re.sub(r"(z|rank)(90|30)", lambda m: m[1] + new[m[2]], text)
+        for s in copy.deepcopy(search.grid("BENCH", "world", horizons=horizons)):
+            for f in s["features"]:
+                for t in f["transforms"]:
+                    if "w" in t:
+                        t["w"] = int(new[str(t["w"])])
+            s["title"] = rename(s["title"])
+            s["hypothesis"]["statement"] = rename(s["hypothesis"]["statement"])
+            s["provenance"]["generator"] = _generator(name)
+            s["extensions"]["window"] = w
+            out.append(s)
+    return out
+
+
+def grid_specs(horizons=HORIZONS, family="grid", size=None):
+    """Normalised specs of a named family, built once per process. Default: the lab's grid."""
+    args = (family, tuple(horizons), size)
+    key = "grid" if args == ("grid", HORIZONS, None) else args
+    if key not in _SPECS:
+        _SPECS[key] = [normalize(s) for s in _family(*args)]
+    return _SPECS[key]
+
+
+def _single(horizons):
+    """Title of the one prespecified test: the persistent feature at the longest horizon."""
+    return f"f3 z90>0 h{max(horizons)}"
 
 
 def label(n, truth):
@@ -104,12 +168,13 @@ def shift_null(specs, series, ds, surrogates, seed):
 
 
 # -- one simulated world --------------------------------------------------------------------------
-def reserve_outcome(n, ds, direction, alpha):
+def reserve_outcome(n, ds, direction, alpha, explore=N_EXPLORE):
     """What a reserve check would say for spec n on rows after the exploration boundary."""
     s = G.compute(n, ds)
-    s["valid"] = s["valid"] & (np.arange(len(ds.t)) >= N_EXPLORE + maturity_rows(n))
+    s["valid"] = s["valid"] & (np.arange(len(ds.t)) >= explore + maturity_rows(n))
     rows = int(s["valid"].sum())
-    if rows * n["data"]["step"] // n["target"]["horizon"] < 8 or s["p"][s["valid"]].std() == 0:
+    if rows * n["data"]["step"] // n["target"]["horizon"] < RESERVE_LABELS \
+            or s["p"][s["valid"]].std() == 0:
         return "inconclusive", 0.0
     d, gap, _ = G.differential(n, s)
     bm = E.batch_means(d, E.batches(len(d), gap), gap)
@@ -130,15 +195,19 @@ def decision_matrix(series):
 
 
 def one_world(task):
-    """Run every procedure on one simulated world. Returns small plain numbers only."""
-    kind, seed, beta, reps, surrogates = task
-    specs = grid_specs()
-    ds, truth = worlds.make_world(kind, seed, N_TOTAL, beta)
-    ex = _head(ds, N_EXPLORE)
+    """Run every procedure on one simulated world. Returns small plain numbers only.
+
+    A sixth task field, built by run(), replaces the default rows, horizons and family.
+    """
+    kind, seed, beta, reps, surrogates = task[:5]
+    explore, total, horizons, family, size = task[5] if len(task) > 5 else _DEFAULT
+    specs = grid_specs(horizons, family, size)
+    ds, truth = worlds.make_world(kind, seed, total, beta)
+    ex = _head(ds, explore)
     cache = {}
     series = [G.compute(n, ex, cache=cache) for n in specs]
     live = [i for i, s in enumerate(series)
-            if s["valid"].sum() >= 100 and s["p"][s["valid"]].std() > 0]
+            if s["valid"].sum() >= MIN_ROWS and s["p"][s["valid"]].std() > 0]
     specs, series = [specs[i] for i in live], [series[i] for i in live]
     D = decision_matrix(series)
     rows, q = len(D), max(overlap_rows(n) for n in specs)
@@ -165,13 +234,18 @@ def one_world(task):
     out = {"kind": kind, "beta": beta}
     for name, hit in promoted.items():
         out[name] = (int((hit & (labels == "false")).sum()), int((hit & (labels == "true")).sum()))
-    # One prespecified test, worst case for dependence: persistent feature, 28-bar labels.
-    k = next(i for i, n in enumerate(specs) if n["title"] == "f3 z90>0 h28")
+    # One prespecified test, worst case for dependence: persistent feature, longest labels
+    # (28 bars by default). A world that cannot test it is an error, never a silent zero.
+    single = _single(horizons)
+    k = next((i for i, n in enumerate(specs) if n["title"] == single), None)
+    if k is None:
+        raise ValueError(f"{single!r} has fewer than {MIN_ROWS} valid rows in the first "
+                         f"{explore} rows of world {kind}/{seed}")
     out["single"] = (int(p_iid[k] < ALPHA), int(p_hac[k] < ALPHA), int(p_batch[k] < ALPHA))
     # The in-sample winner under the lab's rule, and what protected rows say about it.
     w = int(np.argmin(sf["p_adj"] - 1e-9 * np.abs(sf["t"])))
     own = float(G.decision_series(series[w]).mean())
-    outcome, res = reserve_outcome(specs[w], ds, 1.0 if own > 0 else -1.0, ALPHA)
+    outcome, res = reserve_outcome(specs[w], ds, 1.0 if own > 0 else -1.0, ALPHA, explore)
     out["winner"] = (str(labels[w]), bool(sf["p_adj"][w] <= 0.10), outcome,
                      float(abs(sf["t"][w])), own, float(res))
     return out
@@ -216,23 +290,90 @@ def _map(fn, tasks, workers, chunk):
     return [fn(t) for t in tasks]
 
 
+def _configure(rows_explore, rows_reserve, horizons, family, family_size, surrogates):
+    """Check the arguments of run() that fix the search; return (task field, description).
+
+    Raises ValueError, so that an impossible configuration fails before a world is generated.
+    """
+    for name, value in (("rows_explore", rows_explore), ("rows_reserve", rows_reserve)):
+        if type(value) is not int or value < 1:
+            raise ValueError(f"{name} must be a positive integer, not {value!r}")
+    horizons = tuple(horizons)
+    if any(type(h) is not int or h < 1 for h in horizons) or len(set(horizons)) < len(horizons):
+        raise ValueError(f"horizons must be distinct positive integers, not {horizons!r}")
+    if family not in FAMILIES:
+        raise ValueError(f"unknown family {family!r}: expected one of {FAMILIES}")
+    if family_size is not None and type(family_size) is not int:
+        raise ValueError(f"family_size must be an integer, not {family_size!r}")
+    specs = grid_specs(horizons, family, family_size)
+    size = None if family == "grid" else family_size
+    # Exploration: every rule must be able to reach MIN_ROWS valid decisions, and the
+    # circular-shift comparator draws `surrogates` distinct shifts between two gaps (shift_null).
+    reach = lambda n: lookback_rows(n) + maturity_rows(n)
+    worst = max(specs, key=reach)
+    if rows_explore < reach(worst) + MIN_ROWS:
+        raise ValueError(
+            f"rows_explore={rows_explore} is too short for {worst['title']!r}: its window needs "
+            f"{lookback_rows(worst)} rows, its label {maturity_rows(worst)} more to mature, and "
+            f"a rule is tested on at least {MIN_ROWS} decisions ({reach(worst) + MIN_ROWS} rows)")
+    gap = max(2 * max(maturity_rows(n) for n in specs), max(lookback_rows(n) for n in specs), 30)
+    if rows_explore < 2 * gap + surrogates + 1:
+        raise ValueError(
+            f"rows_explore={rows_explore} is too short for {surrogates} circular shifts at least "
+            f"{gap} rows from either end ({2 * gap + surrogates + 1} rows)")
+    # Reserve: a decision counts after a purge of one maturity and once its own label matured.
+    labels = {}
+    for n in specs:
+        h, rows = n["target"]["horizon"], rows_reserve - 2 * maturity_rows(n)
+        if rows < 1:
+            raise ValueError(
+                f"horizon {h} cannot mature in rows_reserve={rows_reserve}: the purge after "
+                f"exploration and the label take {maturity_rows(n)} rows each "
+                f"({2 * maturity_rows(n) + 1} rows for one decision)")
+        count = rows * n["data"]["step"] // h
+        labels[h] = min(labels.get(h, count), count)
+    described = {"rows_explore": rows_explore, "rows_reserve": rows_reserve,
+                 "horizons": list(horizons), "family": family, "family_size": len(specs),
+                 "generator": _generator(family), "family_sha256": digest(specs),
+                 "single_test": _single(horizons),
+                 "reserve_labels": {str(h): labels[h] for h in horizons},
+                 "reserve_labels_needed": RESERVE_LABELS}
+    if family == "windows":
+        described["windows"] = list(dict.fromkeys(n["extensions"]["window"] for n in specs))
+    return (rows_explore, rows_explore + rows_reserve, horizons, family, size), described
+
+
 def run(suite="dev", sims=200, null_sims=None, kinds=None, betas=(0.06, 0.12), reps=399,
-        surrogates=199, key=None, workers=1):
-    """Run the benchmark and return a report with Monte Carlo intervals for every rate."""
+        surrogates=199, key=None, workers=1, rows_explore=N_EXPLORE,
+        rows_reserve=N_TOTAL - N_EXPLORE, horizons=HORIZONS, family="grid", family_size=None):
+    """Run the benchmark and return a report with Monte Carlo intervals for every rate.
+
+    The last five arguments fix the search: the rows a search may use, the reserve rows after
+    them, the label horizons and the family (`grid`, or `windows` with a size: see _family).
+    Their defaults are the configuration of docs/lab/benchmark_dev.json and leave its report
+    unchanged. Any other configuration is checked before a world is generated and described in
+    the report under "configuration", so two configurations cannot be mistaken for each other.
+    """
     started = time.time()
+    setup, described = _configure(rows_explore, rows_reserve, horizons, family, family_size,
+                                  surrogates)
     kinds = kinds or NULLS + EFFECTS
     tasks, cells = [], []
     for kind in kinds:
         for beta in ((0.0,) if kind in NULLS else betas):
             count = (null_sims or sims) if kind in NULLS else sims
             cells.append((kind, beta))
-            tasks += [(kind, s, beta, reps, surrogates) for s in worlds.seeds(suite, count, key)]
+            tasks += [(kind, s, beta, reps, surrogates, setup)
+                      for s in worlds.seeds(suite, count, key)]
     results = _map(one_world, tasks, workers, 8)
     report = {"benchmark": "btc-lab/benchmark/1", "suite": suite, "alpha": ALPHA,
-              "rows_explore": N_EXPLORE, "rows_reserve": N_TOTAL - N_EXPLORE,
-              "family_size": len(grid_specs()), "bootstrap_reps": reps, "surrogates": surrogates,
-              "worlds_version": worlds.VERSION, "generator": search.GRID_VERSION,
+              "rows_explore": rows_explore, "rows_reserve": rows_reserve,
+              "family_size": described["family_size"], "bootstrap_reps": reps,
+              "surrogates": surrogates, "worlds_version": worlds.VERSION,
+              "generator": described["generator"],
               "compute_fingerprint": P.compute_fingerprint(), "cells": {}}
+    if setup != _DEFAULT:
+        report["configuration"] = described
     for kind, beta in cells:
         rows = [r for r in results if r["kind"] == kind and r["beta"] == beta]
         report["cells"][f"{kind}@{beta:g}"] = summarise(rows)
