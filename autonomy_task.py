@@ -1,77 +1,72 @@
-"""Index verified OKX 2024–2025 products alongside the prior source catalog."""
+"""Time-bounded offline processing of the 700 acquired early OKX file days."""
 import json
 import sys
+import time
+from datetime import date,timedelta
 from pathlib import Path
-from datetime import datetime,timezone,timedelta
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from audit_oi_raw import read
-from autonomy_oi_november import sha
-from collect_explore21 import unique_object
-
-PRIOR=Path("/prior")
+from autonomy_okx_verify import okx,pair_days,sha
+APP=Path(__file__).resolve().parent
+CACHE=Path("/market/autonomous_sources")
 WORK=Path("/work")
-PARENT="autonomy-binance-taker-diagnose-001"
-SOURCE="autonomy-okx-bulk-consolidate-001"
-CAP=16*1024*1024
-HOUR=3600000
+FIRST=date(2022,1,31)
+LAST=date(2023,12,31)
+COUNT=700
+OFFSET=0
+STEM="autonomy_okx_bulk_pre2024"
+DIGEST="79c61a301e340d8a30a2c81b75cd90386cce71e3744c1a0c68e0274af5306883"
 
-def load(job,name):
-    raw=read(PRIOR/job/name,CAP)
-    obj=json.loads(raw,object_pairs_hook=unique_object)
-    if obj.get("research_eligible") is not False:
-        raise ValueError("source eligibility")
-    return obj,sha(raw),len(raw)
+def scope():
+    plan=APP/(STEM+"_plan.json")
+    receipts=APP/(STEM+"_receipts.json")
+    raw=read(plan,1048576)
+    p=json.loads(raw)
+    r=json.loads(read(receipts,1048576))
+    if sha(raw)!=DIGEST or r["manifest_sha256"]!=DIGEST:
+        raise ValueError("original manifest digest")
+    labels=[(LAST-timedelta(days=i)).isoformat() for i in range(COUNT)]
+    ids=[prefix+d for d in labels for prefix in ("okx-trades-","okx-candles-")]
+    if [x["id"] for x in p["items"]]!=ids or [x["id"] for x in r["items"]]!=ids:
+        raise ValueError("original manifest scope")
+    actual=pair_days(p["items"],r["items"],max_items=1400,first_day=FIRST)
+    if actual!=sorted(labels) or actual[0]!=FIRST.isoformat():
+        raise ValueError("day scope")
+    return plan,receipts,actual
 
-def validate(product,index,h):
-    if index["product_sha256"]!=h or index["unacquired"]!=["2025-11-21"] or index["failed"]:
-        raise ValueError("index identity")
-    if any(product.get(k) is not False for k in ("research_eligible","sign_verified","pit_verified")):
-        raise ValueError("source flags")
-    if (product.get("venue"),product.get("symbol"))!=("okx","BTC-USDT"):
-        raise ValueError("product identity")
-    tz=timezone(timedelta(hours=8))
-    lo=int(datetime(2024,1,1,tzinfo=tz).timestamp())*1000
-    hi=int(datetime(2026,1,1,tzinfo=tz).timestamp())*1000
-    gap=int(datetime(2025,11,21,tzinfo=tz).timestamp())*1000
-    expected=[t for t in range(lo,hi,HOUR) if not gap<=t<gap+24*HOUR]
-    rows=product["rows"]
-    if [r["hour_ms"] for r in rows]!=expected or len(expected)!=17520:
-        raise ValueError("coverage")
-    if len(index["file_days"])!=730 or sum(x["trades"] for x in index["file_days"])!=443924322:
-        raise ValueError("index trade count")
-    if any(x["matched_hours"]!=24 for x in index["file_days"]):
-        raise ValueError("index hours")
-    if sum(r["trades"] for r in rows)!=443924322:
-        raise ValueError("product trade count")
+def self_test():
+    assert (LAST-FIRST).days+1==COUNT and 0<=OFFSET<COUNT
+    ids=[{"id":"okx-trades-2022-01-31"},{"id":"okx-candles-2022-01-31"}]
+    assert pair_days(ids,ids,first_day=FIRST)==[FIRST.isoformat()]
+    try:
+        pair_days(ids,ids)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("default recent-only guard weakened")
 
 def run():
-    cat,ch,_=load(PARENT,"unified_source_catalog.json")
-    entries=list(cat["entries"])
-    if len(entries)!=36 or len({x["id"] for x in entries})!=36 or cat["failures"]:
-        raise ValueError("parent catalog")
-    for e in entries:
-        if e["research_eligible"] is not False:
-            raise ValueError("parent flags")
-    product,h,n=load(SOURCE,"okx_2024_2025_hourly.json")
-    index,ih,inn=load(SOURCE,"okx_2024_2025_index.json")
-    validate(product,index,h)
-    # The previous catalog is preserved; this task only checks the new source links.
-    coverage=dict(file_days=730,expected_file_days=731,hours=17520,missing_hours=24,trades=443924322)
-    for key,name,digest,size,kind in (
-        ("okx_2024_2025_hourly","okx_2024_2025_hourly.json",h,n,"product"),
-        ("okx_2024_2025_index","okx_2024_2025_index.json",ih,inn,"audit")):
-        if any(e["id"]==key for e in entries):raise ValueError("duplicate entry")
-        entries.append(dict(id=key,job=SOURCE,file=name,sha256=digest,bytes=size,kind=kind,
-            coverage=coverage,checkpoint="DATA-98",research_eligible=False,availability_time_verified=False,
-            limitation="UTC+8 file days; Nov21 2025 absent; no independent trade sign or historical availability proof."))
-    metrics=dict(indexed_entries=38,prior_entries_preserved=36,new_links_verified=2,
-                 verified_file_days=730,verified_hours=17520,missing_hours=24,
-                 trades=443924322,research_eligible_entries=0)
-    out=dict(cat,entries=entries,parent_catalog_sha256=ch,metrics=metrics,
-             limitations=cat["limitations"]+["Added two verified OKX 2024–2025 links; prior entries preserved, not rehashed."])
-    with (WORK/"unified_source_catalog.json").open("x",encoding="utf-8") as f:
-        json.dump(out,f,allow_nan=False,separators=(",",":"))
-    return metrics
+    self_test()
+    plan,receipts,labels=scope()
+    remaining=labels[OFFSET:]
+    q,days=okx(CACHE,WORK,plan,receipts,max_items=1400,selected_labels=remaining,
+               deadline=time.monotonic()+24*60,row_limit=5_000_000,first_day=FIRST)
+    if not days or [x["day"] for x in days]!=remaining[:len(days)]:
+        raise ValueError("processed scope")
+    q["okx_expected_days"]=len(days)
+    end=OFFSET+len(days)
+    unresolved=[x for x in days if x["status"]!="matched"]
+    q.update(self_test_pass=True,prior_offset=OFFSET,next_offset=end,attempted_days=len(days),
+             total_attempted=end,total_retained_days=COUNT,remaining_days=COUNT-end,
+             first_day=int(days[0]["day"].replace("-","")),last_day=int(days[-1]["day"].replace("-","")),
+             unmatched_days=len(unresolved),unresolved_flags_truncated=len(unresolved)>100)
+    for row in unresolved[:100]:
+        q["unresolved_d"+row["day"].replace("-","")]=True
+    with (WORK/"okx_pre2024_batch_audit.json").open("x",encoding="utf-8") as f:
+        json.dump(dict(metrics=q,days=days,research_eligible=False,sign_verified=False,pit_verified=False),
+                  f,indent=2,allow_nan=False)
+    return q
 
 if __name__=="__main__":
-    print("BTC_LAB_REPORT "+json.dumps(dict(version="lab-work-v1",status="ok",metrics=run(),research_eligible=False),allow_nan=False),flush=True)
+    print("BTC_LAB_REPORT "+json.dumps(dict(version="lab-work-v1",status="ok",metrics=run(),
+                                             research_eligible=False),allow_nan=False),flush=True)

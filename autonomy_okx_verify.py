@@ -13,7 +13,9 @@ APP=Path(__file__).resolve().parent
 CUTOFF=date(2026,11,28)
 ERRORS=(OSError,ValueError,KeyError,TypeError,IndexError,ArithmeticError,zipfile.BadZipFile,csv.Error,EOFError,StopIteration)
 
-def pair_days(entries,pins,*,max_items=128):
+def pair_days(entries,pins,*,max_items=128,first_day=date(2024,1,1)):
+    if not date(2021,9,1)<=first_day<=CUTOFF:
+        raise ValueError("invalid first day")
     ids=[x["id"] for x in entries]
     pids=[x["id"] for x in pins]
     if len(ids)!=len(set(ids)) or len(pids)!=len(set(pids)) or not 2<=len(ids)<=max_items<=1400:
@@ -26,7 +28,7 @@ def pair_days(entries,pins,*,max_items=128):
             continue
         label=i[len("okx-trades-"):]
         day=date.fromisoformat(label)
-        if day.isoformat()!=label or not date(2024,1,1)<=day<=CUTOFF:
+        if day.isoformat()!=label or not first_day<=day<=CUTOFF:
             raise ValueError("invalid date")
         if "okx-candles-"+label not in pids:
             raise ValueError("incomplete pair")
@@ -42,7 +44,7 @@ def validate_missing(entries,pins,expected_missing=()):
         raise ValueError("undeclared missing IDs")
 
 def okx(cache,work,plan_path,receipt_path,*,expected_missing=(),
-        max_items=128,selected_labels=None,deadline=None,row_limit=None):
+        max_items=128,selected_labels=None,deadline=None,row_limit=None,first_day=date(2024,1,1)):
     cap=262144 if max_items<=128 else 1024*1024
     rawplan=read(plan_path,cap)
     plan=json.loads(rawplan)
@@ -51,7 +53,7 @@ def okx(cache,work,plan_path,receipt_path,*,expected_missing=(),
         raise ValueError("manifest hash")
     entries={x["id"]:x for x in plan["items"]}
     pins={x["id"]:x for x in pin["items"]}
-    labels=pair_days(plan["items"],pin["items"],max_items=max_items)
+    labels=pair_days(plan["items"],pin["items"],max_items=max_items,first_day=first_day)
     validate_missing(entries,pins,expected_missing)
     if selected_labels is not None:
         wanted=list(selected_labels)
@@ -68,7 +70,8 @@ def okx(cache,work,plan_path,receipt_path,*,expected_missing=(),
         result=dict(day=label)
         try:
             t,c="okx-trades-"+label,"okx-candles-"+label
-            if entries[t]["url"]!=url_for("okx",label,through=CUTOFF):
+            through=None if date.fromisoformat(label)<date(2024,1,1) else CUTOFF
+            if entries[t]["url"]!=url_for("okx",label,through=through):
                 raise ValueError("archive source")
             raw=resource(cache,entries[t],pins[t])
             candles=resource(cache,entries[c],pins[c])
