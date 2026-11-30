@@ -2,45 +2,24 @@
   "version": "public-acquire-v1",
   "items": [
     {
-      "id": "cftc-cot-special-announcements",
-      "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm",
+      "id": "tftc-etf-full-history-20261130",
+      "url": "https://www.tftc.io/bitcoin-etf-flows/data.json",
+      "max_bytes": 8388608,
       "revision": "20261130-v1",
-      "max_bytes": 2097152,
       "sha256": null
     },
     {
-      "id": "cftc-cot-2019-backlog",
-      "url": "https://www.cftc.gov/PressRoom/PressReleases/7864-19",
+      "id": "tftc-etf-latest-20261130",
+      "url": "https://www.tftc.io/bitcoin-etf-flows/latest.json",
+      "max_bytes": 1048576,
       "revision": "20261130-v1",
-      "max_bytes": 2097152,
       "sha256": null
     },
     {
-      "id": "cftc-cot-2025-backlog-revised",
-      "url": "https://www.cftc.gov/PressRoom/PressReleases/9147-25",
+      "id": "tftc-etf-methodology-20261130",
+      "url": "https://www.tftc.io/bitcoin-etf-flows/methodology",
+      "max_bytes": 1048576,
       "revision": "20261130-v1",
-      "max_bytes": 2097152,
-      "sha256": null
-    },
-    {
-      "id": "cftc-cot-2025-backlog-original",
-      "url": "https://www.cftc.gov/PressRoom/PressReleases/9138-25",
-      "revision": "20261130-v1",
-      "max_bytes": 2097152,
-      "sha256": null
-    },
-    {
-      "id": "cftc-cot-2026-release-schedule",
-      "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
-      "revision": "20261130-v1",
-      "max_bytes": 2097152,
-      "sha256": null
-    },
-    {
-      "id": "cftc-cot-2026-semiweekly-announcement",
-      "url": "https://www.cftc.gov/PressRoom/PressReleases/9316-26",
-      "revision": "20261130-v1",
-      "max_bytes": 2097152,
       "sha256": null
     }
   ]
