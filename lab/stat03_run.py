@@ -629,8 +629,18 @@ SUITES = {"tune": (S3.BLOCKS["tune_suite"][0], SECTION_SEEDS, S3.BLOCKS["tune_to
           "smoke": (200_000, 5_000, 600_000, 2_000)}
 # (section, type, settings, simulations in tune, simulations in report). The position of a
 # section in this list fixes its seed block; a new section is appended, never inserted.
-MORE = {"specs": ("price", ("dip_rank365", "trend_z200"), None), "rows": (700,), "n_total": 2500, "labels": ("s3",)}
+MORE = {"specs": ("price", ("dip_rank365",), None), "rows": (700,), "n_total": 2500, "labels": ("s3",)}
 TUNE_PATHS = ("rgs",)      # tuning suite only: the alternative randomisation measured beside the candidate
+# Outside the tuning suite the family sections marked `lean` are judged by the candidate and by
+# the frozen STAT-02 test only, and so are the tournament cells; B1 and I1 stay in the sections
+# of the committed worlds (`family_null`, `family_power`).
+FAMILY_LEAN = ("tier", "s3")
+# Order in which the units of a suite are run (seeds do not depend on it): the cheap sections
+# that decide most first, so that an interrupted run already holds them.
+RUN_ORDER = ("tournament", "power", "map_market", "map_resp", "map_weak", "family_power", "cells", "family_null",
+             "family_resp", "family_panel", "family_flip", "path_lab", "path_more_lab", "path_endo", "path_more_endo",
+             "path_market", "path_more_market", "map", "path_asym", "path_more_asym", "path_stress",
+             "path_more_stress", "family_slow_level", "family_slow_grid", "family_map", "path_power")
 SECTIONS = [
     ("map", "single", {"source": "stress", "kinds": R2.STRESS_NULLS, "specs": "columns", "rows": ROWS4}, 500, 2600),
     ("map_weak", "single", {"source": "stat02", "kinds": ("weak", "endo"), "specs": None, "rows": ROWS4}, 500, 2600),
@@ -641,7 +651,7 @@ SECTIONS = [
     ("power", "single", {"source": "lab", "kinds": ("linear",), "betas": (0.0, 0.06, 0.12), "specs": "power",
                          "rows": ROWS4}, 600, 2000),
     ("path_stress", "path", {"source": "stress", "kinds": ("garch",), "specs": "price", "rows": (700, 2500),
-                             "labels": PATH_LABELS + ("s2flip",)}, 300, 2200),
+                             "labels": PATH_LABELS, "tune_more": ("s2flip",)}, 300, 2200),
     ("path_lab", "path", {"source": "lab", "kinds": ("null_garch",), "specs": "price", "rows": (700, 2500),
                           "labels": PATH_LABELS}, 300, 2200),
     ("path_endo", "path", {"source": "stat02", "kinds": ("endo",), "specs": "price", "rows": (700, 2500),
@@ -658,26 +668,27 @@ SECTIONS = [
                                 "family": "grid", "rows": (2500,), "n_total": 2500,
                                 "designs": FAMILY_REPORT + ("s3_refuse",)}, 150, 500),
     ("family_slow_level", "family", {"source": "slow", "kinds": tuple(x[1:] for x in SZ.PROBE_B), "family": "level",
-                                     "rows_of": tuple(x[0] for x in SZ.PROBE_B)}, 300, 2000),
+                                     "rows_of": tuple(x[0] for x in SZ.PROBE_B), "lean": True}, 300, 2000),
     ("family_slow_grid", "family", {"source": "slow", "kinds": tuple(x[1:] for x in SZ.PROBE_B), "family": "grid",
-                                    "rows_of": tuple(x[0] for x in SZ.PROBE_B)}, 300, 2000),
+                                    "rows_of": tuple(x[0] for x in SZ.PROBE_B), "lean": True}, 300, 2000),
     ("family_map", "family", {"source": "stress", "kinds": R2.STRESS_NULLS, "family": "stressmap",
-                              "rows": (700, 2500)}, 200, 2000),
+                              "rows": (700, 2500), "lean": True}, 200, 2000),
     ("family_flip", "family", {"source": "stress", "kinds": ("indep", "garch"), "family": "pricemix",
-                               "rows": (2500,), "designs": FAMILY_REPORT + ("s3_rec",)}, 200, 2000),
+                               "rows": (2500,), "designs": FAMILY_REPORT + ("s3_rec",), "lean": True}, 200, 2000),
     ("family_resp", "family", {"source": "stat02", "kinds": ("weak", "endo"), "family": "columns",
-                               "rows": (700, 2500)}, 200, 2000),
+                               "rows": (700, 2500), "lean": True}, 200, 2000),
     ("family_panel", "family", {"source": "stat03", "kinds": ("resp", "respa"), "family": "panel",
-                                "rows": (700, 2500)}, 200, 2000),
-    # Supplements of the price-path sections (reporting only): the two rules that have no test on
-    # part of the observed 700-row paths get further simulations on seeds of their own, so that
-    # their measurements reach 2 000 eligible simulations. The assessment adds a supplement to
-    # the record of the same world, rule, horizon and rows (`lab.stat03_assess.SUPPLEMENT`).
-    ("path_more_stress", "path", dict(source="stress", kinds=("garch",), **MORE), 0, 2200),
-    ("path_more_lab", "path", dict(source="lab", kinds=("null_garch",), **MORE), 0, 2200),
-    ("path_more_endo", "path", dict(source="stat02", kinds=("endo",), **MORE), 0, 2200),
-    ("path_more_market", "path", dict(source="market", kinds=R2.MARKET[:1], **MORE), 0, 2200),
-    ("path_more_asym", "path", dict(source="stat03", kinds=("skew", "lev", "svjump"), **MORE), 0, 2200),
+                                "rows": (700, 2500), "lean": True}, 200, 2000),
+    # Supplements of the price-path sections (not in the tuning suite): the rule that has no test on
+    # about a third of the observed 700-row paths (`dip_rank365`) gets further simulations on seeds
+    # of its own, so that its measurements reach 2 000 eligible simulations. The assessment adds a
+    # supplement to the record of the same world, rule, horizon and rows
+    # (`lab.stat03_assess.SUPPLEMENT`).
+    ("path_more_stress", "path", dict(source="stress", kinds=("garch",), **MORE), 0, 1200),
+    ("path_more_lab", "path", dict(source="lab", kinds=("null_garch",), **MORE), 0, 1200),
+    ("path_more_endo", "path", dict(source="stat02", kinds=("endo",), **MORE), 0, 1200),
+    ("path_more_market", "path", dict(source="market", kinds=R2.MARKET[:1], **MORE), 0, 1200),
+    ("path_more_asym", "path", dict(source="stat03", kinds=("skew", "lev", "svjump"), **MORE), 0, 1200),
 ]
 # Family cells of the BENCH-01 tournament in which every member is a true null (prefix of the cell
 # id, simulations in tune, in report). Judged by `cell_chunk` with the designs of FAMILY_REPORT.
@@ -712,8 +723,9 @@ def plan(suite, scale=1.0):
     on one tournament cell. Every unit carries its seeds and its simulation count."""
     from . import tournament as T
     first, step, cell_first, cell_step = SUITES[suite]
-    count = lambda tune, report: 0 if not (tune if suite != "report" else report) else \
-        max(20, int((tune if suite != "report" else report) * scale))
+    # `smoke` is the reporting plan at a small scale, so that it exercises every reporting unit
+    count = lambda tune, report: 0 if not (tune if suite == "tune" else report) else \
+        max(20, int((tune if suite == "tune" else report) * scale))
     units = []
     for index, (name, kind, cfg, tune, report) in enumerate(SECTIONS):
         sims, seed0 = count(tune, report), first + step * index
@@ -727,12 +739,14 @@ def plan(suite, scale=1.0):
                 base = {"section": name, "type": kind, "source": cfg["source"], "kind": world_kind, "beta": beta,
                         "world": tag, "first": seed0, "sims": sims}
                 if kind == "family":
+                    designs = cfg.get("designs", FAMILY_REPORT)
+                    if cfg.get("lean") and suite != "tune":
+                        designs = FAMILY_LEAN
                     for rows in ((cfg["rows_of"][k],) if "rows_of" in cfg else cfg["rows"]):
                         units.append(dict(base, id=f"{name}|{tag}|rows{rows}", family=cfg["family"], rows=rows,
-                                          n_total=cfg.get("n_total", rows),
-                                          designs=cfg.get("designs", FAMILY_REPORT)))
+                                          n_total=cfg.get("n_total", rows), designs=designs))
                 else:
-                    more = TUNE_PATHS if kind == "path" and suite == "tune" else ()
+                    more = TUNE_PATHS + tuple(cfg.get("tune_more", ())) if kind == "path" and suite == "tune" else ()
                     units.append(dict(base, id=f"{name}|{tag}", specs=cfg["specs"] or world_kind, rows=cfg["rows"],
                                       n_total=cfg.get("n_total", max(cfg["rows"])),
                                       methods=tuple(cfg.get("labels", SINGLE_METHODS)) + more))
@@ -744,7 +758,8 @@ def plan(suite, scale=1.0):
             index += 1
             if sims:
                 units.append({"id": f"cell|{c['id']}", "section": "cells", "type": "cell", "cell": c, "world": c["id"],
-                              "first": seed0, "sims": sims, "designs": FAMILY_REPORT})
+                              "first": seed0, "sims": sims,
+                              "designs": FAMILY_REPORT if suite == "tune" else FAMILY_LEAN})
     for prefix, tune, report, pipelines in TOURNAMENT:
         for c in [c for c in cells if c["id"].startswith(prefix)]:
             sims, seed0 = count(tune, report), cell_first + cell_step * index
@@ -814,14 +829,18 @@ def run(suite, workers=2, scale=1.0, work="data/stat-03/work", out=None, only=No
     work = Path(work) / suite
     work.mkdir(parents=True, exist_ok=True)
     journal = work / f"invocations-{code[:12]}-{scale:g}.json"
-    invocations = json.loads(journal.read_text("utf-8")) if journal.is_file() else []
+    units = [u for u in plan(suite, scale) if not only or any(u["id"].startswith(x) for x in only)]
+    units.sort(key=lambda u: RUN_ORDER.index(u["section"]))          # stable: the plan order inside a section
+    result = {"format": FORMAT, "suite": suite, "scale": scale, "method": A.METHOD_ID, "constants": A.CONSTANTS,
+              "code_sha256": code, "namespace": S3.NAMESPACE,
+              "nominal": NOMINAL, "sign_flips": FLIPS, "planned_units": len(units), "units": {}}
+    earlier, before = previous_units(out, result)
+    # The invocations so far: those of the work directory, or, if it is gone, those of the partial
+    # result file. The first of them names the commit the run was started from.
+    invocations = json.loads(journal.read_text("utf-8")) if journal.is_file() else list(before)
     invocations.append({"started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "git_head": head,
                         "units_run": 0, "seconds": 0.0})
-    units = [u for u in plan(suite, scale) if not only or any(u["id"].startswith(x) for x in only)]
-    result = {"format": FORMAT, "suite": suite, "scale": scale, "method": A.METHOD_ID, "constants": A.CONSTANTS,
-              "code_sha256": code, "protocol_commit": invocations[0]["git_head"], "namespace": S3.NAMESPACE,
-              "nominal": NOMINAL, "sign_flips": FLIPS, "planned_units": len(units), "units": {}}
-    earlier = previous_units(out, result)
+    result["protocol_commit"] = invocations[0]["git_head"]
     pool = _pool(workers)
     started = time.time()
     try:
@@ -850,18 +869,18 @@ def run(suite, workers=2, scale=1.0, work="data/stat-03/work", out=None, only=No
 
 
 def previous_units(path, result):
-    """Units of an earlier, interrupted invocation as far as the result file at `path` holds them:
-    only if that file was written by the same code, method, suite and scale. With them a run
-    resumes from the committed partial file alone, without the work directory, and no finished
-    unit is computed twice."""
+    """(units, invocations) of an earlier, interrupted run as far as the result file at `path` holds
+    them: only if that file was written by the same code, method, suite and scale. With them a
+    run resumes from the committed partial file alone, without the work directory, and no
+    finished unit is computed twice."""
     if not path or not Path(path).is_file():
-        return {}
+        return {}, []
     try:
         old = json.loads(Path(path).read_text("utf-8"))
     except ValueError:
-        return {}
+        return {}, []
     same = all(old.get(k) == result[k] for k in ("format", "suite", "scale", "method", "code_sha256", "namespace"))
-    return dict(old.get("units", {})) if same else {}
+    return (dict(old.get("units", {})), list(old.get("invocations", []))) if same else ({}, [])
 
 
 def write_result(result, path):
