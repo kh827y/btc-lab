@@ -1,0 +1,17 @@
+{
+  "manifest_sha256": "0fbba548fd07174307b7a56057dd000cbe1682e99d12e20883830b016ef6f276",
+  "items": [
+    {
+      "id": "okx-funding-octnov-2026",
+      "cache_key": "e7b964d9ddcec60d6065da3d7c35b19fb392dfa5b864e5be71c03f2e150d62d6",
+      "sha256": "39fdbbfef2b5a6d2ea47a64632e214b25d3cd43b8035e4acb931de2ff1ace201",
+      "bytes": 52694
+    },
+    {
+      "id": "binance-funding-octnov-2026",
+      "cache_key": "27ce43a187daa1eb0737bd8b2b727c609c7d15a9b71b92d7d2b6a1528f8952d4",
+      "sha256": "b01a3302b3240abb02b42952aca773e1c19e1815d3d57beb21377b27f5c98ecc",
+      "bytes": 22325
+    }
+  ]
+}
