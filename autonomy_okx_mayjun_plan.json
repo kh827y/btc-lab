@@ -1,0 +1,859 @@
+{
+  "version": "public-acquire-v1",
+  "items": [
+    {
+      "id": "okx-trades-2026-06-30",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260630/BTC-USDT-trades-2026-06-30.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-30",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1782835200000&before=1782745200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-29",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260629/BTC-USDT-trades-2026-06-29.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-29",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1782748800000&before=1782658800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-28",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260628/BTC-USDT-trades-2026-06-28.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-28",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1782662400000&before=1782572400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-27",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260627/BTC-USDT-trades-2026-06-27.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-27",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1782576000000&before=1782486000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-26",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260626/BTC-USDT-trades-2026-06-26.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-26",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1782489600000&before=1782399600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-25",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260625/BTC-USDT-trades-2026-06-25.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-25",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1782403200000&before=1782313200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-24",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260624/BTC-USDT-trades-2026-06-24.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-24",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1782316800000&before=1782226800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-23",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260623/BTC-USDT-trades-2026-06-23.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-23",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1782230400000&before=1782140400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-22",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260622/BTC-USDT-trades-2026-06-22.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-22",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1782144000000&before=1782054000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-21",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260621/BTC-USDT-trades-2026-06-21.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-21",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1782057600000&before=1781967600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-20",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260620/BTC-USDT-trades-2026-06-20.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-20",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781971200000&before=1781881200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-19",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260619/BTC-USDT-trades-2026-06-19.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-19",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781884800000&before=1781794800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-18",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260618/BTC-USDT-trades-2026-06-18.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-18",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781798400000&before=1781708400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-17",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260617/BTC-USDT-trades-2026-06-17.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-17",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781712000000&before=1781622000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-16",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260616/BTC-USDT-trades-2026-06-16.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-16",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781625600000&before=1781535600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-15",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260615/BTC-USDT-trades-2026-06-15.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-15",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781539200000&before=1781449200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-14",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260614/BTC-USDT-trades-2026-06-14.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-14",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781452800000&before=1781362800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-13",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260613/BTC-USDT-trades-2026-06-13.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-13",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781366400000&before=1781276400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-12",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260612/BTC-USDT-trades-2026-06-12.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-12",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781280000000&before=1781190000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-11",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260611/BTC-USDT-trades-2026-06-11.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-11",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781193600000&before=1781103600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-10",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260610/BTC-USDT-trades-2026-06-10.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-10",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781107200000&before=1781017200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-09",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260609/BTC-USDT-trades-2026-06-09.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-09",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1781020800000&before=1780930800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-08",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260608/BTC-USDT-trades-2026-06-08.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-08",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780934400000&before=1780844400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-07",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260607/BTC-USDT-trades-2026-06-07.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-07",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780848000000&before=1780758000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-06",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260606/BTC-USDT-trades-2026-06-06.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-06",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780761600000&before=1780671600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-05",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260605/BTC-USDT-trades-2026-06-05.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-05",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780675200000&before=1780585200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-04",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260604/BTC-USDT-trades-2026-06-04.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-04",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780588800000&before=1780498800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-03",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260603/BTC-USDT-trades-2026-06-03.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-03",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780502400000&before=1780412400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-02",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260602/BTC-USDT-trades-2026-06-02.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-02",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780416000000&before=1780326000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-06-01",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260601/BTC-USDT-trades-2026-06-01.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-06-01",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780329600000&before=1780239600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-31",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260531/BTC-USDT-trades-2026-05-31.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-31",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780243200000&before=1780153200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-30",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260530/BTC-USDT-trades-2026-05-30.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-30",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780156800000&before=1780066800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-29",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260529/BTC-USDT-trades-2026-05-29.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-29",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1780070400000&before=1779980400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-28",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260528/BTC-USDT-trades-2026-05-28.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-28",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779984000000&before=1779894000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-27",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260527/BTC-USDT-trades-2026-05-27.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-27",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779897600000&before=1779807600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-26",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260526/BTC-USDT-trades-2026-05-26.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-26",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779811200000&before=1779721200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-25",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260525/BTC-USDT-trades-2026-05-25.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-25",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779724800000&before=1779634800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-24",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260524/BTC-USDT-trades-2026-05-24.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-24",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779638400000&before=1779548400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-23",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260523/BTC-USDT-trades-2026-05-23.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-23",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779552000000&before=1779462000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-22",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260522/BTC-USDT-trades-2026-05-22.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-22",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779465600000&before=1779375600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-21",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260521/BTC-USDT-trades-2026-05-21.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-21",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779379200000&before=1779289200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-20",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260520/BTC-USDT-trades-2026-05-20.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-20",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779292800000&before=1779202800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-19",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260519/BTC-USDT-trades-2026-05-19.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-19",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779206400000&before=1779116400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-18",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260518/BTC-USDT-trades-2026-05-18.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-18",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779120000000&before=1779030000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-17",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260517/BTC-USDT-trades-2026-05-17.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-17",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1779033600000&before=1778943600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-16",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260516/BTC-USDT-trades-2026-05-16.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-16",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778947200000&before=1778857200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-15",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260515/BTC-USDT-trades-2026-05-15.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-15",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778860800000&before=1778770800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-14",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260514/BTC-USDT-trades-2026-05-14.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-14",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778774400000&before=1778684400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-13",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260513/BTC-USDT-trades-2026-05-13.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-13",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778688000000&before=1778598000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-12",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260512/BTC-USDT-trades-2026-05-12.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-12",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778601600000&before=1778511600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-11",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260511/BTC-USDT-trades-2026-05-11.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-11",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778515200000&before=1778425200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-10",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260510/BTC-USDT-trades-2026-05-10.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-10",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778428800000&before=1778338800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-09",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260509/BTC-USDT-trades-2026-05-09.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-09",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778342400000&before=1778252400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-08",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260508/BTC-USDT-trades-2026-05-08.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-08",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778256000000&before=1778166000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-07",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260507/BTC-USDT-trades-2026-05-07.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-07",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778169600000&before=1778079600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-06",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260506/BTC-USDT-trades-2026-05-06.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-06",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1778083200000&before=1777993200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-05",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260505/BTC-USDT-trades-2026-05-05.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-05",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1777996800000&before=1777906800000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-04",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260504/BTC-USDT-trades-2026-05-04.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-04",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1777910400000&before=1777820400000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-03",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260503/BTC-USDT-trades-2026-05-03.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-03",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1777824000000&before=1777734000000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-02",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260502/BTC-USDT-trades-2026-05-02.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-02",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1777737600000&before=1777647600000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "okx-trades-2026-05-01",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260501/BTC-USDT-trades-2026-05-01.zip",
+      "revision": "20261130-v1",
+      "max_bytes": 33554432,
+      "sha256": null
+    },
+    {
+      "id": "okx-candles-2026-05-01",
+      "url": "https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1H&after=1777651200000&before=1777561200000&limit=24",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    }
+  ]
+}
