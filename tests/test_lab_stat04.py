@@ -7,15 +7,25 @@ draw from numpy.random.default_rng([125, stream, seed]) with seeds below 1 000 0
 """
 import copy
 import importlib.util
+import inspect
+import io
 import json
+import math
+import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 
 HAVE = all(importlib.util.find_spec(m) for m in ("scipy", "statsmodels"))
 if HAVE:
+    import numpy as np
+
     from lab import stat04 as A
     from lab import stat04_fixtures as F
+    from lab.canonical import digest, sha256_hex
 
 NEEDS = "lab statistics need: pip install -r requirements-lab.txt"
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_tests(loader, tests, pattern):
@@ -190,6 +200,747 @@ class ValidatorTest(unittest.TestCase):
             self.assertTrue(A.tier_label(good), good)
         for bad in ("0", "-0", "", "040", "4.0", "fast", " 40", "+40", 40, None, "٤٠"):
             self.assertFalse(A.tier_label(bad), repr(bad))
+
+
+# -- helpers for matrices and lookups ------------------------------------------------------------------
+def built(*docs):
+    return A.build([F.dump(d) for d in docs])
+
+
+def loaded(*docs):
+    return A.load_matrix(built(*docs))
+
+
+def ask(matrix, cls="exogenous", use="one_sided", horizon=7, bars=1500, tau=30.0, method=None, code=None,
+        protocol="primary"):
+    return A.admission(F.METHOD if method is None else method, F.CODE if code is None else code,
+                       {"horizon": horizon, "bars": bars, "tau": tau}, cls, use, matrix,
+                       F.PROTOCOL if protocol == "primary" else protocol)
+
+
+def codes(result):
+    return sorted({r.split(":")[0] for r in result["reasons"]})
+
+
+def rehash(matrix):
+    """What a careful hand editor would do after changing a matrix: recompute its hash."""
+    matrix["sha256"] = digest({k: v for k, v in matrix.items() if k != "sha256"})
+    return matrix
+
+
+def second(records=(), families=(), **fields):
+    """A second file of the same method on its own seed block."""
+    fields.setdefault("seed_block", (60_000_000, 60_099_999))
+    return F.measurement(records, families, **fields)
+
+
+KINDS = {"pass": {}, "fail_upper": {"upper": 0.09}, "fail_lower": {"lower": 0.085}, "fail_two": {"two": 0.09},
+         "mean": {"mean_t": 0.2}, "short": {"eligible": 1500}, "tiny_fail": {"eligible": 12, "upper": 6, "two": 6}}
+BAD = ("fail_upper", "fail_lower", "fail_two", "mean", "short", "tiny_fail")
+
+
+def random_records(g, share_bad=0.12, worlds=None, tag=""):
+    """Fabricated designs scattered over classes, horizons, sample sizes and memories."""
+    out = []
+    worlds = worlds or F.WORLDS[:int(g.integers(4, 6))]
+    for cls in ("exogenous", "responsive", "price_path"):
+        for horizon in (7, 28):
+            for world in worlds:
+                for i in range(int(g.integers(2, 5))):
+                    tau = None if cls == "price_path" else float(np.exp(g.uniform(np.log(8.0), np.log(200.0))))
+                    for bars in (600, 1100, 2100, 3900):
+                        if g.random() < 0.1:
+                            continue
+                        kind = str(g.choice(BAD)) if g.random() < share_bad else "pass"
+                        out.append(F.single(world, f"{tag}{cls}{i}", cls, horizon, bars + int(g.integers(0, 40)), tau,
+                                            **KINDS[kind]))
+    return out
+
+
+def random_trials(g, count):
+    out = []
+    for _ in range(count):
+        cls = str(g.choice(A.CLASSES))
+        tau = None if cls == "price_path" or g.random() < 0.05 else float(np.exp(g.uniform(np.log(4.0), np.log(400.0))))
+        out.append({"cls": cls, "use": str(g.choice(A.USES)), "horizon": int(g.choice((7, 14, 28))),
+                    "bars": int(np.exp(g.uniform(np.log(300.0), np.log(8000.0)))), "tau": tau})
+    return out
+
+
+def oracle(points, protocol, cls, use, horizon, bars, tau):
+    """DESIGN.md D1-D6 restated independently of lab.stat04, on the judged points of a matrix."""
+    near = [p for p in points if p["contribution"] is not None and p["class"] == cls and p["horizon"] == horizon
+            and (p["tau"] is None) == (tau is None) and max(p["bars"], bars) <= 2 * min(p["bars"], bars)
+            and (tau is None or max(p["tau"], tau) <= 2 * min(p["tau"], tau))]
+    if any(p["contribution"][use] in ("failed", "incomplete") for p in near):
+        return False
+    support = [p for p in near if p["contribution"][use] == "validated" and p["protocol"] == protocol
+               and p["reporting"]]
+    for sb in (-1, 1):
+        for st in ((-1, 1) if tau is not None else (0,)):
+            if not any((p["bars"] - bars) * sb >= 0 and (st == 0 or (p["tau"] - tau) * st >= 0) for p in support):
+                return False
+    return len({p["world"] for p in support}) >= 4
+
+
+@unittest.skipUnless(HAVE, NEEDS)
+class FailClosedTest(unittest.TestCase):
+    """P1: absent, unreadable, malformed, incomplete, failed, unmapped or stale input admits nothing."""
+
+    def setUp(self):
+        self.doc = F.measurement(F.product())
+        self.matrix = built(self.doc)
+
+    def test_a_good_matrix_admits_inside_its_domain_so_the_refusals_below_are_not_vacuous(self):
+        got = ask(self.matrix)
+        self.assertTrue(got["admitted"], got["reasons"])
+        self.assertEqual((got["status"], got["reasons"]), ("validated", []))
+
+    def test_absent_unreadable_and_malformed_matrices_admit_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            good = Path(tmp) / "matrix.json"
+            good.write_bytes(A.dump_matrix(self.matrix))
+            self.assertTrue(ask(good)["admitted"])
+            self.assertTrue(ask(str(good))["admitted"])
+            cases = {"none": None, "missing file": Path(tmp) / "nothing.json", "a directory": Path(tmp),
+                     "empty bytes": b"", "not json": b"{", "a list": b"[]", "an empty object": {},
+                     "truncated": A.dump_matrix(self.matrix)[:-40], "a number": 3, "a float": 0.5,
+                     "a list object": [self.matrix]}
+            for name, source in cases.items():
+                with self.subTest(name):
+                    got = ask(source)
+                    self.assertFalse(got["admitted"])
+                    self.assertEqual(got["relied_on"], [])
+                    self.assertIn(codes(got)[0], ("matrix_absent", "matrix_malformed"))
+
+    def test_one_invalid_file_voids_the_build_and_a_void_matrix_admits_nothing(self):
+        bad = copy.deepcopy(self.doc)
+        bad["single"][3]["seen"] += 1                       # counts that do not add up, in one record of many
+        cases = {"invalid file alone": [F.dump(bad)],
+                 "invalid beside valid": [F.dump(self.doc), F.dump(second(bad["single"]))],
+                 "garbage beside valid": [F.dump(self.doc), b"not json"],
+                 "the same file twice": [F.dump(self.doc), F.dump(self.doc)],
+                 "another method": [F.dump(self.doc), F.dump(second(F.product(horizon=28), method="other"))],
+                 "another code": [F.dump(self.doc), F.dump(second(F.product(horizon=28), code="f" * 64))],
+                 "shared seeds": [F.dump(self.doc), F.dump(second(F.product(horizon=28),
+                                                                  seed_block=(50_099_999, 50_200_000)))],
+                 "no file": []}
+        for name, files in cases.items():
+            with self.subTest(name):
+                matrix = A.build(files)
+                self.assertEqual(matrix["status"], "void")
+                self.assertTrue(matrix["errors"])
+                self.assertEqual((matrix["single"]["points"], matrix["family"]["records"]), ([], []))
+                got = ask(matrix)
+                self.assertFalse(got["admitted"])
+                self.assertEqual(codes(got), ["matrix_void"])
+        self.assertEqual(A.build([], unreadable=1)["status"], "void")
+        # shared seeds are harmless in another namespace, and the build then stands
+        other = second(F.product(horizon=28), namespace=126, seed_block=(50_000_000, 50_099_999))
+        self.assertEqual(A.build([F.dump(self.doc), F.dump(other)])["status"], "built")
+
+    def test_stale_method_code_and_protocol_are_refused_and_each_is_named(self):
+        for name, fields, code in (("method", {"method": "another method"}, "stale_method"),
+                                   ("code", {"code": "e" * 64}, "stale_code"),
+                                   ("protocol", {"protocol": "c" * 40}, "stale_protocol"),
+                                   ("no protocol", {"protocol": None}, "stale_protocol"),
+                                   ("abbreviated protocol", {"protocol": F.PROTOCOL[:12]}, "stale_protocol"),
+                                   ("method of the wrong type", {"method": 5}, "stale_method")):
+            with self.subTest(name):
+                got = ask(self.matrix, **fields)
+                self.assertFalse(got["admitted"])
+                self.assertEqual(codes(got), [code])
+        got = ask(self.matrix, method="m", code="c", protocol=None)
+        self.assertEqual(codes(got), ["stale_code", "stale_method", "stale_protocol"])
+        # the seventh argument is required: the six-argument call of the assignment is refused
+        six = A.admission(F.METHOD, F.CODE, {"horizon": 7, "bars": 1500, "tau": 30.0}, "exogenous", "one_sided",
+                          self.matrix)
+        self.assertEqual((six["admitted"], codes(six)), (False, ["stale_protocol"]))
+
+    def test_a_matrix_of_other_rules_or_another_builder_is_stale(self):
+        other_builder = copy.deepcopy(self.matrix)
+        other_builder["builder"]["sha256"] = "1" * 64
+        other_rules = copy.deepcopy(self.matrix)
+        other_rules["rules"]["min_worlds"] = 1
+        other_bound = copy.deepcopy(self.matrix)
+        other_bound["rules"]["bound"] = 0.2
+        for name, matrix, code in (("builder", other_builder, "stale_builder"), ("rules", other_rules, "stale_rules"),
+                                   ("bound", other_bound, "stale_rules")):
+            with self.subTest(name):
+                self.assertEqual(codes(ask(matrix)), ["matrix_edited"])       # the hash no longer matches
+                self.assertEqual(codes(ask(rehash(matrix))), [code])          # and with a new hash it is stale
+        self.assertEqual(self.matrix["builder"]["sha256"],
+                         sha256_hex((ROOT / "lab" / "stat04.py").read_bytes().replace(b"\r\n", b"\n")))
+
+    def test_a_matrix_edited_by_hand_admits_nothing_even_with_a_recomputed_hash(self):
+        failing = F.measurement(F.product() + [F.single("w_garch", "slow", tau=30.0, bars=1500, upper=0.1)])
+        matrix = built(failing)
+        self.assertEqual(codes(ask(matrix)), ["blocked"])
+        target = next(i for i, p in enumerate(matrix["single"]["points"]) if p["rule"] == "slow")
+
+        def verdict(m):
+            m["single"]["points"][target]["contribution"]["one_sided"] = "validated"
+
+        def own(m):
+            m["single"]["points"][target]["own"]["one_sided"] = "validated"
+
+        def cells(m):
+            for row in m["cells"]["single"][F.PROTOCOL]:
+                row["one_sided"] = "validated"
+
+        def remove(m):
+            del m["single"]["points"][target]
+
+        def status(m):
+            m["status"] = "built "
+
+        def protocol(m):
+            m["binding"]["protocol_commits"] = ["c" * 40]
+
+        def nulls(m):
+            m["single"]["points"][target]["true_null"] = False
+
+        for name, change in (("verdict", verdict), ("own verdict", own), ("cells", cells), ("removed point", remove),
+                             ("status", status), ("protocols", protocol), ("null label", nulls)):
+            with self.subTest(name):
+                edited = copy.deepcopy(matrix)
+                change(edited)
+                for hashed in (False, True):
+                    got = ask(rehash(edited) if hashed else edited)
+                    self.assertFalse(got["admitted"], (name, hashed))
+                    self.assertIn(codes(got)[0], ("matrix_edited", "matrix_void"))
+        with tempfile.TemporaryDirectory() as tmp:               # the same on a file
+            path = Path(tmp) / "matrix.json"
+            text = A.dump_matrix(matrix).decode()
+            self.assertIn('"one_sided": "failed"', text)
+            path.write_text(text.replace('"one_sided": "failed"', '"one_sided": "validated"'), encoding="utf-8")
+            self.assertEqual(codes(ask(path)), ["matrix_edited"])
+
+    def test_random_damage_to_a_matrix_file_never_adds_an_admission(self):
+        raw = A.dump_matrix(self.matrix)
+        trials = random_trials(F.rng("builder", 0), 40)
+        trials += [{"cls": "exogenous", "use": use, "horizon": 7, "bars": bars, "tau": tau}
+                   for use in A.USES for bars in (700, 1500, 3000) for tau in (15.0, 30.0, 70.0)]
+        whole = A.load_matrix(self.matrix)
+        before = [ask(whole, **t)["admitted"] for t in trials]
+        self.assertIn(True, before)
+        for seed in range(60):
+            g = F.rng("validator", 10_000 + seed)
+            data = bytearray(raw)
+            for _ in range(int(g.integers(1, 3))):
+                at = int(g.integers(0, len(data)))
+                data[at] = int(g.integers(32, 127))
+            m = A.load_matrix(bytes(data))
+            if m.usable:                                     # only if the content is the same content
+                self.assertEqual(A.strict_loads(bytes(data)), self.matrix)
+            after = [ask(m, **t)["admitted"] for t in trials]
+            self.assertTrue(all(b or not a for a, b in zip(after, before)))
+
+    def test_incomplete_failed_and_unmapped_trials_are_refused(self):
+        short = loaded(F.measurement(F.product(eligible=1999)))
+        failed = loaded(F.measurement(F.product(upper=0.09)))
+        self.assertEqual(codes(ask(short)), ["blocked", "no_support"])
+        self.assertEqual(codes(ask(failed)), ["blocked", "no_support"])
+        good = A.load_matrix(self.matrix)
+        for name, query in (("unmeasured horizon", {"horizon": 14}), ("unmeasured class", {"cls": "responsive"}),
+                            ("beyond the sample sizes", {"bars": 9000}), ("no memory coordinate", {"tau": None})):
+            with self.subTest(name):
+                got = ask(good, **query)
+                self.assertFalse(got["admitted"])
+                self.assertEqual(codes(got), ["no_support"])
+
+    def test_malformed_questions_are_refused_and_nothing_raises(self):
+        good = A.load_matrix(self.matrix)
+        for name, query in (("unknown use", {"use": "any"}), ("use of the wrong type", {"use": None}),
+                            ("unknown class", {"cls": "mixed"}), ("class of the wrong type", {"cls": ["exogenous"]}),
+                            ("bars as float", {"bars": 1500.0}), ("bars as boolean", {"bars": True}),
+                            ("bars zero", {"bars": 0}), ("horizon as string", {"horizon": "7"}),
+                            ("tau zero", {"tau": 0.0}), ("tau negative", {"tau": -1.0}),
+                            ("tau not a number", {"tau": float("nan")}), ("tau infinite", {"tau": float("inf")}),
+                            ("tau as boolean", {"tau": True}), ("tau as string", {"tau": "30"})):
+            with self.subTest(name):
+                got = ask(good, **query)
+                self.assertFalse(got["admitted"])
+                self.assertIn(codes(got)[0], ("bad_use", "bad_class", "bad_coords"))
+                json.dumps(got, allow_nan=False)             # the answer is always a plain record
+        for coords in (None, [], {"horizon": 7, "bars": 1500}, {"horizon": 7, "bars": 1500, "tau": 30.0, "world": "w"},
+                       "h7", object()):
+            got = A.admission(F.METHOD, F.CODE, coords, "exogenous", "one_sided", good, F.PROTOCOL)
+            self.assertEqual((got["admitted"], codes(got)), (False, ["bad_coords"]))
+        # numpy scalars are numbers, not a reason to refuse
+        got = A.admission(F.METHOD, F.CODE, {"horizon": np.int64(7), "bars": np.int32(1500), "tau": np.float64(30.0)},
+                          "exogenous", "one_sided", good, F.PROTOCOL)
+        self.assertTrue(got["admitted"])
+        json.dumps(got, allow_nan=False)
+
+    def test_eligibility_is_required_and_is_never_admission(self):
+        good = A.load_matrix(self.matrix)
+        result = {"class": "exogenous", "eligible": True, "coords": {"horizon": 7, "bars": 1500, "tau": 30.0}}
+        self.assertTrue(A.admit_trial(result, "one_sided", good, F.METHOD, F.CODE, F.PROTOCOL)["admitted"])
+        for flag in (False, None, 1, "true"):
+            got = A.admit_trial(dict(result, eligible=flag), "one_sided", good, F.METHOD, F.CODE, F.PROTOCOL)
+            self.assertEqual((got["admitted"], got["eligible"], codes(got)), (False, False, ["not_eligible"]))
+        missing = A.admit_trial({"class": "exogenous", "coords": result["coords"]}, "one_sided", good, F.METHOD,
+                                F.CODE, F.PROTOCOL)
+        self.assertFalse(missing["admitted"])
+        self.assertFalse(A.admit_trial(None, "one_sided", good, F.METHOD, F.CODE, F.PROTOCOL)["admitted"])
+        # eligible, and no matrix: still refused
+        self.assertFalse(A.admit_trial(result, "one_sided", None, F.METHOD, F.CODE, F.PROTOCOL)["admitted"])
+
+
+@unittest.skipUnless(HAVE, NEEDS)
+class DomainTest(unittest.TestCase):
+    """P2: nothing is admitted outside the measured domain; inside, only when surrounded."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = loaded(F.measurement(F.product() + F.product("price_path", taus=(None,))))
+
+    def test_the_hull_of_the_measured_coordinates_bounds_admission(self):
+        # the fabricated design measures bars 600-3900 and memory 12-78 exactly
+        for bars, tau, ok in ((600, 12.0, True), (3900, 78.0, True), (600, 78.0, True), (1500, 30.0, True),
+                              (599, 12.0, False), (600, 11.99, False), (3901, 78.0, False), (3900, 78.01, False),
+                              (2000, 5.0, False), (2000, 500.0, False), (100, 30.0, False), (50_000, 30.0, False)):
+            with self.subTest(bars=bars, tau=tau):
+                got = ask(self.m, bars=bars, tau=tau)
+                self.assertEqual(got["admitted"], ok, got["reasons"])
+                if not ok:
+                    self.assertTrue(set(codes(got)) <= {"not_bracketed", "no_support", "too_few_worlds"})
+        self.assertTrue(ask(self.m, cls="price_path", tau=None, bars=600)["admitted"])
+        self.assertFalse(ask(self.m, cls="price_path", tau=None, bars=599)["admitted"])
+        self.assertFalse(ask(self.m, cls="price_path", tau=None, bars=3901)["admitted"])
+
+    def test_every_side_must_hold_a_validated_measurement(self):
+        base = [F.single(w, f"r{t}", bars=b, tau=t) for w in F.WORLDS for b in (1000, 2000) for t in (20.0, 40.0)]
+        self.assertTrue(ask(loaded(F.measurement(base)), bars=1500, tau=30.0)["admitted"])
+        for bars, tau, side in ((1000, 20.0, "bars <= 1500 and tau <= 30.0"), (1000, 40.0, "bars <= 1500 and tau >= 30.0"),
+                                (2000, 20.0, "bars >= 1500 and tau <= 30.0"), (2000, 40.0, "bars >= 1500 and tau >= 30.0")):
+            with self.subTest(missing=side):
+                rest = [r for r in base if (r["bars"], r["tau"]) != (bars, tau)]
+                got = ask(loaded(F.measurement(rest)), bars=1500, tau=30.0)
+                self.assertFalse(got["admitted"])
+                self.assertEqual(codes(got), ["not_bracketed"])
+                self.assertIn(side, got["reasons"][0])
+        # a corner that exists and failed is not a side: it blocks
+        rest = [dict(r) if (r["bars"], r["tau"]) != (2000, 40.0) else F.single(r["world"], "r40.0", bars=2000, tau=40.0,
+                                                                                 lower=0.09) for r in base]
+        self.assertEqual(codes(ask(loaded(F.measurement(rest)), bars=1500, tau=30.0)), ["blocked", "not_bracketed"])
+
+    def test_the_octave_is_exact_at_its_bounds(self):
+        ring = [F.single(w, "r", bars=1000, tau=30.0) for w in F.WORLDS]
+        for far, tau, blocked in ((2000, 30.0, True), (2001, 30.0, False), (500, 30.0, True), (499, 30.0, False),
+                                  (1000, 60.0, True), (1000, 60.01, False), (1000, 15.0, True), (1000, 14.99, False)):
+            with self.subTest(bars=far, tau=tau):
+                m = loaded(F.measurement(ring + [F.single("w_x", "bad", bars=far, tau=tau, upper=0.1)]))
+                got = ask(m, bars=1000, tau=30.0)
+                self.assertEqual(got["admitted"], not blocked, got["reasons"])
+                self.assertEqual(codes(got), ["blocked"] if blocked else [])
+        # the same distance bounds what may support: a ring one octave away brackets, a wider one does not
+        for low, high, ok in ((500, 2000, True), (499, 2000, False), (500, 2001, False)):
+            m = loaded(F.measurement([F.single(w, "r", bars=b, tau=30.0) for w in F.WORLDS for b in (low, high)]))
+            self.assertEqual(ask(m, bars=1000, tau=30.0)["admitted"], ok)
+
+    def test_horizon_is_exact_and_a_missing_memory_is_its_own_domain(self):
+        m = loaded(F.measurement(F.product(horizon=7) + F.product(horizon=28)))
+        self.assertTrue(ask(m, horizon=7)["admitted"])
+        self.assertTrue(ask(m, horizon=28)["admitted"])
+        for horizon in (1, 6, 8, 14, 27, 29, 56):
+            self.assertEqual(codes(ask(m, horizon=horizon)), ["no_support"])
+        self.assertEqual(codes(ask(m, tau=None)), ["no_support"])                    # measured with a memory
+        self.assertEqual(codes(ask(self.m, cls="price_path", tau=30.0)), ["no_support"])   # measured without
+
+    def test_four_worlds_are_required(self):
+        for count, ok in ((3, False), (4, True), (5, True)):
+            m = loaded(F.measurement(F.product(worlds=F.WORLDS[:count])))
+            got = ask(m)
+            self.assertEqual(got["admitted"], ok)
+            self.assertEqual(codes(got), [] if ok else ["too_few_worlds"])
+        # many rules of one world are one world
+        one = [F.single("w_indep", f"r{i}_{t}", bars=b, tau=t) for i in range(9) for b in (1000, 2000)
+               for t in (20.0, 40.0)]
+        self.assertEqual(codes(ask(loaded(F.measurement(one)))), ["too_few_worlds"])
+
+    def test_random_trials_agree_with_an_independent_statement_of_the_rule(self):
+        admitted = refused = 0
+        for seed in range(12):
+            g = F.rng("builder", seed)
+            matrix = built(F.measurement(random_records(g, share_bad=0.04)))
+            m, points = A.load_matrix(matrix), matrix["single"]["points"]
+            good = [p for p in points if p["contribution"] is not None]
+            for t in random_trials(g, 150):
+                got = ask(m, **t)
+                expect = oracle(points, F.PROTOCOL, t["cls"], t["use"], t["horizon"], t["bars"], t["tau"])
+                self.assertEqual(got["admitted"], expect, (seed, t, got["reasons"]))
+                if not got["admitted"]:
+                    refused += 1
+                    self.assertTrue(got["reasons"])
+                    continue
+                admitted += 1
+                # inside the hull of what was validated for this class, horizon and use
+                same = [p for p in good if p["class"] == t["cls"] and p["horizon"] == t["horizon"]
+                        and p["contribution"][t["use"]] == "validated"]
+                self.assertTrue(min(p["bars"] for p in same) <= t["bars"] <= max(p["bars"] for p in same))
+                if t["tau"] is not None:
+                    taus = [p["tau"] for p in same if p["tau"] is not None]
+                    self.assertTrue(min(taus) <= t["tau"] <= max(taus))
+                relied = {p["id"]: p for p in points}
+                self.assertTrue(got["relied_on"])
+                for pid in got["relied_on"]:
+                    self.assertEqual(relied[pid]["contribution"][t["use"]], "validated")
+        self.assertGreater(admitted, 100)
+        self.assertGreater(refused, 100)
+
+
+@unittest.skipUnless(HAVE, NEEDS)
+class MonotoneTest(unittest.TestCase):
+    """P3: evidence is monotone; a cell is the worst case over worlds; the world is not a coordinate."""
+
+    def test_adding_failed_or_incomplete_measurements_never_admits_a_refused_trial(self):
+        checked = lost = 0
+        for seed in range(30):
+            g = F.rng("monotone", seed)
+            base = F.measurement(random_records(g, share_bad=0.05))
+            trials = random_trials(g, 120)
+            base_m = loaded(base)
+            before = [ask(base_m, **t)["admitted"] for t in trials]
+            extra = []
+            for i in range(int(g.integers(1, 8))):
+                cls = str(g.choice(("exogenous", "responsive", "price_path")))
+                tau = None if cls == "price_path" else float(np.exp(g.uniform(np.log(8.0), np.log(200.0))))
+                extra.append(F.single(str(g.choice(F.WORLDS + ("w_new",))), f"added{i}", cls, int(g.choice((7, 28))),
+                                      int(np.exp(g.uniform(np.log(400.0), np.log(5000.0)))), tau,
+                                      **KINDS[str(g.choice(BAD))]))
+            added = second(extra) if seed % 3 else second(extra, protocol=F.FOREIGN, namespace=126)
+            if seed % 5 == 0:                                # or a file from tuning seeds
+                added = second(extra, seed_block=(1_000_000, 1_099_999))
+            more_m = loaded(base, added)
+            after = [ask(more_m, **t)["admitted"] for t in trials]
+            for b, a in zip(before, after):
+                self.assertFalse(a and not b)
+                checked += 1
+                lost += b and not a
+        self.assertGreater(checked, 3000)
+        self.assertGreater(lost, 0)                          # the additions did refuse something
+
+    def test_adding_validated_measurements_never_lifts_a_refusal_another_measurement_caused(self):
+        def causes(result):                                  # the blocking measurements, without their file index
+            return sorted(r.split("(", 1)[1] for r in result["reasons"]
+                          if r.startswith("blocked: ") and "(" in r)
+
+        held = gained = 0
+        for seed in range(30):
+            g = F.rng("monotone", 1000 + seed)
+            base = F.measurement(random_records(g, share_bad=0.2))
+            trials = random_trials(g, 120)
+            base_m = loaded(base)
+            before = [ask(base_m, **t) for t in trials]
+            added = second(random_records(g, share_bad=0.0, worlds=F.WORLDS + ("w_more",), tag="added_"))
+            more_m = loaded(base, added)
+            after = [ask(more_m, **t) for t in trials]
+            for b, a in zip(before, after):
+                if "blocked" in codes(b):
+                    self.assertFalse(a["admitted"])
+                    self.assertTrue(set(causes(b)) <= set(causes(a)) or len(causes(b)) >= A.MAX_REASONS)
+                    held += 1
+                gained += a["admitted"] and not b["admitted"]
+        self.assertGreater(held, 300)
+        self.assertGreater(gained, 0)                        # the additions did support something new
+
+    def test_one_failing_world_among_many_passing_refuses(self):
+        worlds = tuple(f"w{i}" for i in range(12))
+        passing = F.product(worlds=worlds)
+        self.assertTrue(ask(loaded(F.measurement(passing)))["admitted"])
+        for kind in BAD:
+            with self.subTest(kind):
+                one = F.single("w_thirteenth", "the_one", bars=1500, tau=30.0, **KINDS[kind])
+                got = ask(loaded(F.measurement(passing + [one])), use="two_sided" if kind == "fail_two" else "one_sided")
+                self.assertFalse(got["admitted"])
+                self.assertEqual(codes(got), ["blocked"])
+                self.assertIn("w_thirteenth/the_one", got["reasons"][0])
+
+    def test_the_world_is_never_a_coordinate(self):
+        for fn in (A.admission, A.family_admission, A.admit_trial, A.admit_family):
+            self.assertNotIn("world", inspect.signature(fn).parameters)
+        # the same failing design refuses the same trial whatever its world is called
+        for world in ("w_indep", "w_unknown", "market"):
+            bad = F.single(world, "bad", bars=1500, tau=30.0, upper=0.1)
+            self.assertEqual(codes(ask(loaded(F.measurement(F.product() + [bad])))), ["blocked"])
+        cell = ask(loaded(F.measurement(F.product())))["cell"]
+        self.assertEqual(cell, {"class": "exogenous", "horizon": 7, "bars": [750, 3000], "tau": [15.0, 60.0]})
+
+    def test_foreign_and_tuning_files_refuse_and_never_support(self):
+        base = F.measurement(F.product(worlds=F.WORLDS[:3]))                       # too few worlds on its own
+        self.assertEqual(codes(ask(built(base))), ["too_few_worlds"])
+        more = F.product(worlds=("w_a", "w_b"))
+        self.assertTrue(ask(built(base, second(more)))["admitted"])                # same protocol, fresh seeds
+        self.assertEqual(codes(ask(built(base, second(more, protocol=F.FOREIGN, namespace=126)))), ["too_few_worlds"])
+        self.assertEqual(codes(ask(built(base, second(more, seed_block=(1_000_000, 1_099_999))))), ["too_few_worlds"])
+        self.assertEqual(codes(ask(built(base, second(more, namespace=127, seed_block=(49_999_999, 50_000_005))))),
+                         ["too_few_worlds"])
+        # and they block exactly as a primary file does
+        full = F.measurement(F.product())
+        bad = [F.single("w_attack", "probe", bars=1500, tau=30.0, lower=0.1)]
+        for name, added in (("primary", second(bad)), ("foreign", second(bad, protocol=F.FOREIGN, namespace=126)),
+                            ("tuning seeds", second(bad, seed_block=(1_000_000, 1_099_999)))):
+            with self.subTest(name):
+                self.assertEqual(codes(ask(built(full, added))), ["blocked"])
+        # asked under the foreign protocol, the primary evidence does not support
+        both = built(full, second(more, protocol=F.FOREIGN, namespace=126))
+        self.assertFalse(ask(both, protocol=F.FOREIGN)["admitted"])
+
+
+@unittest.skipUnless(HAVE, NEEDS)
+class UsesTest(unittest.TestCase):
+    """P4: one declared use per question; neither use answers for the other."""
+
+    def test_two_sided_evidence_never_grants_one_sided_use_and_the_reverse(self):
+        skewed = F.product("responsive", lower=0.085, upper=0.02, two=0.05, mean_t=-0.05)   # one tail too heavy
+        m = loaded(F.measurement(skewed))
+        two, one = ask(m, cls="responsive", use="two_sided"), ask(m, cls="responsive", use="one_sided")
+        self.assertTrue(two["admitted"])
+        self.assertEqual((one["admitted"], codes(one)), (False, ["blocked", "no_support"]))
+        biased = loaded(F.measurement(F.product("responsive", mean_t=-0.15)))            # tails fine, mean t not
+        self.assertTrue(ask(biased, cls="responsive", use="two_sided")["admitted"])
+        self.assertFalse(ask(biased, cls="responsive", use="one_sided")["admitted"])
+        fat = loaded(F.measurement(F.product(two=0.09)))                                 # only the two-sided rate fails
+        self.assertTrue(ask(fat, use="one_sided")["admitted"])
+        self.assertEqual(codes(ask(fat, use="two_sided")), ["blocked", "no_support"])
+
+    def test_the_answer_records_use_cell_evidence_and_every_reason(self):
+        matrix = built(F.measurement(F.product()))
+        ok = ask(matrix, use="two_sided")
+        self.assertEqual((ok["kind"], ok["use"], ok["status"], ok["class"]), ("single", "two_sided", "validated",
+                                                                               "exogenous"))
+        self.assertEqual(ok["coords"], {"horizon": 7, "bars": 1500, "tau": 30.0})
+        self.assertEqual(ok["cell"]["horizon"], 7)
+        self.assertEqual(ok["matrix_sha256"], matrix["sha256"])
+        self.assertEqual(ok["binding"], {"method": F.METHOD, "code_sha256": F.CODE, "protocol_commit": F.PROTOCOL})
+        points = {p["id"]: p for p in matrix["single"]["points"]}
+        near = [p for p in points.values() if 750 <= p["bars"] <= 3000 and 15.0 <= p["tau"] <= 60.0]
+        self.assertEqual(ok["relied_on"], sorted(p["id"] for p in near))
+        self.assertEqual(len(ok["relied_on"]), 5 * 2 * 2)        # five worlds, two sample sizes, two memories
+        no = ask(matrix, use="two_sided", bars=100_000)
+        self.assertEqual((no["status"], no["relied_on"], no["use"]), ("refused", [], "two_sided"))
+        self.assertIsNotNone(no["cell"])
+        self.assertTrue(no["reasons"])
+        matrix = built(F.measurement(F.product()))
+        for use in ("both", "family", "ONE_SIDED", "", None, 1):
+            self.assertEqual(codes(ask(A.load_matrix(matrix), use=use)), ["bad_use"])
+
+    def test_every_refusal_names_all_its_grounds(self):
+        records = [F.single(w, "r", bars=b, tau=20.0) for w in F.WORLDS[:2] for b in (1000, 2000)]
+        records += [F.single("w_bad", f"bad{i}", bars=1400 + i, tau=31.0, upper=0.1) for i in range(25)]
+        got = ask(loaded(F.measurement(records)))
+        self.assertEqual(codes(got), ["blocked", "not_bracketed", "too_few_worlds"])
+        self.assertEqual(sum(r.startswith("blocked") for r in got["reasons"]), A.MAX_REASONS + 1)
+        self.assertIn("5 further", got["reasons"][A.MAX_REASONS])
+        self.assertEqual(sum(r.startswith("not_bracketed") for r in got["reasons"]), 2)   # nothing with a longer memory
+
+
+@unittest.skipUnless(HAVE, NEEDS)
+class SimulationTreatmentTest(unittest.TestCase):
+    """P6: seen, eligible, dropped and other-class simulations each have one declared treatment."""
+
+    def judged(self, *records):
+        return [p["contribution"] for p in built(F.measurement(records))["single"]["points"]]
+
+    def test_the_wilson_bound_and_the_fixed_limits(self):
+        z = 1.959963984540054
+
+        def closed_form(k, n):
+            p, d = k / n, 1 + z * z / n
+            half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+            return (p + z * z / (2 * n)) / d - half, (p + z * z / (2 * n)) / d + half
+
+        for k, n in ((0, 2000), (100, 2000), (150, 3000), (1, 10), (10, 10), (128, 2000), (2000, 2000)):
+            for got, want in zip(A.wilson(k, n), closed_form(k, n)):
+                self.assertAlmostEqual(got, want, places=12)
+        self.assertEqual((A.NOMINAL, A.BOUND, A.BOUND_10, A.MEAN_T, A.MIN_ELIGIBLE, A.LEVEL),
+                         (0.05, 0.075, 0.15, 0.1, 2000, 0.95))
+        # the largest count that still passes at 2 000 simulations, and the first that does not
+        last = max(k for k in range(2001) if closed_form(k, 2000)[1] <= 0.075)
+        self.assertEqual(last, 126)                               # 6.3%: its upper bound is 7.45%
+        for k, verdict in ((last, "validated"), (last + 1, "failed")):
+            for field, use in (("upper", "one_sided"), ("lower", "one_sided"), ("two", "two_sided")):
+                got = self.judged(F.single(eligible=2000, **{field: k}))[0]
+                self.assertEqual(got[use], verdict, (k, field))
+        self.assertEqual(self.judged(F.single(eligible=2000, two=128))[0]["one_sided"], "validated")
+        self.assertEqual(self.judged(F.single(eligible=2000, upper=128))[0]["two_sided"], "validated")
+
+    def test_the_mean_t_limit_belongs_to_one_sided_use(self):
+        def record(sum_t):
+            r = F.single(eligible=3000)
+            r.update(sum_t=sum_t, sum_t2=4000.0)
+            return r
+
+        for sum_t, verdict in ((300.0, "validated"), (-300.0, "validated"), (300.5, "failed"), (-300.5, "failed"),
+                               (0.0, "validated")):
+            got = self.judged(record(sum_t))[0]
+            self.assertEqual((got["one_sided"], got["two_sided"]), (verdict, "validated"), sum_t)
+
+    def test_two_thousand_eligible_simulations_and_dropped_ones_never_count(self):
+        self.assertEqual(self.judged(F.single(eligible=2000))[0]["one_sided"], "validated")
+        self.assertEqual(self.judged(F.single(eligible=1999))[0], {"one_sided": "incomplete", "two_sided": "incomplete"})
+        # 1 999 eligible and a thousand dropped is still 1 999: a dropped simulation is never a pass
+        got = self.judged(F.single(eligible=1999, dropped={"flat path": 700, "gap": 300}))[0]
+        self.assertEqual(got, {"one_sided": "incomplete", "two_sided": "incomplete"})
+        # drops are neither rejections nor denominators: the verdict does not move with them
+        heavy = F.single(eligible=2000, upper=126, dropped={"flat path": 50_000})
+        self.assertEqual(self.judged(heavy)[0]["one_sided"], "validated")
+        self.assertEqual(built(F.measurement([heavy]))["single"]["points"][0]["seen"], 52_000)
+        m = loaded(F.measurement(F.product(eligible=1999, dropped={"flat path": 1001})))
+        self.assertEqual(codes(ask(m)), ["blocked", "no_support"])
+
+    def test_evidence_against_counts_at_any_number_and_evidence_for_needs_two_thousand(self):
+        for eligible, upper, verdict in ((10, 0, "incomplete"), (10, 1, "incomplete"), (10, 2, "incomplete"),
+                                         (10, 3, "failed"), (1999, 100, "incomplete"), (1999, 180, "failed"),
+                                         (0, 0, "incomplete")):
+            got = self.judged(F.single(eligible=eligible, upper=upper, lower=0, two=0))[0]
+            self.assertEqual(got["one_sided"], verdict, (eligible, upper))
+            self.assertEqual(got["two_sided"], "incomplete")
+        self.assertEqual(self.judged(F.single(eligible=10, upper=0, lower=0, two=3))[0],
+                         {"one_sided": "incomplete", "two_sided": "failed"})
+        self.assertGreater(A.wilson(3, 10)[0], 0.075)
+        self.assertLess(A.wilson(2, 10)[0], 0.075)
+
+    def test_a_few_simulations_given_another_class_neither_block_nor_hide(self):
+        host = F.single(rule="r", cls="exogenous", eligible=2990)
+        few = F.single(rule="r", cls="responsive", tau=31.0, eligible=10, upper=1, lower=0, two=1)
+        self.assertEqual(self.judged(host, few), [{"one_sided": "validated", "two_sided": "validated"},
+                                                  {"one_sided": "minority", "two_sided": "minority"}])
+        # the neighbourhood of the rare class is not blocked by them, and not supported either
+        strays = [F.single(r["world"], r["rule"], "responsive", r["horizon"], r["bars"], r["tau"], eligible=10,
+                           upper=1, lower=0, two=1) for r in F.product()]
+        m = loaded(F.measurement(F.product(eligible=2990) + strays))
+        self.assertTrue(ask(m)["admitted"])
+        self.assertEqual(codes(ask(m, cls="responsive")), ["no_support"])
+        with_own = loaded(F.measurement(F.product(eligible=2990) + strays + F.product("responsive", worlds=(
+            "x1", "x2", "x3", "x4"))))
+        self.assertTrue(ask(with_own, cls="responsive")["admitted"])
+        # ... but they are in the pooled rate of their design, with their own rejections
+        host = F.single(rule="r", eligible=2000, upper=126)
+        self.assertEqual(self.judged(host)[0]["one_sided"], "validated")
+        loud = F.single(rule="r", cls="responsive", eligible=100, upper=12, lower=0, two=0)
+        self.assertLess(A.wilson(12, 100)[0], 0.075)                 # not a demonstrated failure on its own
+        self.assertGreater(A.wilson(138, 2100)[1], 0.075)            # but the design as a whole is over the limit
+        self.assertEqual([c["one_sided"] for c in self.judged(host, loud)], ["failed", "failed"])
+        self.assertEqual([c["two_sided"] for c in self.judged(host, loud)], ["validated", "minority"])
+        # ... and if they reject often enough to show it, their own point fails and blocks its class
+        shown = F.single(rule="r", cls="responsive", tau=31.0, eligible=10, upper=5, lower=0, two=5)
+        self.assertEqual(self.judged(F.single(rule="r", eligible=2990), shown),
+                         [{"one_sided": "validated", "two_sided": "validated"},
+                          {"one_sided": "failed", "two_sided": "failed"}])
+        blocked = loaded(F.measurement(F.product("responsive") + [F.single("w_x", "r", eligible=2990, bars=1500),
+                                                                  dict(shown, world="w_x", bars=1500)]))
+        self.assertEqual(codes(ask(blocked, cls="responsive", tau=31.0)), ["blocked"])
+
+    def test_a_record_that_failed_alone_does_not_condemn_the_rest_of_its_design(self):
+        failed = F.single(rule="r", eligible=3000, upper=0.2)
+        few = F.single(rule="r", cls="responsive", eligible=10, upper=1, lower=0, two=0)
+        self.assertEqual([c["one_sided"] for c in self.judged(failed, few)], ["failed", "minority"])
+
+    def test_a_design_is_pooled_over_classes_only_and_nothing_else_is_pooled(self):
+        halves = [F.single(rule="r", cls="exogenous", eligible=1500), F.single(rule="r", cls="responsive", eligible=1500)]
+        self.assertEqual([c["one_sided"] for c in self.judged(*halves)], ["minority", "minority"])
+        self.assertEqual(built(F.measurement(halves))["single"]["points"][0]["pool"]["eligible"], 3000)
+        # two rules, two worlds, two sample sizes or two horizons are never pooled: each stays short
+        for other in ({"rule": "r2"}, {"world": "w_garch"}, {"bars": 1001}, {"horizon": 28}):
+            with self.subTest(other):
+                pair = [F.single(rule="r", eligible=1500), F.single(**{"rule": "r", "eligible": 1500, **other})]
+                self.assertEqual([c["one_sided"] for c in self.judged(*pair)], ["incomplete", "incomplete"])
+        # nor are two files: the same design on two seed blocks is two measurements
+        matrix = built(F.measurement([F.single(eligible=1500)]), second([F.single(eligible=1500)]))
+        self.assertEqual([p["contribution"]["one_sided"] for p in matrix["single"]["points"]],
+                         ["incomplete", "incomplete"])
+
+    def test_a_record_that_is_not_a_null_has_no_effect(self):
+        effect = F.single("w_effect", "planted", bars=1500, tau=30.0, upper=0.6, two=0.5, mean_t=1.5, true_null=False)
+        matrix = built(F.measurement(F.product() + [effect]))
+        self.assertEqual(matrix["single"]["points"][-1]["contribution"], None)
+        self.assertTrue(ask(matrix)["admitted"])
+        self.assertEqual(codes(ask(built(F.measurement([dict(effect, world=w) for w in F.WORLDS])))), ["no_support"])
+
+
+@unittest.skipUnless(HAVE, NEEDS)
+class ReproducibilityTest(unittest.TestCase):
+    """P7: the matrix is a function of the file contents and the declared rules, and of nothing else."""
+
+    def setUp(self):
+        g = F.rng("builder", 77)
+        self.files = [F.dump(F.measurement(random_records(g), [F.family(w) for w in F.WORLDS])),
+                      F.dump(second(random_records(g, tag="second_"))),
+                      F.dump(second(random_records(g, tag="foreign_"), protocol=F.FOREIGN, namespace=126))]
+
+    def test_rebuilding_gives_identical_bytes_whatever_the_order_of_the_files(self):
+        first = A.dump_matrix(A.build(self.files))
+        self.assertEqual(first, A.dump_matrix(A.build(list(self.files))))
+        self.assertEqual(first, A.dump_matrix(A.build(self.files[::-1])))
+        self.assertEqual(first, A.dump_matrix(A.build([self.files[1], self.files[2], self.files[0]])))
+        self.assertEqual(A.strict_loads(first), A.build(self.files))
+        self.assertTrue(A.load_matrix(first).usable)
+        self.assertTrue(first.endswith(b"\n") and b"\r" not in first)
+
+    def test_the_matrix_carries_the_hashes_of_its_inputs_its_builder_and_itself(self):
+        matrix = A.build(self.files)
+        self.assertEqual([f["sha256"] for f in matrix["inputs"]], sorted(sha256_hex(f) for f in self.files))
+        self.assertEqual([f["bytes"] for f in matrix["inputs"]],
+                         [len(f) for f in sorted(self.files, key=sha256_hex)])
+        self.assertEqual(matrix["builder"], {"module": "lab/stat04.py", "sha256": A.builder_sha256()})
+        self.assertEqual(matrix["rules"], A.rules())
+        self.assertEqual(matrix["rules"]["id"], "btc-lab/stat04-rules/1")
+        self.assertEqual(matrix["sha256"], digest({k: v for k, v in matrix.items() if k != "sha256"}))
+        self.assertEqual(matrix["binding"], {"method": F.METHOD, "code_sha256": F.CODE,
+                                             "protocol_commits": [F.PROTOCOL, F.FOREIGN]})
+        text = A.dump_matrix(matrix).decode()
+        for forbidden in ("/tmp", "\\\\", ".json", "2026", "time"):          # no path, no clock
+            self.assertNotIn(forbidden, text)
+
+    def test_one_changed_count_changes_the_matrix(self):
+        doc = A.strict_loads(self.files[0])
+        doc["single"][0]["upper"] += 1
+        changed = A.build([F.dump(doc)] + self.files[1:])
+        self.assertNotEqual(changed["sha256"], A.build(self.files)["sha256"])
+        self.assertNotEqual(changed["inputs"], A.build(self.files)["inputs"])
+
+    def test_the_command_line_builds_assesses_and_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "a").mkdir()
+            (tmp / "b").mkdir()
+            for i, raw in enumerate(self.files):
+                (tmp / "a" / f"m{i}.json").write_bytes(raw)
+                (tmp / "b" / f"other_name_{2 - i}.json").write_bytes(raw)      # other names, other order
+
+            def run(*argv):
+                out = io.StringIO()
+                with redirect_stdout(out), redirect_stderr(io.StringIO()):
+                    code = A.main(list(argv))
+                return code, json.loads(out.getvalue())
+
+            code, said = run("--build", *[str(tmp / "a" / f"m{i}.json") for i in range(3)], "--out",
+                             str(tmp / "one.json"), "--assess", str(tmp / "one.md"))
+            self.assertEqual((code, said["status"], said["inputs"]), (0, "built", 3))
+            code, said = run("--build", str(tmp / "b" / "*.json"), "--out", str(tmp / "two.json"), "--assess",
+                             str(tmp / "two.md"), "--check", str(tmp / "one.json"))
+            self.assertEqual((code, said["identical_to_check"]), (0, True))
+            self.assertEqual((tmp / "one.json").read_bytes(), (tmp / "two.json").read_bytes())
+            self.assertEqual((tmp / "one.json").read_bytes(), A.dump_matrix(A.build(self.files)))
+            self.assertEqual((tmp / "one.md").read_bytes(), (tmp / "two.md").read_bytes())
+            table = (tmp / "one.md").read_text("utf-8")
+            self.assertEqual(table, A.assess(A.build(self.files)))
+            self.assertIn("never reported as meeting criterion (b)", table)
+            self.assertIn(A.build(self.files)["sha256"], table)
+            # a changed input is seen by --check; a void build and an unreadable file exit with 1
+            code, said = run("--build", str(tmp / "a" / "m0.json"), "--check", str(tmp / "one.json"))
+            self.assertEqual((code, said["identical_to_check"]), (1, False))
+            (tmp / "a" / "bad.json").write_text("{", encoding="utf-8")
+            code, said = run("--build", str(tmp / "a" / "*.json"), "--out", str(tmp / "void.json"), "--assess",
+                             str(tmp / "void.md"))
+            self.assertEqual((code, said["status"]), (1, "void"))
+            self.assertIn("nothing is admitted", (tmp / "void.md").read_text("utf-8"))
+            self.assertEqual(codes(ask(tmp / "void.json")), ["matrix_void"])
+            code, said = run("--build", str(tmp / "a" / "m0.json"), str(tmp / "a" / "absent.json"))
+            self.assertEqual((code, said["status"]), (1, "void"))
 
 
 if __name__ == "__main__":
