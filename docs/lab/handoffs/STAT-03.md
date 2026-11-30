@@ -5,7 +5,7 @@ Branch `dev/stat-03`, created from BASE `95514f61bb82d6013dbfe18a4655c6a8d494901
 Policy v6 stays active; nothing here authorises research on real outcomes, and a green synthetic
 result is not market evidence. Draft pull request: #71 into `integration/p1-prep`.
 
-**State: in progress. M1 is done; M2 and M3 (tuning) are being finished; nothing is frozen, no
+**State: in progress. M1, M2 and M3 are done (tuning seeds only); nothing is frozen, no
 reporting seed has been evaluated, and no acceptance criterion has been measured. Nothing below
 may be read as a validated method.**
 
@@ -15,8 +15,8 @@ may be read as a validated method.**
 |---|---|---|
 | Seed declaration, before any draw | done | `d4684fa` |
 | M1 baseline: environment, full suite, STAT-02 tests, declared STAT-02 tuning cells reproduced | done | `a953ed3` |
-| M2 methods for items 1–3 on tuning seeds | experiments e01–e09 done and recorded in `TUNING.md`; tuning suite running | `56014d8`, `62bc217`, `9adc707` (not yet a milestone commit) |
-| M3 family test and power on tuning seeds | e03, e06, e08 done; tuning suite running | the same |
+| M2 methods for items 1–3 on tuning seeds | done: experiments e01–e13 and the tuning suite, recorded in `TUNING.md` | `8f9fae0` (work in `56014d8`, `62bc217`, `9adc707`, `66e400e`) |
+| M3 family test and power on tuning seeds | done: e03, e06, e08 and the family, power, cell and tournament sections of the tuning suite (`TUNING.md` section 3) | the commit after `8f9fae0` |
 | M4 candidate frozen with `PROTOCOL.md` | not done; `PROTOCOL.md` is a working draft and is not committed | |
 | M5 reporting run, `measurements.json`, assessment | not started | |
 | M6 `REPORT.md`, integration notes | not started | |
