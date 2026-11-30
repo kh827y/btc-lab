@@ -114,7 +114,7 @@ def crosscheck(doc):
         skipped = sum(r["simulations"]["statistic_skipped"] for r in mine)
         print(f"`{s}`: records with exceptions: {len(errors)}"
               + (f" ({counts(errors, lambda r: str(r['simulations']['errors']))})" if errors else "")
-              + f"; simulations whose statistic was not computed under the cost rule: {skipped}; lookup "
+              + f"; record-simulations whose statistic was not computed under the cost rule: {skipped}; lookup "
               f"disagreements between the harness and the candidate's own flags: "
               f"{sum(r['admission']['lookup_disagreements'] for r in mine)}.\n")
     print("### A8. Cells, seeds and runtime\n")
