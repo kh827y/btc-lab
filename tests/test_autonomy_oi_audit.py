@@ -3,7 +3,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
-import autonomy_task as A
+import autonomy_oi_audit as A
 
 class ExtendedOIAudit(unittest.TestCase):
     def test_aggregate_missing_reference_and_day(self):
