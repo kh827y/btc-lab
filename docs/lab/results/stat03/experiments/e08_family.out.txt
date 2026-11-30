@@ -1,0 +1,12 @@
+seeds 1080000 .. 1080599, 600 searches per cell
+world                        family      rows design     any 5%  upper  any 10%  upper  members   of  s/search
+drift400                     stressmap    700 tier          5.2    7.2     11.0   13.8      6.3   88     0.029
+drift400                     stressmap    700 s3_batch      5.8    8.0     10.2   12.8      4.1   88     0.048
+garch                        stressmap    700 tier          5.7    7.8     12.2   15.0      6.2   88     0.028
+garch                        stressmap    700 s3_batch      4.5    6.5      7.8   10.3      3.9   88     0.048
+indep                        pricemix    2500 tier          6.7    9.0      9.7   12.3      8.8   18     0.022
+indep                        pricemix    2500 s3_batch      4.8    6.9      9.8   12.5      9.5   18     0.062
+endo                         columns     2500 tier          6.7    9.0     11.2   13.9     18.6   48     0.046
+endo                         columns     2500 s3_batch      3.7    5.5      8.0   10.4     16.3   48     0.102
+weak                         columns     2500 tier          3.3    5.1      5.8    8.0     41.5   96     0.080
+weak                         columns     2500 s3_batch      4.7    6.7      8.5   11.0     43.0   96     0.162
