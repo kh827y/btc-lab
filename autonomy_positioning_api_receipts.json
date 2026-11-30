@@ -1,0 +1,41 @@
+{
+  "manifest_sha256": "e73d31d760e9e5e8c401fb7851787a266f6636c5a478a9859b37fc5cb0cbd392",
+  "items": [
+    {
+      "id": "binance-positioning-api-openInterestHist-2026-11-27",
+      "cache_key": "9b7c7cb9a7adfbed3c3bef2969013a533fc6a6db32cd932ec1f7ee7470891dab",
+      "sha256": "130c255bec6324c6f20fb40c8c63a138a2a8327a8c347b437d865223b87f42bb",
+      "bytes": 48961
+    },
+    {
+      "id": "binance-positioning-api-globalLongShortAccountRatio-2026-11-27",
+      "cache_key": "dd3e21ac25231189ad3ea8a9ca701187b8e67b0521340e9bd31f7ffb249124ed",
+      "sha256": "71385614e358527c25d3cc385c6d1b680a30a3d43b6f0d1d83a2696cb61915d9",
+      "bytes": 34561
+    },
+    {
+      "id": "binance-positioning-api-takerlongshortRatio-2026-11-27",
+      "cache_key": "c64884d442266a031816aef70b9b48683f2ddcb0f43441548e332e05a2a8f911",
+      "sha256": "609a8aa4371bc098e9df37a36e2d5f9410eac0b9dbdf9d65f2df262c2281c72f",
+      "bytes": 26716
+    },
+    {
+      "id": "binance-positioning-api-openInterestHist-2026-11-28",
+      "cache_key": "a7bf5535c7e56634b4336cde61ee4fde8eefdaaf523261669cecfd06ff286d30",
+      "sha256": "804fbeeee7da23605905bb2ca789c0db0c38c4249a0884209e6e946efb818f56",
+      "bytes": 48961
+    },
+    {
+      "id": "binance-positioning-api-globalLongShortAccountRatio-2026-11-28",
+      "cache_key": "29668375c988672c48750eb8b9f97f7bdadfa513357b4fcf408907c318b97829",
+      "sha256": "bd6cde426cef97c31589f0cefe694099b9fa4e37cde82039f1f3f34144188fb9",
+      "bytes": 34561
+    },
+    {
+      "id": "binance-positioning-api-takerlongshortRatio-2026-11-28",
+      "cache_key": "3494018f29c3fad5f06b2ee61fa307bfc162b7d64fd99109ca5e2ff6e5ff2aee",
+      "sha256": "560353e6451e453057c20a8ad58a996a9805e7bf72d76465acc8f4c5bf107ca5",
+      "bytes": 26508
+    }
+  ]
+}
