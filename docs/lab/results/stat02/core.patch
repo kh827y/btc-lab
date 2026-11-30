@@ -1,0 +1,129 @@
+diff --git a/lab/engine.py b/lab/engine.py
+index c1525e9..5c2ff42 100644
+--- a/lab/engine.py
++++ b/lab/engine.py
+@@ -17,6 +17,7 @@ from . import evaluate as E
+ from . import features as F
+ from . import inference as I
+ from . import policy as P
++from . import stat02_engine as SE
+ from .access import AccessError, Dataset
+ from .canonical import canonical, digest, plain, sha256_hex
+ from .spec import (compute_id, concept_key, maturity_rows, normalize, overlap_rows, spec_id,
+@@ -225,30 +226,40 @@ def trial_statistics(n, ds, series, policy):
+         return {**out, "verdict": "insufficient_data"}
+     y = series["y"][valid]
+     sample_cov = float(((p - p.mean()) * (y - y.mean())).mean())
+-    d, gap, _ = differential(n, dict(series, valid=valid))
+-    if len(d) < 4:
+-        return {**out, "verdict": "insufficient_data"}
+-    bm = E.batch_means(d, E.batches(len(d), gap), gap)
+     if series["additive"]:
+-        # The estimate the test is about: causal weights times forward-demeaned returns, per
+-        # decision. It has mean zero when returns are unpredictable; the sample covariance,
+-        # kept below for description, does not for rules driven by past returns.
+-        res = I.causal_block(tr)
+-        cov, reasons = res["sum"] / rows, I.REGISTRY["causal_block"].admissible(tr, res)
+-        out.update(weight_memory=res["tau"], block_bars=res["block"], batch_bars=res["batch_bars"])
++        # STAT-02: the class of the rule decides the test. A function of the price is judged by
++        # recursive sign randomisation, every other rule by the batch test with batches as long
++        # as its weights remember; a rule that follows returns is computed, not excluded. The
++        # estimate is causal weights times forward-demeaned returns, per decision. `admitted`
++        # is the two-sided use, which the verdict below is about; the one-sided use, which a
++        # reserve check needs, is recorded beside it. Both fail closed on the matrix.
++        st = SE.single_test(n, ds, dict(series, valid=valid))
++        if st["method"] == "block_test" and st["q"] < 2:
++            return {**out, "verdict": "insufficient_data"}
++        bm, gap = {"t": st["t"], "p_two": st["p_two"], "q": st["q"]}, 0
++        cov, reasons, crit, crit80 = st["sum"] / rows, st["reasons"]["two_sided"], st["crit"], st["crit80"]
++        out.update(weight_memory=st["tau"], batch_bars=st["batch_bars"], rule_class=st["class"],
++                   admission_cell=st["cell"], eligible=st["eligible"], p_upper=st["p_upper"],
++                   p_lower=st["p_lower"], admitted_one_sided=st["admitted"]["one_sided"],
++                   admission_one_sided=st["reasons"]["one_sided"])
++        method = st["method"]
+     else:
+-        cov, reasons = sample_cov, I.REGISTRY["per_decision"].admissible(tr, None)
++        d, gap, _ = differential(n, dict(series, valid=valid))
++        if len(d) < 4:
++            return {**out, "verdict": "insufficient_data"}
++        bm = E.batch_means(d, E.batches(len(d), gap), gap)
++        cov, reasons, method = sample_cov, I.REGISTRY["per_decision"].admissible(tr, None), "per_decision"
++        crit, crit80 = float(stats.t.ppf(0.975, bm["q"] - 1)), float(stats.t.ppf(0.8, bm["q"] - 1))
+     se = abs(cov / bm["t"]) if bm["t"] else float("inf")
+-    crit = float(stats.t.ppf(0.975, bm["q"] - 1))
+     lo, hi = cov - crit * se, cov + crit * se
+     out.update(timing_cov=cov, timing_cov_sample=sample_cov, exposure=float(p.mean()),
+                correlation=sample_cov / float(p.std() * y.std()) if float(y.std()) > 0 else 0.0,
+                inference="per_bar_tranche_series" if series["additive"] else "per_decision_purged",
+-               inference_method="causal_block" if series["additive"] else "per_decision",
++               inference_method=method,
+                admitted=not reasons, admission=reasons,
+                nonoverlapping_windows=rows * n["data"]["step"] // n["target"]["horizon"],
+                t=bm["t"], p_two=bm["p_two"], se=se, batches=bm["q"], purge_gap=gap,
+-               ci95=[lo, hi], mde80=float((crit + stats.t.ppf(0.8, bm["q"] - 1)) * se))
++               ci95=[lo, hi], mde80=float((crit + crit80) * se))
+     if reasons:
+         flags.append("not_admitted")
+     if np.isin(p, (0.0, 1.0)).all():
+@@ -451,22 +462,21 @@ class Engine:
+             raise ValueError("a family needs completed trials on exactly one dataset")
+         ds, manifest = self.broker.dataset(specs[0]["data"]["dataset"])
+         series = [compute(n, ds, cache=self._features(ds)) for n in specs]
+-        D, gap = family_matrix(specs, series)
+         sides = [{"+": 1, "-": -1, "any": 0}[n["hypothesis"]["expected_sign"]] for n in specs]
+-        q = E.batches(len(D), gap)
+-        sf = E.sign_flip_max_t(E.batch_matrix(D, q, gap), cfg["sign_flips"], seed, sides)
++        # STAT-02: every member in the tier of its own batch length, joint sign changes inside a
++        # tier, the level shared between tiers by their size. A member that is not admitted
++        # keeps p = 1 and says why; it cannot be promoted.
++        rows, info = SE.family_evaluation(specs, series, ds, cfg["sign_flips"], seed, sides)
+         done = {self.ledger.trials[k]["compute_id"] for k in fam["trials"]
+                 if self.ledger.trials[k]["state"] == "completed"}
+         universe = fam["body"]["universe"]
+         body = {"family": family, "search_mode": fam["body"]["search_mode"],
+                 "counts": self.ledger.family_counts(family), "evaluated": len(keys),
+                 "universe_complete": universe is not None and set(universe) <= done,
+-                "content_sha256": manifest["content_sha256"], "rows": len(D), "seed": seed,
+-                "sign_flip": {"batches": q, "purge_gap": gap, "patterns": sf["patterns"],
+-                              "p_global": sf["p_global"],
+-                              "null_max_quantiles": sf["null_max_quantiles"]},
+-                "trials": [{"trial_key": k, "concept": concept_key(specs[i]),
+-                            "t_batch": float(sf["t"][i]), "p_sign_flip": float(sf["p_adj"][i])}
++                "content_sha256": manifest["content_sha256"], "rows": len(ds.t), "seed": seed,
++                "sign_flip": {"method": "stat02_tiers", "tiers": info["tiers"], "members": info["members"],
++                              "p_global": info["p_global"]},
++                "trials": [{"trial_key": k, "concept": concept_key(specs[i]), **rows[i]}
+                            for i, k in enumerate(keys)]}
+         return self.ledger.append("family_evaluated", body)["body"]
+ 
+@@ -528,20 +538,22 @@ class Engine:
+         rows = int(series["valid"].sum())
+         windows = rows * n["data"]["step"] // n["target"]["horizon"]
+         detail = {"candidate": candidate, "rows": rows, "nonoverlapping_windows": windows}
+-        check = I.run("causal_block", n, series)
+-        detail.update(admitted=check["admitted"], admission=check["reasons"])
++        # STAT-02: a reserve check is one-sided, so it needs the one-sided admission of the cell.
++        check = SE.single_test(n, ds, series) if series["additive"] else None
++        admitted = bool(check and check["admitted"]["one_sided"])
++        detail.update(admitted=admitted, rule_class=check["class"] if check else None,
++                      admission=check["reasons"]["one_sided"] if check else
++                      ["path: per-decision statistic, not admitted"])
+         if windows < lim["min_nonoverlapping_windows"] or float(series["p"][series["valid"]].std()) == 0.0 \
+-                or not check["admitted"]:
++                or not admitted:
+             outcome = "inconclusive"           # includes a statistic that is not admitted on these rows
+         else:
+-            d, gap, _ = differential(n, series)
+-            bm = E.batch_means(d, E.batches(len(d), gap), gap)
+             direction = 1.0 if cand["discovery"]["timing_cov"] > 0 else -1.0
+-            p_one = float(stats.t.sf(direction * bm["t"], bm["q"] - 1))
++            p_one = check["p_upper"] if direction > 0 else check["p_lower"]
+             outcome = "replicated" if p_one <= lim["one_sided_alpha"] else \
+                 "contradicted" if p_one >= 1.0 - lim["one_sided_alpha"] else "inconclusive"
+-            detail.update(batch_means=bm, p_one_sided=p_one,
+-                          discovery_timing_cov=cand["discovery"]["timing_cov"])
++            detail.update(test={"method": check["method"], "t": check["t"], "batches": check["q"]},
++                          p_one_sided=p_one, discovery_timing_cov=cand["discovery"]["timing_cov"])
+         detail = plain(detail)
+         vault = Path(vault)
+         vault.mkdir(parents=True, exist_ok=True)

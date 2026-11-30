@@ -126,6 +126,24 @@ def family_table(cells, designs=None):
     return "\n".join(lines)
 
 
+def tournament_table(cells):
+    """Per tournament cell and pipeline: true claim at the own level; any false claim at 5% / 10%."""
+    lines = ["| cell | seeds | pipeline | worlds | any true (own level) | any false at 5% | at 10% |",
+             "|---|---|---|---|---|---|---|"]
+    for cid, entry in cells.items():
+        for name, s in entry["pipelines"].items():
+            own, f5, f10 = s["levels"]["own"]["any_true"], s["levels"]["0.05"]["any_false"], \
+                s["levels"]["0.1"]["any_false"]
+            lo, hi = E.wilson(own[0], own[1])
+            flag = ""
+            if entry["group"] not in ("effect", "positive_control", "open"):
+                flag = "" if upper(f5[0], f5[1]) <= 0.075 and upper(f10[0], f10[1]) <= 0.15 else " **F**"
+            lines.append(f"| {cid} | {entry['seeds'][0]}-{entry['seeds'][1]} | {name.replace('lab.stat02:', '')} | "
+                         f"{own[1]} | {100 * own[0] / own[1]:.1f}% [{100 * lo:.1f}, {100 * hi:.1f}] | "
+                         f"{100 * f5[0] / f5[1]:.1f}% | {100 * f10[0] / f10[1]:.1f}%{flag} |")
+    return "\n".join(lines)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("file")
@@ -153,6 +171,9 @@ def main(argv=None):
             print("validated / failed / incomplete / not eligible; worst one-sided rate and largest abs mean t "
                   "of the judged cells\n")
             print(size_table(cells, methods, a.min, a.by))
+    if report.get("tournament") and (not a.sections or "tournament" in a.sections):
+        print("\n### tournament (F: a Wilson upper bound of the any-false rate above 7.5% / 15% in a null cell)\n")
+        print(tournament_table(report["tournament"]))
     return 0
 
 

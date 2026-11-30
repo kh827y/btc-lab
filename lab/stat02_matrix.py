@@ -99,10 +99,44 @@ def measurements(report, min_sims=MIN_SIMS):
     return out
 
 
-def build(report, min_sims=MIN_SIMS):
+def pooled(report, min_sims=MIN_SIMS):
+    """Measurements pooled per (cell, world): one judgement for all rules of a world in a cell.
+
+    NOT the rule the reporting protocol declared, and not what `admissibility.json` holds. The
+    declared rule judges every (world, rule, horizon, rows, class) on its own, so a handful of
+    simulations in which the screen gave a rule the other class is an `incomplete` measurement
+    and blocks its cell. Pooling removes that artefact at a price: the rules of one world share
+    its returns, so the pooled count overstates the number of independent simulations and the
+    interval is too narrow. Offered for the coordinator's run on fresh seeds, to be declared
+    there before it is used.
+    """
+    sums = {}
+    for m in measurements(report, 0):
+        if m["cell"] is None:
+            continue
+        a = sums.setdefault((m["cell"], m["world"]), dict(m, rule="pooled", eligible=0, seen=0, _u=0.0, _l=0.0,
+                                                           _t=0.0, _m=0.0))
+        n = m["eligible"]
+        a["eligible"] += n
+        a["seen"] += m["seen"]
+        a["_u"] += m["upper"] * n
+        a["_l"] += m["lower"] * n
+        a["_t"] += m["two_sided_rate"] * n
+        a["_m"] += m["mean_t"] * n
+    out = []
+    for a in sums.values():
+        n = a["eligible"]
+        one, two = judge(n, round(a["_u"]), round(a["_l"]), round(a["_t"]), a["_m"], min_sims)
+        out.append({**{k: v for k, v in a.items() if not k.startswith("_")}, "upper": a["_u"] / n,
+                    "lower": a["_l"] / n, "two_sided_rate": a["_t"] / n, "mean_t": a["_m"] / n,
+                    "one_sided": one, "two_sided": two})
+    return out
+
+
+def build(report, min_sims=MIN_SIMS, measured=None):
     """The matrix: cell -> status per use, with the worst numbers behind it."""
     cells = {}
-    for m in measurements(report, min_sims):
+    for m in (measurements(report, min_sims) if measured is None else measured):
         if m["cell"] is None:
             continue
         c = cells.setdefault(m["cell"], {"class": m["class"], "method": m["method"], "worlds": set(),
