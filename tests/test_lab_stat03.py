@@ -16,6 +16,7 @@ if HAVE_LAB:
     from lab import stat02 as S2
     from lab import stat02_run as R2
     from lab import stat03 as S3
+    from lab import stat03_assess as AS
     from lab import stat03_engine as A
     from lab import stat03_run as R3
     from lab import stat03_worlds as W3
@@ -445,6 +446,124 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(cmp["only_run"], ["extra", "methods.new"])
         self.assertEqual(cmp["only_file"], ["methods.old"])
         self.assertEqual(list(cmp["different"]), ["methods.b1." + R2.FIELDS[2]])
+
+    def test_sections_of_a_suite_have_disjoint_seeds_inside_its_declared_block(self):
+        for suite, blocks in (("tune", ("tune_suite", "tune_tournament")), ("report", ("report_suite",
+                                                                                      "report_tournament"))):
+            spans = {}
+            for u in R3.plan(suite):
+                key = u["section"] if u["type"] not in ("cell", "tournament") else u["world"]
+                spans.setdefault(key, set()).add((u["first"], u["first"] + u["sims"] - 1))
+            flat = sorted(x for v in spans.values() for x in v)
+            self.assertEqual(len(flat), len(spans))              # one range per section or tournament cell
+            for (a, b), (c, d) in zip(flat, flat[1:]):
+                self.assertLess(b, c)
+            for a, b in flat:
+                self.assertIn(S3.block_of(a), blocks)
+                self.assertEqual(S3.block_of(a), S3.block_of(b))
+
+    def test_supplements_and_tuning_alternatives_are_in_one_suite_only(self):
+        report = {u["id"]: u for u in R3.plan("report")}
+        tune = {u["id"]: u for u in R3.plan("tune")}
+        more = [k for k in report if k.startswith("path_more")]
+        self.assertEqual(len(more), 7)
+        self.assertFalse([k for k in tune if k.startswith("path_more")])
+        for k in more:
+            self.assertEqual((report[k]["methods"], report[k]["rows"]), (("s3",), (700,)))
+            self.assertIn(report[k]["section"], AS.SUPPLEMENT)
+        for k, u in report.items():
+            if u["type"] == "path":
+                self.assertNotIn("rgs", u["methods"])
+        self.assertIn("rgs", tune["path_endo|endo"]["methods"])
+
+    def test_null_measurements_of_the_reporting_plan_have_room_for_2000_simulations(self):
+        for u in R3.plan("report"):
+            if u["section"] in ("power", "path_power", "family_power") or u["type"] == "tournament":
+                continue
+            self.assertGreaterEqual(u["sims"], AS.MIN_SIMS, u["id"])
+
+    def test_result_file_round_trips_and_a_partial_one_resumes_only_under_the_same_code(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        result = {"format": R3.FORMAT, "suite": "smoke", "scale": 0.04, "method": "m", "code_sha256": "c",
+                  "namespace": 124, "units": {"b|x": {"seeds": [5, 9], "sims": 5, "elapsed_s": 1.0, "single": []},
+                                              "a|y": {"seeds": [1, 2], "sims": 2, "elapsed_s": 0.5}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "r.json"
+            R3.write_result(result, path)
+            back = json.loads(path.read_text("utf-8"))
+            self.assertEqual(back["units"], result["units"])
+            self.assertEqual((back["seed_block"], back["elapsed_s"]), ([1, 9], 1.5))
+            self.assertEqual(R3.previous_units(path, result), result["units"])
+            self.assertEqual(R3.previous_units(path, dict(result, code_sha256="other")), {})
+            self.assertEqual(R3.previous_units(Path(tmp) / "none.json", result), {})
+
+
+@unittest.skipUnless(HAVE_LAB, "lab dependencies are not installed")
+class AssessmentTest(unittest.TestCase):
+    def _single(self, **kw):
+        base = {"world": "w", "true_null": True, "rule": "r", "method": "s3", "class_true": "exogenous",
+                "class_assigned": "exogenous", "horizon": 7, "bars": 700, "tau": 3.0, "seen": 2200, "eligible": 2100,
+                "dropped": {"effective sample": 100}, "upper": 105, "lower": 100, "two_sided": 100, "sum_t": 10.0,
+                "sum_t2": 2100.0, "seconds": 1.0, "paths": 0}
+        return dict(base, **kw)
+
+    def test_criterion_b_needs_2000_eligible_both_tails_and_the_mean(self):
+        self.assertEqual(AS.single_status(self._single()), "valid")
+        self.assertEqual(AS.single_status(self._single(eligible=1999)), "incomplete")
+        self.assertEqual(AS.single_status(self._single(upper=133)), "valid")          # Wilson upper end 7.46%
+        self.assertEqual(AS.single_status(self._single(upper=134)), "failed")         # 7.51%
+        self.assertEqual(AS.single_status(self._single(lower=134)), "failed")
+        self.assertEqual(AS.single_status(self._single(sum_t=-211.0)), "failed")      # mean t -0.1005
+        self.assertEqual(AS.single_status(self._single(sum_t=-209.0)), "valid")
+
+    def test_a_family_that_holds_because_its_members_were_refused_is_refused(self):
+        cell = {"seen": 2000, "size": 48, "any_false_05": 20, "any_false_10": 40, "admitted_members": 2000}
+        self.assertEqual(AS.verdict(*AS.family_status(cell)), "refused")
+        self.assertEqual(AS.verdict(*AS.family_status(dict(cell, admitted_members=60000))), "calibrated")
+        self.assertEqual(AS.verdict(*AS.family_status(dict(cell, admitted_members=30000))), "holds, partly refused")
+        self.assertEqual(AS.verdict(*AS.family_status(dict(cell, admitted_members=60000, any_false_05=127))), "failed")
+        self.assertEqual(AS.verdict(*AS.family_status(dict(cell, admitted_members=60000, any_false_05=126))),
+                         "calibrated")
+        self.assertEqual(AS.verdict(*AS.family_status(dict(cell, seen=1999))), "too_few")
+
+    def test_a_supplement_is_added_to_its_record_and_never_stands_alone(self):
+        main = self._single(seen=2200, eligible=1300, dropped={"no usable rows": 900}, upper=60, lower=70, sum_t=13.0)
+        more = self._single(seen=2200, eligible=1250, dropped={"no usable rows": 940, "reference": 10}, upper=65,
+                            lower=60, sum_t=-5.0, tau=5.0)
+        other = self._single(rule="other")
+        result = {"units": {"path_lab|w": {"section": "path_lab", "type": "path", "single": [main, other]},
+                            "path_more_lab|w": {"section": "path_more_lab", "type": "path", "single": [more]}}}
+        single, family, tour = AS.collect(result)
+        self.assertEqual(len(single), 2)
+        got = next(r for r in single if r["rule"] == "r")
+        self.assertEqual((got["seen"], got["eligible"], got["upper"], got["lower"], got["sum_t"], got["section"]),
+                         (4400, 2550, 125, 130, 8.0, "path_lab"))
+        self.assertEqual(got["dropped"], {"no usable rows": 1840, "reference": 10})
+        self.assertEqual(got["seen"], got["eligible"] + sum(got["dropped"].values()))
+        self.assertAlmostEqual(got["tau"], round((3.0 * 1300 + 5.0 * 1250) / 2550, 3))
+        self.assertEqual(AS.single_status(main), "incomplete")
+        self.assertEqual(AS.single_status(got), "valid")
+
+    def test_power_share_counts_a_cell_where_b1_never_rejects(self):
+        self.assertEqual(AS._share(0.0, 0.0), {"ratio": None, "met": True})
+        self.assertEqual(AS._share(0.45, 0.5), {"ratio": 0.9, "met": True})
+        self.assertEqual(AS._share(0.44, 0.5), {"ratio": 0.88, "met": False})
+
+    def test_incomplete_measurements_never_make_criterion_b_met(self):
+        unit = {"section": "map", "type": "single", "world": "w", "seeds": [1, 2], "sims": 2, "elapsed_s": 0.0,
+                "single": [self._single(), self._single(rule="slow", eligible=500, upper=20, lower=20)]}
+        result = {"suite": "smoke", "scale": 1.0, "complete": True, "method": "m", "code_sha256": "c",
+                  "protocol_commit": "p", "namespace": 124, "seed_block": [1, 2], "nominal": 0.05, "units": {"map|w": unit}}
+        a = AS.assess(result)
+        self.assertEqual(a["summary"]["b_valid_failed_incomplete"], {"exogenous": [1, 0, 1]})
+        self.assertFalse(a["summary"]["b_met"])
+        self.assertEqual(a["summary"]["b_claimed"], 1)
+        doc = AS.measurements(result, *AS.collect(result)[:2])
+        self.assertEqual((doc["schema"], len(doc["single"]), doc["family"]), ("btc-lab/measurement/1", 2, []))
+        self.assertEqual(set(doc["single"][0]), set(AS.SINGLE_FIELDS))
+        self.assertIn("not met for the method as a whole", AS.markdown(a))
 
 
 if __name__ == "__main__":
