@@ -1,233 +1,207 @@
-"""Materialize verified hourly reference series with missing-only recovery and extend source catalog."""
+"""Extract futures positioning source fields from previously verified OI archives.
+No network, outcomes, fitted statistics, timestamp shifts or inferred missing values.
+"""
 import json
-import csv
+import re
 import sys
-import zipfile
-from datetime import date,timedelta
-from decimal import Decimal,localcontext
+from datetime import date,datetime,timedelta,timezone
+from decimal import Decimal,InvalidOperation
 from pathlib import Path
+from collections import Counter
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from audit_oi_raw import read,read_cached_archive,inspect_day
-from autonomy_oi_november import resource,rows,sha
-from binance_minute import ms,next_month,expected_hash
+from audit_oi_raw import read,read_cached_archive
+from autonomy_oi_november import rows,sha
 from collect_explore21 import unique_object
+from binance_minute import ms
 
-APP=Path(__file__).resolve().parent
-CACHE=Path("/market/autonomous_sources")
-ROOT=Path("/market/acquisition_post2023/binance_derivatives_v1")
-NOV_OI=Path("/prior/autonomy-oi-nov-verify-001/november_metrics")
+PRIOR=Path("/prior")
 WORK=Path("/work")
+ROOT=Path("/market/acquisition_post2023/binance_derivatives_v1/metrics")
+NOV_ROOT=PRIOR/"autonomy-oi-nov-verify-001/november_metrics"
+APP=Path(__file__).resolve().parent
 FIRST=date(2024,1,1)
 NOV=date(2026,11,1)
 END=date(2026,11,29)
-HOUR=3600000
-BASE="https://data.binance.vision/data/futures/um"
-FAMILIES=("markPriceKlines","indexPriceKlines")
-REFS=("klines","premiumIndexKlines")
-ERR=(OSError,ValueError,KeyError,IndexError,TypeError,ArithmeticError,zipfile.BadZipFile,csv.Error,RuntimeError,NotImplementedError)
+STEP=300000
+BASE="https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/"
+OI=("sum_open_interest","sum_open_interest_value")
+RATIOS=("count_toptrader_long_short_ratio","sum_toptrader_long_short_ratio",
+        "count_long_short_ratio","sum_taker_long_short_vol_ratio")
+FIELDS=OI+RATIOS
+STAMP=re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})?")
 
-def load(path,cap=262144):
-    return json.loads(read(path,cap),object_pairs_hook=unique_object)
+def load(path,cap=16*1024*1024):
+    raw=read(path,cap)
+    return json.loads(raw,object_pairs_hook=unique_object)
 
-def pinned(stem,count):
-    raw=read(APP/(stem+"_plan.json"),262144)
-    plan=json.loads(raw,object_pairs_hook=unique_object)
-    receipt=load(APP/(stem+"_receipts.json"))
-    a={x["id"]:x for x in plan["items"]}
-    b={x["id"]:x for x in receipt["items"]}
-    if sha(raw)!=receipt["manifest_sha256"] or len(a)!=count or len(b)!=count or len(plan["items"])!=count or len(receipt["items"])!=count or a.keys()!=b.keys():
-        raise ValueError("pinned manifest identity")
-    return {k:(a[k],b[k]) for k in a}
+def value(s,positive):
+    try:
+        d=Decimal(s)
+        if not d.is_finite() or d<0 or (positive and d==0):
+            return None
+        return d
+    except (InvalidOperation,ValueError):
+        return None
 
-def periods():
-    d=FIRST
-    while d<NOV:
-        nxt=next_month(d)
-        yield "monthly",d.isoformat()[:7],d,nxt
-        d=nxt
-    while d<END:
-        nxt=d+timedelta(days=1)
-        yield "daily",d.isoformat(),d,nxt
-        d=nxt
+def timestamp(s,d):
+    if not STAMP.fullmatch(s):
+        return None
+    try:
+        t=datetime.fromisoformat(s.replace("Z","+00:00"))
+        naive=t.tzinfo is None
+        t=t.replace(tzinfo=timezone.utc) if naive else t.astimezone(timezone.utc)
+        if t.date()!=d or t.second or t.microsecond or t.minute%5:
+            return None
+        return (t.hour*12+t.minute//5,naive)
+    except (ValueError,OverflowError):
+        return None
 
-def identity(family,kind,label):
-    name="BTCUSDT-1h-"+label+".zip"
-    return BASE+"/"+kind+"/"+family+"/BTCUSDT/1h/"+name,name
-
-def pair(pins,family,kind,label):
-    url,name=identity(family,kind,label)
-    z,p=pins[family+"-"+label+"-zip"]
-    c,q=pins[family+"-"+label+"-checksum"]
-    if z["url"]!=url or c["url"]!=url+".CHECKSUM":
-        raise ValueError("source URL")
-    raw=resource(CACHE,z,p)
-    chk=resource(CACHE,c,q)
-    if expected_hash(chk,name)!=sha(raw):
-        raise ValueError("publisher checksum")
-    return raw,name,sha(raw)
-
-def parse_rows(rr,family,a,b):
-    if rr and rr[0][0] in ("open_time","openTime"):
-        rr=rr[1:]
-    out={}
-    prev=-1
-    for row in rr:
-        if len(row)!=12 or any(len(x)>128 for x in row):
-            raise ValueError("candle columns")
-        t,close=int(row[0]),int(row[6])
-        if not ms(a)<=t<ms(b) or t%HOUR or close!=t+HOUR-1 or t<=prev:
-            raise ValueError("candle grid")
-        prev=t
-        o,h,l,c=map(Decimal,row[1:5])
-        if not all(x.is_finite() for x in (o,h,l,c)) or not l<=min(o,c)<=max(o,c)<=h:
-            raise ValueError("candle OHLC")
-        if family!="premiumIndexKlines" and l<=0:
-            raise ValueError("nonpositive price")
-        if family=="klines":
-            v,q,bv,bq=map(Decimal,(row[5],row[7],row[9],row[10]))
-            if not all(x.is_finite() for x in (v,q,bv,bq)) or not 0<=bv<=v or not 0<=bq<=q:
-                raise ValueError("trade volume")
-            if q==0:
-                continue
-        out[t]=dict(hour_ms=t,close_time_ms=close,open=row[1],high=row[2],low=row[3],close=row[4])
-    if not out:
-        raise ValueError("empty candles")
-    return out
-
-def parse(raw,name,family,a,b):
-    return parse_rows(rows(raw,name),family,a,b)
-
-
-PRIOR=Path("/prior")
-CAT="autonomy-mark-index-gap-catalog-002"
-AUDIT="autonomy-binance-mark-index-verify-001"
-RECOVERY="autonomy-binance-reference-gap-verify-001"
-CURRENT="autonomy-binance-reference-consolidate-001"
-CAP=16*1024*1024
-
-def doc(job,name):
-    raw=read(PRIOR/job/name,CAP)
-    obj=json.loads(raw,object_pairs_hook=unique_object)
-    if obj.get("research_eligible") is not False:
-        raise ValueError("source admission")
-    return obj,sha(raw),len(raw)
-
-def merge(old,new,expected_missing):
-    if set(old)&set(new) or not set(new)<=set(expected_missing):
-        raise ValueError("overlay conflict")
-    return {**old,**new}
+def parse(rr,d):
+    if not rr or len(rr[0])!=len(set(rr[0])) or not set(("create_time","symbol",*OI))<=set(rr[0]):
+        raise ValueError("required archive header")
+    header=rr[0]
+    ix={k:header.index(k) for k in ("create_time","symbol",*FIELDS) if k in header}
+    absent=[k for k in FIELDS if k not in ix]
+    seen={}
+    bad_time=bad_symbol=naive_rows=duplicates=0
+    for r in rr[1:]:
+        if len(r)!=len(header):raise ValueError("row width")
+        if r[ix["symbol"]]!="BTCUSDT":
+            bad_symbol+=1
+            continue
+        stamp=r[ix["create_time"]]
+        t=timestamp(stamp,d)
+        if t is None:
+            bad_time+=1
+            continue
+        slot,naive=t
+        naive_rows+=naive
+        if slot in seen:
+            duplicates+=1
+        e=seen.setdefault(slot,{"labels":set(),"oi":set(),"ratios":{k:set() for k in RATIOS},
+                                "raw":{k:{} for k in FIELDS}})
+        e["labels"].add(stamp)
+        vals={k:value(r[ix[k]],k in OI) if k in ix else None for k in FIELDS}
+        pair=tuple(vals[k] for k in OI)
+        e["oi"].add(pair if all(v is not None for v in pair) else None)
+        for k in RATIOS:e["ratios"][k].add(vals[k])
+        for k,v in vals.items():
+            if v is not None:
+                # Preserve a deterministic original decimal representation.
+                e["raw"][k].setdefault(v,r[ix[k]])
+    q=dict(source_rows=len(rr)-1,occupied_slots=len(seen),absent_slots=288-len(seen),
+           invalid_time_rows=bad_time,wrong_symbol_rows=bad_symbol,naive_rows=naive_rows,duplicate_rows=duplicates,
+           oi_valid_slots=0,oi_conflicting_slots=0,oi_invalid_slots=0)
+    for k in RATIOS:
+        for suffix in ("valid","zero","conflict","invalid"):
+            q[k+"_"+suffix]=0
+        q[k+"_column_missing"]=int(k in absent)
+    output=[]
+    for slot,e in sorted(seen.items()):
+        vals={k:None for k in FIELDS}
+        if len(e["oi"])>1:
+            q["oi_conflicting_slots"]+=1
+        else:
+            pair=next(iter(e["oi"]))
+            if pair is None:q["oi_invalid_slots"]+=1
+            else:
+                q["oi_valid_slots"]+=1
+                for k,v in zip(OI,pair):vals[k]=e["raw"][k][v]
+        for k in RATIOS:
+            vset=e["ratios"][k]
+            if len(vset)>1:q[k+"_conflict"]+=1
+            else:
+                v=next(iter(vset))
+                if v is None:q[k+"_invalid"]+=1
+                else:
+                    q[k+"_valid"]+=1
+                    q[k+"_zero"]+=int(v==0)
+                    vals[k]=e["raw"][k][v]
+        output.append(dict(interpreted_utc_ms=ms(d)+slot*STEP,source_create_time=sorted(e["labels"]),**vals))
+    if q["oi_valid_slots"]+q["oi_invalid_slots"]+q["oi_conflicting_slots"]!=len(output):
+        raise ValueError("OI partition")
+    for k in RATIOS:
+        if sum(q[k+"_"+x] for x in ("valid","invalid","conflict"))!=len(output):
+            raise ValueError("ratio partition")
+    return output,q,header
 
 def self_test():
-    assert merge({1:"a"},{2:"b"},{2})=={1:"a",2:"b"}
-    for candidate in ({1:"b"},{3:"c"}):
-        try:merge({1:"a"},candidate,{2})
-        except ValueError:pass
-        else:raise AssertionError("unsafe overlay")
+    h=["create_time","symbol",*FIELDS]
+    a=["2024-01-01 00:00:00","BTCUSDT","1","100","1","2","3","0"]
+    b=[*a[:5],"4",*a[6:]]
+    c=["2024-01-01 00:05:00","BTCUSDT","0","100","1","2","3","1"]
+    out,q,_=parse([h,a,b,c],FIRST)
+    assert q["oi_valid_slots"]==1 and q["oi_invalid_slots"]==1 and q[RATIOS[1]+"_conflict"]==1
+    assert q[RATIOS[-1]+"_zero"]==1 and out[0][RATIOS[1]] is None and out[1][OI[0]] is None
+    assert q["absent_slots"]==286
+    _,q,_=parse([h[:-1],a[:-1]],FIRST)
+    assert q[RATIOS[-1]+"_column_missing"]==1 and q[RATIOS[-1]+"_invalid"]==1
 
 def run():
     self_test()
-    cat,ch,_=doc(CAT,"unified_source_catalog.json")
-    if cat["schema"]!="btc-lab-source-catalog-v1" or len(cat["entries"])!=24 or cat["failures"]:
-        raise ValueError("catalog scope")
-    entries=list(cat["entries"])
-    ids=set()
-    for e in entries:
-        if e["id"] in ids or e["research_eligible"] is not False or e["availability_time_verified"] is not False:
-            raise ValueError("entry identity")
-        ids.add(e["id"])
-        for field in ("job","file"):
-            if not isinstance(e[field],str) or Path(e[field]).name!=e[field] or e[field] in (".",".."):
-                raise ValueError("entry path")
-        raw=read(PRIOR/e["job"]/e["file"],CAP)
-        if sha(raw)!=e["sha256"] or len(raw)!=e["bytes"]:
-            raise ValueError("catalog digest changed")
-    audit,ah,_=doc(AUDIT,"mark_index_audit.json")
-    gaps,_,_=doc(CAT,"mark_index_gap_audit.json")
-    rec,rh,rn=doc(RECOVERY,"binance_reference_gap_recovery_audit.json")
-    overlay,oh,on=doc(RECOVERY,"binance_reference_gap_overlay.json")
-    if audit["failed_periods"] or rec["metrics"]["recovered_hours"]!=72 or rec["metrics"]["overlap_conflicts"]!=0 or rec["metrics"]["failed_families"]!=0 or overlay["schema"]!="binance-reference-gap-overlay-v1":
-        raise ValueError("prior recovery identity")
-    def append(key,job,name,h,n,kind,coverage,checkpoint):
-        if key in ids:raise ValueError("duplicate catalog entry")
-        ids.add(key)
-        entries.append(dict(id=key,job=job,file=name,sha256=h,bytes=n,kind=kind,coverage=coverage,checkpoint=checkpoint,
-                            research_eligible=False,availability_time_verified=False,
-                            limitation="Archive snapshot with explicit missing slots; no historical availability proof."))
-    append("binance_reference_gap_overlay",RECOVERY,"binance_reference_gap_overlay.json",oh,on,"product",{"series_hour_rows":72},"DATA-86")
-    append("binance_reference_gap_recovery_audit",RECOVERY,"binance_reference_gap_recovery_audit.json",rh,rn,"audit",rec["metrics"],"DATA-86")
-    nov=pinned("autonomy_nov_hourly",112)
-    grid=set(range(ms(FIRST),ms(END),HOUR))
-    allsets={}
-    metrics=dict(self_test_pass=True,previous_catalog_entries_verified=24,reference_pairs_rechecked=0,overlay_rows=0)
-    summary={}
-    for family in (*FAMILIES,*REFS):
-        cov=audit["coverage"][family]
-        oldmissing=set(cov["missing_hour_ms"])
-        if oldmissing!=set(gaps["gaps"][family]):raise ValueError("gap mismatch")
-        if family in FAMILIES:
-            obj,h,_=doc(AUDIT,family+".json")
-            if obj["quality"]!=cov or obj["family"]!=family or obj["schema"]!="binance-mark-index-hourly-v1":
-                raise ValueError("prior product")
-            bars={row["hour_ms"]:row for row in obj["rows"]}
-            if len(bars)!=len(obj["rows"]):raise ValueError("duplicate source row")
-        else:
-            bars={}
-            expected={x["period"]:x for x in cov["source_periods"]}
-            for kind,label,lo,hi in periods():
-                if kind=="daily":
-                    raw,name,h=pair(nov,family,kind,label)
-                else:
-                    url,name=identity(family,kind,label)
-                    raw,h=read_cached_archive(ROOT/family/label,url,name)
-                p=parse(raw,name,family,lo,hi)
-                if expected[label]["source_sha256"]!=h or expected[label]["hours"]!=len(p) or bars.keys()&p.keys():
-                    raise ValueError("reference provenance")
-                if family=="klines":
-                    rr=rows(raw,name)
-                    if rr and rr[0][0] in ("open_time","openTime"):rr=rr[1:]
-                    for r in rr:
-                        t=int(r[0])
-                        if t in p:
-                            count=int(r[8])
-                            if count<0:raise ValueError("negative trade count")
-                            p[t].update(base_volume=r[5],quote_volume=r[7],trade_count=count,taker_buy_base=r[9],taker_buy_quote=r[10])
-                bars.update(p)
-                metrics["reference_pairs_rechecked"]+=1
-        if set(bars)!=grid-oldmissing:raise ValueError("base grid")
-        supplement=overlay["families"][family]
-        new={r["hour_ms"]:r for r in supplement["rows"]}
-        expected_count=0 if family=="klines" else 24
-        if len(new)!=len(supplement["rows"]) or len(new)!=expected_count or supplement["source_sha256"]!=rec["details"][family]["daily_sha256"]:
-            raise ValueError("overlay identity")
-        merged=merge(bars,new,oldmissing)
-        missing=sorted(grid-set(merged))
-        if len(missing)!=(1 if family=="klines" else 0):raise ValueError("final coverage")
-        metrics["overlay_rows"]+=len(new)
-        metrics[family+"_hours"]=len(merged)
-        metrics[family+"_missing_hours"]=len(missing)
-        allsets[family]=set(merged)
-        name=family+"_consolidated.json"
-        quality=dict(expected_hours=len(grid),hours=len(merged),missing_hour_ms=missing,
-                     original_source_periods=cov["source_periods"],overlay_sha256=oh,
-                     overlay_source_sha256=supplement["source_sha256"],overlay_hours=len(new))
-        payload=json.dumps(dict(schema="binance-hourly-reference-consolidated-v1",family=family,contract="USD-M BTCUSDT",
-                                rows=[merged[t] for t in sorted(merged)],quality=quality,
-                                research_eligible=False,availability_time_verified=False),
-                           separators=(",",":"),allow_nan=False).encode()
-        with (WORK/name).open("xb") as out:out.write(payload)
-        append("binance_"+family+"_consolidated",CURRENT,name,sha(payload),len(payload),"product",
-               dict(rows=len(merged),expected_hours=len(grid),missing_hours=len(missing),overlay_hours=len(new)),"DATA-87")
-        summary[family]=quality
-    metrics["all_four_common_hours"]=len(set.intersection(*allsets.values()))
-    metrics["indexed_entries"]=len(entries)
-    metrics["indexed_products"]=sum(e["kind"]=="product" for e in entries)
-    metrics["indexed_audits"]=sum(e["kind"]=="audit" for e in entries)
-    metrics["research_eligible_entries"]=0
-    with (WORK/"unified_source_catalog.json").open("x",encoding="utf-8") as out:
-        json.dump(dict(cat,entries=entries,parent_catalog_sha256=ch,metrics=metrics,
-                       limitations=cat["limitations"]+["Consolidated four Binance reference series using missing-only recovery; original products retained."]),out,indent=2,allow_nan=False)
-    with (WORK/"binance_reference_consolidation_audit.json").open("x",encoding="utf-8") as out:
-        json.dump(dict(metrics=metrics,coverage=summary,research_eligible=False,availability_time_verified=False),out,indent=2,allow_nan=False)
+    old=load(PRIOR/"autonomy-oi-audit-001/oi_source_audit.json")
+    nov=load(APP/"autonomy_oi_november_receipts.json")
+    if old["research_eligible"] is not False or old["totals"]["valid_slots"]!=297606:
+        raise ValueError("prior OI audit identity")
+    prior={x["grid"]["date"]:(x["grid"]["source_sha256"],x["grid"]["valid_slots"])
+           for x in old["days"] if "grid" in x and x["grid"]["status"]=="inspected"}
+    p={x["id"]:x for x in nov["items"]}
+    for n in range(1,29):
+        d=date(2026,11,n).isoformat()
+        prior[d]=(p["oi-"+d+"-zip"]["sha256"],288)
+    if len(prior)!=(END-FIRST).days or sum(v for h,v in prior.values())!=305670:
+        raise ValueError("prior scope")
+    totals=Counter()
+    daily=[]
+    months=[]
+    headers={}
+    d=FIRST
+    current=None
+    product=[]
+    sources=[]
+    def flush():
+        if current is None:return
+        name=current+"_positioning.json"
+        raw=json.dumps(dict(schema="binance-positioning-source-v1",contract="USD-M BTCUSDT",
+                            period=current,fields=list(FIELDS),rows=product,source_days=sources,
+                            timestamp_convention="Naive source timestamps interpreted as UTC; label and publication timing unverified.",
+                            research_eligible=False,availability_time_verified=False),
+                       allow_nan=False,separators=(",",":")).encode()
+        with (WORK/name).open("xb") as out:out.write(raw)
+        months.append(dict(period=current,file=name,sha256=sha(raw),bytes=len(raw),rows=len(product),
+                           source_days=len(sources)))
+    while d<END:
+        label=d.isoformat()
+        month=label[:7]
+        if month!=current:
+            flush()
+            current=month
+            product=[]
+            sources=[]
+        name="BTCUSDT-metrics-"+label+".zip"
+        raw,h=read_cached_archive((NOV_ROOT if d>=NOV else ROOT)/label,BASE+name,name)
+        if h!=prior[label][0]:raise ValueError("prior source changed")
+        parsed,q,header=parse(rows(raw,name),d)
+        if q["oi_valid_slots"]!=prior[label][1]:raise ValueError("prior OI valid count changed")
+        headers.setdefault(tuple(header),[]).append(label)
+        totals.update(q)
+        product.extend(parsed)
+        sources.append(dict(date=label,source_sha256=h))
+        daily.append(dict(date=label,source_sha256=h,counts=q))
+        d+=timedelta(days=1)
+    flush()
+    if totals["oi_valid_slots"]!=305670 or totals["occupied_slots"]+totals["absent_slots"]!=306144 or len(months)!=35:
+        raise ValueError("total coverage")
+    metrics=dict(self_test_pass=True,source_days_verified=len(daily),monthly_products=len(months),
+                 expected_slots=306144,distinct_headers=len(headers),**totals)
+    with (WORK/"positioning_source_audit.json").open("x",encoding="utf-8") as out:
+        json.dump(dict(metrics=metrics,months=months,days=daily,
+                       headers=[dict(columns=list(k),dates=v) for k,v in headers.items()],
+                       research_eligible=False,availability_time_verified=False,
+                       limitations=["Ratios preserve source column names; definitions, timing and unit semantics not independently certified.",
+                       "Ratios are not position sizes or net capital. Zero numerators not inferred; recorded zeros separately counted.",
+                       "Field-level duplicate conflicts become null; no gap filling, no timestamp shift.",
+                       "The earlier taker-ratio candle alignment varied by date; no global shift is applied."]),out,indent=2,allow_nan=False)
     return metrics
 
 if __name__=="__main__":
