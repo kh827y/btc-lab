@@ -109,8 +109,8 @@ def cached(root, venue, day, getter=download, *, through=None):
     return raw, meta, False
 
 
-def aggregate(venue, day, data):
-    audit = inspect_csv(venue, day, data)
+def aggregate(venue, day, data, *, row_limit=None):
+    audit = inspect_csv(venue, day, data, row_limit=row_limit)
     if (audit["status"] != "format_pass" or audit["id_range_missing"] != 0
             or audit["backwards_timestamp_rows"] != 0):
         raise ValueError("Archive failed strict integrity screen: " + str(audit))
