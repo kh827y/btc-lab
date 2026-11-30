@@ -1,0 +1,829 @@
+{
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "driver": "validation/acc01/acc01_ownership.py",
+ "driver_sha256": "262b3d09d5a3a3496fd43aa2b3954bce411f648bb15f51bdae4284d0b8287aae",
+ "format": "btc-lab/acc01-result/1",
+ "result": "ownership",
+ "rule": "git diff --name-only <base>..<commit>; a path is inside when it matches a pattern of `owns` (fnmatch; `**` suffix means everything below). A path matching `core_patch` is a core file: each of its hunks is attributed to the innermost enclosing def or Class.method of the changed lines (new side, or old side for a pure deletion) and is inside when that name is in the allowed list (`*` allows the whole file). Module-level lines and new top-level definitions in a core file are listed as outside the named functions. Commits that touch a core file are listed with the other paths they touch and with the commits that follow them.",
+ "support_sha256": {
+  "validation/acc01/acc01_common.py": "7716b44f235681db5fa2e9eec8a05b44761209006555e1d2fb52ef5748a8ea70",
+  "validation/acc01/declaration.json": "d32481927c816b411dff25479d3ce6435f8aa429f90bfdb61c3462d448939151"
+ },
+ "tasks": {
+  "BENCH-01": {
+   "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94",
+   "base_is_ancestor": true,
+   "commit": "6f632beea389a144dc9aca7ad7a6ad60da19dcea",
+   "commits": 7,
+   "core": {},
+   "core_files_changed": [],
+   "core_patch_commits": [],
+   "note": null,
+   "paths_changed": 17,
+   "paths_inside_owned": 17,
+   "paths_outside": [],
+   "task_commit_is_ancestor_of_base": false,
+   "task_paths_differing_at_base": [
+    {
+     "added": "19",
+     "path": "lab/tournament.py",
+     "removed": "10"
+    },
+    {
+     "added": "29",
+     "path": "tests/test_lab_markets.py",
+     "removed": "5"
+    },
+    {
+     "added": "43",
+     "path": "tests/test_lab_markets_effects.py",
+     "removed": "1"
+    }
+   ]
+  },
+  "CONF-01A": {
+   "base": "ae7d4a48b77e48ad3d60336eb93e073562b41d65",
+   "base_is_ancestor": true,
+   "commit": "47df02f910e20510b329ee6210a54572f3c33dec",
+   "commits": 4,
+   "core": {},
+   "core_files_changed": [],
+   "core_patch_commits": [],
+   "note": null,
+   "paths_changed": 16,
+   "paths_inside_owned": 16,
+   "paths_outside": [],
+   "task_commit_is_ancestor_of_base": true,
+   "task_paths_differing_at_base": []
+  },
+  "DATA-01": {
+   "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94",
+   "base_is_ancestor": true,
+   "commit": "08f8903162298c0b3373319258cc8b940c434274",
+   "commits": 6,
+   "core": {},
+   "core_files_changed": [],
+   "core_patch_commits": [],
+   "note": null,
+   "paths_changed": 18,
+   "paths_inside_owned": 18,
+   "paths_outside": [],
+   "task_commit_is_ancestor_of_base": false,
+   "task_paths_differing_at_base": []
+  },
+  "DEC-01": {
+   "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94",
+   "base_is_ancestor": true,
+   "commit": "06e55698b3eb51f59ff0116d4b42e1265127ef40",
+   "commits": 4,
+   "core": {},
+   "core_files_changed": [],
+   "core_patch_commits": [],
+   "note": null,
+   "paths_changed": 7,
+   "paths_inside_owned": 5,
+   "paths_outside": [
+    "docs/lab/results/dec01/claim_ceilings.json",
+    "docs/lab/results/dec01/evaluation_report.json"
+   ],
+   "task_commit_is_ancestor_of_base": false,
+   "task_paths_differing_at_base": [
+    {
+     "added": "25",
+     "path": "lab/decision.py",
+     "removed": "20"
+    },
+    {
+     "added": "13",
+     "path": "tests/test_lab_decision.py",
+     "removed": "9"
+    }
+   ]
+  },
+  "GEN-01A": {
+   "base": "ae7d4a48b77e48ad3d60336eb93e073562b41d65",
+   "base_is_ancestor": true,
+   "commit": "c890ca3c879159d7df468ad11ed149b65fc8fd5c",
+   "commits": 7,
+   "core": {},
+   "core_files_changed": [],
+   "core_patch_commits": [],
+   "note": null,
+   "paths_changed": 30,
+   "paths_inside_owned": 30,
+   "paths_outside": [],
+   "task_commit_is_ancestor_of_base": true,
+   "task_paths_differing_at_base": [
+    {
+     "added": "354",
+     "path": "lab/gen01a.py",
+     "removed": "82"
+    },
+    {
+     "added": "187",
+     "path": "lab/gen01a_generators.py",
+     "removed": "128"
+    },
+    {
+     "added": "410",
+     "path": "lab/gen01a_grammar.py",
+     "removed": "146"
+    },
+    {
+     "added": "267",
+     "path": "lab/gen01a_proposal.py",
+     "removed": "134"
+    },
+    {
+     "added": "170",
+     "path": "lab/gen01a_redundancy.py",
+     "removed": "78"
+    },
+    {
+     "added": "66",
+     "path": "lab/gen01a_taxonomy.py",
+     "removed": "33"
+    },
+    {
+     "added": "9",
+     "path": "lab/gen01a_worlds.py",
+     "removed": "22"
+    },
+    {
+     "added": "64",
+     "path": "tests/test_lab_gen01a.py",
+     "removed": "41"
+    }
+   ]
+  },
+  "GEN-01B": {
+   "base": "c890ca3c879159d7df468ad11ed149b65fc8fd5c",
+   "base_is_ancestor": true,
+   "commit": "aa418b9ed2d68701322aae133420e12ae204cd8e",
+   "commits": 3,
+   "core": {},
+   "core_files_changed": [],
+   "core_patch_commits": [],
+   "note": "The handoff names `lab/gen01a*.py`, `lab/gen01b_extensions.py`, `lab/gen01b_registry.json`, the rebuilt artifacts under docs/lab/results/gen01b/ and its own handoff; tests/test_lab_gen01a.py is the test file it reruns. It states that docs/lab/results/gen01a/ and docs/lab/handoffs/GEN-01A.md are unchanged, which the script checks.",
+   "paths_changed": 40,
+   "paths_inside_owned": 40,
+   "paths_outside": [],
+   "task_commit_is_ancestor_of_base": true,
+   "task_paths_differing_at_base": []
+  },
+  "MEM-01": {
+   "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94",
+   "base_is_ancestor": true,
+   "commit": "84a1fd09d68f8346526a4ae36a74b42a8b57454a",
+   "commits": 6,
+   "commits_after_last_core_patch": [
+    {
+     "commit": "6f252144ebc627216766a41bcc16fdf88d488517",
+     "paths": [
+      "docs/lab/results/mem01/acceptance.json",
+      "docs/lab/results/mem01/probe_c_after_core_patch.json",
+      "docs/lab/results/mem01/tuning.json",
+      "lab/campaign.py",
+      "lab/memory.py",
+      "tests/test_lab_memory.py",
+      "tests/test_lab_memory_acceptance.py",
+      "tests/test_lab_memory_merge.py"
+     ],
+     "subject": "MEM-01: behavioural concepts, acceptance simulations and committed results"
+    },
+    {
+     "commit": "84a1fd09d68f8346526a4ae36a74b42a8b57454a",
+     "paths": [
+      "docs/lab/RESEARCH_MEMORY.md",
+      "docs/lab/handoffs/MEM-01.md"
+     ],
+     "subject": "MEM-01: RESEARCH_MEMORY.md and final handoff"
+    }
+   ],
+   "core": {
+    "lab/engine.py": {
+     "allowed": [
+      "Engine.open_family",
+      "Engine.decide"
+     ],
+     "definitions_added": [],
+     "hunks": [
+      {
+       "in": [
+        "<module>"
+       ],
+       "inside_named_functions": false,
+       "new": [
+        15,
+        1
+       ],
+       "old": [
+        14,
+        0
+       ]
+      },
+      {
+       "in": [
+        "Engine.open_family"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        291,
+        2
+       ],
+       "old": [
+        290,
+        1
+       ]
+      },
+      {
+       "in": [
+        "Engine.open_family"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        298,
+        4
+       ],
+       "old": [
+        295,
+        0
+       ]
+      },
+      {
+       "in": [
+        "Engine.open_family"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        303,
+        2
+       ],
+       "old": [
+        297,
+        12
+       ]
+      },
+      {
+       "in": [
+        "Engine.decide"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        453,
+        7
+       ],
+       "old": [
+        457,
+        29
+       ]
+      }
+     ],
+     "hunks_outside": 1,
+     "hunks_total": 5,
+     "new_file": false
+    },
+    "lab/ledger_tools.py": {
+     "allowed": [
+      "*"
+     ],
+     "definitions_added": [],
+     "hunks": [
+      {
+       "in": [
+        "<module>"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        5,
+        2
+       ],
+       "old": [
+        5,
+        1
+       ]
+      },
+      {
+       "in": [
+        "summary"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        72,
+        1
+       ],
+       "old": [
+        70,
+        0
+       ]
+      },
+      {
+       "in": [
+        "summary"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        74,
+        5
+       ],
+       "old": [
+        72,
+        1
+       ]
+      },
+      {
+       "in": [
+        "summary"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        87,
+        3
+       ],
+       "old": [
+        80,
+        0
+       ]
+      },
+      {
+       "in": [
+        "summary"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        91,
+        9
+       ],
+       "old": [
+        81,
+        0
+       ]
+      }
+     ],
+     "hunks_outside": 0,
+     "hunks_total": 5,
+     "new_file": false
+    },
+    "lab/spec.py": {
+     "allowed": [
+      "concept_key"
+     ],
+     "definitions_added": [],
+     "hunks": [
+      {
+       "in": [
+        "concept_key"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        432,
+        1
+       ],
+       "old": [
+        432,
+        1
+       ]
+      },
+      {
+       "in": [
+        "concept_key"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        435,
+        4
+       ],
+       "old": [
+        435,
+        1
+       ]
+      },
+      {
+       "in": [
+        "concept_key"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        440,
+        4
+       ],
+       "old": [
+        437,
+        1
+       ]
+      }
+     ],
+     "hunks_outside": 0,
+     "hunks_total": 3,
+     "new_file": false
+    }
+   },
+   "core_files_changed": [
+    "lab/engine.py",
+    "lab/ledger_tools.py",
+    "lab/spec.py"
+   ],
+   "core_patch_commits": [
+    {
+     "commit": "d7e986223e84e9312a5ad6c9df24757bfed73f09",
+     "core_files": [
+      "lab/engine.py",
+      "lab/ledger_tools.py",
+      "lab/spec.py"
+     ],
+     "other_paths": [],
+     "subject": "MEM-01 core patch: Engine.open_family, Engine.decide, spec.concept_key, ledger_tools.summary"
+    }
+   ],
+   "note": "PLAN-01 allows `_index` and new queries in lab/ledger.py; the file is listed as a whole-file patch surface and any hunk in it is printed for reading.",
+   "paths_changed": 15,
+   "paths_inside_owned": 8,
+   "paths_outside": [
+    "docs/lab/results/mem01/acceptance.json",
+    "docs/lab/results/mem01/probe_c_after_core_patch.json",
+    "docs/lab/results/mem01/probe_c_before_b1.json",
+    "docs/lab/results/mem01/tuning.json"
+   ],
+   "task_commit_is_ancestor_of_base": false,
+   "task_paths_differing_at_base": [
+    {
+     "added": "7",
+     "path": "lab/campaign.py",
+     "removed": "2"
+    },
+    {
+     "added": "61",
+     "path": "lab/engine.py",
+     "removed": "37"
+    },
+    {
+     "added": "29",
+     "path": "tests/test_lab_memory.py",
+     "removed": "0"
+    },
+    {
+     "added": "70",
+     "path": "tests/test_lab_memory_acceptance.py",
+     "removed": "10"
+    }
+   ]
+  },
+  "SEARCH-01": {
+   "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94",
+   "base_is_ancestor": true,
+   "commit": "2df9d4756fbb86a25b772a5013eebda8037ba38a",
+   "commits": 10,
+   "core": {},
+   "core_files_changed": [],
+   "core_patch_commits": [],
+   "note": null,
+   "paths_changed": 8,
+   "paths_inside_owned": 8,
+   "paths_outside": [],
+   "task_commit_is_ancestor_of_base": false,
+   "task_paths_differing_at_base": [
+    {
+     "added": "16",
+     "path": "lab/adaptive.py",
+     "removed": "4"
+    },
+    {
+     "added": "18",
+     "path": "tests/test_lab_adaptive.py",
+     "removed": "4"
+    }
+   ]
+  },
+  "STAT-01": {
+   "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94",
+   "base_is_ancestor": true,
+   "commit": "8573a7fa1365df22586fd0d9db8b7f72be32fbaf",
+   "commits": 12,
+   "commits_after_last_core_patch": [
+    {
+     "commit": "9ecf6b4ad6a6bd357f8c99aa0dfcaad24f69e352",
+     "paths": [
+      "docs/lab/handoffs/STAT-01.md"
+     ],
+     "subject": "STAT-01: handoff after the core patch (verification, demo comparison, unresolved items, resume steps)"
+    },
+    {
+     "commit": "7887e4c8e2385add9f2ff1afc50ae60a4c18dec7",
+     "paths": [
+      "docs/lab/results/stat01/probes_after.json"
+     ],
+     "subject": "STAT-01: probes A, B, D after the core patch (scale 1.5)"
+    },
+    {
+     "commit": "8573a7fa1365df22586fd0d9db8b7f72be32fbaf",
+     "paths": [
+      "docs/lab/INFERENCE_VALIDITY.md",
+      "docs/lab/handoffs/STAT-01.md"
+     ],
+     "subject": "STAT-01: final handoff with post-patch probe results; report section 8 points to it"
+    }
+   ],
+   "core": {
+    "lab/engine.py": {
+     "allowed": [
+      "tranche_weights",
+      "differential",
+      "trial_statistics",
+      "family_matrix",
+      "Engine.reserve_check"
+     ],
+     "definitions_added": [],
+     "hunks": [
+      {
+       "in": [
+        "<module>"
+       ],
+       "inside_named_functions": false,
+       "new": [
+        17,
+        1
+       ],
+       "old": [
+        16,
+        0
+       ]
+      },
+      {
+       "in": [
+        "tranche_weights"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        157,
+        3
+       ],
+       "old": [
+        156,
+        1
+       ]
+      },
+      {
+       "in": [
+        "tranche_weights"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        161,
+        5
+       ],
+       "old": [
+        158,
+        5
+       ]
+      },
+      {
+       "in": [
+        "differential"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        172,
+        10
+       ],
+       "old": [
+        169,
+        5
+       ]
+      },
+      {
+       "in": [
+        "differential"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        185,
+        4
+       ],
+       "old": [
+        177,
+        5
+       ]
+      },
+      {
+       "in": [
+        "trial_statistics"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        211,
+        2
+       ],
+       "old": [
+        204,
+        1
+       ]
+      },
+      {
+       "in": [
+        "trial_statistics"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        218,
+        3
+       ],
+       "old": [
+        209,
+        0
+       ]
+      },
+      {
+       "in": [
+        "trial_statistics"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        226,
+        4
+       ],
+       "old": [
+        215,
+        2
+       ]
+      },
+      {
+       "in": [
+        "trial_statistics"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        231,
+        9
+       ],
+       "old": [
+        217,
+        0
+       ]
+      },
+      {
+       "in": [
+        "trial_statistics"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        243,
+        2
+       ],
+       "old": [
+        221,
+        2
+       ]
+      },
+      {
+       "in": [
+        "trial_statistics"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        246,
+        2
+       ],
+       "old": [
+        223,
+        0
+       ]
+      },
+      {
+       "in": [
+        "trial_statistics"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        251,
+        2
+       ],
+       "old": [
+        226,
+        0
+       ]
+      },
+      {
+       "in": [
+        "trial_statistics"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        268,
+        3
+       ],
+       "old": [
+        242,
+        1
+       ]
+      },
+      {
+       "in": [
+        "family_matrix"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        282,
+        5
+       ],
+       "old": [
+        254,
+        2
+       ]
+      },
+      {
+       "in": [
+        "family_matrix"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        288,
+        1
+       ],
+       "old": [
+        257,
+        11
+       ]
+      },
+      {
+       "in": [
+        "Engine.reserve_check"
+       ],
+       "inside_named_functions": true,
+       "new": [
+        557,
+        5
+       ],
+       "old": [
+        536,
+        2
+       ]
+      }
+     ],
+     "hunks_outside": 1,
+     "hunks_total": 16,
+     "new_file": false
+    }
+   },
+   "core_files_changed": [
+    "lab/engine.py"
+   ],
+   "core_patch_commits": [
+    {
+     "commit": "5765ee846f758ff1a5aa3b5f26cd0ca61cbc58c2",
+     "core_files": [
+      "lab/engine.py"
+     ],
+     "other_paths": [
+      "tests/test_lab_engine.py",
+      "tests/test_lab_inference_core.py"
+     ],
+     "subject": "STAT-01 M4 core patch: corrected inference in lab/engine.py"
+    }
+   ],
+   "note": "PLAN-01 allows only the statistical lines of reserve_check; the script lists hunks inside Engine.reserve_check as allowed-function hunks and does not classify lines as statistical.",
+   "paths_changed": 17,
+   "paths_inside_owned": 15,
+   "paths_outside": [
+    "tests/test_lab_engine.py"
+   ],
+   "task_commit_is_ancestor_of_base": false,
+   "task_paths_differing_at_base": [
+    {
+     "added": "16",
+     "path": "lab/engine.py",
+     "removed": "42"
+    }
+   ]
+  },
+  "STAT-02": {
+   "base": "ae7d4a48b77e48ad3d60336eb93e073562b41d65",
+   "base_is_ancestor": true,
+   "commit": "1b0b5143081f50c00b8206a1937f421fc8f45407",
+   "commits": 6,
+   "core": {},
+   "core_files_changed": [],
+   "core_patch_commits": [],
+   "note": null,
+   "paths_changed": 39,
+   "paths_inside_owned": 39,
+   "paths_outside": [],
+   "task_commit_is_ancestor_of_base": true,
+   "task_paths_differing_at_base": []
+  },
+  "VAL-01": {
+   "base": "a818d4bf8a99e5ffc3c3da8649e2413171f32c94",
+   "base_is_ancestor": true,
+   "commit": "32f394d033f57b5727e39fec4df3a16920d873b4",
+   "commits": 3,
+   "core": {},
+   "core_files_changed": [],
+   "core_patch_commits": [],
+   "note": null,
+   "paths_changed": 18,
+   "paths_inside_owned": 18,
+   "paths_outside": [],
+   "task_commit_is_ancestor_of_base": false,
+   "task_paths_differing_at_base": []
+  }
+ }
+}
