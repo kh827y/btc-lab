@@ -1,0 +1,19 @@
+{
+  "version": "public-acquire-v1",
+  "items": [
+    {
+      "id": "okx-funding-octnov-2026",
+      "url": "https://www.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&after=1795910400000&limit=400",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    },
+    {
+      "id": "binance-funding-octnov-2026",
+      "url": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&startTime=1790812800000&endTime=1795910399999&limit=1000",
+      "revision": "20261130-v1",
+      "max_bytes": 1048576,
+      "sha256": null
+    }
+  ]
+}
