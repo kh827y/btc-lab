@@ -1,0 +1,2694 @@
+{
+ "cells": {
+  "exogenous|h28|bars1000|tau128": {
+   "class": "exogenous",
+   "eligible_min": 11,
+   "max_abs_mean_t": 0.35281,
+   "measurements": 52,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.11765,
+   "worst_two_sided": 0.09434
+  },
+  "exogenous|h28|bars1000|tau32": {
+   "class": "exogenous",
+   "eligible_min": 2890,
+   "max_abs_mean_t": 0.04032,
+   "measurements": 14,
+   "method": "block_test",
+   "one_sided": "validated",
+   "two_sided": "validated",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.06055,
+   "worst_two_sided": 0.05433
+  },
+  "exogenous|h28|bars1000|tau64": {
+   "class": "exogenous",
+   "eligible_min": 9,
+   "max_abs_mean_t": 0.3528,
+   "measurements": 47,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.15789,
+   "worst_two_sided": 0.09091
+  },
+  "exogenous|h28|bars2000|tau128": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.1242,
+   "measurements": 38,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.06848,
+   "worst_two_sided": 0.06637
+  },
+  "exogenous|h28|bars2000|tau256": {
+   "class": "exogenous",
+   "eligible_min": 24,
+   "max_abs_mean_t": 0.75292,
+   "measurements": 23,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.08333,
+   "worst_two_sided": 0.06231
+  },
+  "exogenous|h28|bars2000|tau32": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.3826,
+   "measurements": 18,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.06067,
+   "worst_two_sided": 0.05544
+  },
+  "exogenous|h28|bars2000|tau64": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.4613,
+   "measurements": 47,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.05974,
+   "worst_two_sided": 0.05946
+  },
+  "exogenous|h28|bars250|tau64": {
+   "class": "exogenous",
+   "eligible_min": 355,
+   "max_abs_mean_t": 0.23533,
+   "measurements": 2,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo"
+   ],
+   "worst_tail": 0.04791,
+   "worst_two_sided": 0.02782
+  },
+  "exogenous|h28|bars3500|tau128": {
+   "class": "exogenous",
+   "eligible_min": 2,
+   "max_abs_mean_t": 0.8448,
+   "measurements": 24,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.07367,
+   "worst_two_sided": 0.06853
+  },
+  "exogenous|h28|bars3500|tau256": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.3158,
+   "measurements": 20,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.06739,
+   "worst_two_sided": 0.05989
+  },
+  "exogenous|h28|bars3500|tau32": {
+   "class": "exogenous",
+   "eligible_min": 2978,
+   "max_abs_mean_t": 0.02814,
+   "measurements": 14,
+   "method": "block_test",
+   "one_sided": "validated",
+   "two_sided": "validated",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.0607,
+   "worst_two_sided": 0.05427
+  },
+  "exogenous|h28|bars3500|tau64": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.537,
+   "measurements": 51,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.06235,
+   "worst_two_sided": 0.05697
+  },
+  "exogenous|h28|bars500|tau128": {
+   "class": "exogenous",
+   "eligible_min": 336,
+   "max_abs_mean_t": 0.67201,
+   "measurements": 3,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo"
+   ],
+   "worst_tail": 0.12796,
+   "worst_two_sided": 0.08057
+  },
+  "exogenous|h28|bars500|tau32": {
+   "class": "exogenous",
+   "eligible_min": 2899,
+   "max_abs_mean_t": 0.03987,
+   "measurements": 16,
+   "method": "block_test",
+   "one_sided": "validated",
+   "two_sided": "validated",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003"
+   ],
+   "worst_tail": 0.05726,
+   "worst_two_sided": 0.04983
+  },
+  "exogenous|h28|bars500|tau64": {
+   "class": "exogenous",
+   "eligible_min": 169,
+   "max_abs_mean_t": 0.23469,
+   "measurements": 108,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.08333,
+   "worst_two_sided": 0.06289
+  },
+  "exogenous|h56|bars1000|tau128": {
+   "class": "exogenous",
+   "eligible_min": 7,
+   "max_abs_mean_t": 0.45574,
+   "measurements": 75,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.15789,
+   "worst_two_sided": 0.11364
+  },
+  "exogenous|h56|bars1000|tau64": {
+   "class": "exogenous",
+   "eligible_min": 10,
+   "max_abs_mean_t": 0.15384,
+   "measurements": 34,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.1,
+   "worst_two_sided": 0.09091
+  },
+  "exogenous|h56|bars2000|tau128": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.8943,
+   "measurements": 48,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 1.0,
+   "worst_two_sided": 0.06013
+  },
+  "exogenous|h56|bars2000|tau256": {
+   "class": "exogenous",
+   "eligible_min": 20,
+   "max_abs_mean_t": 0.56843,
+   "measurements": 19,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.06524,
+   "worst_two_sided": 0.05651
+  },
+  "exogenous|h56|bars2000|tau64": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.5759,
+   "measurements": 43,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.06278,
+   "worst_two_sided": 0.05962
+  },
+  "exogenous|h56|bars250|tau128": {
+   "class": "exogenous",
+   "eligible_min": 186,
+   "max_abs_mean_t": 0.06794,
+   "measurements": 1,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo"
+   ],
+   "worst_tail": 0.01613,
+   "worst_two_sided": 0.0
+  },
+  "exogenous|h56|bars250|tau64": {
+   "class": "exogenous",
+   "eligible_min": 366,
+   "max_abs_mean_t": 0.33161,
+   "measurements": 1,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo"
+   ],
+   "worst_tail": 0.04098,
+   "worst_two_sided": 0.02186
+  },
+  "exogenous|h56|bars3500|tau128": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.0084,
+   "measurements": 37,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.08333,
+   "worst_two_sided": 0.06237
+  },
+  "exogenous|h56|bars3500|tau256": {
+   "class": "exogenous",
+   "eligible_min": 33,
+   "max_abs_mean_t": 0.56887,
+   "measurements": 29,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.07209,
+   "worst_two_sided": 0.06558
+  },
+  "exogenous|h56|bars3500|tau512": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.0163,
+   "measurements": 1,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "weak"
+   ],
+   "worst_tail": 0.0,
+   "worst_two_sided": 0.0
+  },
+  "exogenous|h56|bars3500|tau64": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.7645,
+   "measurements": 42,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 1.0,
+   "worst_two_sided": 0.05705
+  },
+  "exogenous|h56|bars500|tau128": {
+   "class": "exogenous",
+   "eligible_min": 178,
+   "max_abs_mean_t": 0.90485,
+   "measurements": 55,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.14148,
+   "worst_two_sided": 0.07395
+  },
+  "exogenous|h56|bars500|tau64": {
+   "class": "exogenous",
+   "eligible_min": 166,
+   "max_abs_mean_t": 0.27368,
+   "measurements": 56,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.07738,
+   "worst_two_sided": 0.05274
+  },
+  "exogenous|h7|bars1000|tau128": {
+   "class": "exogenous",
+   "eligible_min": 12,
+   "max_abs_mean_t": 0.36536,
+   "measurements": 27,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.15,
+   "worst_two_sided": 0.1
+  },
+  "exogenous|h7|bars1000|tau16": {
+   "class": "exogenous",
+   "eligible_min": 2902,
+   "max_abs_mean_t": 0.02871,
+   "measurements": 14,
+   "method": "block_test",
+   "one_sided": "validated",
+   "two_sided": "validated",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.0581,
+   "worst_two_sided": 0.05209
+  },
+  "exogenous|h7|bars1000|tau32": {
+   "class": "exogenous",
+   "eligible_min": 9,
+   "max_abs_mean_t": 0.6856,
+   "measurements": 31,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.11111,
+   "worst_two_sided": 0.11111
+  },
+  "exogenous|h7|bars1000|tau64": {
+   "class": "exogenous",
+   "eligible_min": 13,
+   "max_abs_mean_t": 0.23444,
+   "measurements": 37,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.15385,
+   "worst_two_sided": 0.06335
+  },
+  "exogenous|h7|bars2000|tau128": {
+   "class": "exogenous",
+   "eligible_min": 1840,
+   "max_abs_mean_t": 0.09755,
+   "measurements": 10,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.06161,
+   "worst_two_sided": 0.06386
+  },
+  "exogenous|h7|bars2000|tau16": {
+   "class": "exogenous",
+   "eligible_min": 2953,
+   "max_abs_mean_t": 0.02336,
+   "measurements": 14,
+   "method": "block_test",
+   "one_sided": "validated",
+   "two_sided": "validated",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.05835,
+   "worst_two_sided": 0.0567
+  },
+  "exogenous|h7|bars2000|tau256": {
+   "class": "exogenous",
+   "eligible_min": 28,
+   "max_abs_mean_t": 0.69185,
+   "measurements": 19,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.07143,
+   "worst_two_sided": 0.06464
+  },
+  "exogenous|h7|bars2000|tau32": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.5425,
+   "measurements": 31,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.05741,
+   "worst_two_sided": 0.05813
+  },
+  "exogenous|h7|bars2000|tau64": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.6236,
+   "measurements": 36,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.10714,
+   "worst_two_sided": 0.06374
+  },
+  "exogenous|h7|bars250|tau64": {
+   "class": "exogenous",
+   "eligible_min": 490,
+   "max_abs_mean_t": 0.1792,
+   "measurements": 2,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo"
+   ],
+   "worst_tail": 0.0463,
+   "worst_two_sided": 0.02778
+  },
+  "exogenous|h7|bars3500|tau128": {
+   "class": "exogenous",
+   "eligible_min": 1958,
+   "max_abs_mean_t": 0.10858,
+   "measurements": 10,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.06876,
+   "worst_two_sided": 0.06682
+  },
+  "exogenous|h7|bars3500|tau16": {
+   "class": "exogenous",
+   "eligible_min": 2978,
+   "max_abs_mean_t": 0.03805,
+   "measurements": 14,
+   "method": "block_test",
+   "one_sided": "validated",
+   "two_sided": "validated",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.05766,
+   "worst_two_sided": 0.05533
+  },
+  "exogenous|h7|bars3500|tau256": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.3691,
+   "measurements": 20,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.06466,
+   "worst_two_sided": 0.06338
+  },
+  "exogenous|h7|bars3500|tau32": {
+   "class": "exogenous",
+   "eligible_min": 2,
+   "max_abs_mean_t": 0.23655,
+   "measurements": 28,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.05809,
+   "worst_two_sided": 0.05867
+  },
+  "exogenous|h7|bars3500|tau64": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.5049,
+   "measurements": 37,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.5,
+   "worst_two_sided": 0.5
+  },
+  "exogenous|h7|bars500|tau128": {
+   "class": "exogenous",
+   "eligible_min": 425,
+   "max_abs_mean_t": 0.58279,
+   "measurements": 2,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo"
+   ],
+   "worst_tail": 0.07081,
+   "worst_two_sided": 0.02601
+  },
+  "exogenous|h7|bars500|tau16": {
+   "class": "exogenous",
+   "eligible_min": 2895,
+   "max_abs_mean_t": 0.03403,
+   "measurements": 14,
+   "method": "block_test",
+   "one_sided": "validated",
+   "two_sided": "validated",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.05641,
+   "worst_two_sided": 0.05402
+  },
+  "exogenous|h7|bars500|tau32": {
+   "class": "exogenous",
+   "eligible_min": 168,
+   "max_abs_mean_t": 0.17919,
+   "measurements": 31,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.07059,
+   "worst_two_sided": 0.05709
+  },
+  "exogenous|h7|bars500|tau64": {
+   "class": "exogenous",
+   "eligible_min": 312,
+   "max_abs_mean_t": 0.40459,
+   "measurements": 64,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.11632,
+   "worst_two_sided": 0.06567
+  },
+  "exogenous|h90|bars1000|tau128": {
+   "class": "exogenous",
+   "eligible_min": 3,
+   "max_abs_mean_t": 0.42659,
+   "measurements": 103,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.125,
+   "worst_two_sided": 0.125
+  },
+  "exogenous|h90|bars1000|tau64": {
+   "class": "exogenous",
+   "eligible_min": 22,
+   "max_abs_mean_t": 0.1927,
+   "measurements": 6,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift700",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.0584,
+   "worst_two_sided": 0.05153
+  },
+  "exogenous|h90|bars2000|tau128": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 2.1332,
+   "measurements": 67,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 1.0,
+   "worst_two_sided": 1.0
+  },
+  "exogenous|h90|bars2000|tau256": {
+   "class": "exogenous",
+   "eligible_min": 14,
+   "max_abs_mean_t": 0.60036,
+   "measurements": 35,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.06649,
+   "worst_two_sided": 0.05457
+  },
+  "exogenous|h90|bars2000|tau64": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.2442,
+   "measurements": 8,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.05984,
+   "worst_two_sided": 0.05419
+  },
+  "exogenous|h90|bars250|tau128": {
+   "class": "exogenous",
+   "eligible_min": 17,
+   "max_abs_mean_t": 0.39057,
+   "measurements": 1,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo"
+   ],
+   "worst_tail": 0.11765,
+   "worst_two_sided": 0.11765
+  },
+  "exogenous|h90|bars250|tau64": {
+   "class": "exogenous",
+   "eligible_min": 50,
+   "max_abs_mean_t": 0.46753,
+   "measurements": 1,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo"
+   ],
+   "worst_tail": 0.08,
+   "worst_two_sided": 0.02
+  },
+  "exogenous|h90|bars3500|tau128": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.8985,
+   "measurements": 66,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 1.0,
+   "worst_two_sided": 0.06271
+  },
+  "exogenous|h90|bars3500|tau256": {
+   "class": "exogenous",
+   "eligible_min": 34,
+   "max_abs_mean_t": 0.48517,
+   "measurements": 35,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.06731,
+   "worst_two_sided": 0.06015
+  },
+  "exogenous|h90|bars3500|tau512": {
+   "class": "exogenous",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.1992,
+   "measurements": 1,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "weak"
+   ],
+   "worst_tail": 0.0,
+   "worst_two_sided": 0.0
+  },
+  "exogenous|h90|bars3500|tau64": {
+   "class": "exogenous",
+   "eligible_min": 2978,
+   "max_abs_mean_t": 0.03952,
+   "measurements": 7,
+   "method": "block_test",
+   "one_sided": "validated",
+   "two_sided": "validated",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.0604,
+   "worst_two_sided": 0.05406
+  },
+  "exogenous|h90|bars500|tau128": {
+   "class": "exogenous",
+   "eligible_min": 115,
+   "max_abs_mean_t": 1.28951,
+   "measurements": 97,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.24306,
+   "worst_two_sided": 0.09722
+  },
+  "exogenous|h90|bars500|tau64": {
+   "class": "exogenous",
+   "eligible_min": 1853,
+   "max_abs_mean_t": 0.04878,
+   "measurements": 14,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.05658,
+   "worst_two_sided": 0.04451
+  },
+  "price_path|h28|bars2000": {
+   "class": "price_path",
+   "eligible_min": 1424,
+   "max_abs_mean_t": 0.19933,
+   "measurements": 20,
+   "method": "recursive_flip",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "null_garch"
+   ],
+   "worst_tail": 0.0735,
+   "worst_two_sided": 0.05588
+  },
+  "price_path|h28|bars250": {
+   "class": "price_path",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.1956,
+   "measurements": 7,
+   "method": "recursive_flip",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "null_garch"
+   ],
+   "worst_tail": 0.06005,
+   "worst_two_sided": 0.05297
+  },
+  "price_path|h28|bars500": {
+   "class": "price_path",
+   "eligible_min": 1475,
+   "max_abs_mean_t": 0.12788,
+   "measurements": 10,
+   "method": "recursive_flip",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "null_garch"
+   ],
+   "worst_tail": 0.06607,
+   "worst_two_sided": 0.04768
+  },
+  "price_path|h7|bars2000": {
+   "class": "price_path",
+   "eligible_min": 1434,
+   "max_abs_mean_t": 0.16103,
+   "measurements": 20,
+   "method": "recursive_flip",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "null_garch"
+   ],
+   "worst_tail": 0.06757,
+   "worst_two_sided": 0.05253
+  },
+  "price_path|h7|bars250": {
+   "class": "price_path",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.596,
+   "measurements": 8,
+   "method": "recursive_flip",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "null_garch"
+   ],
+   "worst_tail": 0.05859,
+   "worst_two_sided": 0.04536
+  },
+  "price_path|h7|bars500": {
+   "class": "price_path",
+   "eligible_min": 1507,
+   "max_abs_mean_t": 0.13213,
+   "measurements": 10,
+   "method": "recursive_flip",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "null_garch"
+   ],
+   "worst_tail": 0.06304,
+   "worst_two_sided": 0.04616
+  },
+  "price_path|h90|bars2000": {
+   "class": "price_path",
+   "eligible_min": 1389,
+   "max_abs_mean_t": 0.23334,
+   "measurements": 20,
+   "method": "recursive_flip",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "null_garch"
+   ],
+   "worst_tail": 0.0765,
+   "worst_two_sided": 0.048
+  },
+  "price_path|h90|bars250": {
+   "class": "price_path",
+   "eligible_min": 203,
+   "max_abs_mean_t": 0.11541,
+   "measurements": 5,
+   "method": "recursive_flip",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "null_garch"
+   ],
+   "worst_tail": 0.07347,
+   "worst_two_sided": 0.05911
+  },
+  "price_path|h90|bars500": {
+   "class": "price_path",
+   "eligible_min": 1356,
+   "max_abs_mean_t": 0.12298,
+   "measurements": 10,
+   "method": "recursive_flip",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "null_garch"
+   ],
+   "worst_tail": 0.05707,
+   "worst_two_sided": 0.04653
+  },
+  "responsive|h28|bars1000|tau128": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.9383,
+   "measurements": 64,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.14411,
+   "worst_two_sided": 0.1087
+  },
+  "responsive|h28|bars1000|tau32": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.8875,
+   "measurements": 13,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 1.0,
+   "worst_two_sided": 0.11392
+  },
+  "responsive|h28|bars1000|tau64": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.8768,
+   "measurements": 64,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.10714,
+   "worst_two_sided": 0.1125
+  },
+  "responsive|h28|bars2000|tau128": {
+   "class": "responsive",
+   "eligible_min": 20,
+   "max_abs_mean_t": 0.47834,
+   "measurements": 48,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.125,
+   "worst_two_sided": 0.13462
+  },
+  "responsive|h28|bars2000|tau256": {
+   "class": "responsive",
+   "eligible_min": 10,
+   "max_abs_mean_t": 0.65412,
+   "measurements": 29,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.14815,
+   "worst_two_sided": 0.15385
+  },
+  "responsive|h28|bars2000|tau32": {
+   "class": "responsive",
+   "eligible_min": 33,
+   "max_abs_mean_t": 0.21368,
+   "measurements": 13,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "market",
+    "market_regime_drift0.003"
+   ],
+   "worst_tail": 0.15517,
+   "worst_two_sided": 0.09302
+  },
+  "responsive|h28|bars2000|tau64": {
+   "class": "responsive",
+   "eligible_min": 2,
+   "max_abs_mean_t": 0.72885,
+   "measurements": 65,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.15152,
+   "worst_two_sided": 0.10638
+  },
+  "responsive|h28|bars250|tau64": {
+   "class": "responsive",
+   "eligible_min": 17,
+   "max_abs_mean_t": 1.0095,
+   "measurements": 5,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.23529,
+   "worst_two_sided": 0.17647
+  },
+  "responsive|h28|bars3500|tau128": {
+   "class": "responsive",
+   "eligible_min": 15,
+   "max_abs_mean_t": 0.50096,
+   "measurements": 31,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.1875,
+   "worst_two_sided": 0.22222
+  },
+  "responsive|h28|bars3500|tau256": {
+   "class": "responsive",
+   "eligible_min": 4,
+   "max_abs_mean_t": 0.4639,
+   "measurements": 26,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.16667,
+   "worst_two_sided": 0.14286
+  },
+  "responsive|h28|bars3500|tau32": {
+   "class": "responsive",
+   "eligible_min": 15,
+   "max_abs_mean_t": 0.4891,
+   "measurements": 12,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch"
+   ],
+   "worst_tail": 0.1875,
+   "worst_two_sided": 0.125
+  },
+  "responsive|h28|bars3500|tau512": {
+   "class": "responsive",
+   "eligible_min": 8,
+   "max_abs_mean_t": 0.16925,
+   "measurements": 1,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "garch"
+   ],
+   "worst_tail": 0.0,
+   "worst_two_sided": 0.0
+  },
+  "responsive|h28|bars3500|tau64": {
+   "class": "responsive",
+   "eligible_min": 15,
+   "max_abs_mean_t": 0.64099,
+   "measurements": 58,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.22222,
+   "worst_two_sided": 0.22222
+  },
+  "responsive|h28|bars500|tau128": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.5088,
+   "measurements": 8,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "drift700",
+    "endo",
+    "indep",
+    "market",
+    "market_regime_drift0.003"
+   ],
+   "worst_tail": 0.15789,
+   "worst_two_sided": 0.08333
+  },
+  "responsive|h28|bars500|tau32": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.8478,
+   "measurements": 20,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003"
+   ],
+   "worst_tail": 0.2,
+   "worst_two_sided": 0.07778
+  },
+  "responsive|h28|bars500|tau64": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.7712,
+   "measurements": 141,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "market",
+    "market_regime_drift0.003",
+    "weak"
+   ],
+   "worst_tail": 0.2,
+   "worst_two_sided": 0.2
+  },
+  "responsive|h56|bars1000|tau128": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.8478,
+   "measurements": 104,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.15707,
+   "worst_two_sided": 0.1
+  },
+  "responsive|h56|bars1000|tau64": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.5335,
+   "measurements": 36,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.17647,
+   "worst_two_sided": 0.11765
+  },
+  "responsive|h56|bars2000|tau128": {
+   "class": "responsive",
+   "eligible_min": 29,
+   "max_abs_mean_t": 0.40174,
+   "measurements": 62,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.20513,
+   "worst_two_sided": 0.12903
+  },
+  "responsive|h56|bars2000|tau256": {
+   "class": "responsive",
+   "eligible_min": 9,
+   "max_abs_mean_t": 0.75154,
+   "measurements": 28,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.22222,
+   "worst_two_sided": 0.21053
+  },
+  "responsive|h56|bars2000|tau64": {
+   "class": "responsive",
+   "eligible_min": 2,
+   "max_abs_mean_t": 0.54735,
+   "measurements": 41,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.16667,
+   "worst_two_sided": 0.13889
+  },
+  "responsive|h56|bars250|tau128": {
+   "class": "responsive",
+   "eligible_min": 7,
+   "max_abs_mean_t": 0.04957,
+   "measurements": 1,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo"
+   ],
+   "worst_tail": 0.0,
+   "worst_two_sided": 0.0
+  },
+  "responsive|h56|bars250|tau64": {
+   "class": "responsive",
+   "eligible_min": 107,
+   "max_abs_mean_t": 0.65565,
+   "measurements": 3,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.06512,
+   "worst_two_sided": 0.02946
+  },
+  "responsive|h56|bars3500|tau128": {
+   "class": "responsive",
+   "eligible_min": 8,
+   "max_abs_mean_t": 0.64803,
+   "measurements": 47,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.2,
+   "worst_two_sided": 0.18182
+  },
+  "responsive|h56|bars3500|tau256": {
+   "class": "responsive",
+   "eligible_min": 3,
+   "max_abs_mean_t": 1.6343,
+   "measurements": 40,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.33333,
+   "worst_two_sided": 0.33333
+  },
+  "responsive|h56|bars3500|tau512": {
+   "class": "responsive",
+   "eligible_min": 8,
+   "max_abs_mean_t": 0.62482,
+   "measurements": 1,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "drift700"
+   ],
+   "worst_tail": 0.125,
+   "worst_two_sided": 0.125
+  },
+  "responsive|h56|bars3500|tau64": {
+   "class": "responsive",
+   "eligible_min": 8,
+   "max_abs_mean_t": 0.90199,
+   "measurements": 40,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.13636,
+   "worst_two_sided": 0.1
+  },
+  "responsive|h56|bars500|tau128": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.7183,
+   "measurements": 69,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.1793,
+   "worst_two_sided": 0.11475
+  },
+  "responsive|h56|bars500|tau64": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.88928,
+   "measurements": 76,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.25,
+   "worst_two_sided": 0.25
+  },
+  "responsive|h7|bars1000|tau128": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.3532,
+   "measurements": 37,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.33333,
+   "worst_two_sided": 0.33333
+  },
+  "responsive|h7|bars1000|tau16": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.3683,
+   "measurements": 15,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.12088,
+   "worst_two_sided": 0.0989
+  },
+  "responsive|h7|bars1000|tau32": {
+   "class": "responsive",
+   "eligible_min": 2,
+   "max_abs_mean_t": 1.3974,
+   "measurements": 36,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.5,
+   "worst_two_sided": 0.5
+  },
+  "responsive|h7|bars1000|tau64": {
+   "class": "responsive",
+   "eligible_min": 3,
+   "max_abs_mean_t": 0.3656,
+   "measurements": 51,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.33333,
+   "worst_two_sided": 0.14286
+  },
+  "responsive|h7|bars2000|tau128": {
+   "class": "responsive",
+   "eligible_min": 16,
+   "max_abs_mean_t": 0.38586,
+   "measurements": 24,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.13889,
+   "worst_two_sided": 0.13889
+  },
+  "responsive|h7|bars2000|tau16": {
+   "class": "responsive",
+   "eligible_min": 35,
+   "max_abs_mean_t": 0.28695,
+   "measurements": 12,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch"
+   ],
+   "worst_tail": 0.11429,
+   "worst_two_sided": 0.12821
+  },
+  "responsive|h7|bars2000|tau256": {
+   "class": "responsive",
+   "eligible_min": 14,
+   "max_abs_mean_t": 0.47866,
+   "measurements": 22,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.18519,
+   "worst_two_sided": 0.11538
+  },
+  "responsive|h7|bars2000|tau32": {
+   "class": "responsive",
+   "eligible_min": 2,
+   "max_abs_mean_t": 1.0377,
+   "measurements": 33,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.33333,
+   "worst_two_sided": 0.11429
+  },
+  "responsive|h7|bars2000|tau64": {
+   "class": "responsive",
+   "eligible_min": 35,
+   "max_abs_mean_t": 0.33548,
+   "measurements": 40,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.12766,
+   "worst_two_sided": 0.14583
+  },
+  "responsive|h7|bars250|tau32": {
+   "class": "responsive",
+   "eligible_min": 21,
+   "max_abs_mean_t": 0.37933,
+   "measurements": 3,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.05274,
+   "worst_two_sided": 0.03094
+  },
+  "responsive|h7|bars250|tau64": {
+   "class": "responsive",
+   "eligible_min": 31,
+   "max_abs_mean_t": 0.29812,
+   "measurements": 2,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo"
+   ],
+   "worst_tail": 0.22581,
+   "worst_two_sided": 0.06452
+  },
+  "responsive|h7|bars3500|tau128": {
+   "class": "responsive",
+   "eligible_min": 10,
+   "max_abs_mean_t": 0.39222,
+   "measurements": 20,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.2,
+   "worst_two_sided": 0.11765
+  },
+  "responsive|h7|bars3500|tau16": {
+   "class": "responsive",
+   "eligible_min": 10,
+   "max_abs_mean_t": 0.4758,
+   "measurements": 12,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch"
+   ],
+   "worst_tail": 0.22222,
+   "worst_two_sided": 0.16667
+  },
+  "responsive|h7|bars3500|tau256": {
+   "class": "responsive",
+   "eligible_min": 4,
+   "max_abs_mean_t": 0.37393,
+   "measurements": 27,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.25,
+   "worst_two_sided": 0.4
+  },
+  "responsive|h7|bars3500|tau32": {
+   "class": "responsive",
+   "eligible_min": 10,
+   "max_abs_mean_t": 0.30643,
+   "measurements": 30,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.22727,
+   "worst_two_sided": 0.11111
+  },
+  "responsive|h7|bars3500|tau64": {
+   "class": "responsive",
+   "eligible_min": 10,
+   "max_abs_mean_t": 0.54071,
+   "measurements": 39,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.17647,
+   "worst_two_sided": 0.14286
+  },
+  "responsive|h7|bars500|tau128": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.2825,
+   "measurements": 3,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "indep"
+   ],
+   "worst_tail": 0.2,
+   "worst_two_sided": 0.11429
+  },
+  "responsive|h7|bars500|tau16": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 2.7693,
+   "measurements": 16,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 1.0,
+   "worst_two_sided": 1.0
+  },
+  "responsive|h7|bars500|tau32": {
+   "class": "responsive",
+   "eligible_min": 2,
+   "max_abs_mean_t": 0.39615,
+   "measurements": 38,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.15385,
+   "worst_two_sided": 0.15385
+  },
+  "responsive|h7|bars500|tau64": {
+   "class": "responsive",
+   "eligible_min": 4,
+   "max_abs_mean_t": 0.57055,
+   "measurements": 86,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.25,
+   "worst_two_sided": 0.25
+  },
+  "responsive|h90|bars1000|tau128": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.05352,
+   "measurements": 131,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.20194,
+   "worst_two_sided": 0.125
+  },
+  "responsive|h90|bars1000|tau64": {
+   "class": "responsive",
+   "eligible_min": 75,
+   "max_abs_mean_t": 0.12751,
+   "measurements": 5,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch"
+   ],
+   "worst_tail": 0.07143,
+   "worst_two_sided": 0.06977
+  },
+  "responsive|h90|bars2000|tau128": {
+   "class": "responsive",
+   "eligible_min": 2,
+   "max_abs_mean_t": 0.76007,
+   "measurements": 77,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.12766,
+   "worst_two_sided": 0.11429
+  },
+  "responsive|h90|bars2000|tau256": {
+   "class": "responsive",
+   "eligible_min": 7,
+   "max_abs_mean_t": 0.6934,
+   "measurements": 50,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.14286,
+   "worst_two_sided": 0.17647
+  },
+  "responsive|h90|bars2000|tau64": {
+   "class": "responsive",
+   "eligible_min": 29,
+   "max_abs_mean_t": 0.28949,
+   "measurements": 4,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift400",
+    "drift700",
+    "garch"
+   ],
+   "worst_tail": 0.12121,
+   "worst_two_sided": 0.08511
+  },
+  "responsive|h90|bars250|tau64": {
+   "class": "responsive",
+   "eligible_min": 18,
+   "max_abs_mean_t": 1.02601,
+   "measurements": 3,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "endo",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.16552,
+   "worst_two_sided": 0.06897
+  },
+  "responsive|h90|bars3500|tau128": {
+   "class": "responsive",
+   "eligible_min": 12,
+   "max_abs_mean_t": 0.50898,
+   "measurements": 67,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.19048,
+   "worst_two_sided": 0.15789
+  },
+  "responsive|h90|bars3500|tau256": {
+   "class": "responsive",
+   "eligible_min": 4,
+   "max_abs_mean_t": 0.85348,
+   "measurements": 50,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.28571,
+   "worst_two_sided": 0.25
+  },
+  "responsive|h90|bars3500|tau512": {
+   "class": "responsive",
+   "eligible_min": 4,
+   "max_abs_mean_t": 0.47765,
+   "measurements": 4,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift700",
+    "garch"
+   ],
+   "worst_tail": 0.08333,
+   "worst_two_sided": 0.06667
+  },
+  "responsive|h90|bars3500|tau64": {
+   "class": "responsive",
+   "eligible_min": 16,
+   "max_abs_mean_t": 0.39469,
+   "measurements": 7,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch"
+   ],
+   "worst_tail": 0.14286,
+   "worst_two_sided": 0.1875
+  },
+  "responsive|h90|bars500|tau128": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 1.37606,
+   "measurements": 131,
+   "method": "block_test",
+   "one_sided": "failed",
+   "two_sided": "failed",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "endo",
+    "garch",
+    "indep",
+    "weak"
+   ],
+   "worst_tail": 0.25338,
+   "worst_two_sided": 0.16667
+  },
+  "responsive|h90|bars500|tau64": {
+   "class": "responsive",
+   "eligible_min": 1,
+   "max_abs_mean_t": 0.97547,
+   "measurements": 13,
+   "method": "block_test",
+   "one_sided": "incomplete",
+   "two_sided": "incomplete",
+   "worlds": [
+    "ar",
+    "drift100",
+    "drift1400",
+    "drift400",
+    "drift700",
+    "garch",
+    "indep"
+   ],
+   "worst_tail": 0.11111,
+   "worst_two_sided": 0.11111
+  }
+ },
+ "criterion": {
+  "bound": 0.075,
+  "mean_t": 0.1,
+  "min_sims": 2000,
+  "min_worlds": {
+   "exogenous": 4,
+   "price_path": 3,
+   "responsive": 4
+  },
+  "uses": [
+   "one_sided",
+   "two_sided"
+  ]
+ },
+ "format": "btc-lab/stat02-admissibility/1",
+ "grid": {
+  "bars": [
+   250,
+   500,
+   1000,
+   2000,
+   3500
+  ],
+  "horizon": [
+   7,
+   28,
+   56,
+   90
+  ],
+  "tau": [
+   16,
+   32,
+   64,
+   128,
+   256,
+   512
+  ]
+ },
+ "source": {
+  "code_sha256": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647",
+  "scale": 1.0,
+  "seed_range": [
+   121600000,
+   121759999
+  ],
+  "suite": "report"
+ }
+}

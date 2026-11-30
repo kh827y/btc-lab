@@ -1,0 +1,45 @@
+slow_regime700_drift0.003_rho0.999 0.0 level 2500
+   tier         false  8.8 14.8  true  0.0  0.0  members   2.6
+   energy       false  1.5  2.0  true  0.0  0.0  members   0.1
+   energy_c05   false  0.5  0.5  true  0.0  0.0  members   0.0
+   energy_c033  false  0.2  0.2  true  0.0  0.0  members   0.0
+slow_regime400_drift0.003_rho0.98 0.0 level 2500
+   tier         false  7.5 12.2  true  0.0  0.0  members  22.9
+   energy       false  5.8 13.2  true  0.0  0.0  members   8.1
+   energy_c05   false  4.0  6.8  true  0.0  0.0  members   1.9
+   energy_c033  false  1.0  2.0  true  0.0  0.0  members   0.3
+slow_regime400_drift0.003_rho0.995 0.0 level 2500
+   tier         false  8.8 15.0  true  0.0  0.0  members   4.6
+   energy       false  3.8  6.5  true  0.0  0.0  members   0.6
+   energy_c05   false  0.2  0.8  true  0.0  0.0  members   0.0
+   energy_c033  false  0.0  0.0  true  0.0  0.0  members   0.0
+slow_regime700_drift0.003_rho0.995 0.0 level 4000
+   tier         false  6.2 11.0  true  0.0  0.0  members   6.8
+   energy       false  4.8  8.2  true  0.0  0.0  members   1.4
+   energy_c05   false  0.0  0.0  true  0.0  0.0  members   0.0
+   energy_c033  false  0.0  0.0  true  0.0  0.0  members   0.0
+slow_regime700_drift0.003_rho0.995 0.0 grid 2500
+   tier         false  6.2  9.5  true  0.0  0.0  members  97.2
+   energy       false  6.2  9.5  true  0.0  0.0  members  95.5
+   energy_c05   false  3.5  7.5  true  0.0  0.0  members  85.4
+   energy_c033  false  3.5  8.5  true  0.0  0.0  members  71.0
+null_drift 0.0 grid 2500
+   tier         false  5.2 10.5  true  0.0  0.0  members 101.8
+   energy       false  5.2 10.5  true  0.0  0.0  members 100.9
+   energy_c05   false  4.5 10.0  true  0.0  0.0  members  97.9
+   energy_c033  false  4.8  8.8  true  0.0  0.0  members  93.0
+linear 0.12 grid 2500
+   tier         false  3.2  8.2  true 73.0 80.8  members 101.8
+   energy       false  3.5  8.2  true 73.0 81.0  members 100.6
+   energy_c05   false  3.5  8.5  true 72.8 80.2  members  98.0
+   energy_c033  false  3.5  8.2  true 73.0 80.2  members  93.1
+delayed 0.12 grid 2500
+   tier         false  5.0  8.8  true 69.2 75.5  members 101.8
+   energy       false  5.0  8.8  true 69.2 75.5  members 100.8
+   energy_c05   false  4.5  6.8  true 68.2 75.2  members  98.2
+   energy_c033  false  3.2  7.5  true 68.8 75.0  members  93.3
+regime 0.12 grid 2500
+   tier         false  3.8  7.8  true 41.5 53.0  members 101.8
+   energy       false  3.8  7.8  true 41.5 53.0  members 100.8
+   energy_c05   false  3.8  7.2  true 41.5 52.5  members  98.0
+   energy_c033  false  3.2  5.5  true 40.2 50.8  members  93.1

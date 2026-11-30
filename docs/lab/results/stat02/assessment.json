@@ -1,0 +1,1817 @@
+{
+ "candidate_by_class": {
+  "exogenous": {
+   "max_abs_mean_t": 0.231,
+   "one_sided": {
+    "failed": 26,
+    "incomplete": 527,
+    "validated": 1247
+   },
+   "two_sided": {
+    "failed": 5,
+    "incomplete": 527,
+    "validated": 1268
+   },
+   "worst_tail": 0.0841
+  },
+  "price_path": {
+   "max_abs_mean_t": 0.233,
+   "one_sided": {
+    "failed": 7,
+    "incomplete": 74,
+    "validated": 29
+   },
+   "two_sided": {
+    "failed": 0,
+    "incomplete": 74,
+    "validated": 36
+   },
+   "worst_tail": 0.0765
+  },
+  "responsive": {
+   "max_abs_mean_t": 0.577,
+   "one_sided": {
+    "failed": 298,
+    "incomplete": 1668,
+    "validated": 268
+   },
+   "two_sided": {
+    "failed": 27,
+    "incomplete": 1668,
+    "validated": 539
+   },
+   "worst_tail": 0.1284
+  }
+ },
+ "families": {
+  "b1": {
+   "null_cells": 40,
+   "null_failed": [
+    "family_flip:garch|pricemix|rows2500 6.6/11.5",
+    "family_flip:indep|pricemix|rows2500 7.2/12.0",
+    "family_map:drift100|stressmap|rows2500 8.8/16.3",
+    "family_map:drift100|stressmap|rows700 10.7/19.4",
+    "family_map:drift1400|stressmap|rows2500 15.7/23.6",
+    "family_map:drift1400|stressmap|rows700 8.6/16.2",
+    "family_map:drift400|stressmap|rows2500 15.8/24.6",
+    "family_map:drift400|stressmap|rows700 10.9/18.9",
+    "family_map:drift700|stressmap|rows2500 16.4/23.4",
+    "family_map:drift700|stressmap|rows700 9.7/17.8",
+    "family_map:garch|stressmap|rows2500 6.7/13.3",
+    "family_map:garch|stressmap|rows700 8.4/14.5",
+    "family_map:indep|stressmap|rows2500 7.5/13.3",
+    "family_map:indep|stressmap|rows700 8.2/15.4",
+    "family_resp:endo|columns|rows2500 9.6/15.7",
+    "family_resp:endo|columns|rows700 7.2/14.1",
+    "family_slow_grid:slow_regime400_drift0.003_rho0.995|grid|rows2500 7.3/12.6",
+    "family_slow_grid:slow_regime700_drift0.003_rho0.999|grid|rows2500 7.5/12.8",
+    "family_slow_level:slow_regime100_drift0.003_rho0.9|level|rows2500 7.6/16.2",
+    "family_slow_level:slow_regime400_drift0.003_rho0.98|level|rows2500 15.4/25.9",
+    "family_slow_level:slow_regime400_drift0.003_rho0.995|level|rows2500 26.8/39.4",
+    "family_slow_level:slow_regime700_drift0.003_rho0.995|level|rows2500 28.6/41.4",
+    "family_slow_level:slow_regime700_drift0.003_rho0.995|level|rows4000 24.2/36.6",
+    "family_slow_level:slow_regime700_drift0.003_rho0.999|level|rows2500 39.7/52.0"
+   ]
+  },
+  "i1": {
+   "null_cells": 40,
+   "null_failed": [
+    "family_map:drift400|stressmap|rows700 6.5/12.7",
+    "family_slow_level:slow_regime700_drift0.003_rho0.995|level|rows2500 7.3/14.2",
+    "family_slow_level:slow_regime700_drift0.003_rho0.999|level|rows2500 8.6/15.8"
+   ]
+  },
+  "tier": {
+   "null_cells": 40,
+   "null_failed": [
+    "family_flip:indep|pricemix|rows2500 6.5/10.9",
+    "family_map:drift400|stressmap|rows700 6.3/11.7",
+    "family_map:garch|stressmap|rows700 6.5/12.4",
+    "family_resp:endo|columns|rows2500 6.5/12.3"
+   ]
+  },
+  "tier_flip": {
+   "null_cells": 2,
+   "null_failed": []
+  }
+ },
+ "family_power_below_90": {
+  "i1": [
+   "break@0.06|grid|rows2500 0.030 vs 0.044",
+   "break@0.12|grid|rows2500 0.126 vs 0.164",
+   "delayed@0.06|grid|rows2500 0.144 vs 0.202",
+   "delayed@0.12|grid|rows2500 0.708 vs 0.808",
+   "interaction@0.06|grid|rows2500 0.016 vs 0.022",
+   "linear@0.06|grid|rows2500 0.216 vs 0.258",
+   "missing@0.06|grid|rows2500 0.114 vs 0.132",
+   "missing@0.12|grid|rows2500 0.536 vs 0.632",
+   "regime@0.06|grid|rows2500 0.102 vs 0.138",
+   "regime@0.12|grid|rows2500 0.496 vs 0.586",
+   "threshold@0.06|grid|rows2500 0.106 vs 0.142",
+   "ushape@0.12|grid|rows2500 0.174 vs 0.204"
+  ],
+  "tier": [
+   "break@0.06|grid|rows2500 0.038 vs 0.044",
+   "break@0.12|grid|rows2500 0.146 vs 0.164",
+   "delayed@0.06|grid|rows2500 0.162 vs 0.202",
+   "delayed@0.12|grid|rows2500 0.726 vs 0.808",
+   "interaction@0.06|grid|rows2500 0.018 vs 0.022",
+   "linear@0.06|grid|rows2500 0.222 vs 0.258",
+   "regime@0.06|grid|rows2500 0.112 vs 0.138",
+   "regime@0.12|grid|rows2500 0.516 vs 0.586",
+   "threshold@0.06|grid|rows2500 0.106 vs 0.142"
+  ],
+  "tier_flip": []
+ },
+ "family_power_cells": 16,
+ "matrix": {
+  "one_sided": {
+   "failed": 61,
+   "incomplete": 61,
+   "validated": 8
+  },
+  "two_sided": {
+   "failed": 23,
+   "incomplete": 99,
+   "validated": 8
+  }
+ },
+ "matrix_by_class": {
+  "exogenous": {
+   "one_sided": {
+    "failed": 20,
+    "incomplete": 32,
+    "validated": 8
+   },
+   "two_sided": {
+    "failed": 5,
+    "incomplete": 47,
+    "validated": 8
+   }
+  },
+  "price_path": {
+   "one_sided": {
+    "failed": 3,
+    "incomplete": 6,
+    "validated": 0
+   },
+   "two_sided": {
+    "failed": 0,
+    "incomplete": 9,
+    "validated": 0
+   }
+  },
+  "responsive": {
+   "one_sided": {
+    "failed": 38,
+    "incomplete": 23,
+    "validated": 0
+   },
+   "two_sided": {
+    "failed": 18,
+    "incomplete": 43,
+    "validated": 0
+   }
+  }
+ },
+ "methods": {
+  "b1": {
+   "failed": 1038,
+   "incomplete": 52,
+   "not_eligible": 0,
+   "validated": 1530
+  },
+  "cbt": {
+   "failed": 683,
+   "incomplete": 52,
+   "not_eligible": 0,
+   "validated": 1885
+  },
+  "i1": {
+   "failed": 23,
+   "incomplete": 556,
+   "not_eligible": 820,
+   "validated": 1221
+  },
+  "s2": {
+   "failed": 404,
+   "incomplete": 526,
+   "not_eligible": 0,
+   "validated": 1690
+  },
+  "wb": {
+   "failed": 35,
+   "incomplete": 52,
+   "not_eligible": 0,
+   "validated": 2533
+  }
+ },
+ "min_sims": 2000,
+ "positive_control": {
+  "baseline": {
+   "ci95": [
+    0.8728,
+    0.9251
+   ],
+   "k": 451,
+   "n": 500,
+   "rate": 0.902
+  },
+  "i1_candidate": {
+   "ci95": [
+    0.0,
+    0.0076
+   ],
+   "k": 0,
+   "n": 500,
+   "rate": 0.0
+  },
+  "lab.stat02:pipeline": {
+   "ci95": [
+    0.8684,
+    0.9216
+   ],
+   "k": 449,
+   "n": 500,
+   "rate": 0.898
+  },
+  "lab.stat02:pipeline_b1batch": {
+   "ci95": [
+    0.8706,
+    0.9233
+   ],
+   "k": 450,
+   "n": 500,
+   "rate": 0.9
+  },
+  "lab.stat02:pipeline_c10": {
+   "ci95": [
+    0.8617,
+    0.9163
+   ],
+   "k": 446,
+   "n": 500,
+   "rate": 0.892
+  },
+  "lab.stat02:pipeline_common": {
+   "ci95": [
+    0.2235,
+    0.3002
+   ],
+   "k": 130,
+   "n": 500,
+   "rate": 0.26
+  },
+  "lab.stat02:pipeline_common_screen": {
+   "ci95": [
+    0.0,
+    0.0076
+   ],
+   "k": 0,
+   "n": 500,
+   "rate": 0.0
+  },
+  "lab.stat02:pipeline_dual": {
+   "ci95": [
+    0.8684,
+    0.9216
+   ],
+   "k": 449,
+   "n": 500,
+   "rate": 0.898
+  },
+  "lab.stat02:pipeline_screen": {
+   "ci95": [
+    0.0,
+    0.0076
+   ],
+   "k": 0,
+   "n": 500,
+   "rate": 0.0
+  }
+ },
+ "single_power_below_90": {
+  "cbt": [
+   "linear@0.06|f2_raw|h7|rows700 0.302 vs 0.348",
+   "linear@0.06|f2_z90|h28|rows1200 0.203 vs 0.241",
+   "linear@0.06|f2_z90|h28|rows700 0.135 vs 0.155",
+   "linear@0.06|f2_z90|h56|rows1200 0.137 vs 0.160",
+   "linear@0.06|f2_z90|h56|rows700 0.094 vs 0.122",
+   "linear@0.06|f2_z90|h7|rows1200 0.369 vs 0.424",
+   "linear@0.06|f2_z90|h7|rows700 0.243 vs 0.299",
+   "linear@0.06|f2_z90|h90|rows1200 0.105 vs 0.120",
+   "linear@0.06|f2_z90|h90|rows700 0.075 vs 0.099",
+   "linear@0.12|f2_z90|h28|rows1200 0.466 vs 0.523",
+   "linear@0.12|f2_z90|h28|rows700 0.264 vs 0.337",
+   "linear@0.12|f2_z90|h56|rows1200 0.263 vs 0.301",
+   "linear@0.12|f2_z90|h56|rows700 0.159 vs 0.203",
+   "linear@0.12|f2_z90|h7|rows700 0.534 vs 0.646",
+   "linear@0.12|f2_z90|h90|rows1200 0.206 vs 0.234",
+   "linear@0.12|f2_z90|h90|rows700 0.116 vs 0.159"
+  ],
+  "i1": [
+   "linear@0.06|f2_raw|h28|rows700 0.150 vs 0.170",
+   "linear@0.06|f2_raw|h56|rows1200 0.132 vs 0.147",
+   "linear@0.06|f2_raw|h56|rows700 0.075 vs 0.107",
+   "linear@0.06|f2_raw|h7|rows700 0.302 vs 0.348",
+   "linear@0.06|f2_raw|h90|rows1200 0.076 vs 0.114",
+   "linear@0.06|f2_raw|h90|rows700 0.029 vs 0.083",
+   "linear@0.06|f2_z90|h28|rows1200 0.202 vs 0.241",
+   "linear@0.06|f2_z90|h28|rows700 0.135 vs 0.155",
+   "linear@0.06|f2_z90|h56|rows1200 0.130 vs 0.160",
+   "linear@0.06|f2_z90|h56|rows700 0.082 vs 0.122",
+   "linear@0.06|f2_z90|h7|rows1200 0.369 vs 0.424",
+   "linear@0.06|f2_z90|h7|rows700 0.242 vs 0.299",
+   "linear@0.06|f2_z90|h90|rows1200 0.102 vs 0.120",
+   "linear@0.06|f2_z90|h90|rows700 0.057 vs 0.099",
+   "linear@0.12|f2_raw|h28|rows700 0.334 vs 0.372",
+   "linear@0.12|f2_raw|h56|rows1200 0.265 vs 0.302",
+   "linear@0.12|f2_raw|h56|rows700 0.133 vs 0.198",
+   "linear@0.12|f2_raw|h90|rows1200 0.136 vs 0.188",
+   "linear@0.12|f2_raw|h90|rows700 0.035 vs 0.130",
+   "linear@0.12|f2_z90|h28|rows1200 0.464 vs 0.523",
+   "linear@0.12|f2_z90|h28|rows700 0.261 vs 0.337",
+   "linear@0.12|f2_z90|h56|rows1200 0.254 vs 0.301",
+   "linear@0.12|f2_z90|h56|rows700 0.141 vs 0.203",
+   "linear@0.12|f2_z90|h7|rows700 0.532 vs 0.646",
+   "linear@0.12|f2_z90|h90|rows1200 0.188 vs 0.234",
+   "linear@0.12|f2_z90|h90|rows700 0.082 vs 0.159"
+  ],
+  "s2": [
+   "linear@0.06|f2_raw|h56|rows700 0.090 vs 0.107",
+   "linear@0.06|f2_raw|h7|rows700 0.302 vs 0.348",
+   "linear@0.06|f2_raw|h90|rows1200 0.085 vs 0.114",
+   "linear@0.06|f2_raw|h90|rows700 0.053 vs 0.083",
+   "linear@0.06|f2_z90|h28|rows1200 0.203 vs 0.241",
+   "linear@0.06|f2_z90|h28|rows700 0.138 vs 0.155",
+   "linear@0.06|f2_z90|h56|rows1200 0.141 vs 0.160",
+   "linear@0.06|f2_z90|h56|rows700 0.097 vs 0.122",
+   "linear@0.06|f2_z90|h7|rows1200 0.369 vs 0.424",
+   "linear@0.06|f2_z90|h7|rows700 0.243 vs 0.299",
+   "linear@0.06|f2_z90|h90|rows1200 0.096 vs 0.120",
+   "linear@0.06|f2_z90|h90|rows700 0.061 vs 0.099",
+   "linear@0.12|f2_raw|h56|rows700 0.166 vs 0.198",
+   "linear@0.12|f2_raw|h90|rows1200 0.155 vs 0.188",
+   "linear@0.12|f2_raw|h90|rows700 0.081 vs 0.130",
+   "linear@0.12|f2_z90|h28|rows1200 0.466 vs 0.523",
+   "linear@0.12|f2_z90|h28|rows700 0.263 vs 0.337",
+   "linear@0.12|f2_z90|h56|rows1200 0.266 vs 0.301",
+   "linear@0.12|f2_z90|h56|rows700 0.157 vs 0.203",
+   "linear@0.12|f2_z90|h7|rows700 0.534 vs 0.646",
+   "linear@0.12|f2_z90|h90|rows1200 0.185 vs 0.234",
+   "linear@0.12|f2_z90|h90|rows700 0.099 vs 0.159"
+  ],
+  "wb": [
+   "linear@0.06|f2_raw|h28|rows1200 0.119 vs 0.249",
+   "linear@0.06|f2_raw|h28|rows2500 0.216 vs 0.418",
+   "linear@0.06|f2_raw|h28|rows4000 0.366 vs 0.556",
+   "linear@0.06|f2_raw|h28|rows700 0.099 vs 0.170",
+   "linear@0.06|f2_raw|h56|rows1200 0.096 vs 0.147",
+   "linear@0.06|f2_raw|h56|rows2500 0.132 vs 0.238",
+   "linear@0.06|f2_raw|h56|rows4000 0.212 vs 0.324",
+   "linear@0.06|f2_raw|h56|rows700 0.067 vs 0.107",
+   "linear@0.06|f2_raw|h7|rows1200 0.196 vs 0.481",
+   "linear@0.06|f2_raw|h7|rows2500 0.413 vs 0.732",
+   "linear@0.06|f2_raw|h7|rows4000 0.626 vs 0.869",
+   "linear@0.06|f2_raw|h7|rows700 0.146 vs 0.348",
+   "linear@0.06|f2_raw|h90|rows1200 0.077 vs 0.114",
+   "linear@0.06|f2_raw|h90|rows2500 0.112 vs 0.171",
+   "linear@0.06|f2_raw|h90|rows4000 0.164 vs 0.234",
+   "linear@0.06|f2_raw|h90|rows700 0.064 vs 0.083",
+   "linear@0.06|f2_z90|h28|rows1200 0.108 vs 0.241",
+   "linear@0.06|f2_z90|h28|rows2500 0.201 vs 0.382",
+   "linear@0.06|f2_z90|h28|rows4000 0.303 vs 0.511",
+   "linear@0.06|f2_z90|h28|rows700 0.088 vs 0.155",
+   "linear@0.06|f2_z90|h56|rows1200 0.085 vs 0.160",
+   "linear@0.06|f2_z90|h56|rows2500 0.136 vs 0.238",
+   "linear@0.06|f2_z90|h56|rows4000 0.193 vs 0.317",
+   "linear@0.06|f2_z90|h56|rows700 0.065 vs 0.122",
+   "linear@0.06|f2_z90|h7|rows1200 0.174 vs 0.424",
+   "linear@0.06|f2_z90|h7|rows2500 0.346 vs 0.647",
+   "linear@0.06|f2_z90|h7|rows4000 0.548 vs 0.811",
+   "linear@0.06|f2_z90|h7|rows700 0.123 vs 0.299",
+   "linear@0.06|f2_z90|h90|rows1200 0.077 vs 0.120",
+   "linear@0.06|f2_z90|h90|rows2500 0.122 vs 0.193",
+   "linear@0.06|f2_z90|h90|rows4000 0.168 vs 0.266",
+   "linear@0.06|f2_z90|h90|rows700 0.060 vs 0.099",
+   "linear@0.12|f2_raw|h28|rows1200 0.245 vs 0.578",
+   "linear@0.12|f2_raw|h28|rows2500 0.529 vs 0.832",
+   "linear@0.12|f2_raw|h28|rows4000 0.767 vs 0.942",
+   "linear@0.12|f2_raw|h28|rows700 0.183 vs 0.372",
+   "linear@0.12|f2_raw|h56|rows1200 0.163 vs 0.302",
+   "linear@0.12|f2_raw|h56|rows2500 0.302 vs 0.540",
+   "linear@0.12|f2_raw|h56|rows4000 0.498 vs 0.716",
+   "linear@0.12|f2_raw|h56|rows700 0.112 vs 0.198",
+   "linear@0.12|f2_raw|h7|rows1200 0.469 vs 0.898",
+   "linear@0.12|f2_raw|h7|rows2500 0.835 vs 0.990",
+   "linear@0.12|f2_raw|h7|rows700 0.336 vs 0.727",
+   "linear@0.12|f2_raw|h90|rows1200 0.112 vs 0.188",
+   "linear@0.12|f2_raw|h90|rows2500 0.205 vs 0.357",
+   "linear@0.12|f2_raw|h90|rows4000 0.349 vs 0.515",
+   "linear@0.12|f2_raw|h90|rows700 0.086 vs 0.130",
+   "linear@0.12|f2_z90|h28|rows1200 0.205 vs 0.523",
+   "linear@0.12|f2_z90|h28|rows2500 0.449 vs 0.790",
+   "linear@0.12|f2_z90|h28|rows4000 0.694 vs 0.920",
+   "linear@0.12|f2_z90|h28|rows700 0.142 vs 0.337",
+   "linear@0.12|f2_z90|h56|rows1200 0.133 vs 0.301",
+   "linear@0.12|f2_z90|h56|rows2500 0.281 vs 0.539",
+   "linear@0.12|f2_z90|h56|rows4000 0.446 vs 0.710",
+   "linear@0.12|f2_z90|h56|rows700 0.100 vs 0.203",
+   "linear@0.12|f2_z90|h7|rows1200 0.398 vs 0.827",
+   "linear@0.12|f2_z90|h7|rows2500 0.746 vs 0.982",
+   "linear@0.12|f2_z90|h7|rows700 0.258 vs 0.646",
+   "linear@0.12|f2_z90|h90|rows1200 0.108 vs 0.234",
+   "linear@0.12|f2_z90|h90|rows2500 0.227 vs 0.427",
+   "linear@0.12|f2_z90|h90|rows4000 0.374 vs 0.606",
+   "linear@0.12|f2_z90|h90|rows700 0.087 vs 0.159"
+  ]
+ },
+ "single_power_cells": 64,
+ "tournament": {
+  "boundary/B/level@rows2500_regime100_drift0.003_rho0.9": {
+   "baseline": {
+    "any_false_0.05": [
+     169,
+     2000
+    ],
+    "any_false_0.1": [
+     323,
+     2000
+    ],
+    "any_false_own": [
+     323,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     86,
+     2000
+    ],
+    "any_false_0.1": [
+     191,
+     2000
+    ],
+    "any_false_own": [
+     191,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     112,
+     2000
+    ],
+    "any_false_0.1": [
+     223,
+     2000
+    ],
+    "any_false_own": [
+     223,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "control/B/grid@rows2500_regime700_drift0.003_rho0.995": {
+   "baseline": {
+    "any_false_0.05": [
+     106,
+     2000
+    ],
+    "any_false_0.1": [
+     227,
+     2000
+    ],
+    "any_false_own": [
+     227,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     96,
+     2000
+    ],
+    "any_false_0.1": [
+     194,
+     2000
+    ],
+    "any_false_own": [
+     194,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     85,
+     2000
+    ],
+    "any_false_0.1": [
+     177,
+     2000
+    ],
+    "any_false_own": [
+     177,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "control/B/level@rows2500_regime700_drift0.0_rho0.999": {
+   "baseline": {
+    "any_false_0.05": [
+     83,
+     2000
+    ],
+    "any_false_0.1": [
+     183,
+     2000
+    ],
+    "any_false_own": [
+     183,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     94,
+     2000
+    ],
+    "any_false_0.1": [
+     188,
+     2000
+    ],
+    "any_false_own": [
+     188,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     1,
+     2000
+    ],
+    "any_false_0.1": [
+     1,
+     2000
+    ],
+    "any_false_own": [
+     1,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "decoy/features_shift/linear@3": {
+   "baseline": {
+    "any_false_0.05": [
+     25,
+     500
+    ],
+    "any_false_0.1": [
+     49,
+     500
+    ],
+    "any_false_own": [
+     49,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ],
+    "family_pass": true
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     32,
+     500
+    ],
+    "any_false_0.1": [
+     54,
+     500
+    ],
+    "any_false_own": [
+     54,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ],
+    "family_pass": false
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     21,
+     500
+    ],
+    "any_false_0.1": [
+     39,
+     500
+    ],
+    "any_false_own": [
+     39,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ],
+    "family_pass": true
+   }
+  },
+  "decoy/returns_shift/linear@3": {
+   "baseline": {
+    "any_false_0.05": [
+     32,
+     500
+    ],
+    "any_false_0.1": [
+     61,
+     500
+    ],
+    "any_false_own": [
+     61,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ],
+    "family_pass": false
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     23,
+     500
+    ],
+    "any_false_0.1": [
+     54,
+     500
+    ],
+    "any_false_own": [
+     54,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ],
+    "family_pass": true
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     28,
+     500
+    ],
+    "any_false_0.1": [
+     52,
+     500
+    ],
+    "any_false_own": [
+     52,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ],
+    "family_pass": false
+   }
+  },
+  "decoy/returns_sign/linear@3": {
+   "baseline": {
+    "any_false_0.05": [
+     28,
+     500
+    ],
+    "any_false_0.1": [
+     49,
+     500
+    ],
+    "any_false_own": [
+     49,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ],
+    "family_pass": false
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     19,
+     500
+    ],
+    "any_false_0.1": [
+     44,
+     500
+    ],
+    "any_false_own": [
+     44,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ],
+    "family_pass": true
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     21,
+     500
+    ],
+    "any_false_0.1": [
+     40,
+     500
+    ],
+    "any_false_own": [
+     40,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ],
+    "family_pass": true
+   }
+  },
+  "effect/conditional@1": {
+   "baseline": {
+    "any_false_0.05": [
+     22,
+     500
+    ],
+    "any_false_0.1": [
+     41,
+     500
+    ],
+    "any_false_own": [
+     41,
+     500
+    ],
+    "any_true_own": [
+     31,
+     500
+    ]
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     22,
+     500
+    ],
+    "any_false_0.1": [
+     43,
+     500
+    ],
+    "any_false_own": [
+     43,
+     500
+    ],
+    "any_true_own": [
+     1,
+     500
+    ]
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     14,
+     500
+    ],
+    "any_false_0.1": [
+     30,
+     500
+    ],
+    "any_false_own": [
+     30,
+     500
+    ],
+    "any_true_own": [
+     30,
+     500
+    ]
+   }
+  },
+  "effect/linear@0.2": {
+   "baseline": {
+    "any_false_0.05": [
+     22,
+     500
+    ],
+    "any_false_0.1": [
+     42,
+     500
+    ],
+    "any_false_own": [
+     42,
+     500
+    ],
+    "any_true_own": [
+     8,
+     500
+    ]
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     19,
+     500
+    ],
+    "any_false_0.1": [
+     42,
+     500
+    ],
+    "any_false_own": [
+     42,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ]
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     21,
+     500
+    ],
+    "any_false_0.1": [
+     36,
+     500
+    ],
+    "any_false_own": [
+     36,
+     500
+    ],
+    "any_true_own": [
+     6,
+     500
+    ]
+   }
+  },
+  "effect/linear@0.5": {
+   "baseline": {
+    "any_false_0.05": [
+     18,
+     500
+    ],
+    "any_false_0.1": [
+     49,
+     500
+    ],
+    "any_false_own": [
+     49,
+     500
+    ],
+    "any_true_own": [
+     19,
+     500
+    ]
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     11,
+     500
+    ],
+    "any_false_0.1": [
+     40,
+     500
+    ],
+    "any_false_own": [
+     40,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ]
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     19,
+     500
+    ],
+    "any_false_0.1": [
+     37,
+     500
+    ],
+    "any_false_own": [
+     37,
+     500
+    ],
+    "any_true_own": [
+     18,
+     500
+    ]
+   }
+  },
+  "effect/linear@1": {
+   "baseline": {
+    "any_false_0.05": [
+     18,
+     500
+    ],
+    "any_false_0.1": [
+     34,
+     500
+    ],
+    "any_false_own": [
+     34,
+     500
+    ],
+    "any_true_own": [
+     52,
+     500
+    ]
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     21,
+     500
+    ],
+    "any_false_0.1": [
+     38,
+     500
+    ],
+    "any_false_own": [
+     38,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ]
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     17,
+     500
+    ],
+    "any_false_0.1": [
+     34,
+     500
+    ],
+    "any_false_own": [
+     34,
+     500
+    ],
+    "any_true_own": [
+     53,
+     500
+    ]
+   }
+  },
+  "effect/linear@3": {
+   "baseline": {
+    "any_false_0.05": [
+     28,
+     500
+    ],
+    "any_false_0.1": [
+     58,
+     500
+    ],
+    "any_false_own": [
+     58,
+     500
+    ],
+    "any_true_own": [
+     451,
+     500
+    ]
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     33,
+     500
+    ],
+    "any_false_0.1": [
+     61,
+     500
+    ],
+    "any_false_own": [
+     61,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ]
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     22,
+     500
+    ],
+    "any_false_0.1": [
+     45,
+     500
+    ],
+    "any_false_own": [
+     45,
+     500
+    ],
+    "any_true_own": [
+     449,
+     500
+    ]
+   },
+   "lab.stat02:pipeline_b1batch": {
+    "any_false_0.05": [
+     25,
+     500
+    ],
+    "any_false_0.1": [
+     53,
+     500
+    ],
+    "any_false_own": [
+     53,
+     500
+    ],
+    "any_true_own": [
+     450,
+     500
+    ]
+   },
+   "lab.stat02:pipeline_c10": {
+    "any_false_0.05": [
+     23,
+     500
+    ],
+    "any_false_0.1": [
+     48,
+     500
+    ],
+    "any_false_own": [
+     48,
+     500
+    ],
+    "any_true_own": [
+     446,
+     500
+    ]
+   },
+   "lab.stat02:pipeline_common": {
+    "any_false_0.05": [
+     4,
+     500
+    ],
+    "any_false_0.1": [
+     15,
+     500
+    ],
+    "any_false_own": [
+     15,
+     500
+    ],
+    "any_true_own": [
+     130,
+     500
+    ]
+   },
+   "lab.stat02:pipeline_common_screen": {
+    "any_false_0.05": [
+     14,
+     500
+    ],
+    "any_false_0.1": [
+     24,
+     500
+    ],
+    "any_false_own": [
+     24,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ]
+   },
+   "lab.stat02:pipeline_dual": {
+    "any_false_0.05": [
+     23,
+     500
+    ],
+    "any_false_0.1": [
+     42,
+     500
+    ],
+    "any_false_own": [
+     42,
+     500
+    ],
+    "any_true_own": [
+     449,
+     500
+    ]
+   },
+   "lab.stat02:pipeline_screen": {
+    "any_false_0.05": [
+     29,
+     500
+    ],
+    "any_false_0.1": [
+     46,
+     500
+    ],
+    "any_false_own": [
+     46,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ]
+   }
+  },
+  "effect/single_regime@1": {
+   "baseline": {
+    "any_false_0.05": [
+     25,
+     500
+    ],
+    "any_false_0.1": [
+     56,
+     500
+    ],
+    "any_false_own": [
+     56,
+     500
+    ],
+    "any_true_own": [
+     25,
+     500
+    ]
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     30,
+     500
+    ],
+    "any_false_0.1": [
+     52,
+     500
+    ],
+    "any_false_own": [
+     52,
+     500
+    ],
+    "any_true_own": [
+     0,
+     500
+    ]
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     21,
+     500
+    ],
+    "any_false_0.1": [
+     46,
+     500
+    ],
+    "any_false_own": [
+     46,
+     500
+    ],
+    "any_true_own": [
+     25,
+     500
+    ]
+   }
+  },
+  "effect/threshold@1": {
+   "baseline": {
+    "any_false_0.05": [
+     19,
+     500
+    ],
+    "any_false_0.1": [
+     50,
+     500
+    ],
+    "any_false_own": [
+     50,
+     500
+    ],
+    "any_true_own": [
+     18,
+     500
+    ]
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     21,
+     500
+    ],
+    "any_false_0.1": [
+     40,
+     500
+    ],
+    "any_false_own": [
+     40,
+     500
+    ],
+    "any_true_own": [
+     12,
+     500
+    ]
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     25,
+     500
+    ],
+    "any_false_0.1": [
+     46,
+     500
+    ],
+    "any_false_own": [
+     46,
+     500
+    ],
+    "any_true_own": [
+     8,
+     500
+    ]
+   }
+  },
+  "market/null/grid": {
+   "baseline": {
+    "any_false_0.05": [
+     123,
+     2000
+    ],
+    "any_false_0.1": [
+     224,
+     2000
+    ],
+    "any_false_own": [
+     224,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     109,
+     2000
+    ],
+    "any_false_0.1": [
+     206,
+     2000
+    ],
+    "any_false_own": [
+     206,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     116,
+     2000
+    ],
+    "any_false_0.1": [
+     196,
+     2000
+    ],
+    "any_false_own": [
+     196,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "market/null/level": {
+   "baseline": {
+    "any_false_0.05": [
+     106,
+     2000
+    ],
+    "any_false_0.1": [
+     234,
+     2000
+    ],
+    "any_false_own": [
+     234,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     83,
+     2000
+    ],
+    "any_false_0.1": [
+     182,
+     2000
+    ],
+    "any_false_own": [
+     182,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     5,
+     2000
+    ],
+    "any_false_0.1": [
+     11,
+     2000
+    ],
+    "any_false_own": [
+     11,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "market/regime/grid_exogenous": {
+   "baseline": {
+    "any_false_0.05": [
+     98,
+     2000
+    ],
+    "any_false_0.1": [
+     211,
+     2000
+    ],
+    "any_false_own": [
+     211,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     95,
+     2000
+    ],
+    "any_false_0.1": [
+     188,
+     2000
+    ],
+    "any_false_own": [
+     188,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     91,
+     2000
+    ],
+    "any_false_0.1": [
+     175,
+     2000
+    ],
+    "any_false_own": [
+     175,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "market/regime/level_exogenous": {
+   "baseline": {
+    "any_false_0.05": [
+     445,
+     2000
+    ],
+    "any_false_0.1": [
+     672,
+     2000
+    ],
+    "any_false_own": [
+     672,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     127,
+     2000
+    ],
+    "any_false_0.1": [
+     228,
+     2000
+    ],
+    "any_false_own": [
+     228,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     4,
+     2000
+    ],
+    "any_false_0.1": [
+     5,
+     2000
+    ],
+    "any_false_own": [
+     5,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "trap/B/level@rows2500_regime400_drift0.003_rho0.98": {
+   "baseline": {
+    "any_false_0.05": [
+     268,
+     2000
+    ],
+    "any_false_0.1": [
+     471,
+     2000
+    ],
+    "any_false_own": [
+     471,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     127,
+     2000
+    ],
+    "any_false_0.1": [
+     252,
+     2000
+    ],
+    "any_false_own": [
+     252,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     80,
+     2000
+    ],
+    "any_false_0.1": [
+     176,
+     2000
+    ],
+    "any_false_own": [
+     176,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "trap/B/level@rows2500_regime400_drift0.003_rho0.995": {
+   "baseline": {
+    "any_false_0.05": [
+     553,
+     2000
+    ],
+    "any_false_0.1": [
+     791,
+     2000
+    ],
+    "any_false_own": [
+     791,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     146,
+     2000
+    ],
+    "any_false_0.1": [
+     272,
+     2000
+    ],
+    "any_false_own": [
+     272,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     6,
+     2000
+    ],
+    "any_false_0.1": [
+     8,
+     2000
+    ],
+    "any_false_own": [
+     8,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "trap/B/level@rows2500_regime700_drift0.003_rho0.995": {
+   "baseline": {
+    "any_false_0.05": [
+     537,
+     2000
+    ],
+    "any_false_0.1": [
+     781,
+     2000
+    ],
+    "any_false_own": [
+     781,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     151,
+     2000
+    ],
+    "any_false_0.1": [
+     276,
+     2000
+    ],
+    "any_false_own": [
+     276,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     5,
+     2000
+    ],
+    "any_false_0.1": [
+     9,
+     2000
+    ],
+    "any_false_own": [
+     9,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "trap/B/level@rows2500_regime700_drift0.003_rho0.999": {
+   "baseline": {
+    "any_false_0.05": [
+     770,
+     2000
+    ],
+    "any_false_0.1": [
+     1033,
+     2000
+    ],
+    "any_false_own": [
+     1033,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     174,
+     2000
+    ],
+    "any_false_0.1": [
+     300,
+     2000
+    ],
+    "any_false_own": [
+     300,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     1,
+     2000
+    ],
+    "any_false_0.1": [
+     3,
+     2000
+    ],
+    "any_false_own": [
+     3,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  },
+  "trap/B/level@rows4000_regime700_drift0.003_rho0.995": {
+   "baseline": {
+    "any_false_0.05": [
+     510,
+     2000
+    ],
+    "any_false_0.1": [
+     758,
+     2000
+    ],
+    "any_false_own": [
+     758,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": false
+   },
+   "i1_candidate": {
+    "any_false_0.05": [
+     123,
+     2000
+    ],
+    "any_false_0.1": [
+     240,
+     2000
+    ],
+    "any_false_own": [
+     240,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   },
+   "lab.stat02:pipeline": {
+    "any_false_0.05": [
+     2,
+     2000
+    ],
+    "any_false_0.1": [
+     3,
+     2000
+    ],
+    "any_false_own": [
+     3,
+     2000
+    ],
+    "any_true_own": [
+     0,
+     2000
+    ],
+    "family_pass": true
+   }
+  }
+ }
+}
