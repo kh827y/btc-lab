@@ -263,3 +263,18 @@ class LocalRunnerTest(unittest.TestCase):
                 self.assertEqual(result["requests"],0)
                 with self.assertRaises(ValueError):
                     r.oi_archive_result(job,no_fetch,lambda _:b'{"sha":"wrong"}',lambda _:None)
+
+
+    def test_oi_grid_job_fixed_fields_and_public_files(self):
+        job={"id":"oi-grid-1","task":"oi_grid_audit","commit":"a"*40}
+        self.assertEqual(r.validate_job(job),job)
+        for k,v in (("path","D:/"),("start","2024-01"),("args",[]),("url","x")):
+            with self.assertRaises(ValueError):
+                r.validate_job({**job,k:v})
+        prefix="https://raw.githubusercontent.com/kh827y/btc-lab/"+job["commit"]+"/"
+        with patch.object(r,"http",return_value=b"fixture") as http:
+            for name in ("audit_oi_raw.py","docker_oi_audit_task.py"):
+                r.public_fetch(prefix+name,"token",limit=256*1024)
+                http.assert_called_with(prefix+name,limit=256*1024)
+            with self.assertRaises(ValueError):
+                r.public_fetch(prefix+"audit_local_acquisition.py","token")

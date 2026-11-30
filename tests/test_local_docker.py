@@ -89,3 +89,53 @@ class LocalDockerTest(unittest.TestCase):
                 d.prepare_test_image(control)
             self.assertEqual((control/"test_image.txt").read_text(),old)
             self.assertEqual((control/d.TEST_IMAGE_FILE).read_text(),new)
+
+
+    def test_oi_grid_fixed_readonly_mount_and_stage(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            oi=root/"data"/"acquisition_post2023"/"binance_derivatives_v1"/"metrics"
+            job={"id":"oi","commit":"a"*40,"task":"oi_grid_audit"}
+            folder=root/"job"
+            folder.mkdir()
+            def fetch(url,**kw):
+                if url.endswith("/commits/main"):
+                    return json.dumps({"sha":job["commit"]}).encode()
+                self.assertIn(url.rsplit("/",1)[-1],d.OI_FILES)
+                self.assertEqual(kw,{"limit":256*1024})
+                return b"pass"
+            with patch.object(d,"ROOT",root),patch.object(d,"OI_ARCHIVE",oi):
+                code=d.stage(job,folder,fetch)
+                self.assertEqual(sorted(p.name for p in code.iterdir()),sorted(d.OI_FILES))
+                args=d.create_args("btc-lab-"+"a"*32,code,"sha256:"+"b"*64,"oi_grid_audit")
+                self.assertEqual([args[i+1] for i,v in enumerate(args) if v=="--mount"],
+                    ["type=bind,source="+str(code)+",target=/app,readonly",
+                     "type=bind,source="+str(oi)+",target=/oi,readonly"])
+                self.assertEqual(args[args.index("--network")+1],"none")
+                self.assertIn("--read-only",args)
+                self.assertIn("--cap-drop",args)
+                self.assertIn("--user",args)
+                self.assertEqual(args[-1],"/app/docker_oi_audit_task.py")
+                with self.assertRaises(ValueError):
+                    d.stage({**job,"commit":"b"*40},folder,lambda url:json.dumps({"sha":"a"*40}).encode())
+
+    def test_oi_report_schema_and_budget(self):
+        import json
+        from datetime import date,timedelta
+        from docker_oi_audit_task import report
+        with tempfile.TemporaryDirectory() as tmp:
+            missing=report(Path(tmp))
+        d.validate_oi_report(missing)
+        self.assertEqual(missing["status"],"error")
+        self.assertEqual(missing["expected_days"],821)
+        rows=[[(date(2024,1,1)+timedelta(days=i)).isoformat(),"a"*64,2000,288,*([2000]*7),288]
+              for i in range(821)]
+        good={**missing,"status":"ok","days":rows,"inspected_days":821,"valid_slots":821*288}
+        self.assertIs(d.validate_oi_report(good),good)
+        self.assertLess(len(json.dumps(good,separators=(",",":")).encode()),d.MAX_REPORT)
+        for bad in ({**good,"private":"data"},{**good,"valid_slots":1},{**good,"research_eligible":True},
+                    {**good,"days":[[rows[0][0],"not a hash",*rows[0][2:]],*rows[1:]]},
+                    {**good,"days":[[*rows[0],"market value"],*rows[1:]]}):
+            with self.assertRaises(ValueError):
+                d.validate_oi_report(bad)

@@ -29,7 +29,7 @@ import local_docker
 ROOT = Path(r"D:\Проекты\btc-lab")
 CONTROL = ROOT / "data" / "local_runner"
 OFFICIAL = "kh827y/btc-lab"
-TASKS = {"market_state", "archive_check", "unit_tests", "ci_wait", "oi_archive", "oi_archive_batch"}
+TASKS = {"market_state", "archive_check", "unit_tests", "ci_wait", "oi_archive", "oi_archive_batch", "oi_grid_audit"}
 CI_WORKFLOW = "lab_tests.yml"
 CLOUD_TASKS = {"market_state", "ci_wait"}
 OI_BASE = "https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/"
@@ -148,7 +148,7 @@ def public_fetch(url, token=None, *, limit=2*1024*1024):
         +r"[0-9a-f]{40}&per_page=20",url):
         return http(url,token,limit=limit)
     if re.fullmatch(r"https://codeload\.github\.com/kh827y/btc-lab/zip/[0-9a-f]{40}",url) or re.fullmatch(
-        r"https://raw\.githubusercontent\.com/kh827y/btc-lab/[0-9a-f]{40}/(?:docker_archive_task|binance_minute)\.py",url):
+        r"https://raw\.githubusercontent\.com/kh827y/btc-lab/[0-9a-f]{40}/(?:docker_archive_task|binance_minute|docker_oi_audit_task|audit_oi_raw)\.py",url):
         return http(url,limit=limit)
     raise ValueError("Public source destination rejected")
 
@@ -369,6 +369,7 @@ def oi_archive_result(job,fetch=oi_fetch,public_reader=public_fetch,wait=time.sl
         out["charged_bytes"]-=limit-len(raw)
         return raw
     d=a
+    print("OI acquisition:",job["id"],"0/"+str(expected),flush=True)
     while d<b:
         label=d.isoformat()
         name="BTCUSDT-metrics-"+label+".zip"
@@ -413,6 +414,8 @@ def oi_archive_result(job,fetch=oi_fetch,public_reader=public_fetch,wait=time.sl
             out["status"]="error"
             break
         d+=timedelta(days=1)
+        if len(out["days"])%25==0 or d==b:
+            print("OI acquisition:",job["id"],str(len(out["days"]))+"/"+str(expected),flush=True)
     out["finished_utc"]=utc()
     return out
 
@@ -467,7 +470,7 @@ def handle(job,cfg,token,relay=None,*,public_reader=public_fetch):
         if any(result.get(k)!=v for k,v in job.items()):
             raise ValueError("Local result ID collision")
     else:
-        if job["task"] in ("archive_check","unit_tests"):
+        if job["task"] in ("archive_check","unit_tests","oi_grid_audit"):
             if folder.exists():
                 result={"version":"docker-job-result-v1",**job,"status":"interrupted",
                         "requires_owner":True,"finished_utc":utc()}
