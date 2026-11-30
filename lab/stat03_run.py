@@ -98,10 +98,22 @@ def _m_clock(**kw):
     return fn
 
 
+def _m_scaled(**kw):
+    def fn(c):
+        return S3.scaled_test(c["tr"], **kw)
+    return fn
+
+
 # label -> fn(context) -> {"t", "p_upper", "p_lower", "p_two", "eligible", "reasons"}; the context
 # holds the spec `n`, the trial `tr`, its STAT-02 class `cls`, the dataset head `ex` and the seed.
 METHODS = {"b1": _m_b1, "cbt": _m_cbt, "i1": _m_i1, "s2": _m_s2,
-           "vc": _m_clock(), "vcw": _m_clock(vol=False)}
+           "vc": _m_clock(), "vcw": _m_clock(vol=False),
+           "sgn": _m_scaled(mode="sign"), "sgnw": _m_scaled(mode="sign", vol=False),
+           "nrm": _m_scaled(mode="norm"), "rawv": _m_scaled(mode="raw"),
+           "sgnz": _m_scaled(mode="sign", alloc="zero_sum"), "rawz": _m_scaled(mode="raw", vol=False, alloc="zero_sum"),
+           # the same statistics whatever the number of batches (two are enough): selection by eligibility
+           "s2any": lambda c: _from_t(*(lambda r: (r["t"], r["q"], r["q"] >= 2))(S2.block_test(c["tr"], c["cls"]))),
+           "sgnany": _m_scaled(mode="sign", q_min=2), "nrmany": _m_scaled(mode="norm", q_min=2)}
 
 
 def _reason(text):
