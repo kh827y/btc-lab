@@ -27,6 +27,11 @@ SINGLE_FIELDS = ("world", "true_null", "rule", "class_true", "class_assigned", "
                  "eligible", "dropped", "upper", "lower", "two_sided", "sum_t", "sum_t2")
 FAMILY_FIELDS = ("world", "true_null", "family", "size", "horizon", "bars", "seen", "eligible", "any_false_05",
                  "any_false_10", "any_true_05", "any_true_10", "admitted_members", "class_mix")
+# Supplementary section -> the section whose records it extends (PROTOCOL.md section 4): further
+# simulations of the same world, rule, horizon and rows on seeds of their own.
+SUPPLEMENT = {"path_more_stress": "path_stress", "path_more_lab": "path_lab", "path_more_endo": "path_endo",
+              "path_more_market": "path_market", "path_more_asym": "path_asym"}
+SUMMED = ("seen", "eligible", "upper", "lower", "two_sided", "sum_t", "sum_t2", "seconds", "paths")
 PIPELINE = {"R2": "lab.stat03:pipeline", "R1_refused": "lab.stat03:pipeline_refuse"}
 POSITIVE_CELL = "effect/linear@3"
 PLANTED_COLUMN = "flow"               # the column of the BENCH-01 market that carries the planted effect
@@ -76,16 +81,42 @@ def verdict(status, coverage):
 
 
 # -- collections --------------------------------------------------------------------------------------
+def pooled(a, b):
+    """One single-test record from a record and its supplement: counts and sums added, the mean
+    memory weighted by eligible simulations."""
+    out = dict(a)
+    for k in SUMMED:
+        out[k] = a.get(k, 0) + b.get(k, 0)
+    out["dropped"] = {k: a["dropped"].get(k, 0) + b["dropped"].get(k, 0)
+                      for k in sorted(set(a["dropped"]) | set(b["dropped"]))}
+    n = out["eligible"]
+    out["tau"] = round(((a["tau"] or 0.0) * a["eligible"] + (b["tau"] or 0.0) * b["eligible"]) / n, 3) if n else None
+    out["supplemented"] = True
+    return out
+
+
 def collect(result):
-    single, family, tour = [], [], []
+    """(single records, family records, tournament units) of a result file. A record of a
+    supplementary section is added to the record of its parent section with the same world,
+    rule, horizon, rows, method and assigned class, and never stands alone."""
+    single, family, tour, extra = [], [], [], []
     for uid in sorted(result["units"]):
         u = result["units"][uid]
         for r in u.get("single", ()):
-            single.append(dict(r, section=u["section"]))
+            (extra if u["section"] in SUPPLEMENT else single).append(dict(r, section=u["section"]))
         for r in u.get("family", ()):
             family.append(dict(r, section=u["section"]))
         if u["type"] == "tournament":
             tour.append(u)
+    key = lambda r, section: (section, r["world"], r["rule"], r["horizon"], r["bars"], r["method"], r["class_assigned"])
+    index = {key(r, r["section"]): i for i, r in enumerate(single)}
+    for r in extra:
+        k = key(r, SUPPLEMENT[r["section"]])
+        if k in index:
+            single[index[k]] = pooled(single[index[k]], r)
+        else:                       # the parent unit is missing (partial file): kept under the parent's name
+            index[k] = len(single)
+            single.append(dict(r, section=SUPPLEMENT[r["section"]], supplemented=True))
     return single, family, tour
 
 
@@ -187,6 +218,12 @@ def probes(single, family):
     return {"A": a, "B": b}
 
 
+def _share(own, base):
+    """Power of a method against that of B1 in one cell: the ratio (None where B1 never rejects)
+    and whether the cell reaches POWER_SHARE of B1."""
+    return {"ratio": round(own / base, 4) if base > 0 else None, "met": bool(own >= POWER_SHARE * base)}
+
+
 def criterion_d(single, family, tour):
     cells = {}
     for r in single:
@@ -199,15 +236,16 @@ def criterion_d(single, family, tour):
         rows = []
         for key in sorted(cells):
             base, own = cells[key].get("b1"), cells[key].get(method)
-            if not base or not own or not base[1]:
+            if not base or not own or not base[0] or not own[0]:
                 continue
-            ratio = (own[1] / own[0]) / (base[1] / base[0])
             rows.append({"world": key[0], "rule": key[1], "horizon": key[2], "bars": key[3],
-                         "b1": rate(base[1], base[0]), "method": rate(own[1], own[0]), "ratio": round(ratio, 4)})
-        single_out[method] = {"cells": len(rows), "at_least_90": sum(r["ratio"] >= POWER_SHARE for r in rows),
-                              "by_bars": {str(b): [sum(r["ratio"] >= POWER_SHARE for r in rows if r["bars"] == b),
+                         "b1": rate(base[1], base[0]), "method": rate(own[1], own[0]),
+                         **_share(own[1] / own[0], base[1] / base[0])})
+        single_out[method] = {"cells": len(rows), "at_least_90": sum(r["met"] for r in rows),
+                              "by_bars": {str(b): [sum(r["met"] for r in rows if r["bars"] == b),
                                                    sum(r["bars"] == b for r in rows),
-                                                   round(min((r["ratio"] for r in rows if r["bars"] == b), default=0), 4)]
+                                                   min((r["ratio"] for r in rows if r["bars"] == b
+                                                        and r["ratio"] is not None), default=None)]
                                           for b in sorted({r["bars"] for r in rows})},
                               "rows": rows}
     fam = {}
@@ -219,14 +257,13 @@ def criterion_d(single, family, tour):
         rows = []
         for key in sorted(fam):
             base, own = fam[key].get("b1"), fam[key].get(method)
-            if not base or not own or not base["any_true_10"]:
+            if not base or not own or not base["seen"] or not own["seen"]:
                 continue
-            ratio = (own["any_true_10"] / own["seen"]) / (base["any_true_10"] / base["seen"])
             rows.append({"world": key[0], "bars": key[1], "b1": rate(base["any_true_10"], base["seen"]),
-                         "method": rate(own["any_true_10"], own["seen"]), "ratio": round(ratio, 4),
+                         "method": rate(own["any_true_10"], own["seen"]),
+                         **_share(own["any_true_10"] / own["seen"], base["any_true_10"] / base["seen"]),
                          "admitted_mean": round(own["admitted_members"] / own["seen"], 2)})
-        family_out[method] = {"cells": len(rows), "at_least_90": sum(r["ratio"] >= POWER_SHARE for r in rows),
-                              "rows": rows}
+        family_out[method] = {"cells": len(rows), "at_least_90": sum(r["met"] for r in rows), "rows": rows}
     table = {}
     for u in tour:
         own = u.get("own") or {}
@@ -286,7 +323,9 @@ def assess(result):
     nulls = [r for r in single if r["method"] == CANDIDATE and r["true_null"]]
     summary = {
         "b_valid_failed_incomplete": {k: [v["valid"], v["failed"], v["incomplete"]] for k, v in own["by_class"].items()},
-        "b_met": bool(nulls) and all(single_status(r) != "failed" for r in nulls),
+        # met for the method as a whole only if every measurement of a true null is complete and valid
+        "b_met": bool(nulls) and all(single_status(r) == "valid" for r in nulls),
+        "b_claimed": sum(single_status(r) == "valid" for r in nulls),
         "c_summary": c["summary"].get(CANDIDATE, {}),
         "c_met": bool(c["summary"].get(CANDIDATE)) and set(c["summary"][CANDIDATE]) <= {"calibrated", "refused",
                                                                                  "holds, partly refused"},
@@ -325,8 +364,9 @@ def markdown(a):
            "## Criteria", "", "| Criterion | Result | Met |", "|---|---|---|"]
     parts = "; ".join(f"{k}: {v[0]} valid, {v[1]} failed, {v[2]} incomplete"
                       for k, v in s["b_valid_failed_incomplete"].items())
-    out.append(f"| (b) single tests: every complete measurement valid | {parts} | {'met' if s['b_met'] else 'not met'}"
-               " for the measurements that are valid; the failed ones are not claimed |")
+    out.append(f"| (b) single tests: every measurement of a true null complete and valid | {parts} | "
+               f"{'met' if s['b_met'] else 'not met'} for the method as a whole; {s['b_claimed']} measurements are "
+               "valid and claimed, failed and incomplete ones are not claimed |")
     out.append(f"| (c) families on null worlds and null/trap cells | {s['c_summary']} | "
                f"{'met' if s['c_met'] else 'not met'} |")
     out.append(f"| (d) power at least 90% of B1, single | {s['d_single'][0]} of {s['d_single'][1]} cells | "
