@@ -87,7 +87,11 @@ def inspect_day(root, day):
             q['naive_timestamps'] += 1
             t = t.replace(tzinfo=timezone.utc)
         else:
-            t = t.astimezone(timezone.utc)
+            try:
+                t = t.astimezone(timezone.utc)
+            except (ValueError, OverflowError):
+                q['invalid_timestamp'] += 1
+                continue
         if t.date() != day:
             q['wrong_date'] += 1
             continue

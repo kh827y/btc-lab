@@ -67,6 +67,15 @@ class AuditTest(unittest.TestCase):
             self.assertFalse(r['research_eligible'])
             self.assertEqual([d['error_type'] for d in r['days']], ['ValueError','FileNotFoundError'])
 
+    def test_timestamp_overflow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cache(root, ['0001-01-01T00:00:00+01:00,BTCUSDT,1,2',
+                         '2024-01-01 00:05:00,BTCUSDT,1,2'])
+            d = inspect_day(root, DAY)
+            self.assertEqual(d['invalid_timestamp'], 1)
+            self.assertEqual(d['valid_slots'], 1)
+
     def test_span_guard(self):
         with self.assertRaises(ValueError):
             audit(start=date(2023,12,31))
