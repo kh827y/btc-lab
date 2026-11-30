@@ -1,0 +1,32 @@
+{
+ "schema": "btc-lab/gen01c-seeds/1",
+ "task": "GEN-01C",
+ "namespace": 122,
+ "rng": "numpy.random.default_rng([122, stream, seed])",
+ "declared": "This file and docs/lab/results/gen01c/PROTOCOL.md were committed, with the harness, the fixture replies and the tests, before any seed of the dry_run block was drawn.",
+ "streams": {
+  "0-5": "lab.gen01a_worlds (latent, noise, vol, plan, event, anonymise), indexed by the world seed",
+  "6": "audit: the property tests of M1 and M2 (docs/lab/handoffs/GEN-01C.md, section 6)",
+  "7": "procedure: the seed handed to the ICD-F procedure for a world, indexed by the world seed; one draw per world",
+  "8": "bootstrap: resampling of seeds for the interval of the discovery ratio; seed 0 only"
+ },
+ "streams_of_this_module": {"procedure": 7, "bootstrap": 8},
+ "world_seed_blocks": {
+  "test": [60, 62],
+  "development": [1000, 1008],
+  "dry_run": [1100, 1116]
+ },
+ "blocks": {
+  "test": "World seeds 60-61, inside the `fixture` block (0-99) of lab.gen01a_worlds. Used by tests/test_lab_gen01c.py only. Nothing is tuned or reported from them.",
+  "development": "World seeds 1000-1007, inside the `dev` block (1000-1999) of lab.gen01a_worlds, all nine kinds. Used while the harness, the fixtures, the measures and the harness checks were written; drawn several times. Spent.",
+  "dry_run": "World seeds 1100-1115, inside the `dev` block of lab.gen01a_worlds, all nine kinds: 144 worlds. Drawn once, by the command of PROTOCOL.md, after the freeze. A later run of the same command on the same code is a bit-for-bit reproduction."
+ },
+ "also_spent": {
+  "1008-1015": "World seeds drawn for the kinds null, concordant and inverted by an early development run, when the development block was 1000-1015, before it was narrowed to 1000-1007. Not part of any reported number; not to be used as fresh seeds."
+ },
+ "not_touched": {
+  "100000-100999": "The `report` block of lab.gen01a_worlds. It is for the measurement of a language model on the semantic worlds after G1 (R-11 and the full GEN-01). A fixture is not a model, so the dry run does not spend it.",
+  "namespace 130": "Reserved for coordinator acceptance."
+ },
+ "m5": "The detectable-effect tables of M5 are analytic: no random draw, no stream."
+}
