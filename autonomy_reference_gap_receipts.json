@@ -1,0 +1,53 @@
+{
+  "manifest_sha256": "42d8a7fdaa486cc329b4470c10e9367b88bfd9ae1c76a1047f4ff0d34e8b3695",
+  "items": [
+    {
+      "id": "markPriceKlines-2026-06-29-zip",
+      "cache_key": "e2ad0eac5d91207a86835e5e4029f91ca02be6e1fa9f87a6e275709aad805e0a",
+      "sha256": "122fd96f8693a9794e2dbdb4491858078676045170acce68046e32f32f7b4068",
+      "bytes": 997
+    },
+    {
+      "id": "markPriceKlines-2026-06-29-checksum",
+      "cache_key": "3e72219d95dabd1ab2b1521e80dd2375e0e724859535d8577218fbe8b720f539",
+      "sha256": "d6f2e3a4b0c70dea7fb4b8b23ae79eba12b24127aa3e2558847659cff2898e05",
+      "bytes": 92
+    },
+    {
+      "id": "indexPriceKlines-2026-06-29-zip",
+      "cache_key": "00197eb3eeb84ce03e000dc86da0d2ffeef7fbcad8436f57eb8b43dee849d8b7",
+      "sha256": "c14bc79c552dc19731b714de1afddac5ea82571fa45223335f3e9a58715c3c80",
+      "bytes": 1062
+    },
+    {
+      "id": "indexPriceKlines-2026-06-29-checksum",
+      "cache_key": "d29d94d5ae11f477f5db587cfcb75cc967fce3047209e77692b76401e8d2bc67",
+      "sha256": "4cfce68af8d9a32ecb12270b94cdbe324a7cdf1975577fd009bdd6a940430cae",
+      "bytes": 92
+    },
+    {
+      "id": "premiumIndexKlines-2026-06-29-zip",
+      "cache_key": "e27f03590e8bb2bb7f71bb209029a4ac0981043dc7e4690b7a040d2a7a9256bc",
+      "sha256": "c4620acb867597276c5470981a8410196ebe16606f050dea596a22c20a86639d",
+      "bytes": 856
+    },
+    {
+      "id": "premiumIndexKlines-2026-06-29-checksum",
+      "cache_key": "40a30fd4e9d6b4d3fa37be2e41c8145c27eb6c1d4d17734e9ea7696699908df5",
+      "sha256": "5bee2d9b14cb6badd5c39051bd82a158b9ae710560e9cf7c44df8ea449c3ebed",
+      "bytes": 92
+    },
+    {
+      "id": "klines-2024-10-28-zip",
+      "cache_key": "bdaabb5de00e47de47eb59ac02d4e406637f3c1f7ac045d2e1993d1580be8495",
+      "sha256": "8310448cfc4978c89070a13d17636d3b726e8f784068ea8f7dbb5bbfc69ce581",
+      "bytes": 1533
+    },
+    {
+      "id": "klines-2024-10-28-checksum",
+      "cache_key": "6382f14725bf5430b89ac080321459b2f1514bb926049e02ca12b95c1d047ee9",
+      "sha256": "ff3f9bead4a625f449d9b646eb727b45054a7f5e419abc81aa8ca1622e84dff1",
+      "bytes": 92
+    }
+  ]
+}
