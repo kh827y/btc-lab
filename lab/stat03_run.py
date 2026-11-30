@@ -29,50 +29,83 @@ def _pool(workers):
     return ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"))
 
 
-def _differences(want, got):
-    """Cells that differ between two section results, as (cell, method or field)."""
-    out = []
+def compare_cells(want, got):
+    """Field-by-field comparison of two section results (cell -> record).
+
+    Every number both sides hold is compared exactly. A field or method that only one side holds
+    is listed and not counted: the committed tuning file predates additions of the frozen code.
+    Returns {"compared", "equal", "different": {field: [count, example]}, "only_run", "only_file"}.
+    """
+    compared = equal = 0
+    different, only_run, only_file = {}, set(), set()
+
+    def check(field, a, b, key):
+        nonlocal compared, equal
+        compared += 1
+        if a == b:
+            equal += 1
+        else:
+            entry = different.setdefault(field, [0, [key, a, b]])
+            entry[0] += 1
+
     for key in sorted(set(want) | set(got)):
         a, b = want.get(key), got.get(key)
         if a is None or b is None:
-            out.append((key, "missing in " + ("the run" if b is None else "the committed file")))
-        elif a != b:
-            fields = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
-            if "methods" in fields:
-                fields += ["methods." + m for m in sorted(set(a["methods"]) | set(b["methods"]))
-                           if a["methods"].get(m) != b["methods"].get(m)]
-            out.append((key, ", ".join(fields)))
-    return out
+            (only_file if b is None else only_run).add("cell " + key)
+            continue
+        for field in sorted((set(a) | set(b)) - {"methods"}):
+            if field not in a or field not in b:
+                (only_run if field not in a else only_file).add(field)
+            else:
+                check(field, a[field], b[field], key)
+        for m in sorted(set(a["methods"]) | set(b["methods"])):
+            if m not in a["methods"] or m not in b["methods"]:
+                (only_run if m not in a["methods"] else only_file).add("methods." + m)
+                continue
+            for name, x, y in zip(R2.FIELDS, a["methods"][m], b["methods"][m]):
+                check(f"methods.{m}.{name}", x, y, key)
+    return {"compared": compared, "equal": equal, "different": different,
+            "only_run": sorted(only_run), "only_file": sorted(only_file)}
 
 
-def baseline(workers=2, log=None):
-    """Reproduce the declared STAT-02 tuning sections and compare them with the committed file."""
+def baseline(workers=2, log=None, work="data/stat-03/work"):
+    """Reproduce the declared STAT-02 tuning sections and compare them with the committed file.
+
+    A finished section is kept in `work` and reused, so the comparison can be repeated without
+    simulating again.
+    """
     committed = json.loads(BASELINE_FILE.read_text("utf-8"))["sections"]
-    out = {"format": "btc-lab/stat03-baseline/1", "compared_with": "docs/lab/results/stat02/tuning_v1.json",
+    out = {"format": "btc-lab/stat03-baseline/2", "compared_with": "docs/lab/results/stat02/tuning_v1.json",
            "stat02_code_sha256": R2.code_sha256(), "sections": {}}
-    pool = _pool(workers)
+    work = Path(work) / "baseline"
+    work.mkdir(parents=True, exist_ok=True)
+    pool = None
     try:
         for index, (name, kind, cfg, tune, _) in enumerate(R2.PLAN):
             if name not in BASELINE_SECTIONS:
                 continue
-            t0 = time.time()
-            got = R2.run_section(index, name, kind, cfg, tune, "tune", pool, R2.DESIGNS["tune"])
-            # The committed file went through JSON, so the run does too before it is compared.
-            got = json.loads(json.dumps(got))
+            saved = work / f"{name}-{tune}-{out['stat02_code_sha256'][:12]}.json"
+            if saved.is_file():
+                got = json.loads(saved.read_text("utf-8"))
+            else:
+                pool = pool or _pool(workers)
+                t0 = time.time()
+                got = R2.run_section(index, name, kind, cfg, tune, "tune", pool, R2.DESIGNS["tune"])
+                got["elapsed_s"] = round(time.time() - t0, 1)
+                saved.write_text(json.dumps(got), "utf-8")
+                got = json.loads(saved.read_text("utf-8"))      # as the committed file: through JSON
             want = committed[name]
-            diff = _differences(want["cells"], got["cells"])
-            out["sections"][name] = {
-                "seeds": got["seeds"], "seeds_committed": want["seeds"], "sims": got["sims"],
-                "cells": len(got["cells"]), "cells_committed": len(want["cells"]),
-                "identical": len(got["cells"]) - len([d for d in diff if d[0] in got["cells"]]),
-                "different": [list(d) for d in diff], "elapsed_s": round(time.time() - t0, 1)}
+            cmp = compare_cells(want["cells"], got["cells"])
+            out["sections"][name] = dict(cmp, seeds=got["seeds"], seeds_committed=want["seeds"], sims=got["sims"],
+                                         cells=len(got["cells"]), cells_committed=len(want["cells"]),
+                                         elapsed_s=got["elapsed_s"])
             if log:
-                log(f"{name}: {len(got['cells'])} cells, {len(diff)} differ, {out['sections'][name]['elapsed_s']} s")
+                log(f"{name}: {cmp['equal']} of {cmp['compared']} shared numbers equal, {got['elapsed_s']} s")
     finally:
         if pool:
             pool.shutdown()
-    out["reproduced"] = all(not s["different"] and s["seeds"] == s["seeds_committed"]
-                            for s in out["sections"].values())
+    out["reproduced"] = all(s["equal"] == s["compared"] and s["seeds"] == s["seeds_committed"]
+                            and s["cells"] == s["cells_committed"] for s in out["sections"].values())
     return out
 
 
@@ -90,7 +123,8 @@ def main(argv=None):
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({"reproduced": result["reproduced"],
-                      "sections": {k: [v["cells"], len(v["different"])] for k, v in result["sections"].items()}}))
+                      "sections": {k: [v["equal"], v["compared"], sorted(v["different"])]
+                                   for k, v in result["sections"].items()}}))
     return 0 if result["reproduced"] else 1
 
 

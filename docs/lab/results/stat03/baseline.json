@@ -1,0 +1,847 @@
+{
+ "compared_with": "docs/lab/results/stat02/tuning_v1.json",
+ "format": "btc-lab/stat03-baseline/1",
+ "reproduced": false,
+ "sections": {
+  "flip_lab": {
+   "cells": 21,
+   "cells_committed": 21,
+   "different": [
+    [
+     "null_garch|dip_rank365|h28|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|dip_rank365|h7|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|dip_rank365|h90|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|dip_ret30|h28|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|dip_ret30|h28|rows700",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|dip_ret30|h7|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|dip_ret30|h7|rows700",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|dip_ret30|h90|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|dip_ret30|h90|rows700",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|mom_ret90|h28|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|mom_ret90|h28|rows700",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|mom_ret90|h7|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|mom_ret90|h7|rows700",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|mom_ret90|h90|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|mom_ret90|h90|rows700",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|trend_z200|h28|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|trend_z200|h28|rows700",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|trend_z200|h7|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|trend_z200|h7|rows700",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|trend_z200|h90|rows2500",
+     "methods, methods.flip"
+    ],
+    [
+     "null_garch|trend_z200|h90|rows700",
+     "methods, methods.flip"
+    ]
+   ],
+   "elapsed_s": 202.7,
+   "identical": 0,
+   "seeds": [
+    121060000,
+    121060399
+   ],
+   "seeds_committed": [
+    121060000,
+    121060399
+   ],
+   "sims": 400
+  },
+  "map_market": {
+   "cells": 80,
+   "cells_committed": 80,
+   "different": [
+    [
+     "market_regime_drift0.003|brk raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|brk raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|brk z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|brk z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|dip_rank365|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|dip_rank365|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|dip_ret30|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|dip_ret30|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|event raw>0.5|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|event raw>0.5|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|flow raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|flow raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|flow z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|flow z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|late raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|late z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|lev raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|lev raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|lev z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|lev z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|macro raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|macro raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|macro z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|macro z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|mom_ret90|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|mom_ret90|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|rvol raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|rvol raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|rvol z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|rvol z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|slow raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|slow raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|slow z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|slow z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|trend_z200|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|trend_z200|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|val raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|val raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|val z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market_regime_drift0.003|val z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|brk raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|brk raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|brk z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|brk z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|dip_rank365|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|dip_rank365|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|dip_ret30|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|dip_ret30|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|event raw>0.5|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|event raw>0.5|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|flow raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|flow raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|flow z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|flow z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|late raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|late z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|lev raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|lev raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|lev z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|lev z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|macro raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|macro raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|macro z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|macro z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|mom_ret90|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|mom_ret90|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|rvol raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|rvol raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|rvol z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|rvol z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|slow raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|slow raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|slow z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|slow z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|trend_z200|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|trend_z200|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|val raw>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|val raw>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|val z90>0|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "market|val z90>0|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ]
+   ],
+   "elapsed_s": 36.0,
+   "identical": 0,
+   "seeds": [
+    121020000,
+    121020599
+   ],
+   "seeds_committed": [
+    121020000,
+    121020599
+   ],
+   "sims": 600
+  },
+  "power": {
+   "cells": 96,
+   "cells_committed": 96,
+   "different": [
+    [
+     "linear@0.06|f2_raw|h28|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h28|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h56|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h56|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h56|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h56|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h7|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h7|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h7|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h7|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h90|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h90|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h90|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_raw|h90|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h28|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h28|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h56|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h56|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h56|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h56|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h7|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h7|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h7|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h7|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h90|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h90|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h90|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.06|f2_z90|h90|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h28|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h28|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h56|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h56|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h56|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h56|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h7|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h7|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h7|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h7|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h90|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h90|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h90|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_raw|h90|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h28|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h28|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h56|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h56|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h56|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h56|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h7|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h7|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h7|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h7|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h90|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h90|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h90|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0.12|f2_z90|h90|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h28|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h28|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h56|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h56|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h56|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h56|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h7|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h7|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h7|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h7|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h90|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h90|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h90|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_raw|h90|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h28|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h28|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h28|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h28|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h56|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h56|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h56|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h56|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h7|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h7|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h7|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h7|rows700",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h90|rows1200",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h90|rows2500",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h90|rows4000",
+     "by_class, methods, methods.s2g"
+    ],
+    [
+     "linear@0|f2_z90|h90|rows700",
+     "by_class, methods, methods.s2g"
+    ]
+   ],
+   "elapsed_s": 73.8,
+   "identical": 0,
+   "seeds": [
+    121030000,
+    121030999
+   ],
+   "seeds_committed": [
+    121030000,
+    121030999
+   ],
+   "sims": 1000
+  }
+ },
+ "stat02_code_sha256": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647"
+}
