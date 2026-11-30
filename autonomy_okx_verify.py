@@ -34,7 +34,13 @@ def pair_days(entries,pins):
         raise ValueError("unexpected pair")
     return sorted(labels)
 
-def okx(cache,work,plan_path,receipt_path):
+def validate_missing(entries,pins,expected_missing=()):
+    if len(expected_missing)!=len(set(expected_missing)):
+        raise ValueError("duplicate missing IDs")
+    if not set(pins)<=set(entries) or set(entries)-set(pins)!=set(expected_missing):
+        raise ValueError("undeclared missing IDs")
+
+def okx(cache,work,plan_path,receipt_path,*,expected_missing=()):
     rawplan=read(plan_path,262144)
     plan=json.loads(rawplan)
     pin=json.loads(read(receipt_path,262144))
@@ -43,8 +49,7 @@ def okx(cache,work,plan_path,receipt_path):
     entries={x["id"]:x for x in plan["items"]}
     pins={x["id"]:x for x in pin["items"]}
     labels=pair_days(plan["items"],pin["items"])
-    if set(entries)!=set(pins):
-        raise ValueError("source plan")
+    validate_missing(entries,pins,expected_missing)
     results=[]
     totals=dict(okx_expected_days=len(labels),okx_receipt_pairs_verified=0,
                 okx_aggregated_days=0,okx_matched_days=0,okx_hours=0,
