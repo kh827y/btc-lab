@@ -1,0 +1,44 @@
+--- a/lab/campaign.py
++++ b/lab/campaign.py
+@@ -388,6 +388,8 @@
+         return None
+ 
+     promoted, held, seen, kept, lineage = [], [], set(), [], {}
++    from . import stat04_enforce       # validated admission of the family and of each candidate (STAT-04)
++    admission = stat04_enforce.decision_admission(engine, family) if rows and block is None else None
+     for i, row in enumerate(rows):
+         trial = ledger.trials[row["trial_key"]]
+         result = trial["result"]["result"]
+@@ -397,6 +399,9 @@
+         # In particular, old results without an explicit admission must fail closed.
+         if reason is None and result.get("admitted") is not True:
+             reason = "inference not admitted or admission missing"
++        # Eligibility is not evidence: the cell must have been measured and have held its level.
++        if reason is None:
++            reason = stat04_enforce.refusal(admission, row["trial_key"])
+         if reason is None and _BLOCKING_FLAGS & set(flags):
+             reason = "flags: " + ", ".join(sorted(flags))
+         if reason is None and cfg["one_candidate_per_concept"]:
+--- a/lab/engine.py
++++ b/lab/engine.py
+@@ -290,9 +290,10 @@
+ 
+ 
+ class Engine:
+-    def __init__(self, ledger, broker, policy=None):
++    def __init__(self, ledger, broker, policy=None, admission=None):
+         self.ledger, self.broker = ledger, broker
+         self.policy = policy or P.load()
++        self.admission = admission     # lab.stat04_enforce.Binding: matrix and method; None admits nothing
+         self._cache = {}
+ 
+     def _features(self, ds):
+@@ -529,6 +530,8 @@
+         windows = rows * n["data"]["step"] // n["target"]["horizon"]
+         detail = {"candidate": candidate, "rows": rows, "nonoverlapping_windows": windows}
+         check = I.run("causal_block", n, series)
++        from . import stat04_enforce   # validated one-sided admission of these rows (STAT-04); fails closed
++        check = stat04_enforce.reserve_gate(self, n, ds, series, check)
+         detail.update(admitted=check["admitted"], admission=check["reasons"])
+         if windows < lim["min_nonoverlapping_windows"] or float(series["p"][series["valid"]].std()) == 0.0 \
+                 or not check["admitted"]:
