@@ -2,8 +2,8 @@
 and semantic synthetic worlds (needs lab dependencies).
 
 Eight of these tests were changed by GEN-01B, each where it is marked: the expectation they
-held was a counterexample (docs/lab/results/gen01b/AUDIT.md). The other 36 are as committed
-at c890ca3. New adversarial tests are in tests/test_lab_gen01b.py.
+held was a counterexample (docs/lab/handoffs/GEN-01B.md). The other 36 are as committed
+at c890ca3. The adversarial tests planned for tests/test_lab_gen01b.py are not written yet.
 
 These tests establish that the code computes what it claims on declarations and on synthetic
 columns. Nothing here measures an error rate, a power or a discovery rate, and nothing here

@@ -103,13 +103,13 @@ Status of the pack's core members: as proposed; with fixture approvals on a synt
 | ABS-1 etf_net_flow:drain[w=7,w=180] close:rising[k=28] h7 | unapproved | unsupported | unsupported | unsupported: boolean_state |
 | DIV-1 flow_price_gap:low[w=90] h7 | unapproved | unsupported | executable | unsupported: combinator:sub |
 | DLV-1 liq_long:burst[w=7,w=180] open_interest:contraction[k=28,w=180] h7 | unapproved | executable | executable |  |
-| LIQ-1 depth_per_volume:low[w=90] h7 | unapproved | unsupported | executable | unsupported: combinator:ratio |
 | ETF-1 etf_share_of_volume:high[w=90] h7 | unapproved | unsupported | executable | unsupported: combinator:ratio |
 | ETF-1 etf_share_of_volume:positive h7 | unapproved | unsupported | executable | unsupported: combinator:ratio |
-| MAC-1 macro_surprise:net_pos[w=28] h7 | unapproved | missing_data | missing_data | missing_data: macro_surprise: no column is bound to it |
 | EXP-1 implied_rate_change:positive h28 | unapproved | missing_data | missing_data | missing_data: implied_rate_change: no column is bound to it |
 | EXP-1 implied_rate_change:high[w=90] h28 | unapproved | missing_data | missing_data | missing_data: implied_rate_change: no column is bound to it |
 | EXP-2 vol_premium:high[w=90] h7 | unapproved | unsupported | executable | unsupported: combinator:sub |
+| LIQ-1 depth_per_volume:low[w=90] h7 | unapproved | unsupported | executable | unsupported: combinator:ratio |
+| MAC-1 macro_surprise:net_pos[w=28] h7 | unapproved | missing_data | missing_data | missing_data: macro_surprise: no column is bound to it |
 | MTS-1 close:!above_ma[w=200] trend_spread:positive h28 | unapproved | unsupported | executable | unsupported: combinator:sub |
 | MTS-2 close:above_ma[w=200] pullback:under[v=0.85] h28 | unapproved | unsupported | unsupported | unsupported: combinator:ratio |
 | TAIL-1 funding_rate:extreme[w=90] h7 | unapproved | unsupported | unsupported | unsupported: target:forward_realized_vol |

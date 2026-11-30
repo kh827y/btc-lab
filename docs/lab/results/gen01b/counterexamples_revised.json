@@ -382,6 +382,50 @@
    ]
   ]
  ],
+ "C22_mechanism_shares_claim_id": {
+  "kept": 2,
+  "relation": "rival_explanation",
+  "same_claim_id": false
+ },
+ "C23_sign_of_an_infinite_value": {
+  "canonical_rows_differ_from_written": 0,
+  "relation": "tie_equivalent",
+  "same_structure": false
+ },
+ "C24_boolean_forms_at_a_threshold": {
+  "always_true_issues": [
+   "vacuous: the state in `when` is always true"
+  ],
+  "equal_to_threshold_issues": [],
+  "never_true_issues": [
+   "unsatisfiable: the state in `when` is never true"
+  ],
+  "rows_equal_to_threshold": 3,
+  "rows_where_always_true_is_false": 0,
+  "rows_where_never_true_holds": 0
+ },
+ "C25_extension_pack_order": {
+  "as_written": {
+   "PRB-1": "valid",
+   "probe_inner": "valid",
+   "probe_outer": "valid"
+  },
+  "inner_two_swapped": {
+   "PRB-1": "valid",
+   "probe_inner": "valid",
+   "probe_outer": "valid"
+  },
+  "reversed": {
+   "PRB-1": "valid",
+   "probe_inner": "valid",
+   "probe_outer": "valid"
+  }
+ },
+ "C26_one_computation_two_identities": {
+  "relation": "duplicate",
+  "rows_differ": 0,
+  "same_structure": true
+ },
  "C2_negation_ties": {
   "canonical_rows_differ_from_written": 0,
   "relation": "tie_equivalent",

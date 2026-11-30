@@ -296,11 +296,13 @@ def extend(vocab, items, pending=False):
     """A new taxonomy version: `vocab` plus normalised items. Nothing in `vocab` changes.
 
     The identity covers the parent, the items and whether they are approved, so a proposed
-    version can never be mistaken for the approved version with the same content.
+    version can never be mistaken for the approved version with the same content. Items are
+    added in the order of their type and identifier, so one set of items gives one version
+    whatever order it was written in.
     """
     concepts, states, ops = dict(vocab), dict(vocab.states), dict(vocab.ops)
     mechanisms = list(vocab.mechanisms)
-    for x in items:
+    for x in sorted(items, key=lambda x: (TYPES.index(x["type"]), x["id"])):
         if x["type"] == "concept":
             concepts[x["id"]] = {**{k: x[k] for k in T.FIELDS if k != "group"},
                                  "group": T.DOMAINS[x["domain"]]}
@@ -337,6 +339,35 @@ def _uses(items, vocab):
     return used
 
 
+def _order(items):
+    """Sort key of the order of review: by type, then a concept after the concepts of the pack
+    it is defined on, then by content. Position is the last resort, between identical items
+    only, so the review of a pack does not depend on how it is ordered."""
+    inputs = {}
+    for x in items:
+        d = x.get("derive") if isinstance(x, dict) and x.get("type") == "concept" else None
+        d = d if isinstance(d, dict) else {}
+        leaves = d.get("args") if isinstance(d.get("args"), list) else [{"concept": d.get("from")}]
+        names = {leaf.get("concept") for leaf in leaves if isinstance(leaf, dict)}
+        if isinstance(x, dict) and isinstance(x.get("id"), str):
+            inputs.setdefault(x["id"], set()).update(c for c in names if isinstance(c, str))
+
+    def depth(name, seen=()):
+        if name not in inputs or name in seen:       # not of this pack, or a cycle: no order helps
+            return 0
+        return 1 + max((depth(c, seen + (name,)) for c in inputs[name]), default=0)
+
+    def content(x):
+        try:
+            return digest(x)
+        except (TypeError, ValueError):
+            return ""
+    return lambda i: (TYPES.index(items[i]["type"]) if isinstance(items[i], dict)
+                      and items[i].get("type") in TYPES else len(TYPES),
+                      depth(items[i].get("id")) if isinstance(items[i], dict)
+                      and isinstance(items[i].get("id"), str) else 0, content(items[i]), i)
+
+
 def review(items, vocab=None, rejected=()):
     """Review proposed extension items against a taxonomy version. Nothing is approved here.
 
@@ -354,11 +385,7 @@ def review(items, vocab=None, rejected=()):
                          "reasons": [f"a list of at most {LIMITS['items']} items required"]}]
         return out
     records, working, order = [None] * len(items), vocab, []
-    rank = lambda i: (TYPES.index(items[i]["type"]) if isinstance(items[i], dict)
-                      and items[i].get("type") in TYPES else len(TYPES),
-                      # among concepts: columns, then one-input, then two-input definitions
-                      0 if not isinstance(items[i], dict) or not isinstance(items[i].get("derive"), dict)
-                      else 1 if "from" in items[i]["derive"] else 2, i)
+    rank = _order(items)
     for i in sorted(range(len(items)), key=rank):
         raw, v = items[i], G._V()
         kind = raw.get("type") if isinstance(raw, dict) else None

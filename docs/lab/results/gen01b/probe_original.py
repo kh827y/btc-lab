@@ -173,4 +173,27 @@ for name in ("staged_20", "wide"):
 out["C19_attributions_discarded"] = coll
 spec = G.lower(N([("x", "funding_rate", Z(90))], GT("x", 1.0), "-"), bind, "d", "F")["specs"][0]["spec"]
 out["C20_direction_selects_a_one_sided_family_test"] = spec["hypothesis"]["expected_sign"]
+
+# Second round (GEN-01B M2). Run on an unchanged export of c890ca3, like everything above.
+zx = [("x", "funding_rate", Z(90))]
+under = lambda ref: G.normalize({**H(zx, GT("x", 1.0), "-"), "mechanism": {"ref": ref, "statement": "s"}})
+a, b = under("OVH-1"), under("TRD-1")
+out["C22_mechanism_shares_claim_id"] = {"same_claim_id": G.claim_id(a) == G.claim_id(b),
+                                        "relation": R.relation(a, b)}
+# lab.engine marks a row missing where the transformed feature is not finite.
+rule = lambda n, col: (lambda s: np.where(np.isfinite(s), (s > 0).astype(float), np.nan))(
+    F.chain(col, n["features"][0]["transforms"]))
+big = np.array([1e200, 2.0, 0.0, -3.0, np.nan])
+a = N([("x", "funding_rate", [{"op": "sq"}, {"op": "sign"}])], GT("x"))
+b = N([("x", "funding_rate", [{"op": "sq"}])], GT("x"))
+out["C23_sign_of_an_infinite_value"] = {
+    "same_structure": G.structure_id(a) == G.structure_id(b), "relation": R.relation(a, b),
+    "rows_that_differ_under_the_engine_rule": differ(rule(a, big), rule(b, big))}
+a = N(x, {"any": [GT("x", 1.0), {"not": GT("x", 1.0)}]})
+b = N(x, {"all": [{"not": LT("x", 1.0)}, {"not": GT("x", 1.0)}]})
+out["C24_boolean_forms_at_a_threshold"] = {
+    "always_true_issues": G.canonical(a)["issues"],
+    "rows_where_always_true_is_false": int((raw(a, {"funding_rate": step}) == 0).sum()),
+    "equal_to_threshold_issues": G.canonical(b)["issues"],
+    "rows_equal_to_threshold": int((raw(b, {"funding_rate": step}) == 1).sum())}
 json.dump(out, sys.stdout, indent=1, default=str)

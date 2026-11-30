@@ -1,0 +1,42 @@
+{
+ "C22_mechanism_shares_claim_id": {
+  "same_claim_id": true,
+  "relation": "duplicate",
+  "kept": 1
+ },
+ "C23_sign_of_an_infinite_value": {
+  "same_structure": true,
+  "relation": "duplicate",
+  "canonical_rows_differ_from_written": 1
+ },
+ "C24_boolean_forms_at_a_threshold": {
+  "never_true_issues": [],
+  "rows_where_never_true_holds": 0,
+  "always_true_issues": [],
+  "rows_where_always_true_is_false": 0,
+  "equal_to_threshold_issues": [],
+  "rows_equal_to_threshold": 3
+ },
+ "C25_extension_pack_order": {
+  "as_written": {
+   "probe_inner": "valid",
+   "probe_outer": "valid",
+   "PRB-1": "valid"
+  },
+  "reversed": {
+   "PRB-1": "invalid",
+   "probe_outer": "invalid",
+   "probe_inner": "invalid"
+  },
+  "inner_two_swapped": {
+   "probe_outer": "invalid",
+   "probe_inner": "invalid",
+   "PRB-1": "invalid"
+  }
+ },
+ "C26_one_computation_two_identities": {
+  "rows_differ": 0,
+  "same_structure": false,
+  "relation": "same_bet"
+ }
+}

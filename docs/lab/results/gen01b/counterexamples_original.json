@@ -246,5 +246,22 @@
    ]
   }
  },
- "C20_direction_selects_a_one_sided_family_test": "-"
+ "C20_direction_selects_a_one_sided_family_test": "-",
+ "C22_mechanism_shares_claim_id": {
+  "same_claim_id": true,
+  "relation": "duplicate"
+ },
+ "C23_sign_of_an_infinite_value": {
+  "same_structure": true,
+  "relation": "equivalent",
+  "rows_that_differ_under_the_engine_rule": 1
+ },
+ "C24_boolean_forms_at_a_threshold": {
+  "always_true_issues": [],
+  "rows_where_always_true_is_false": 0,
+  "equal_to_threshold_issues": [
+   "unsatisfiable: the state in `when` is never true"
+  ],
+  "rows_equal_to_threshold": 3
+ }
 }

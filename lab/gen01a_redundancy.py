@@ -4,14 +4,17 @@ This module compares declarations. It keeps no record and adjusts no test: what 
 what it showed is the ledger and lab.memory (MEM-01), and the number of tests a search is
 charged for is lab.adaptive (SEARCH-01). The identifiers here feed those systems.
 
-GEN-01B separates four things that GEN-01A ran together.
+GEN-01B separates five things that GEN-01A ran together.
 
     Computational equivalence    the same rows for every input           -> merged (exact only)
     Statistical equivalence      the same rows except ties, or the        -> related, never merged:
                                  complementary rows                         decided on data or by
                                                                             the estimand
     Economic similarity          the same quantities against one target  -> counted and ordered
-    Competing hypotheses         one computation, opposite predictions   -> both kept
+    Competing hypotheses         one computation, opposite predictions   -> both kept; data can
+                                                                            decide between them
+    Competing explanations       one computation and one prediction      -> both kept; this test
+                                 under two declared mechanisms              cannot separate them
 
     relation(a, b)   the strongest sense in which two hypotheses are the same
     screen(hyps)     exact duplicates and every link, independent of the order of the input
@@ -21,33 +24,43 @@ GEN-01B separates four things that GEN-01A ran together.
 
 Senses, strongest first:
 
-    identical       the same document
-    duplicate       the same claim: one computation, the same prediction, useful effect,
-                    falsifier and rival tests (text and labels aside)
-    restatement     one computation and compatible predictions; the claims differ in what
-                    would refute them, or one of them is two-sided
-    competing       one computation, opposite predictions: competing hypotheses
-    tie_equivalent  the same rows except where a value equals its threshold, a window is
-                    constant, a positive series is not positive, or a threshold is rounded
-    complement      a state and its complement: one two-group contrast seen from both sides
-    same_form       the same construction with other numbers (window, threshold, lag, horizon)
-    same_bet        the same quantities against the same target in another form (the other
-                    tail, a change against a level, a two-sided against a one-sided state)
-    related         the same mechanism groups against the same target class
+    identical          the same document
+    duplicate          the same claim: one computation, the same prediction, useful effect,
+                       falsifier, rival tests and declared mechanism (text and labels aside)
+    restatement        one computation and compatible predictions; the claims differ in what
+                       would refute them, or one of them is two-sided or names no mechanism
+    rival_explanation  one computation and compatible predictions under two mechanisms of the
+                       taxonomy: one test, counted once, that supports or refutes both alike
+    competing          one computation, opposite predictions: competing hypotheses
+    tie_equivalent     the same rows except where a value equals its threshold, a window is
+                       constant, a positive series is not positive, a value is infinite, or a
+                       threshold is rounded
+    complement         a state and its complement with the prediction reversed. One two-group
+                       contrast seen from both sides for a symmetric estimand; another rule
+                       for a decision or a one-sided position
+    same_form          the same construction with other numbers (window, threshold, lag, horizon)
+    same_bet           the same quantities against the same target in another form (the other
+                       tail, a change against a level, a two-sided against a one-sided state)
+    related            the same mechanism groups against the same target class
+
+A mechanism is compared by its taxonomy identifier only. The words of a statement are never
+compared: two claims that differ in nothing but their wording are one claim, and which wording
+is kept is decided by the document hash, not by position.
 """
 from . import gen01a_generators as S
 from . import gen01a_grammar as G
 from .canonical import digest
 
-SENSES = ("identical", "duplicate", "restatement", "competing", "tie_equivalent", "complement",
-          "same_form", "same_bet", "related", "unrelated")
+SENSES = ("identical", "duplicate", "restatement", "rival_explanation", "competing",
+          "tie_equivalent", "complement", "same_form", "same_bet", "related", "unrelated")
 MERGED = ("identical", "duplicate")              # the only senses in which one of two is dropped
 # Why the two middle senses are not merged, and who decides.
 DEFERRED = {
     "tie_equivalent": "equal only if no value sits on a threshold: decided by behaviour on a "
                       "panel (lab.memory)",
-    "complement": "equal only for an estimand that treats the two groups alike, and not for a "
-                  "decision or a one-sided rule: decided by the accepted inference (STAT-02)"}
+    "complement": "equal only for an estimand that treats the two groups alike, and another "
+                  "rule for a decision or a one-sided position: decided by the accepted "
+                  "inference (STAT-02)"}
 
 
 def keys(n, vocab=None):
@@ -57,6 +70,7 @@ def keys(n, vocab=None):
             "structure": digest(exact["core"]), "ties": G.structure_id(n, vocab, "ties"),
             "mirror": digest(mirror["core"]), "form": G.form_id(n, vocab),
             "bet": G.bet_id(n, vocab), "mechanism": G.mechanism_key(n, vocab),
+            "explains": n["mechanism"]["ref"],
             "direction": exact["direction"], "outside": exact["outside"],
             "mirror_direction": mirror["direction"], "horizon": n["target"]["horizon"]}
 
@@ -78,7 +92,10 @@ def _sense(a, b):
     if a["claim"] == b["claim"]:
         return "duplicate"
     if a["structure"] == b["structure"]:
-        return "competing" if _predictions(a, b) == "opposite" else "restatement"
+        if _predictions(a, b) == "opposite":
+            return "competing"
+        return "rival_explanation" if None not in (a["explains"], b["explains"]) \
+            and a["explains"] != b["explains"] else "restatement"
     if a["ties"] == b["ties"]:
         return "tie_equivalent"
     if a["mirror"] == b["mirror"]:

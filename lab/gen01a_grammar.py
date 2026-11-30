@@ -409,10 +409,11 @@ def normalize(doc, vocab=None):
 # Three strengths of rewriting (GEN-01B). A rule is "exact" only if it selects the same rows,
 # missing rows included, for every input; that is computational equivalence, and nothing is
 # ever merged on a weaker basis. "ties" adds rules that hold except where a compared value
-# equals its threshold, a window is constant, a positive series is not positive, or a threshold
-# is rounded. "mirror" adds the complement of a state with the direction reversed, which is the
-# same question only for an estimand that treats the two groups symmetrically. The two weaker
-# forms relate hypotheses (lab.gen01a_redundancy); they do not identify them.
+# equals its threshold, a window is constant, a positive series is not positive, a value is
+# infinite, or a threshold is rounded. "mirror" adds the complement of a state with the
+# direction reversed, which is the same question only for an estimand that treats the two
+# groups symmetrically, and is another rule for a decision. The two weaker forms relate
+# hypotheses (lab.gen01a_redundancy); they do not identify them.
 MODES = ("exact", "ties", "mirror")
 COMBINE = {"sub": lambda a, b: a - b, "mul": lambda a, b: a * b,
            "ratio": lambda a, b: np.where(b != 0, a / np.where(b != 0, b, 1.0), np.nan)}
@@ -517,8 +518,13 @@ class _Canon:
                 self.notes.append("neg folded into the comparison")
             elif last.get("op") == "sign" and ((op == ">" and 0 <= value < 1)
                                                or (op == "<" and -1 < value <= 0)):
-                chain, value = _relag(body[:-1], lag), 0.0
+                # Exact: a sign takes three values, so every threshold in the range is zero.
                 self.notes.append("sign before a comparison with zero is unnecessary")
+                value = 0.0
+                if not self.loose:
+                    break
+                # Not exact: the sign of an infinite value is finite, so that row is not missing.
+                chain = _relag(body[:-1], lag)
             elif self.loose and last.get("op") == "sq" and value > 0:
                 # Not exact: x*x > v and |x| > sqrt(v) differ where rounding moves the threshold.
                 chain, value = _relag(body[:-1] + [{"op": "abs"}], lag), math.sqrt(value)
@@ -543,7 +549,8 @@ class _Canon:
             # Exact: a relative atom is the sign of a difference, and this is that difference.
             self.notes.append("above its own lagged value is a positive difference")
             k, op2 = abs(la - lb), ">" if lb > la else "<"
-            return self.threshold(ca, _relag(ba + [{"op": "diff", "k": k}], min(la, lb)), op2, 0.0)
+            chain = simplify_chain(_relag(ba + [{"op": "diff", "k": k}], min(la, lb)))[0]
+            return self.threshold(ca, chain, op2, 0.0)
         if self.loose and ca == cb and la == lb:
             # Not exact: a z-score is missing on a constant window, where the comparison is false.
             if bb[:-1] == ba and bb and bb[-1]["op"] == "rmean" and bb[-1]["w"] >= 5:
@@ -605,6 +612,39 @@ class _Canon:
             parts += c[kind] if kind in c else [c]
         return self.join(kind, parts)
 
+    @staticmethod
+    def _decided(kind, kept, rest):
+        """True if the parts contradict (`all`) or exhaust (`any`) each other on every row.
+
+        Bounds on one feature are intervals. A negated bound is the closed opposite bound:
+        `not (x > v)` is x <= v wherever x is known. A part together with its own negation
+        decides any other kind of comparison. Sound and not complete: a state that is never
+        true for a reason that needs two features is not found here.
+        """
+        lows, highs = {}, {}                       # feature -> [(value, strict)]
+        for (f, op), x in kept.items():
+            (lows if op == ">" else highs).setdefault(f, []).append((x, True))
+        for c in rest.values():
+            inner = c.get("not")
+            if not isinstance(inner, dict):
+                continue
+            if "value" in inner and "feature" in inner:
+                (highs if inner["op"] == ">" else lows).setdefault(inner["feature"], []).append(
+                    (inner["value"], False))
+            elif digest(inner) in rest:
+                return True
+        for f in set(lows) & set(highs):
+            if kind == "all":                      # the tightest bounds leave nothing between them
+                (lo, ls), (hi, hs) = max(lows[f]), min(highs[f], key=lambda b: (b[0], not b[1]))
+                if lo > hi or (lo == hi and (ls or hs)):
+                    return True
+            else:                                  # the loosest bounds leave nothing outside them
+                lo, ls = min(lows[f])
+                hi, hs = max(highs[f], key=lambda b: (b[0], not b[1]))
+                if lo < hi or (lo == hi and not (ls and hs)):
+                    return True
+        return False
+
     def join(self, kind, parts):
         """Flattened, deduplicated, sorted `all`/`any`, with bounds on one feature merged."""
         bounds, rest, flat = {}, {}, []
@@ -625,13 +665,8 @@ class _Canon:
             if len(set(values)) > 1:
                 self.notes.append("a bound implied by another bound on the same feature was dropped")
             kept[(f, op)] = tight[0 if op == ">" else 1](values)
-        for f in {f for f, _ in kept}:
-            lo, hi = kept.get((f, ">")), kept.get((f, "<"))
-            if lo is not None and hi is not None:
-                if kind == "all" and lo >= hi:
-                    return _UNSAT
-                if kind == "any" and lo < hi:
-                    return _VACUOUS
+        if self._decided(kind, kept, rest):
+            return _UNSAT if kind == "all" else _VACUOUS
         out = [{"feature": f, "op": op, "value": x} for (f, op), x in kept.items()] + list(rest.values())
         if not out:
             return _VACUOUS if kind == "all" else _UNSAT
@@ -734,11 +769,12 @@ def structure_id(n, vocab=None, mode="exact"):
 
 def claim_id(n, vocab=None, mode="exact"):
     """The computation plus everything a claim stakes on it: the predicted direction, the
-    useful effect, what would refute it and the rival tests it names. Equal only for exact
-    duplicates; a different prediction on one computation is a competing claim."""
+    useful effect, what would refute it, the rival tests it names and the taxonomy mechanism
+    it is made under. Equal only for exact duplicates: another prediction on one computation
+    is a competing claim, and another mechanism is another explanation of it."""
     c = canonical(n, vocab, mode)
     return digest([c["core"], c["direction"], c["outside"], n["expected"]["minimum_effect"],
-                   n["falsifier"]["refuted_by"], c["rivals"]])
+                   n["falsifier"]["refuted_by"], c["rivals"], n["mechanism"]["ref"]])
 
 
 def _quantities(core, expr, vocab):

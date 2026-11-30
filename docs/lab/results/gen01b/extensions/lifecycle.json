@@ -357,31 +357,6 @@
   {
    "approved": "unsupported",
    "approved_derived_supplied": "executable",
-   "mechanism": "LIQ-1",
-   "proposed": "unapproved",
-   "same_structure_before_and_after_approval": true,
-   "title": "LIQ-1 depth_per_volume:low[w=90] h7",
-   "why": {
-    "approved": {
-     "unsupported": [
-      "combinator:ratio"
-     ]
-    },
-    "approved_derived_supplied": {},
-    "proposed": {
-     "unapproved": [
-      "LIQ-1",
-      "depth_per_volume"
-     ],
-     "unsupported": [
-      "combinator:ratio"
-     ]
-    }
-   }
-  },
-  {
-   "approved": "unsupported",
-   "approved_derived_supplied": "executable",
    "mechanism": "ETF-1",
    "proposed": "unapproved",
    "same_structure_before_and_after_approval": true,
@@ -425,35 +400,6 @@
      ],
      "unsupported": [
       "combinator:ratio"
-     ]
-    }
-   }
-  },
-  {
-   "approved": "missing_data",
-   "approved_derived_supplied": "missing_data",
-   "mechanism": "MAC-1",
-   "proposed": "unapproved",
-   "same_structure_before_and_after_approval": true,
-   "title": "MAC-1 macro_surprise:net_pos[w=28] h7",
-   "why": {
-    "approved": {
-     "missing_data": [
-      "macro_surprise: no column is bound to it"
-     ]
-    },
-    "approved_derived_supplied": {
-     "missing_data": [
-      "macro_surprise: no column is bound to it"
-     ]
-    },
-    "proposed": {
-     "missing_data": [
-      "macro_surprise: no column is bound to it"
-     ],
-     "unapproved": [
-      "MAC-1",
-      "macro_surprise"
      ]
     }
    }
@@ -537,6 +483,60 @@
      ],
      "unsupported": [
       "combinator:sub"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "unsupported",
+   "approved_derived_supplied": "executable",
+   "mechanism": "LIQ-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "LIQ-1 depth_per_volume:low[w=90] h7",
+   "why": {
+    "approved": {
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    },
+    "approved_derived_supplied": {},
+    "proposed": {
+     "unapproved": [
+      "LIQ-1",
+      "depth_per_volume"
+     ],
+     "unsupported": [
+      "combinator:ratio"
+     ]
+    }
+   }
+  },
+  {
+   "approved": "missing_data",
+   "approved_derived_supplied": "missing_data",
+   "mechanism": "MAC-1",
+   "proposed": "unapproved",
+   "same_structure_before_and_after_approval": true,
+   "title": "MAC-1 macro_surprise:net_pos[w=28] h7",
+   "why": {
+    "approved": {
+     "missing_data": [
+      "macro_surprise: no column is bound to it"
+     ]
+    },
+    "approved_derived_supplied": {
+     "missing_data": [
+      "macro_surprise: no column is bound to it"
+     ]
+    },
+    "proposed": {
+     "missing_data": [
+      "macro_surprise: no column is bound to it"
+     ],
+     "unapproved": [
+      "MAC-1",
+      "macro_surprise"
      ]
     }
    }

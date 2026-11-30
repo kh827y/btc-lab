@@ -1,9 +1,9 @@
 {
  "files": {
-  "counterexamples_revised.json": "e19a6a890f5862a4b4a86ed40e04bdc6c5d67f0e22bb3db28faad789a7d887c1",
-  "examples.json": "2935695b22a62c1b7a03322bb481cc7f6ef2b4f99f0c1f9206d805529bf52425",
+  "counterexamples_revised.json": "b142a0d455eb30fecf9f83437235762f0794edbdc10679b9daf9ecb32bc14d4c",
+  "examples.json": "8ccba82ee4371e604b8833715571497c76e1c6b765bfd81a5454526653f76a85",
   "extensions/fixture_registry.json": "740b744a203fee3a1691361b7c8b3636fa79687b05c932b7946bfd51e4b1a9be",
-  "extensions/lifecycle.json": "3beef4d3140b161a4f0c5f18f281894dcb1561b76710be18eb7346b95646b1bb",
+  "extensions/lifecycle.json": "02932785fc4b21bb12b0f719c82965243e7c2c3cf0e7c16466b73bbec92b0458",
   "extensions/proposed_pack.json": "0d10903c33a74bd6124bcb308db9d5e3820c06eb02a8ebd9af89dda7d385e831",
   "grammar.json": "9b55b379929ead907673e396930293fcd513ececdb004dd0978569130a37a835",
   "proposals/card.json": "7335cfa16d36a14b7dff7f34608c87b93f04f11c65c9697b394b78865ecf9022",
@@ -21,7 +21,7 @@
   "proposals/valid.txt": "519606e697844ac3436b6b0121f2a079329c0f37315fa2032771d4633b65e858",
   "proposals/with_extension.txt": "831fa79521182057ce571b9b7f5c5bb709bc806feb19320b2bc452e93854988c",
   "spaces.json": "891d562e5c4cf5a6a503ce3dde7dd03d91b4b3f606fd944544bbc7c9a27b1a4d",
-  "tables.md": "a04ebc8b9ba43f917b17311cca5d6cd6843e0c0c5ef39056bad313660c9da526",
+  "tables.md": "9a2818370ee7d46f76542549cd4108f58f4b83814ec2ece71739de34e608d27e",
   "taxonomy.json": "1d6ef75aa67345747e5097b48b3fc180c60e8a385acf9999a3116afdef0f65ce",
   "worlds.json": "2be2f77994aa36072b53658360ab009c88d90babc89e38784bd232d3404ef7df"
  },

@@ -302,7 +302,7 @@
    "extensions": {
     "GEN-01A": {
      "bet": "cb7ca2da86734fe18416",
-     "claim": "81e95e6596b01c58539962408444789c2aad45edf5e70cd2be59e96fbf0538a1",
+     "claim": "b904c4d1c82986443b32a9bfcfa15a12f294b4612150f8fa79ebc593cb188081",
      "class": "expected_return",
      "declared_direction": "any",
      "form": "ec69e0300fd5b7075066",
@@ -387,7 +387,7 @@
  "relations_to": {
   "hypothesis": "High funding precedes lower returns",
   "not_merged": {
-   "complement": "equal only for an estimand that treats the two groups alike, and not for a decision or a one-sided rule: decided by the accepted inference (STAT-02)",
+   "complement": "equal only for an estimand that treats the two groups alike, and another rule for a decision or a one-sided position: decided by the accepted inference (STAT-02)",
    "tie_equivalent": "equal only if no value sits on a threshold: decided by behaviour on a panel (lab.memory)"
   },
   "others": {
