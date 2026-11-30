@@ -1,206 +1,181 @@
-"""Offline November funding coverage and October overlap audit. No network."""
+"""Offline Explore21 publication-vintage integrity and revision audit only."""
+import csv
+import io
 import json
 import re
 import sys
-from datetime import date,datetime,timezone
+from datetime import date,timedelta
 from decimal import Decimal
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from audit_oi_raw import read
 from autonomy_oi_november import resource,sha
-import collect_recent_funding as bn
-import collect_okx_funding as ok
+from collect_explore21 import unique_object
 
 APP=Path(__file__).resolve().parent
 CACHE=Path("/market/autonomous_sources")
-ROOT=Path("/market/acquisition_post2023")
 WORK=Path("/work")
-OCT=date(2026,10,1)
-NOV=date(2026,11,1)
-LO=1790812800000
-MID=1793491200000
-HI=1795910400000
-STEP=28800000
+FIRST=date(2011,9,16)
+DAYS=[date(2026,11,d) for d in range(18,30)]
+PROOFS={date(2026,11,d) for d in (18,23,28)}
+FILENAME="bitcoin-mvrv-ratio.csv"
+HEX=re.compile(r"[a-fA-F0-9]{64}")
 
-def number(v):
-    if not isinstance(v,str) or len(v)>100:
-        raise ValueError("rate type")
-    x=Decimal(v)
-    if not x.is_finite():
-        raise ValueError("rate finite")
-    return x
-
-def timestamp(v):
-    if type(v) not in (str,int) or not re.fullmatch(r"[0-9]{13}",str(v)):
-        raise ValueError("timestamp type")
-    return int(v)
-
-def parse_api(venue,raw):
-    doc=json.loads(raw)
-    if venue=="okx":
-        if not isinstance(doc,dict) or doc.get("code")!="0":
-            raise ValueError("OKX status")
-        source=doc["data"]
-        cap=400
-    else:
-        source=doc
-        cap=1000
-    if not isinstance(source,list) or not 1<=len(source)<=cap:
-        raise ValueError("response count")
+def parse_csv(raw,label):
+    reader=csv.reader(io.StringIO(raw.decode("utf-8-sig"),newline=""))
+    if next(reader,None)!=["date","mvrv_ratio","btc_close_usd"]:
+        raise ValueError("unexpected CSV schema")
     rows={}
-    order=[]
-    for x in source:
-        if venue=="okx":
-            if x["instId"]!="BTC-USDT-SWAP" or x["instType"]!="SWAP":
-                raise ValueError("instrument")
-            t=timestamp(x["fundingTime"])
-            a,p=number(x["realizedRate"]),number(x["fundingRate"])
-            if not LO-120*86400000<=t<HI:
-                raise ValueError("OKX time scope")
-            row=dict(realized_rate=str(a),source_funding_rate=str(p))
-        else:
-            if x["symbol"]!="BTCUSDT":
-                raise ValueError("instrument")
-            t=timestamp(x["fundingTime"])
-            if not LO<=t<HI:
-                raise ValueError("Binance time scope")
-            row=dict(funding_rate=str(number(x["fundingRate"])))
-        if t in rows:
-            raise ValueError("duplicate time")
-        rows[t]=row
-        order.append(t)
-    if order!=sorted(order,reverse=venue=="okx"):
-        raise ValueError("unexpected API order")
+    for row in reader:
+        if len(row)!=3 or len(rows)>=6500:
+            raise ValueError("row width/cap")
+        d=date.fromisoformat(row[0])
+        if d.isoformat()!=row[0] or not FIRST<=d<=label or (rows and d<=next(reversed(rows))):
+            raise ValueError("date scope/order")
+        vals=[]
+        for cell in row[1:]:
+            if len(cell)>128:
+                raise ValueError("value size")
+            val=Decimal(cell) if cell else None
+            if val is not None and (not val.is_finite() or val<=0):
+                raise ValueError("invalid value")
+            vals.append(val)
+        rows[d]=tuple(vals)
+    if not rows:
+        raise ValueError("empty series")
     return rows
 
-def grid(rows,lo,hi):
-    scope={t:v for t,v in rows.items() if lo<=t<hi}
-    slots={}
-    off=0
-    for t in scope:
-        slot=t-t%STEP
-        if t-slot<=60000 and lo<=slot<hi:
-            slots.setdefault(slot,[]).append(t)
-        else:
-            off+=1
-    expected=set(range(lo,hi,STEP))
-    unique={s:v[0] for s,v in slots.items() if len(v)==1}
-    return dict(records=len(scope),expected=len(expected),unique_slots=len(unique),
-                missing_slots=len(expected-set(slots)),ambiguous_slots=sum(len(v)>1 for v in slots.values()),
-                off_grid=off),unique
+def manifest_links(doc):
+    # Accept only a digest explicitly attached to the named CSV, never an
+    # arbitrary hash elsewhere in the manifest. Unknown schemas stay unresolved.
+    links=[]
+    def hashes(v):
+        if isinstance(v,str) and HEX.fullmatch(v):
+            return [v.lower()]
+        if isinstance(v,dict):
+            return [v[k].lower() for k in ("sha256","sha256_hex","hash") if isinstance(v.get(k),str) and HEX.fullmatch(v[k])]
+        return []
+    def named(v):
+        return isinstance(v,str) and (v==FILENAME or v.endswith("/"+FILENAME))
+    def walk(obj):
+        if isinstance(obj,dict):
+            if any(named(obj.get(k)) for k in ("filename","file","path","name","url","csv")):
+                links.extend(hashes(obj))
+            for k,v in obj.items():
+                if named(k):
+                    links.extend(hashes(v))
+                if isinstance(v,(dict,list)):
+                    walk(v)
+        elif isinstance(obj,list):
+            for v in obj:
+                walk(v)
+    walk(doc)
+    return set(links)
 
-def digest_name(v):
-    if not isinstance(v,str) or not re.fullmatch(r"[a-f0-9]{64}",v):
-        raise ValueError("invalid source hash")
-    return v
-
-def october_binance():
-    folder=ROOT/"binance_funding_v1"/"2026-10"
-    meta=json.loads(read(folder/"source.json",8192))
-    name,url=bn.identity(OCT)
-    h=digest_name(meta["sha256"])
-    raw=read(folder/(h+".zip"),bn.LIMIT)
-    checksum=read(folder/(h+".CHECKSUM"),4096)
-    if meta["url"]!=url or meta["bytes"]!=len(raw) or sha(raw)!=h or bn.expected_hash(checksum,name)!=h:
-        raise ValueError("Binance October identity")
-    rows,q=bn.parse(raw,OCT)
-    return {x["calc_time_ms"]:Decimal(x["last_funding_rate_fraction"]) for x in rows}
-
-def october_okx():
-    folder=ROOT/"okx_funding_v1"/"2026-10"
-    meta=json.loads(read(folder/"source.json",16384))
-    lh=digest_name(meta["listing_sha256"])
-    ah=digest_name(meta["archive_sha256"])
-    listing=read(folder/(lh+".listing.json"),ok.LIMIT)
-    raw=read(folder/(ah+".zip"),ok.LIMIT)
-    name,url=ok.select(listing,OCT)
-    if sha(listing)!=lh or sha(raw)!=ah or meta["listing_url"]!=ok.query(OCT) or meta["filename"]!=name or meta["archive_url"]!=url:
-        raise ValueError("OKX October identity")
-    ok.inspect(raw,name)
-    return ok.validate_rates(raw,name,OCT)
-
-def compare_bn(old,new):
-    common=old.keys()&new.keys()
-    result=dict(archive_records=len(old),exact_time_common=len(common),
-                exact_time_rate_equal=sum(old[t]==Decimal(new[t]["funding_rate"]) for t in common))
-    _,os=grid(old,LO,MID)
-    _,ns=grid(new,LO,MID)
-    both=os.keys()&ns.keys()
-    result.update(unique_slot_common=len(both),
-                  unique_slot_rate_equal=sum(old[os[s]]==Decimal(new[ns[s]]["funding_rate"]) for s in both),
-                  unique_slot_time_different=sum(os[s]!=ns[s] for s in both))
-    return result
-
-def compare_ok(old,new):
-    common=old.keys()&new.keys()
-    return dict(archive_records=len(old),exact_time_common=len(common),
-                realized_equal=sum(old[t]==Decimal(new[t]["realized_rate"]) for t in common),
-                source_equal=sum(old[t]==Decimal(new[t]["source_funding_rate"]) for t in common),
-                different_reference_fields=sum(new[t]["realized_rate"]!=new[t]["source_funding_rate"] for t in common),
-                utc_october_not_in_archive=sum(LO<=t<MID and t not in old for t in new))
+def delta(a,b):
+    common=a.keys()&b.keys()
+    return dict(common_days=len(common),added_days=len(b.keys()-a.keys()),removed_days=len(a.keys()-b.keys()),
+                revised_mvrv_days=sum(a[d][0]!=b[d][0] for d in common),
+                revised_price_days=sum(a[d][1]!=b[d][1] for d in common),
+                revised_old_mvrv_days=sum(d<date(2026,11,18) and a[d][0]!=b[d][0] for d in common))
 
 def self_test():
-    t=MID
-    new={t:{"funding_rate":"0.0001"},t+STEP+1:{"funding_rate":"0.0002"}}
-    q,s=grid(new,t,t+3*STEP)
-    assert q==dict(records=2,expected=3,unique_slots=2,missing_slots=1,ambiguous_slots=0,off_grid=0)
-    q,s=grid({**new,t+1:{"funding_rate":"0.0001"}},t,t+3*STEP)
-    assert q["ambiguous_slots"]==1 and q["unique_slots"]==1
-    rows=[dict(symbol="BTCUSDT",fundingTime=t,fundingRate="0.0001")]
-    assert len(parse_api("binance",json.dumps(rows).encode()))==1
-    for bad in (rows+rows,[dict(rows[0],symbol="ETHUSDT")],[dict(rows[0],fundingRate="NaN")]):
+    h="a"*64
+    assert manifest_links({"files":{FILENAME:{"sha256":h},"other.csv":"b"*64}})=={h}
+    assert manifest_links({"files":[{"filename":FILENAME,"sha256":h}]})=={h}
+    assert manifest_links({"other.csv":h})==set()
+    a=parse_csv(b"date,mvrv_ratio,btc_close_usd\n2026-11-17,1.2,100\n",DAYS[0])
+    b=parse_csv(b"date,mvrv_ratio,btc_close_usd\n2026-11-17,1.3,100\n2026-11-18,1.2,101\n",DAYS[1])
+    assert delta(a,b)==dict(common_days=1,added_days=1,removed_days=0,revised_mvrv_days=1,revised_price_days=0,revised_old_mvrv_days=1)
+    for bad in (b"date,mvrv_ratio,btc_close_usd\n2026-11-19,1,100\n",b"date,mvrv_ratio,btc_close_usd\n2026-11-17,NaN,100\n",b"date,mvrv_ratio,btc_close_usd\n2026-11-17,1,100\n2026-11-17,1,100\n"):
         try:
-            parse_api("binance",json.dumps(bad).encode())
+            parse_csv(bad,DAYS[0])
         except ValueError:
             pass
         else:
-            raise AssertionError("invalid response accepted")
-    x=compare_bn({LO+1:Decimal("0.0001")},{LO:{"funding_rate":"0.0001"}})
-    assert x["exact_time_common"]==0 and x["unique_slot_rate_equal"]==1
+            raise AssertionError("invalid CSV accepted")
 
 def run():
     self_test()
-    body=read(APP/"autonomy_funding_nov_plan.json",262144)
-    plan=json.loads(body)
-    pin=json.loads(read(APP/"autonomy_funding_nov_receipts.json",262144))
-    if sha(body)!=pin["manifest_sha256"]:
-        raise ValueError("manifest digest")
-    entries={i["id"]:i for i in plan["items"]}
-    pins={i["id"]:i for i in pin["items"]}
-    ids={"okx-funding-octnov-2026","binance-funding-octnov-2026"}
-    if set(entries)!=ids or set(pins)!=ids or len(plan["items"])!=2 or len(pin["items"])!=2:
-        raise ValueError("manifest scope")
-    metrics=dict(self_test_pass=True,resources_verified=0)
-    report={}
-    for venue,compare,archive in (("okx",compare_ok,october_okx),("binance",compare_bn,october_binance)):
-        ident=venue+"-funding-octnov-2026"
-        raw=resource(CACHE,entries[ident],pins[ident])
-        metrics["resources_verified"]+=1
-        rows=parse_api(venue,raw)
-        q,_=grid(rows,MID,HI)
-        record=dict(november=q,api_records=len(rows),october_archive_verified=False)
-        for k,v in q.items():
-            metrics[venue+"_nov_"+k]=v
-        metrics[venue+"_api_records"]=len(rows)
-        if venue=="okx":
-            metrics["okx_nov_distinct_rates"]=sum(v["realized_rate"]!=v["source_funding_rate"] for t,v in rows.items() if MID<=t<HI)
+    planraw=read(APP/"autonomy_explore21_vintages_plan.json",262144)
+    plan=json.loads(planraw)
+    pin=json.loads(read(APP/"autonomy_explore21_vintages_receipts.json",262144))
+    if sha(planraw)!=pin["manifest_sha256"]:
+        raise ValueError("plan digest")
+    entries={x["id"]:x for x in plan["items"]}
+    pins={x["id"]:x for x in pin["items"]}
+    expected={"explore21-vintage-"+kind+"-"+d.isoformat() for d in DAYS for kind in ("manifest","mvrv")}
+    expected|={"explore21-vintage-ots-"+d.isoformat() for d in PROOFS}
+    if set(entries)!=expected or set(pins)!=expected or len(plan["items"])!=27 or len(pin["items"])!=27:
+        raise ValueError("scope")
+    def get(kind,d):
+        ident="explore21-vintage-"+kind+"-"+d.isoformat()
+        return resource(CACHE,entries[ident],pins[ident])
+    metrics=dict(self_test_pass=True,resources_verified=0,manifest_links_verified=0,
+                 manifest_links_unresolved=0,manifest_links_conflicting=0,csv_valid=0,
+                 proof_files_retained=0,proof_magic_present=0,proof_anchor_verified=0)
+    results=[]
+    prev=None
+    prev_day=None
+    first=None
+    last=None
+    hashes=set()
+    for d in DAYS:
+        mraw=get("manifest",d)
+        raw=get("mvrv",d)
+        metrics["resources_verified"]+=2
+        h=sha(raw)
+        hashes.add(h)
+        doc=json.loads(mraw,object_pairs_hook=unique_object)
+        links=manifest_links(doc)
+        state="verified" if links=={h} else "conflicting" if links else "unresolved"
+        metrics["manifest_links_"+state]+=1
+        record=dict(publication_label=d.isoformat(),manifest_sha256=sha(mraw),csv_sha256=h,
+                    manifest_link_status=state,manifest_top_level_keys=sorted(doc) if isinstance(doc,dict) else [],
+                    link_candidates=len(links),anchor_verified=False)
+        if d in PROOFS:
+            proof=get("ots",d)
+            metrics["resources_verified"]+=1
+            metrics["proof_files_retained"]+=1
+            magic=proof.startswith(b"\x00OpenTimestamps\x00\x00Proof\x00")
+            metrics["proof_magic_present"]+=int(magic)
+            record.update(proof_sha256=sha(proof),proof_magic_present=magic)
         try:
-            comparison=compare(archive(),rows)
-            record["october_archive_verified"]=True
-            record["october_comparison"]=comparison
-            for k,v in comparison.items():
-                metrics[venue+"_oct_"+k]=v
-        except (OSError,ValueError,KeyError,TypeError,ArithmeticError) as exc:
-            record["archive_error_type"]=type(exc).__name__
-        metrics[venue+"_oct_archive_verified"]=record["october_archive_verified"]
-        product=dict(venue=venue,source_sha256=pins[ident]["sha256"],scope_start_ms=LO,scope_end_exclusive_ms=HI,
-                     rows=[dict(funding_time_ms=t,**v) for t,v in sorted(rows.items()) if LO<=t<HI],
-                     research_eligible=False,availability_time_verified=False)
-        with (WORK/(venue+"_funding_api_octnov.json")).open("x",encoding="utf-8") as out:
-            json.dump(product,out,allow_nan=False)
-        report[venue]=record
-    with (WORK/"funding_nov_audit.json").open("x",encoding="utf-8") as out:
-        json.dump(dict(venues=report,metrics=metrics,research_eligible=False),out,indent=2,allow_nan=False)
+            rows=parse_csv(raw,d)
+        except (ValueError,UnicodeError,ArithmeticError,csv.Error) as exc:
+            record.update(csv_valid=False,error_type=type(exc).__name__)
+            prev=None
+        else:
+            metrics["csv_valid"]+=1
+            record.update(csv_valid=True,rows=len(rows),first=min(rows).isoformat(),last=max(rows).isoformat(),
+                          internal_missing_days=(max(rows)-min(rows)).days+1-len(rows),
+                          missing_mvrv=sum(v[0] is None for v in rows.values()),
+                          missing_price=sum(v[1] is None for v in rows.values()),
+                          latest_observation_lag_days=(d-max(rows)).days)
+            if prev is not None:
+                record["previous_publication"]=prev_day.isoformat()
+                record["delta"]=delta(prev,rows)
+            if d==DAYS[0]:
+                first=rows
+            if d==DAYS[-1]:
+                last=rows
+            prev,prev_day=rows,d
+        results.append(record)
+    metrics["unique_csv_hashes"]=len(hashes)
+    metrics["adjacent_comparisons"]=sum("delta" in x for x in results)
+    for key in ("common_days","added_days","removed_days","revised_mvrv_days","revised_price_days","revised_old_mvrv_days"):
+        metrics["adjacent_sum_"+key]=sum(x["delta"][key] for x in results if "delta" in x)
+    if first is not None and last is not None:
+        for k,v in delta(first,last).items():
+            metrics["first_last_"+k]=v
+    valid=[x for x in results if x["csv_valid"]]
+    if valid:
+        metrics.update(min_rows=min(x["rows"] for x in valid),max_rows=max(x["rows"] for x in valid),
+                       max_internal_missing_days=max(x["internal_missing_days"] for x in valid),
+                       max_observation_lag_days=max(x["latest_observation_lag_days"] for x in valid),
+                       total_missing_mvrv=sum(x["missing_mvrv"] for x in valid))
+    with (WORK/"explore21_vintage_audit.json").open("x",encoding="utf-8") as out:
+        json.dump(dict(vintages=results,metrics=metrics,attribution="Explore21 Charts, Bitcoin MVRV Ratio, https://charts.explore21.com/bitcoin-mvrv-ratio, accessed 30 November 2026, CC BY 4.0",research_eligible=False,availability_time_verified=False),out,indent=2,allow_nan=False)
     return metrics
 
 if __name__=="__main__":
