@@ -461,6 +461,17 @@ ACQUIRE_FILES = 128
 ACQUIRE_BYTES = 256 * 1024 * 1024
 ACQUIRE_FILE_CAP = 64 * 1024 * 1024
 ACQUIRE_SECONDS = 1800
+BULK_FILES = 1400
+BULK_BYTES = 16 * 1024**3
+BULK_SECONDS = 4 * 3600
+BULK_MIN_FREE = 8 * 1024**3
+BULK_PLAN_LIMIT = 1024 * 1024
+
+class PublicResourceCap(ValueError):
+    """A documented response size exceeds the fixed per-resource cap."""
+
+class AcquisitionStop(ValueError):
+    """A safe, machine-readable campaign stopping reason."""
 
 def public_url(url):
     if not isinstance(url,str) or not 1<=len(url)<=2048 or any(not 33<=ord(c)<=126 for c in url) or "\\" in url:
@@ -519,7 +530,7 @@ def fetch_public_resource(url,limit):
                 raise ValueError("Unexpected HTTP content encoding")
             length=response.getheader("Content-Length")
             if length is not None and (not length.isdecimal() or int(length)>limit):
-                raise ValueError("Public resource exceeds cap")
+                raise PublicResourceCap("Public resource exceeds cap")
             body=bytearray()
             while True:
                 if time.monotonic()>deadline:
@@ -529,7 +540,7 @@ def fetch_public_resource(url,limit):
                     break
                 body.extend(chunk)
                 if len(body)>limit:
-                    raise ValueError("Public resource exceeds cap")
+                    raise PublicResourceCap("Public resource exceeds cap")
             if length is not None and len(body)!=int(length):
                 raise ValueError("Public resource size mismatch")
             return bytes(body)
@@ -538,8 +549,9 @@ def fetch_public_resource(url,limit):
 
 def acquisition_plan(raw):
     plan=json.loads(raw)
-    if (not isinstance(plan,dict) or set(plan)!={"version","items"} or plan["version"]!="public-acquire-v1"
-            or not isinstance(plan["items"],list) or not 1<=len(plan["items"])<=ACQUIRE_FILES):
+    if (not isinstance(plan,dict) or set(plan)!={"version","items"} or plan["version"] not in ("public-acquire-v1","public-acquire-v2")
+            or not isinstance(plan["items"],list)
+            or not 1<=len(plan["items"])<=(BULK_FILES if plan["version"]=="public-acquire-v2" else ACQUIRE_FILES)):
         raise ValueError("Invalid acquisition manifest")
     seen=set()
     ids=set()
@@ -558,20 +570,24 @@ def acquisition_plan(raw):
         seen.add(identity);ids.add(item["id"])
     return plan
 
-def public_acquire_result(job,public_reader=public_fetch,getter=fetch_public_resource,wait=time.sleep):
+def public_acquire_result(job,public_reader=public_fetch,getter=fetch_public_resource,wait=time.sleep,stop=None):
     validate_job(job)
     if job["task"]!="public_acquire":
         raise ValueError("Unexpected acquisition task")
     if json.loads(public_reader(PUBLIC_API+"/commits/main")).get("sha")!=job["commit"]:
         raise ValueError("Acquisition must target exact official main")
-    raw=public_reader("https://raw.githubusercontent.com/"+OFFICIAL+"/"+job["commit"]+"/autonomy_plan.json",limit=256*1024)
+    raw=public_reader("https://raw.githubusercontent.com/"+OFFICIAL+"/"+job["commit"]+"/autonomy_plan.json",limit=BULK_PLAN_LIMIT)
     plan=acquisition_plan(raw)
-    result={"version":"public-acquire-result-v1",**job,"status":"ok","started_utc":utc(),
+    bulk=plan["version"]=="public-acquire-v2"
+    if not bulk and len(raw)>256*1024:
+        raise ValueError("Legacy manifest exceeds size limit")
+    files,byte_budget,seconds,min_free=(BULK_FILES,BULK_BYTES,BULK_SECONDS,BULK_MIN_FREE) if bulk else (ACQUIRE_FILES,ACQUIRE_BYTES,ACQUIRE_SECONDS,512*1024*1024)
+    result={"version":"public-acquire-result-v2" if bulk else "public-acquire-result-v1",**job,"status":"ok","started_utc":utc(),
             "manifest_sha256":hashlib.sha256(raw).hexdigest(),"requests":0,"charged_bytes":0,
             "items":[],"research_eligible":False}
     root=safe_path(ROOT/"data"/"autonomous_sources")
     root.mkdir(parents=True,exist_ok=True)
-    deadline=time.monotonic()+ACQUIRE_SECONDS
+    deadline=time.monotonic()+seconds
     for item in plan["items"]:
         key=hashlib.sha256((item["url"]+"\n"+item["revision"]).encode("ascii")).hexdigest()
         folder=safe_path(root/key)
@@ -579,8 +595,12 @@ def public_acquire_result(job,public_reader=public_fetch,getter=fetch_public_res
         cap=item["max_bytes"]
         row={"id":item["id"],"cache_key":key}
         try:
-            if time.monotonic()>deadline or shutil.disk_usage(ROOT).free<512*1024*1024:
-                raise ValueError("Acquisition time or free-space guard")
+            if stop is not None and stop.is_set():
+                raise AcquisitionStop("owner_stop")
+            if time.monotonic()>deadline:
+                raise AcquisitionStop("deadline")
+            if shutil.disk_usage(ROOT).free<min_free:
+                raise AcquisitionStop("free_space")
             reused=receipt.exists()
             if reused:
                 meta=json.loads(read_bytes(receipt,8192))
@@ -595,17 +615,21 @@ def public_acquire_result(job,public_reader=public_fetch,getter=fetch_public_res
             else:
                 if folder.exists():
                     raise ValueError("Incomplete prior receipt, inspect before retry")
-                if result["requests"]>=ACQUIRE_FILES or result["charged_bytes"]+cap>ACQUIRE_BYTES:
-                    raise ValueError("Public acquisition budget")
+                if result["requests"]>=files or result["charged_bytes"]+cap>byte_budget:
+                    raise AcquisitionStop("campaign_budget")
+                if bulk and shutil.disk_usage(ROOT).free<min_free+cap:
+                    raise AcquisitionStop("free_space")
                 if result["requests"]:
                     wait(1)
+                if stop is not None and stop.is_set():
+                    raise AcquisitionStop("owner_stop")
                 if time.monotonic()>deadline:
-                    raise ValueError("Acquisition time guard")
+                    raise AcquisitionStop("deadline")
                 result["requests"]+=1
                 result["charged_bytes"]+=cap
                 body=getter(item["url"],cap)
                 if not isinstance(body,bytes) or len(body)>cap:
-                    raise ValueError("Public resource body cap")
+                    raise PublicResourceCap("Public resource body cap")
                 result["charged_bytes"]-=cap-len(body)
                 h=hashlib.sha256(body).hexdigest()
             if item["sha256"] is not None and item["sha256"]!=h:
@@ -622,14 +646,36 @@ def public_acquire_result(job,public_reader=public_fetch,getter=fetch_public_res
             row.update(status="error",error_type=type(exc).__name__)
             if isinstance(exc,HTTPError):
                 row["http_status"]=exc.code
+            if bulk:
+                if isinstance(exc,AcquisitionStop):
+                    row["reason"]=str(exc)
+                elif isinstance(exc,PublicResourceCap):
+                    row["reason"]="resource_cap"
+                elif isinstance(exc,HTTPError):
+                    row["reason"]="http_status"
+                else:
+                    row["reason"]="integrity_or_transport"
+                # A single missing dated archive or oversize response is not
+                # a rate/authorization refusal. Never retry it automatically.
+                if isinstance(exc,PublicResourceCap) or (isinstance(exc,HTTPError) and exc.code in (404,410)):
+                    row["status"]="gap"
+                    result["items"].append(row)
+                    result["status"]="partial"
+                    continue
             result["items"].append(row)
             result["status"]="error"
             break
     result.update(expected_items=len(plan["items"]),finished_utc=utc())
+    if bulk:
+        result["stored_items"]=sum(x["status"]=="stored" for x in result["items"])
+        result["gap_items"]=sum(x["status"]=="gap" for x in result["items"])
+        result["unattempted_items"]=len(plan["items"])-len(result["items"])
+        if len(encoded(result))>MAX_REPORT*2:
+            raise ValueError("Bulk result exceeds mailbox limit; local receipts retained")
     return result
 
 
-def handle(job,cfg,token,relay=None,*,public_reader=public_fetch):
+def handle(job,cfg,token,relay=None,*,public_reader=public_fetch,stop=None):
     job=validate_job(job)
     repo=cfg["repo"]
     result_path="results/"+job["id"]+".json"
@@ -662,7 +708,7 @@ def handle(job,cfg,token,relay=None,*,public_reader=public_fetch):
                         "finished_utc":utc(),"note":"Partial immutable receipts retained; inspect first."}
             else:
                 folder.mkdir(parents=True,exist_ok=False)
-                result=public_acquire_result(job,public_reader=public_reader)
+                result=public_acquire_result(job,public_reader=public_reader,stop=stop)
         elif job["task"] in ("oi_archive","oi_archive_batch"):
             if folder.exists():
                 result={"version":"oi-archive-result-v1",**job,"status":"interrupted",
@@ -784,10 +830,10 @@ def listen():
                                 # Already saved results and offline jobs remain responsive.
                                 local=safe_path(CONTROL/"jobs"/job["id"]/"result.json")
                                 if job["task"] not in CLOUD_TASKS or local.exists():
-                                    handle(job,cfg,token,relay,public_reader=public_reader)
+                                    handle(job,cfg,token,relay,public_reader=public_reader,stop=stop)
                                 elif time.monotonic()-last_cloud_check>=CLOUD_POLL_SECONDS:
                                     last_cloud_check=time.monotonic()
-                                    handle(job,cfg,token,relay,public_reader=public_reader)
+                                    handle(job,cfg,token,relay,public_reader=public_reader,stop=stop)
             except (OSError,ValueError,KeyError,TypeError) as exc:
                 print("Poll stopped for this iteration:",type(exc).__name__,str(exc)[:180],flush=True)
             stop.wait(POLL_SECONDS)
