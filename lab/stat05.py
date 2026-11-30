@@ -78,7 +78,7 @@ OPTIONS = {
 # The two ways a column that responds to returns can be treated; each is OPTIONS with one key set.
 # "own" is the method; "hold" is kept as the measured alternative that fails under a hidden drift.
 MODES = {"own": {"responsive": "refuse"}, "hold": {"responsive": "hold"}}
-REPS = 199                            # surrogate columns of a single test
+REPS = 99                             # surrogate columns of a single test
 FAMILY_REPS = 99                      # surrogate datasets of a family test
 BLOCK = 25                            # surrogate datasets of a family test between two looks at the stopping rule
 LIVE_SHARE = 0.9                      # a family member must be usable on this share of the first block
@@ -412,11 +412,15 @@ def timing(P, M, lab, stat="corr"):
         return np.where(live, cov / np.sqrt(den), 0.0), live
     if stat == "bar":
         C = np.where(V, P - (sp / safe)[:, None], 0.0)
-        cs = np.concatenate([np.zeros((len(C), 1)), np.cumsum(C, axis=1)], axis=1)
-        idx = np.arange(C.shape[1])
-        W = cs[:, np.clip(idx - lab["lag"], 0, None)] - cs[:, np.clip(idx - lab["lag"] - lab["h"], 0, None)]
+        cs = np.cumsum(C, axis=1)
+        lag, h, rows = lab["lag"], lab["h"], C.shape[1]
+        # W[:, s] = sum of C[:, s-lag-h .. s-lag-1], the arithmetic of lab.inference.tranche.
+        W = np.zeros_like(C)
+        W[:, lag + 1:lag + h + 1] = cs[:, :max(min(h, rows - lag - 1), 0)]
+        if rows > lag + h + 1:
+            W[:, lag + h + 1:] = cs[:, h:rows - lag - 1] - cs[:, :rows - lag - h - 1]
         W *= lab["rc"][None, :]
-        norm = (W * W).sum(axis=1)
+        norm = np.einsum("ij,ij->i", W, W)
         live &= norm > 0
         return np.where(live, W.sum(axis=1) / np.sqrt(np.where(live, norm, 1.0)), 0.0), live
     centre = np.cumsum(PV, axis=1) / np.maximum(np.cumsum(V, axis=1), 1)

@@ -82,9 +82,11 @@ def code_sha256():
 
 
 # -- rules and truth -----------------------------------------------------------------------------------
-STRESS_RULES = ("x90_raw", "x995_raw", "x999_raw", "x90_z90", "x98_z90", "fb90_raw", "fb98_raw", "fb995_raw",
-                "fb98_z90", "vol_raw", "value_low", "x90_z90_in_state", "trend_z200", "mom_ret90", "dip_rank365",
-                "dip_ret30", "rvol_rank365")
+# Rules of the stress map that are measured. Exogenous columns at every persistence, raw and standardised,
+# and one conditional rule; of the responsive and price-derived rules enough to record their refusal and
+# to measure the alternative mode.
+STRESS_RULES = ("x50_raw", "x90_raw", "x98_raw", "x995_raw", "x999_raw", "x90_z90", "x90_z90_in_state",
+                "fb90_raw", "fb98_raw", "fb995_raw", "fb98_z90", "vol_raw", "value_low", "trend_z200")
 WEAK_COLUMNS = ("w5_98", "w10_98", "w20_98", "w40_98", "w20_90", "w40_995")
 # Class of a rule by the truth of its world: what the generator did, not what a screen sees.
 TRUE_CLASS = {
@@ -318,47 +320,52 @@ def family_cells(parts, tag, family, rows, source, beta):
 # -- plan ----------------------------------------------------------------------------------------------
 STRESS_NULLS = R2.STRESS_NULLS
 MARKET = R2.MARKET
-SLOW = SZ.PROBE_B[2][1:]            # probe B: regime of mean length 400, drift 0.003, feature persistence 0.995
+# Probe B (PLAN-01): slow features against a slow drift regime; (regime length, drift, feature persistence).
+SLOW, SLOWEST = SZ.PROBE_B[2][1:], SZ.PROBE_B[4][1:]       # (400, 0.003, 0.995) and (700, 0.003, 0.999)
 ONE, BOTH = ("own",), ("own", "hold")
 # (index, name, kind, settings, simulations in (smoke, tune, report)). The index fixes the seeds of a
 # section: first seed of the suite + index * its block. `tune` and `report` settings override.
 # Indices 0-9 belong to the first tuning plan (tuning_v1.json, code of commit 324fb8f) and are not reused.
 PLAN = [
     (10, "map", "single", {"source": "stress", "kinds": STRESS_NULLS, "specset": "stress", "rows": (700, 2500),
-                           "labels": ONE, "tune": {"kinds": ("garch", "drift400", "drift1400")}}, (3, 300, 2200)),
+                           "labels": ONE, "tune": {"kinds": ("garch", "drift400", "drift1400")}}, (3, 200, 2200)),
     (11, "map_weak", "single", {"source": "stat02", "kinds": ("weak", "endo"), "specset": None,
-                                "rows": (700, 2500), "labels": ONE}, (3, 300, 2200)),
+                                "rows": (700, 2500), "labels": ONE}, (3, 200, 2200)),
     (12, "map_market", "single", {"source": "market", "kinds": MARKET, "specset": "market", "rows": (700, 2500),
-                                  "labels": ONE, "n_total": 2500}, (3, 300, 2200)),
+                                  "labels": ONE, "n_total": 2500}, (3, 200, 2200)),
     (13, "power", "single", {"source": "lab", "kinds": ("linear",), "betas": (0.0, 0.06, 0.12), "specset": "power",
                              "rows": SZ.ROWS, "labels": ONE, "tune": {"betas": (0.06, 0.12)}}, (3, 400, 2000)),
     # The alternative that holds the fitted response fixed, where it works and where it fails.
     (14, "map_hold", "single", {"source": "stress", "kinds": ("garch", "drift400"), "specset": "stress",
-                                "rows": (700, 2500), "labels": ("hold",)}, (3, 300, 2200)),
+                                "rows": (700, 2500), "labels": ("hold",)}, (3, 200, 1000)),
     (15, "map_hold_market", "single", {"source": "market", "kinds": MARKET[:1], "specset": "market",
-                                       "rows": (700, 2500), "labels": ("hold",), "n_total": 2500}, (3, 300, 2200)),
+                                       "rows": (700, 2500), "labels": ("hold",), "n_total": 2500}, (3, 200, 1000)),
     # Tuning only: alternatives of the statistic and of the column model.
     (16, "map_alt", "single", {"source": "stress", "kinds": ("garch", "drift400"), "specset": "stress",
-                               "rows": (700, 2500), "labels": ("own_corr", "own_causal", "hold_slow")}, (2, 300, 0)),
+                               "rows": (700, 2500), "labels": ("own_corr", "own_causal", "hold_slow")}, (2, 200, 0)),
     (17, "power_alt", "single", {"source": "lab", "kinds": ("linear",), "betas": (0.06, 0.12), "specset": "power",
                                  "rows": (700, 2500), "labels": ("own_corr", "own_causal")}, (2, 400, 0)),
     (20, "family_null", "family", {"source": "lab", "kinds": ("null_garch", "null_feedback", "null_drift"),
-                                   "family": "grid", "rows": 2500, "n_total": 2500, "labels": BOTH,
-                                   "tune": {"kinds": ("null_garch", "null_feedback")}}, (2, 200, 2000)),
+                                   "family": "grid", "rows": 2500, "n_total": 2500, "labels": ONE,
+                                   "tune": {"kinds": ("null_garch", "null_drift")}}, (2, 150, 2000)),
     (21, "family_power", "family", {"source": "lab", "kinds": ("linear", "delayed"), "betas": (0.12,),
-                                    "family": "grid", "rows": 2500, "n_total": 2500, "labels": BOTH,
+                                    "family": "grid", "rows": 2500, "n_total": 2500, "labels": ONE,
                                     "tune": {"kinds": ("linear",)}}, (2, 100, 500)),
-    (22, "family_map", "family", {"source": "stress", "kinds": ("garch", "drift100", "drift400"),
-                                  "family": "stressmap", "rows": 2500, "labels": BOTH,
-                                  "tune": {"kinds": ("garch", "drift400")}}, (2, 200, 2000)),
+    (22, "family_map", "family", {"source": "stress", "kinds": ("garch", "drift400"), "family": "stressmap",
+                                  "rows": 2500, "labels": ONE}, (2, 150, 2000)),
     (23, "family_resp", "family", {"source": "stat02", "kinds": ("weak", "endo"), "family": "columns", "rows": 2500,
-                                   "labels": ONE, "tune": {"kinds": ("endo",)}}, (2, 200, 2000)),
-    (24, "family_slow", "family", {"source": "slow", "kinds": (SLOW,), "family": "level", "rows": 2500,
-                                   "labels": ONE}, (2, 200, 2000)),
+                                   "labels": ONE, "tune": {"kinds": ("weak",)}}, (2, 150, 2000)),
+    (24, "family_slow", "family", {"source": "slow", "kinds": (SLOW, SLOWEST), "family": "level", "rows": 2500,
+                                   "labels": ONE, "tune": {"kinds": (SLOW,)}}, (2, 150, 2000)),
     (25, "family_market", "family", {"source": "market", "kinds": MARKET[:1], "family": "market_grid", "rows": 2500,
-                                     "n_total": 2500, "labels": BOTH}, (2, 200, 2000)),
+                                     "n_total": 2500, "labels": ONE}, (2, 150, 2000)),
     (26, "family_market_drift", "family", {"source": "market", "kinds": MARKET[1:], "family": "market_grid_exogenous",
                                            "rows": 2500, "n_total": 2500, "labels": ONE}, (2, 0, 2000)),
+    # The alternative mode in families: responsive members without and with a hidden drift.
+    (27, "family_hold", "family", {"source": "lab", "kinds": ("null_feedback",), "family": "grid", "rows": 2500,
+                                   "n_total": 2500, "labels": ("hold",)}, (2, 150, 1000)),
+    (28, "family_hold_drift", "family", {"source": "stress", "kinds": ("drift400",), "family": "stressmap",
+                                         "rows": 2500, "labels": ("hold",)}, (2, 150, 1000)),
 ]
 
 
@@ -509,7 +516,7 @@ def run(suite, workers=2, scale=1.0, work="data/stat05/work", sections=None, log
 
 # -- tournament cells (market-like worlds, scored by lab.tournament) ----------------------------------
 OURS = tuple(f"lab.stat05_engine:pipeline_{mode}{tail}" for mode in X.MODES for tail in ("", "_upper"))
-CORE = ("baseline", "i1_candidate", "lab.stat02:pipeline", "lab.stat02:pipeline_screen") + OURS
+CORE = ("baseline", "i1_candidate", "lab.stat02:pipeline") + OURS
 # (cell id, simulations in (smoke, tune, report), pipelines). A new cell takes the next index.
 TOURNAMENT = [
     ("effect/linear@3", (2, 100, 500), CORE),          # the positive control of BENCH-01
