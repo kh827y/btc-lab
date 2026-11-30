@@ -1,0 +1,18 @@
+effect/linear@3 [121200000, 121200199]
+   pipeline_energy        own: true 183/200 false  13 (6.5%) 0.05: true 173/200 false   9 (4.5%)
+   pipeline_energy_c05    own: true 182/200 false  13 (6.5%) 0.05: true 173/200 false  10 (5.0%)
+market/null/grid [121217500, 121217999]
+   pipeline_energy        own: true   0/500 false  50 (10.0%) 0.05: true   0/500 false  23 (4.6%)
+   pipeline_energy_c05    own: true   0/500 false  46 (9.2%) 0.05: true   0/500 false  21 (4.2%)
+market/null/level [121220000, 121220499]
+   pipeline_energy        own: true   0/500 false  16 (3.2%) 0.05: true   0/500 false  10 (2.0%)
+   pipeline_energy_c05    own: true   0/500 false   4 (0.8%) 0.05: true   0/500 false   2 (0.4%)
+market/regime/level_exogenous [121222500, 121222999]
+   pipeline_energy        own: true   0/500 false  10 (2.0%) 0.05: true   0/500 false   5 (1.0%)
+   pipeline_energy_c05    own: true   0/500 false   0 (0.0%) 0.05: true   0/500 false   0 (0.0%)
+trap/B/level@rows2500_regime400_drift0.003_rho0.98 [121230000, 121230299]
+   pipeline_energy        own: true   0/300 false  37 (12.3%) 0.05: true   0/300 false  23 (7.7%)
+   pipeline_energy_c05    own: true   0/300 false  28 (9.3%) 0.05: true   0/300 false  13 (4.3%)
+trap/B/level@rows2500_regime700_drift0.003_rho0.999 [121237500, 121237799]
+   pipeline_energy        own: true   0/300 false   8 (2.7%) 0.05: true   0/300 false   5 (1.7%)
+   pipeline_energy_c05    own: true   0/300 false   1 (0.3%) 0.05: true   0/300 false   1 (0.3%)

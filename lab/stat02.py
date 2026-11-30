@@ -31,7 +31,9 @@ keeps the three apart and gives each a statistic instead of an exclusion.
    matrix of measured cells and fails closed: a cell that is absent, failed or incomplete is
    not admitted (docs/lab/results/stat02/admissibility.json).
 """
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 from scipy import special
@@ -43,12 +45,15 @@ from .access import Dataset
 from .spec import used_features
 
 NAMESPACE = 121                       # random streams of this module: [121, stream, seed]
-SEEDS = {"tune": 121_000_000, "report": 121_500_000}
+SEEDS = {"tune": 121_000_000, "report": 121_600_000}   # 121_500_000-121_599_999 is spent (PROTOCOL.md)
 _STREAM = {"flip": 0, "family": 1, "worlds": 2}
 Q_MIN, Q_FAMILY = I.Q_MIN, I.Q_FAMILY
 CAP = 40                              # most batches of a test, as in lab.evaluate.batches
 LADDER = 2.0                          # tiers of a family: batch lengths 40, 80, 160, ... bars
-MARGIN = 1.0                          # family members must keep Q_FAMILY batches at MARGIN times their memory
+# Family design, chosen on tuning seeds (docs/lab/results/stat02/experiments/famdesign.out.txt).
+FAMILY_CORR = 0.05                    # neighbour correlation the batches of a family tolerate (single test: 0.10)
+ENERGY = True                         # family members must spread their weights over Q_FAMILY batches
+MARGIN = 1.0                          # measured and left at 1: a margin on the estimated memory changed nothing
 QUIET = 2.5                           # |response| below QUIET / sqrt(rows) on every input: no response seen
 CLASSES = ("exogenous", "responsive", "price_path")
 
@@ -300,6 +305,21 @@ def flip_max(T, sides=None):
 
 
 # -- family -------------------------------------------------------------------------------------------
+def effective_batches(w, start, q, m):
+    """Number of batches that carry the weights: (sum of batch energies)^2 / sum of their squares.
+
+    `w` are the weights of a member from row `start` of a calendar of q batches of m rows. A rule
+    that is on in one short episode has q batches on paper and two or three in fact; the rest
+    hold only the small, slowly decaying remainder of the expanding centre, which has one sign
+    for hundreds of bars and follows a drift regime. Only weights are used, never returns.
+    """
+    full = np.zeros(q * m)
+    w = np.asarray(w, dtype=float)[:max(q * m - start, 0)]
+    full[start:start + len(w)] = w
+    e = (full ** 2).reshape(q, m).sum(axis=1)
+    return float(e.sum() ** 2 / (e @ e)) if e.sum() > 0 else 0.0
+
+
 def tier_length(need, ladder=LADDER):
     """Smallest batch length of the ladder 40 * ladder**j that covers `need` bars."""
     if need <= E.MIN_BATCH_ROWS:
@@ -309,20 +329,23 @@ def tier_length(need, ladder=LADDER):
 
 def family_test(specs, series, ds=None, reps=1999, seed=0, sides=None, centring="causal", ladder=LADDER,
                 q_family=None, rule=None, trials=None, classes=None, recursive=0, common=False,
-                exclude=(), guard=False, two_sided=("responsive", "price_path"), margin=None):
+                exclude=(), guard=False, two_sided=("responsive", "price_path"), margin=None,
+                energy=None):
     """Selection-adjusted p-values of a declared family: {"p_adj", "t", "admitted", "length", ...}.
 
     Every member gets the batch length of its own weights, rounded up to a tier of the ladder.
+    The batches of a family are twice as long as those of a single test (FAMILY_CORR): a family
+    test reads the far tail, where the leftover dependence between batches counts for more.
     Inside a tier the batch means of all members sit on one calendar (the rows any member of the
     family uses) and the joint sign-flip max-statistic gives p-values adjusted within the tier;
     they are then multiplied by (admitted members / members of the tier), a Bonferroni split of
     the level by tier size, so the family-wise error is controlled across tiers.
 
     A member is admitted only if its tier has q_family batches, the member itself is live in
-    q_family of them (which implies that its single test is eligible with those batches), and
-    q_family batches would still fit if its weights remembered `margin` times as long. The
-    margin is there because the memory is estimated: among rules near the limit, those that pass
-    are the ones whose memory came out too short, and their batches are then too short as well.
+    q_family of them (which implies that its single test is eligible with those batches) and,
+    with `energy`, its weights are spread over the equivalent of q_family batches
+    (`effective_batches`). `margin` asks that q_family batches still fit if the weights
+    remembered that many times as long; it is kept for the record and has no effect at 1.
     `common=True` puts all members in the tier of the slowest one (the STAT-01 calendar).
     `exclude` lists classes that take no part (("responsive", "price_path") is the STAT-01 screen).
     Members of the classes in `two_sided` are tested two-sided whatever `sides` says: the batch
@@ -332,6 +355,8 @@ def family_test(specs, series, ds=None, reps=1999, seed=0, sides=None, centring=
     """
     q_family = Q_FAMILY if q_family is None else q_family
     margin = MARGIN if margin is None else margin
+    energy = ENERGY if energy is None else energy
+    rule = ("stress", I.STRESS, FAMILY_CORR) if rule is None else rule
     k_all = len(specs)
     trials = trials or [I.Trial(n, s) for n, s in zip(specs, series)]
     classes = classes or [classify(n, s, sources(n, ds) if ds is not None else None)
@@ -391,14 +416,18 @@ def family_test(specs, series, ds=None, reps=1999, seed=0, sides=None, centring=
                     D[a:b, j] = cols[k][:b - a]
                 live = int(((D[:, j] != 0).reshape(q, m).sum(axis=1) * 2 >= m).sum())
                 spare = rows // max(E.MIN_BATCH_ROWS, int(math.ceil(margin * need[k])))
-                if spare < q_family:
-                    reasons[k] = (f"family: {q_family} batches do not fit if the weights remember {margin:g} times "
-                                  f"the estimated {need[k]:.0f} bars a batch needs")
-                elif live >= q_family:
-                    keep.append(j)
-                else:
+                spread = effective_batches(trials[k].weights()[:max(b - a, 0)], a, q, m) if energy else q
+                if live < q_family:
                     reasons[k] = (f"family: live in {live} of the {q} batches of its tier, "
                                   f"{q_family} are required")
+                elif spread < q_family:
+                    reasons[k] = (f"family: its weights are concentrated in about {spread:.0f} of the {q} "
+                                  f"batches of its tier, {q_family} are required")
+                elif spare < q_family:
+                    reasons[k] = (f"family: {q_family} batches do not fit if the weights remember {margin:g} times "
+                                  f"the estimated {need[k]:.0f} bars a batch needs")
+                else:
+                    keep.append(j)
             if keep:
                 ready[want] = ([members[j] for j in keep], D[:, keep], q)
     total = sum(len(v[0]) for v in ready.values()) + len(good)
@@ -413,6 +442,78 @@ def family_test(specs, series, ds=None, reps=1999, seed=0, sides=None, centring=
     return {"p_adj": p_adj, "t": t, "admitted": admitted, "length": length, "reasons": reasons,
             "classes": [c["class"] for c in classes], "tiers": {int(k): len(v) for k, v in tiers.items()},
             "members": int(admitted.sum())}
+
+
+# -- admission ----------------------------------------------------------------------------------------
+H_GRID = (7, 28, 56, 90)                       # horizons of the measured map
+BARS_GRID = (250, 500, 1000, 2000, 3500)       # bars of the series a test runs on
+TAU_GRID = (16, 32, 64, 128, 256, 512)         # weight memory in bars
+USES = ("one_sided", "two_sided")
+MATRIX_FILE = Path(__file__).resolve().parents[1] / "docs" / "lab" / "results" / "stat02" / "admissibility.json"
+_MATRIX = {}
+
+
+def cell_key(cls, horizon, bars, tau=None):
+    """Matrix cell of a trial, or None when it lies outside the measured grid.
+
+    Horizon and memory are rounded up to the next grid value and the bars down: a trial is
+    judged by a cell that was measured with a horizon and a memory at least as long and a
+    sample at most as long. A price-path rule has no memory coordinate, because its test does
+    not use batches. Outside the grid there is no cell, and no admission.
+    """
+    h = next((g for g in H_GRID if horizon <= g), None)
+    rows = max((g for g in BARS_GRID if bars >= g), default=None)
+    if h is None or rows is None:
+        return None
+    if cls == "price_path":
+        return f"price_path|h{h}|bars{rows}"
+    mem = next((g for g in TAU_GRID if tau is not None and tau <= g), None)
+    return None if mem is None else f"{cls}|h{h}|bars{rows}|tau{mem}"
+
+
+def load_matrix(path=None):
+    """Cells of the admissibility matrix; an absent or unreadable file admits nothing."""
+    path = Path(path or MATRIX_FILE)
+    if path not in _MATRIX:
+        try:
+            _MATRIX[path] = json.loads(path.read_text("utf-8"))["cells"]
+        except (OSError, ValueError, KeyError):
+            _MATRIX[path] = {}
+    return _MATRIX[path]
+
+
+def admission(tr, cls, use="one_sided", matrix=None, test=None):
+    """Runtime eligibility and validated admission of one trial, kept apart. Fails closed.
+
+    eligible    the statistic of the class can be computed with enough batches: something the
+                engine can check on any dataset. It is not evidence that the test holds its level.
+    validated   eligible, and the trial's cell of the matrix was measured on reporting seeds in
+                every null world and met the criterion of `use` in all of them. A cell that is
+                absent, incomplete or failed is not validated, whatever the reason.
+    `use` is "one_sided" (each tail on its own: criterion (b) of STAT-01) or "two_sided".
+    """
+    matrix = load_matrix() if matrix is None else matrix
+    reasons = path_reasons(tr) if tr.usable else ["no usable rows"]
+    key = None
+    if not reasons:
+        if cls["class"] == "price_path":
+            if not np.isfinite(tr.series["r"][1:]).all():
+                reasons.append("price path: a bar without a return; the rule cannot be recomputed on "
+                               "randomised paths")
+            key = cell_key("price_path", tr.h, tr.hi - tr.lo)
+        else:
+            test = test or block_test(tr, cls)
+            reasons += test["reasons"]
+            key = cell_key(cls["class"], tr.h, tr.hi - tr.lo, test["tau"])
+    eligible = not reasons
+    status = "not_eligible"
+    if eligible:
+        status = "unmapped" if key is None else matrix.get(key, {}).get(use, "unmapped")
+        if status != "validated":
+            reasons.append(f"admission: cell {key} is {status} for {use.replace('_', '-')} use "
+                           "(docs/lab/results/stat02/admissibility.json)")
+    return {"eligible": eligible, "validated": eligible and status == "validated", "cell": key, "status": status,
+            "use": use, "class": cls["class"], "reasons": reasons}
 
 
 # -- tournament interface (ICD-F) ---------------------------------------------------------------------
@@ -455,9 +556,9 @@ VARIANTS = {
     "pipeline_common": {"common": True},
     "pipeline_screen": {"exclude": ("responsive", "price_path")},
     "pipeline_common_screen": {"common": True, "exclude": ("responsive", "price_path")},
-    "pipeline_b1batch": {"rule": ("kappa", 0.0)},
-    "pipeline_m15": {"margin": 1.5},
-    "pipeline_m2": {"margin": 2.0},
+    "pipeline_b1batch": {"rule": ("kappa", 0.0), "energy": False},
+    "pipeline_c10": {"rule": I.RULE, "energy": False},
+    "pipeline_energy_c10": {"rule": I.RULE},
 }
 _BUILT = {}
 

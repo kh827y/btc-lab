@@ -4,7 +4,7 @@
     python -m lab.stat02_run --suite report --out docs/lab/results/stat02/report.json
 
 A suite is a list of sections. Every section has its own block of 10 000 seeds inside the range
-of the suite (`lab.stat02.SEEDS`: tuning from 121 000 000, reporting from 121 500 000), so no
+of the suite (`lab.stat02.SEEDS`: tuning from 121 000 000, reporting from 121 600 000), so no
 world of the reporting run was seen while anything was chosen. The sections, their worlds, rules,
 methods and simulation counts are fixed in `PLAN`; `--scale` shrinks the counts for smoke runs
 and is recorded in the result. Finished sections are kept in `--work` and reused, so an
@@ -162,15 +162,19 @@ METHODS = {"b1": _b1, "cbt": _cbt, "wb": _wb, "i1": _i1, "i1open": _block("causa
 FIELDS = ("usable", "eligible", "sum_t", "sum_t2", "upper", "lower", "two_sided", "sum_q",
           "upper_any", "lower_any", "sum_t_any")
 AUX = ("exogenous", "responsive", "price_path", "quiet", "sum_tau", "sum_s2", "sum_v", "n")
+# The candidate statistic (s2) split by the class each trial was given: the matrix is looked up by class.
+BY_CLASS = ("n", "eligible", "sum_t", "upper", "lower", "two_sided", "sum_tau", "sum_bars")
 
 
 def single_chunk(task):
     """Single tests of one rule set on a chunk of worlds: (acc[spec, rows, method, FIELDS],
-    aux[spec, rows, AUX]) summed over the worlds. `*_any` counts ignore eligibility."""
+    aux[spec, rows, AUX], by[spec, rows, class, BY_CLASS]) summed over the worlds. `*_any` counts
+    ignore eligibility."""
     source, kind, seeds, beta, name, rows_list, n_total, methods = task
     specs = specset(name)
     acc = np.zeros((len(specs), len(rows_list), len(methods), len(FIELDS)))
     aux = np.zeros((len(specs), len(rows_list), len(AUX)))
+    by = np.zeros((len(specs), len(rows_list), len(S.CLASSES), len(BY_CLASS)))
     for seed in seeds:
         ds, _ = world(source, kind, seed, beta, n_total)
         cache = {}
@@ -197,7 +201,10 @@ def single_chunk(task):
                     up, lo = t > _CRIT[0.95][q], t < -_CRIT[0.95][q]
                     two = abs(t) > _CRIT[0.975][q]
                     acc[i, j, m] += (1.0, ok, ok * t, ok * t * t, ok * up, ok * lo, ok * two, ok * q, up, lo, t)
-    return acc, aux
+                    if label == "s2":
+                        by[i, j, S.CLASSES.index(cls["class"])] += (
+                            1.0, ok, ok * t, ok * up, ok * lo, ok * two, ok * tr.tau(), ok * (tr.hi - tr.lo))
+    return acc, aux, by
 
 
 def flip_chunk(task):
@@ -223,18 +230,20 @@ def flip_chunk(task):
                 if tr.rows < MIN_ROWS:
                     continue
                 t, up, lo = out["t"][i], out["p_upper"][i] <= 0.05, out["p_lower"][i] <= 0.05
-                acc[i, j, 0] += (1.0, 1.0, t, t * t, up, lo, out["p_two"][i] <= 0.05, 0.0, up, lo, t)
+                acc[i, j, 0] += (1.0, 1.0, t, t * t, up, lo, out["p_two"][i] <= 0.05, tr.hi - tr.lo, up, lo, t)
                 for m, fn in ((1, _cbt), (2, _b1)):
                     t, q, _ = fn(tr, None)
                     up, lo = t > _CRIT[0.95][q], t < -_CRIT[0.95][q]
                     acc[i, j, m] += (1.0, 1.0, t, t * t, up, lo, abs(t) > _CRIT[0.975][q], q, up, lo, t)
-    return acc, None
+    return acc, None, None
 
 
 # -- families -----------------------------------------------------------------------------------------
-def _family_specs(family):
+def _family_specs(family, kind=None):
     if family == "stressmap":
         return [n for n in specset("stress") if n["signal"]["kind"] == "feature"]
+    if family == "columns":             # every rule of the world's own rule set (lab.stat02_worlds)
+        return specset(kind)
     if family == "pricemix":            # price-path rules beside exogenous and responsive ones
         keep = PRICE + ("x90_z90", "x98_raw", "x50_z90", "fb98_z90", "vol_raw")
         return [n for n in specset("stress") if n["extensions"]["rule"] in keep
@@ -244,12 +253,14 @@ def _family_specs(family):
 
 FAMILY_DESIGNS = {
     "b1": None, "i1": None,
-    "tier": {}, "tier_guard": {"guard": True}, "tier_m15": {"margin": 1.5}, "tier_m2": {"margin": 2.0},
-    "tier_dual": {"centring": "dual"},
-    "common": {"common": True},
+    "tier": {},                                                   # the recommended design
+    "tier_c10": {"rule": I.RULE, "energy": False},                # batches of a single test, no energy rule
+    "tier_energy_c10": {"rule": I.RULE},
+    "tier_guard": {"guard": True}, "tier_m15": {"margin": 1.5}, "tier_m2": {"margin": 2.0},
+    "tier_dual": {"centring": "dual"}, "common": {"common": True},
     "tier_screen": {"exclude": ("responsive", "price_path")},
     "common_screen": {"common": True, "exclude": ("responsive", "price_path")},
-    "b1batch": {"rule": ("kappa", 0.0)},            # causal centring with the batches of B1
+    "b1batch": {"rule": ("kappa", 0.0), "energy": False},         # causal centring with the batches of B1
     "tier_flip": {"recursive": 199},
 }
 FAMILY_FIELDS = ("sims", "false05", "false10", "true05", "true10", "members", "true_members",
@@ -257,7 +268,7 @@ FAMILY_FIELDS = ("sims", "false05", "false10", "true05", "true10", "members", "t
 
 
 def _labels(specs, truth, source, kind, family):
-    if family in ("stressmap", "pricemix"):
+    if family in ("stressmap", "pricemix", "columns"):
         name = kind if isinstance(kind, str) else "slow"
         return np.array(["nonnull" if name in n["extensions"]["not_null"] else "false" for n in specs])
     return np.array([SZ._label(n, truth) for n in specs])
@@ -270,7 +281,7 @@ def family_chunk(task):
     the same for members the world makes true. Members counts are admitted members.
     """
     source, kind, seeds, beta, family, rows, n_total, designs = task
-    specs = _family_specs(family)
+    specs = _family_specs(family, kind)
     acc = np.zeros((len(designs), len(FAMILY_FIELDS)))
     for seed in seeds:
         ds, truth = world(source, kind, seed, beta, n_total)
@@ -311,7 +322,7 @@ def rate(k, n):
     return [round(k / n, 5), round(lo, 5), round(hi, 5)]
 
 
-def single_cells(specs, rows_list, methods, acc, aux, kind):
+def single_cells(specs, rows_list, methods, acc, aux, kind, by=None):
     """Cells `kind|rule|h|rows` -> per method counts. Counts are exact; rates are derived later."""
     out = {}
     for i, n in enumerate(specs):
@@ -329,6 +340,10 @@ def single_cells(specs, rows_list, methods, acc, aux, kind):
                     cell["methods"][label] = [int(v[0]), int(v[1]), round(float(v[2]), 4), round(float(v[3]), 4),
                                               int(v[4]), int(v[5]), int(v[6]), int(v[7]), int(v[8]), int(v[9]),
                                               round(float(v[10]), 4)]
+            if by is not None and by[i, j].any():
+                cell["by_class"] = {c: [int(x) for x in by[i, j, k][:2]] + [round(float(by[i, j, k][2]), 4)]
+                                    + [int(x) for x in by[i, j, k][3:6]] + [round(float(x), 1) for x in by[i, j, k][6:]]
+                                    for k, c in enumerate(S.CLASSES) if by[i, j, k][0] > 0}
             if cell["methods"]:
                 out[f"{kind}|{ext['rule']}|h{n['target']['horizon']}|rows{rows}"] = cell
     return out
@@ -357,7 +372,7 @@ PLAN = [
     ("flip_market", "flip", {"source": "market", "kinds": MARKET[:1], "specset": "price", "rows": (700, 2500),
                              "reps": 99, "n_total": 2500}, 400, 2000),
     ("flip_power", "flip", {"source": "stress", "kinds": ("ar", "drift400"), "specset": "price",
-                            "rows": (700, 2500), "reps": 99}, 300, 500),
+                            "rows": (700, 2500), "reps": 99}, 300, 300),
     ("family_null", "family", {"source": "lab", "kinds": tuple(SZ.B.NULLS), "family": "grid", "rows": 2500,
                                "n_total": 2500}, 600, 2000),
     ("family_power", "family", {"source": "lab", "kinds": tuple(SZ.B.EFFECTS), "betas": (0.06, 0.12),
@@ -367,12 +382,17 @@ PLAN = [
     ("family_slow_grid", "family", {"source": "slow", "kinds": tuple(x[1:] for x in PROBE_B), "family": "grid",
                                     "rows_of": tuple(x[0] for x in PROBE_B)}, 600, 2000),
     ("family_map", "family", {"source": "stress", "kinds": STRESS_NULLS, "family": "stressmap",
-                              "rows_list": ROWS}, 300, 2000),
+                              "rows_list": (700, 2500)}, 300, 2000),
     ("family_flip", "family", {"source": "stress", "kinds": ("indep", "garch"), "family": "pricemix",
-                               "rows": 2500, "designs": ("b1", "i1", "tier", "tier_flip")}, 300, 2000),
+                               "rows": 2500, "designs": ("b1", "i1", "tier", "tier_flip")}, 300, 1000),
+    ("family_resp", "family", {"source": "stat02", "kinds": ("weak", "endo"), "family": "columns",
+                               "rows_list": (700, 2500)}, 300, 2000),
 ]
-DESIGNS = {"tune": ("b1", "i1", "tier", "tier_m15", "tier_m2", "tier_screen", "common", "b1batch"),
+DESIGNS = {"tune": ("b1", "i1", "tier", "tier_c10", "tier_energy_c10", "tier_screen", "common", "b1batch"),
            "report": ("b1", "i1", "tier")}
+# The reporting run measures the references, the two diagnostics and the candidate; the other
+# alternatives were measured on tuning seeds only.
+REPORT_METHODS = ("b1", "cbt", "wb", "i1", "s2")
 
 
 def _chunks(first, count, size):
@@ -393,13 +413,15 @@ def run_section(index, name, kind, cfg, sims, suite, pool, designs=None):
                 name_set = cfg["specset"] or world_kind
                 n_total = cfg.get("n_total", max(cfg["rows"]))
                 size = 25 if kind == "single" else 5
+                use_methods = REPORT_METHODS if suite == "report" and kind == "single" else cfg.get("methods")
                 tasks = [(cfg["source"], world_kind, c, beta, name_set, cfg["rows"], n_total,
-                          cfg["methods"] if kind == "single" else cfg["reps"]) for c in _chunks(first, sims, size)]
+                          use_methods if kind == "single" else cfg["reps"]) for c in _chunks(first, sims, size)]
                 got = mapper(single_chunk if kind == "single" else flip_chunk, tasks)
                 acc = sum(g[0] for g in got)
                 aux = sum(g[1] for g in got) if kind == "single" else None
-                methods = cfg["methods"] if kind == "single" else ("flip", "cbt", "b1")
-                out["cells"].update(single_cells(specset(name_set), cfg["rows"], methods, acc, aux, tag))
+                by = sum(g[2] for g in got) if kind == "single" else None
+                methods = use_methods if kind == "single" else ("flip", "cbt", "b1")
+                out["cells"].update(single_cells(specset(name_set), cfg["rows"], methods, acc, aux, tag, by))
             else:
                 use = cfg.get("designs") or designs
                 rows_list = cfg.get("rows_list") or (cfg["rows_of"][k] if "rows_of" in cfg else cfg["rows"],)
@@ -418,8 +440,10 @@ def run(suite, workers=2, scale=1.0, work="data/stat02/work", sections=None, log
     started = time.time()
     head = {"format": FORMAT, "suite": suite, "scale": scale, "code_sha256": code_sha256(),
             "seed_range": [S.SEEDS[suite], S.SEEDS[suite] + BLOCK * len(PLAN) - 1], "seed_block": BLOCK,
-            "nominal": 0.05, "fields": FIELDS, "family_fields": FAMILY_FIELDS, "sign_flips": FLIPS,
-            "design": {"Q_MIN": S.Q_MIN, "Q_FAMILY": S.Q_FAMILY, "LADDER": S.LADDER, "QUIET": S.QUIET,
+            "nominal": 0.05, "fields": FIELDS, "family_fields": FAMILY_FIELDS, "by_class_fields": BY_CLASS,
+            "sign_flips": FLIPS,
+            "design": {"Q_MIN": S.Q_MIN, "Q_FAMILY": S.Q_FAMILY, "LADDER": S.LADDER, "MARGIN": S.MARGIN,
+                       "ENERGY": S.ENERGY, "FAMILY_CORR": S.FAMILY_CORR, "QUIET": S.QUIET,
                        "RULE": list(I.RULE), "RESPONSE_CORR": I.RESPONSE_CORR, "RESPONSE_LAGS": I.RESPONSE_LAGS}}
     work = Path(work) / suite
     work.mkdir(parents=True, exist_ok=True)
@@ -449,9 +473,8 @@ def run(suite, workers=2, scale=1.0, work="data/stat02/work", sections=None, log
 
 # -- tournament cells (market-like worlds, scored by lab.tournament) ----------------------------------
 CORE = ("baseline", "i1_candidate", "lab.stat02:pipeline")
-CAUSES = CORE + ("lab.stat02:pipeline_b1batch", "lab.stat02:pipeline_common", "lab.stat02:pipeline_screen",
-                 "lab.stat02:pipeline_common_screen", "lab.stat02:pipeline_dual", "lab.stat02:pipeline_m15",
-                 "lab.stat02:pipeline_m2")
+CAUSES = CORE + ("lab.stat02:pipeline_b1batch", "lab.stat02:pipeline_c10", "lab.stat02:pipeline_common",
+                 "lab.stat02:pipeline_screen", "lab.stat02:pipeline_common_screen", "lab.stat02:pipeline_dual")
 TOUR_FIRST = 200_000              # tournament seeds start this far above the first seed of the suite
 TOUR_STEP = 2_500
 # (cell id prefix, simulations in tune, in report, pipelines)
