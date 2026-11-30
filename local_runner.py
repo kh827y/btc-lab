@@ -2,6 +2,11 @@
 import base64
 import csv
 import hashlib
+import http.client
+import ipaddress
+import socket
+import ssl
+from urllib.parse import urlsplit, parse_qsl
 import io
 import shutil
 import zipfile
@@ -29,7 +34,7 @@ import local_docker
 ROOT = Path(r"D:\Проекты\btc-lab")
 CONTROL = ROOT / "data" / "local_runner"
 OFFICIAL = "kh827y/btc-lab"
-TASKS = {"market_state", "archive_check", "unit_tests", "ci_wait", "oi_archive", "oi_archive_batch", "oi_grid_audit"}
+TASKS = {"market_state", "archive_check", "unit_tests", "ci_wait", "oi_archive", "oi_archive_batch", "oi_grid_audit", "lab_work", "public_acquire"}
 CI_WORKFLOW = "lab_tests.yml"
 CLOUD_TASKS = {"market_state", "ci_wait"}
 OI_BASE = "https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/"
@@ -148,7 +153,8 @@ def public_fetch(url, token=None, *, limit=2*1024*1024):
         +r"[0-9a-f]{40}&per_page=20",url):
         return http(url,token,limit=limit)
     if re.fullmatch(r"https://codeload\.github\.com/kh827y/btc-lab/zip/[0-9a-f]{40}",url) or re.fullmatch(
-        r"https://raw\.githubusercontent\.com/kh827y/btc-lab/[0-9a-f]{40}/(?:docker_archive_task|binance_minute|docker_oi_audit_task|audit_oi_raw)\.py",url):
+        r"https://raw\.githubusercontent\.com/kh827y/btc-lab/[0-9a-f]{40}/(?:docker_archive_task|binance_minute|docker_oi_audit_task|audit_oi_raw)\.py",url) or re.fullmatch(
+        r"https://raw\.githubusercontent\.com/kh827y/btc-lab/[0-9a-f]{40}/autonomy_plan\.json",url):
         return http(url,limit=limit)
     raise ValueError("Public source destination rejected")
 
@@ -450,6 +456,179 @@ def cloud_result(job, fetch=http):
             "note":"Read workflow job logs and market-state artifact via GitHub. No local code executed."}
 
 
+# Fixed data-only public acquisition, never downloaded code on the host.
+ACQUIRE_FILES = 128
+ACQUIRE_BYTES = 256 * 1024 * 1024
+ACQUIRE_FILE_CAP = 64 * 1024 * 1024
+ACQUIRE_SECONDS = 1800
+
+def public_url(url):
+    if not isinstance(url,str) or not 1<=len(url)<=2048 or any(not 33<=ord(c)<=126 for c in url) or "\\" in url:
+        raise ValueError("Invalid public URL")
+    p=urlsplit(url)
+    host=p.hostname or ""
+    if (p.scheme!="https" or p.netloc.lower() not in (host,host+":443")
+            or not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}",host)
+            or p.username is not None or p.password is not None or p.fragment
+            or p.path.startswith("//")):
+        raise ValueError("Only public HTTPS host names on port 443")
+    for key,_ in parse_qsl(p.query,keep_blank_values=True,max_num_fields=64):
+        if re.search(r"token|secret|password|signature|api[_-]?key|authorization|credential",key,re.I):
+            raise ValueError("Credential parameter rejected")
+    return p
+
+def public_ipv4(host, resolver=socket.getaddrinfo):
+    # Check every returned A address; never resolve again after validation.
+    addresses=[]
+    for family,kind,proto,canon,address in resolver(host,443,socket.AF_INET,socket.SOCK_STREAM):
+        if family!=socket.AF_INET or len(address)!=2 or address[1]!=443:
+            raise ValueError("Unexpected DNS address")
+        ip=ipaddress.IPv4Address(address[0])
+        if (not ip.is_global or ip.is_multicast or ip.is_reserved or ip.is_loopback
+                or ip.is_link_local or ip.is_unspecified):
+            raise ValueError("Nonpublic destination rejected")
+        addresses.append(str(ip))
+    if not addresses:
+        raise ValueError("No public IPv4 destination")
+    return addresses[0]
+
+def fetch_public_resource(url,limit):
+    p=public_url(url)
+    host=p.hostname
+    ip=public_ipv4(host)
+    context=ssl.create_default_context()
+    class PinnedHTTPS(http.client.HTTPSConnection):
+        def connect(self):
+            sock=socket.socket(socket.AF_INET,socket.SOCK_STREAM)
+            try:
+                sock.settimeout(30)
+                sock.connect((ip,443))
+                self.sock=context.wrap_socket(sock,server_hostname=host)
+            except BaseException:
+                sock.close()
+                raise
+    conn=PinnedHTTPS(host,443,timeout=30,context=context)
+    deadline=time.monotonic()+120
+    try:
+        target=(p.path or "/")+("?"+p.query if p.query else "")
+        conn.request("GET",target,headers={"Accept-Encoding":"identity","User-Agent":"BTC-Lab public data acquisition"})
+        with conn.getresponse() as response:
+            if response.status!=200:
+                raise HTTPError(url,response.status,"Public source request stopped",None,None)
+            if response.getheader("Content-Encoding","identity").lower()!="identity":
+                raise ValueError("Unexpected HTTP content encoding")
+            length=response.getheader("Content-Length")
+            if length is not None and (not length.isdecimal() or int(length)>limit):
+                raise ValueError("Public resource exceeds cap")
+            body=bytearray()
+            while True:
+                if time.monotonic()>deadline:
+                    raise TimeoutError("Public resource deadline")
+                chunk=response.read1(min(65536,limit+1-len(body)))
+                if not chunk:
+                    break
+                body.extend(chunk)
+                if len(body)>limit:
+                    raise ValueError("Public resource exceeds cap")
+            if length is not None and len(body)!=int(length):
+                raise ValueError("Public resource size mismatch")
+            return bytes(body)
+    finally:
+        conn.close()
+
+def acquisition_plan(raw):
+    plan=json.loads(raw)
+    if (not isinstance(plan,dict) or set(plan)!={"version","items"} or plan["version"]!="public-acquire-v1"
+            or not isinstance(plan["items"],list) or not 1<=len(plan["items"])<=ACQUIRE_FILES):
+        raise ValueError("Invalid acquisition manifest")
+    seen=set()
+    ids=set()
+    for item in plan["items"]:
+        if (not isinstance(item,dict) or set(item)!={"id","url","revision","max_bytes","sha256"}
+                or not isinstance(item["id"],str) or not ID.fullmatch(item["id"])
+                or not isinstance(item["revision"],str) or not ID.fullmatch(item["revision"])
+                or type(item["max_bytes"]) is not int or not 1<=item["max_bytes"]<=ACQUIRE_FILE_CAP
+                or (item["sha256"] is not None and
+                    (not isinstance(item["sha256"],str) or not SHA256.fullmatch(item["sha256"])))):
+            raise ValueError("Invalid public resource entry")
+        public_url(item["url"])
+        identity=(item["url"],item["revision"])
+        if identity in seen or item["id"] in ids:
+            raise ValueError("Duplicate public resource")
+        seen.add(identity);ids.add(item["id"])
+    return plan
+
+def public_acquire_result(job,public_reader=public_fetch,getter=fetch_public_resource,wait=time.sleep):
+    validate_job(job)
+    if job["task"]!="public_acquire":
+        raise ValueError("Unexpected acquisition task")
+    if json.loads(public_reader(PUBLIC_API+"/commits/main")).get("sha")!=job["commit"]:
+        raise ValueError("Acquisition must target exact official main")
+    raw=public_reader("https://raw.githubusercontent.com/"+OFFICIAL+"/"+job["commit"]+"/autonomy_plan.json",limit=256*1024)
+    plan=acquisition_plan(raw)
+    result={"version":"public-acquire-result-v1",**job,"status":"ok","started_utc":utc(),
+            "manifest_sha256":hashlib.sha256(raw).hexdigest(),"requests":0,"charged_bytes":0,
+            "items":[],"research_eligible":False}
+    root=safe_path(ROOT/"data"/"autonomous_sources")
+    root.mkdir(parents=True,exist_ok=True)
+    deadline=time.monotonic()+ACQUIRE_SECONDS
+    for item in plan["items"]:
+        key=hashlib.sha256((item["url"]+"\n"+item["revision"]).encode("ascii")).hexdigest()
+        folder=safe_path(root/key)
+        receipt=folder/"source.json"
+        cap=item["max_bytes"]
+        row={"id":item["id"],"cache_key":key}
+        try:
+            if time.monotonic()>deadline or shutil.disk_usage(ROOT).free<512*1024*1024:
+                raise ValueError("Acquisition time or free-space guard")
+            reused=receipt.exists()
+            if reused:
+                meta=json.loads(read_bytes(receipt,8192))
+                h=meta["sha256"]
+                if (meta["url"]!=item["url"] or meta["revision"]!=item["revision"]
+                        or not isinstance(h,str) or not SHA256.fullmatch(h)
+                        or type(meta["bytes"]) is not int or not 0<=meta["bytes"]<=cap):
+                    raise ValueError("Cached public resource identity mismatch")
+                body=read_bytes(folder/(h+".blob"),cap)
+                if len(body)!=meta["bytes"] or hashlib.sha256(body).hexdigest()!=h:
+                    raise ValueError("Cached public resource hash mismatch")
+            else:
+                if folder.exists():
+                    raise ValueError("Incomplete prior receipt, inspect before retry")
+                if result["requests"]>=ACQUIRE_FILES or result["charged_bytes"]+cap>ACQUIRE_BYTES:
+                    raise ValueError("Public acquisition budget")
+                if result["requests"]:
+                    wait(1)
+                if time.monotonic()>deadline:
+                    raise ValueError("Acquisition time guard")
+                result["requests"]+=1
+                result["charged_bytes"]+=cap
+                body=getter(item["url"],cap)
+                if not isinstance(body,bytes) or len(body)>cap:
+                    raise ValueError("Public resource body cap")
+                result["charged_bytes"]-=cap-len(body)
+                h=hashlib.sha256(body).hexdigest()
+            if item["sha256"] is not None and item["sha256"]!=h:
+                raise ValueError("Declared source hash mismatch")
+            if not reused:
+                new_bytes(folder/(h+".blob"),body)
+                new_bytes(receipt,encoded({"url":item["url"],"revision":item["revision"],
+                          "sha256":h,"bytes":len(body),"retrieved_utc":utc()}))
+            row.update(status="stored",sha256=h,bytes=len(body),reused=reused)
+            result["items"].append(row)
+            if len(result["items"])%10==0 or len(result["items"])==len(plan["items"]):
+                print("Public acquisition:",job["id"],str(len(result["items"]))+"/"+str(len(plan["items"])),flush=True)
+        except (OSError,ValueError,KeyError,TypeError,http.client.HTTPException) as exc:
+            row.update(status="error",error_type=type(exc).__name__)
+            if isinstance(exc,HTTPError):
+                row["http_status"]=exc.code
+            result["items"].append(row)
+            result["status"]="error"
+            break
+    result.update(expected_items=len(plan["items"]),finished_utc=utc())
+    return result
+
+
 def handle(job,cfg,token,relay=None,*,public_reader=public_fetch):
     job=validate_job(job)
     repo=cfg["repo"]
@@ -470,13 +649,20 @@ def handle(job,cfg,token,relay=None,*,public_reader=public_fetch):
         if any(result.get(k)!=v for k,v in job.items()):
             raise ValueError("Local result ID collision")
     else:
-        if job["task"] in ("archive_check","unit_tests","oi_grid_audit"):
+        if job["task"] in ("archive_check","unit_tests","oi_grid_audit","lab_work"):
             if folder.exists():
                 result={"version":"docker-job-result-v1",**job,"status":"interrupted",
                         "requires_owner":True,"finished_utc":utc()}
             else:
                 folder.mkdir(parents=True,exist_ok=False)
                 result=local_docker.run(job,folder,CONTROL,public_reader,utc)
+        elif job["task"]=="public_acquire":
+            if folder.exists():
+                result={"version":"public-acquire-result-v1",**job,"status":"interrupted",
+                        "finished_utc":utc(),"note":"Partial immutable receipts retained; inspect first."}
+            else:
+                folder.mkdir(parents=True,exist_ok=False)
+                result=public_acquire_result(job,public_reader=public_reader)
         elif job["task"] in ("oi_archive","oi_archive_batch"):
             if folder.exists():
                 result={"version":"oi-archive-result-v1",**job,"status":"interrupted",

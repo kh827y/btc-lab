@@ -278,3 +278,50 @@ class LocalRunnerTest(unittest.TestCase):
                 http.assert_called_with(prefix+name,limit=256*1024)
             with self.assertRaises(ValueError):
                 r.public_fetch(prefix+"audit_local_acquisition.py","token")
+
+
+    def test_public_acquire_safety_and_reuse(self):
+        import hashlib,socket
+        from types import SimpleNamespace
+        job={"id":"source","task":"public_acquire","commit":"a"*40}
+        self.assertEqual(r.validate_job(job),job)
+        self.assertEqual(r.validate_job({**job,"task":"lab_work"})["task"],"lab_work")
+        for bad in ({**job,"url":"x"},{**job,"task":"lab_work","path":"C:/"},{**job,"task":"lab_work","command":"cmd"}):
+            with self.assertRaises(ValueError):
+                r.validate_job(bad)
+        for bad in ("http://example.com/x","https://127.0.0.1/x","https://localhost/x",
+                    "https://u:p@example.com/x","https://example.com:8443/x","https://example.com/?api_key=x",
+                    "https://example.com/#x","https://example.com\\@localhost/x"):
+            with self.assertRaises(ValueError):
+                r.public_url(bad)
+        def dns(ip):
+            return lambda *a:[(socket.AF_INET,socket.SOCK_STREAM,6,"",(ip,443))]
+        self.assertEqual(r.public_ipv4("example.com",dns("8.8.8.8")),"8.8.8.8")
+        for ip in ("127.0.0.1","192.168.1.2","10.0.0.1","169.254.169.254","100.64.0.1","224.0.0.1","0.0.0.0"):
+            with self.assertRaises(ValueError):
+                r.public_ipv4("example.com",dns(ip))
+        payload=b"public fixture"
+        item=dict(id="sample",url="https://example.com/data",revision="v1",max_bytes=100,
+                  sha256=hashlib.sha256(payload).hexdigest())
+        plan=dict(version="public-acquire-v1",items=[item])
+        def reader(url,**kw):
+            if url.endswith("/commits/main"):
+                return json.dumps({"sha":job["commit"]}).encode()
+            self.assertTrue(url.endswith("/autonomy_plan.json"))
+            return json.dumps(plan).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(r,"ROOT",Path(tmp)),patch.object(r.shutil,"disk_usage",return_value=SimpleNamespace(free=2**30)):
+                first=r.public_acquire_result(job,reader,lambda u,n:payload,lambda _:None)
+                self.assertEqual(first["status"],"ok")
+                self.assertEqual(first["requests"],1)
+                self.assertEqual(first["charged_bytes"],len(payload))
+                again=r.public_acquire_result(job,reader,lambda *_:self.fail("network on cached source"))
+                self.assertEqual(again["requests"],0)
+                self.assertTrue(again["items"][0]["reused"])
+                plan["items"]=[{**item,"revision":"v2","sha256":"0"*64}]
+                bad=r.public_acquire_result(job,reader,lambda *_:payload)
+                self.assertEqual(bad["status"],"error")
+                self.assertEqual(len(list(Path(tmp).rglob("*.blob"))),1)
+                plan["items"]=[item,item]
+                with self.assertRaises(ValueError):
+                    r.public_acquire_result(job,reader,lambda *_:self.fail("invalid plan"))

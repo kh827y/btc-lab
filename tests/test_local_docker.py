@@ -139,3 +139,35 @@ class LocalDockerTest(unittest.TestCase):
                     {**good,"days":[[*rows[0],"market value"],*rows[1:]]}):
             with self.assertRaises(ValueError):
                 d.validate_oi_report(bad)
+
+
+    def test_lab_work_mount_boundary_and_schema(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            market=root/"data"/"autonomous_sources"
+            market.mkdir(parents=True)
+            (root/"data"/"local_runner").mkdir()
+            (root/"data"/"research").mkdir()
+            (root/"data"/"provider_keys.json").write_text("secret fixture")
+            code=root/"jobs"/"probe-1"/"code"
+            code.mkdir(parents=True)
+            with patch.object(d,"ROOT",root):
+                args=d.create_args("btc-lab-"+"a"*32,code,"sha256:"+"b"*64,"lab_work")
+                mounts=[args[i+1] for i,v in enumerate(args) if v=="--mount"]
+                self.assertEqual(len(mounts),4)
+                self.assertEqual(sum(not m.endswith(",readonly") for m in mounts),1)
+                self.assertIn("target=/work",mounts[-1])
+                self.assertFalse(any("local_runner" in m or "provider_keys" in m or "/research" in m for m in mounts))
+                self.assertEqual(args[args.index("--network")+1],"none")
+                self.assertIn("--read-only",args)
+                self.assertIn("--cap-drop",args)
+                self.assertIn("--security-opt",args)
+                self.assertEqual(args[-1],"/app/autonomy_task.py")
+                with self.assertRaises(FileExistsError):
+                    d.create_args("btc-lab-"+"a"*32,code,"sha256:"+"b"*64,"lab_work")
+        good=dict(version="lab-work-v1",status="ok",metrics={"count":1,"check":True},research_eligible=False)
+        self.assertEqual(d.validate_work_report(good),good)
+        for bad in ({**good,"metrics":{"rows":[1,2]}},{**good,"metrics":{"secret":"text"}},
+                    {**good,"research_eligible":True},{**good,"metrics":{"x":float("nan")}}):
+            with self.assertRaises(ValueError):
+                d.validate_work_report(bad)
