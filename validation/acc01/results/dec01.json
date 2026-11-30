@@ -1,0 +1,2773 @@
+{
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "comparisons": [
+  {
+   "coordinator": {
+    "mean": -1.6205094830304974e-05,
+    "n": 2000,
+    "se": 5.396683743609973e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7/drift_free_value",
+   "kind": "mean",
+   "label": "d1/null_iid_k7/drift_free_value",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -4.090549870299929e-05,
+    "n": 2000,
+    "se": 5.292997712124358e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -4.090549870299929e-05,
+    "n": 2000,
+    "se": 5.292997712124358e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -4.090549870299929e-05,
+    "n": 2000,
+    "se": 5.292997712124358e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": -0.3002787563657564,
+    "worker": -0.7728229054265312
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 2.149154669764401e-05,
+    "n": 2000,
+    "se": 3.2926988424516e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7/ratio_skill",
+   "kind": "mean",
+   "label": "d1/null_iid_k7/ratio_skill",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -2.511733806651325e-05,
+    "n": 2000,
+    "se": 3.3072723641866614e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -2.511733806651325e-05,
+    "n": 2000,
+    "se": 3.3072723641866614e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -2.511733806651325e-05,
+    "n": 2000,
+    "se": 3.3072723641866614e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7].measured.ratio_skill",
+   "z_against_truth": {
+    "coordinator": 0.6527030781121284,
+    "worker": -0.7594578039141997
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.00019016285510452995,
+    "n": 2000,
+    "se": 5.40602208029925e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7/ratio_value",
+   "kind": "mean",
+   "label": "d1/null_iid_k7/ratio_value",
+   "reads": "no_price",
+   "truth": -0.00017496937857260414,
+   "worker": {
+    "mean": -0.00021515726740000356,
+    "n": 2000,
+    "se": 5.299166510536582e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.00021515726740000356,
+    "n": 2000,
+    "se": 5.299166510536582e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.00021515726740000356,
+    "n": 2000,
+    "se": 5.299166510536582e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7].measured.ratio_value",
+   "z_against_truth": {
+    "coordinator": -0.2810472526054642,
+    "worker": -0.7583813180335426
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 1.8693510285836717e-05,
+    "n": 2000,
+    "se": 3.286623956690834e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7/skill",
+   "kind": "mean",
+   "label": "d1/null_iid_k7/skill",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -2.7675869163350167e-05,
+    "n": 2000,
+    "se": 3.3062870357326096e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -2.7675869163350167e-05,
+    "n": 2000,
+    "se": 3.3062870357326096e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -2.7675869163350167e-05,
+    "n": 2000,
+    "se": 3.3062870357326096e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7].measured.skill",
+   "z_against_truth": {
+    "coordinator": 0.5687754526276393,
+    "worker": -0.8370679515796403
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.0010005301756185864,
+    "n": 2000,
+    "se": 4.1769985272712165e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7/split_value",
+   "kind": "mean",
+   "label": "d1/null_iid_k7/split_value",
+   "reads": "no_price",
+   "truth": -0.0009615900131929251,
+   "worker": {
+    "mean": -0.000972881356102284,
+    "n": 2000,
+    "se": 4.0762993071410444e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.000972881356102284,
+    "n": 2000,
+    "se": 4.0762993071410444e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.000972881356102284,
+    "n": 2000,
+    "se": 4.0762993071410444e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7].measured.split_value",
+   "z_against_truth": {
+    "coordinator": -0.9322522421644353,
+    "worker": -0.2769998486023411
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.0017640016957074978,
+    "n": 2000,
+    "se": 5.3924642622986245e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7/value",
+   "kind": "mean",
+   "label": "d1/null_iid_k7/value",
+   "reads": "no_price",
+   "truth": -0.00175,
+   "worker": {
+    "mean": -0.0017890935469486134,
+    "n": 2000,
+    "se": 5.304331420226129e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.0017890935469486134,
+    "n": 2000,
+    "se": 5.304331420226129e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.0017890935469486134,
+    "n": 2000,
+    "se": 5.304331420226129e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7].measured.value",
+   "z_against_truth": {
+    "coordinator": -0.25965300883661807,
+    "worker": -0.737011771163929
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.003418331390036097,
+    "n": 2000,
+    "se": 5.715166702268256e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7/wealth_value",
+   "kind": "mean",
+   "label": "d1/null_iid_k7/wealth_value",
+   "reads": "no_price",
+   "truth": -0.0034033032929329243,
+   "worker": {
+    "mean": -0.003443794674223372,
+    "n": 2000,
+    "se": 5.611882919696763e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.003443794674223372,
+    "n": 2000,
+    "se": 5.611882919696763e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.003443794674223372,
+    "n": 2000,
+    "se": 5.611882919696763e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7].measured.wealth_value",
+   "z_against_truth": {
+    "coordinator": -0.26295115936352564,
+    "worker": -0.7215293310615905
+   }
+  },
+  {
+   "coordinator": {
+    "k": 97,
+    "n": 2000
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7/reject_skill",
+   "kind": "rate",
+   "label": "d1/null_iid_k7/reject_skill",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 109,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 104,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 109,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -1.6205094830282263e-05,
+    "n": 2000,
+    "se": 5.396683743609973e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7_yield/drift_free_value",
+   "kind": "mean",
+   "label": "d1/null_iid_k7_yield/drift_free_value",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -4.090549870297659e-05,
+    "n": 2000,
+    "se": 5.292997712124358e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -4.090549870297659e-05,
+    "n": 2000,
+    "se": 5.292997712124358e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -4.090549870297659e-05,
+    "n": 2000,
+    "se": 5.292997712124358e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7_yield].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": -0.3002787563653356,
+    "worker": -0.7728229054261023
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 2.1642515298174753e-05,
+    "n": 2000,
+    "se": 3.3158285940328866e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7_yield/ratio_skill",
+   "kind": "mean",
+   "label": "d1/null_iid_k7_yield/ratio_skill",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -2.5293776246152283e-05,
+    "n": 2000,
+    "se": 3.330504488305956e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -2.5293776246152283e-05,
+    "n": 2000,
+    "se": 3.330504488305956e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -2.5293776246152283e-05,
+    "n": 2000,
+    "se": 3.330504488305956e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7_yield].measured.ratio_skill",
+   "z_against_truth": {
+    "coordinator": 0.6527030781121281,
+    "worker": -0.7594578039142001
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.0033163577103626665,
+    "n": 2000,
+    "se": 5.484272328625413e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7_yield/ratio_value",
+   "kind": "mean",
+   "label": "d1/null_iid_k7_yield/ratio_value",
+   "reads": "no_price",
+   "truth": 0.0033360801724319454,
+   "worker": {
+    "mean": 0.0032919733646599382,
+    "n": 2000,
+    "se": 5.346834998836935e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.0032919733646599382,
+    "n": 2000,
+    "se": 5.346834998836935e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.0032919733646599382,
+    "n": 2000,
+    "se": 5.346834998836935e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7_yield].measured.ratio_value",
+   "z_against_truth": {
+    "coordinator": -0.35961857631205874,
+    "worker": -0.8249143237373414
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 1.8693510285836734e-05,
+    "n": 2000,
+    "se": 3.286623956690834e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7_yield/skill",
+   "kind": "mean",
+   "label": "d1/null_iid_k7_yield/skill",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -2.767586916335018e-05,
+    "n": 2000,
+    "se": 3.3062870357326096e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -2.767586916335018e-05,
+    "n": 2000,
+    "se": 3.3062870357326096e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -2.767586916335018e-05,
+    "n": 2000,
+    "se": 3.3062870357326096e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7_yield].measured.skill",
+   "z_against_truth": {
+    "coordinator": 0.5687754526276398,
+    "worker": -0.8370679515796408
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.002499337056266442,
+    "n": 2000,
+    "se": 4.191617813576974e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7_yield/split_value",
+   "kind": "mean",
+   "label": "d1/null_iid_k7_yield/split_value",
+   "reads": "no_price",
+   "truth": 0.0025384099868070767,
+   "worker": {
+    "mean": 0.002527082531031261,
+    "n": 2000,
+    "se": 4.0905569850941176e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.002527082531031261,
+    "n": 2000,
+    "se": 4.0905569850941176e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.002527082531031261,
+    "n": 2000,
+    "se": 4.0905569850941176e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7_yield].measured.split_value",
+   "z_against_truth": {
+    "coordinator": -0.932168252889721,
+    "worker": -0.276917197757975
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.0017315915060469107,
+    "n": 2000,
+    "se": 5.412295155353191e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7_yield/value",
+   "kind": "mean",
+   "label": "d1/null_iid_k7_yield/value",
+   "reads": "no_price",
+   "truth": 0.00175,
+   "worker": {
+    "mean": 0.0017072825495426374,
+    "n": 2000,
+    "se": 5.2936483559173344e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.0017072825495426374,
+    "n": 2000,
+    "se": 5.2936483559173344e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.0017072825495426374,
+    "n": 2000,
+    "se": 5.2936483559173344e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7_yield].measured.value",
+   "z_against_truth": {
+    "coordinator": -0.3401236152999126,
+    "worker": -0.8069567070810877
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.00016046668140203056,
+    "n": 2000,
+    "se": 5.6310387460356627e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7_yield/wealth_value",
+   "kind": "mean",
+   "label": "d1/null_iid_k7_yield/wealth_value",
+   "reads": "no_price",
+   "truth": 0.00017974891834438012,
+   "worker": {
+    "mean": 0.00013656048157407842,
+    "n": 2000,
+    "se": 5.498550825309422e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.00013656048157407842,
+    "n": 2000,
+    "se": 5.498550825309422e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.00013656048157407842,
+    "n": 2000,
+    "se": 5.498550825309422e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7_yield].measured.wealth_value",
+   "z_against_truth": {
+    "coordinator": -0.34242770849205295,
+    "worker": -0.7854512605668482
+   }
+  },
+  {
+   "coordinator": {
+    "k": 97,
+    "n": 2000
+   },
+   "criterion": "c",
+   "id": "d1/null_iid_k7_yield/reject_skill",
+   "kind": "rate",
+   "label": "d1/null_iid_k7_yield/reject_skill",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 109,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 104,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 109,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[null_iid_k7_yield].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.00011004550349284809,
+    "n": 2000,
+    "se": 5.290386136993275e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k7/drift_free_value",
+   "kind": "mean",
+   "label": "d1/null_garch_k7/drift_free_value",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": 5.813337780551563e-05,
+    "n": 2000,
+    "se": 5.1900651682313705e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 5.813337780551563e-05,
+    "n": 2000,
+    "se": 5.1900651682313705e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 5.813337780551563e-05,
+    "n": 2000,
+    "se": 5.1900651682313705e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k7].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": 2.080103429943416,
+    "worker": 1.12008955419968
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 3.988888152531905e-05,
+    "n": 2000,
+    "se": 3.314885568057088e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k7/skill",
+   "kind": "mean",
+   "label": "d1/null_garch_k7/skill",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": 1.3637154168699983e-06,
+    "n": 2000,
+    "se": 3.2853370164631896e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 1.3637154168699983e-06,
+    "n": 2000,
+    "se": 3.2853370164631896e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 1.3637154168699983e-06,
+    "n": 2000,
+    "se": 3.2853370164631896e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k7].measured.skill",
+   "z_against_truth": {
+    "coordinator": 1.203326048708783,
+    "worker": 0.04150914837766319
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.0016399923254545204,
+    "n": 2000,
+    "se": 5.292276453340085e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k7/value",
+   "kind": "mean",
+   "label": "d1/null_garch_k7/value",
+   "reads": "no_price",
+   "truth": -0.00175,
+   "worker": {
+    "mean": -0.0016916040125453614,
+    "n": 2000,
+    "se": 5.194600081711984e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.0016916040125453614,
+    "n": 2000,
+    "se": 5.194600081711984e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.0016916040125453614,
+    "n": 2000,
+    "se": 5.194600081711984e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k7].measured.value",
+   "z_against_truth": {
+    "coordinator": 2.078645654953477,
+    "worker": 1.1241671454213862
+   }
+  },
+  {
+   "coordinator": {
+    "k": 95,
+    "n": 2000
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k7/reject_skill",
+   "kind": "rate",
+   "label": "d1/null_garch_k7/reject_skill",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 104,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 94,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 104,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k7].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.00024351366293780133,
+    "n": 2000,
+    "se": 0.00019094105523919294
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k28/drift_free_value",
+   "kind": "mean",
+   "label": "d1/null_garch_k28/drift_free_value",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": 0.00026235873006306005,
+    "n": 2000,
+    "se": 0.0001866312264358058
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.00026235873006306005,
+    "n": 2000,
+    "se": 0.0001866312264358058
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.00026235873006306005,
+    "n": 2000,
+    "se": 0.0001866312264358058
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k28].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": 1.2753342262236396,
+    "worker": 1.405760092099602
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -4.3365059489381936e-05,
+    "n": 2000,
+    "se": 9.703119711752093e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k28/skill",
+   "kind": "mean",
+   "label": "d1/null_garch_k28/skill",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": 4.121482389095172e-05,
+    "n": 2000,
+    "se": 9.324931977560678e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 4.121482389095172e-05,
+    "n": 2000,
+    "se": 9.324931977560678e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 4.121482389095172e-05,
+    "n": 2000,
+    "se": 9.324931977560678e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k28].measured.skill",
+   "z_against_truth": {
+    "coordinator": -0.4469187310639859,
+    "worker": 0.4419852497597861
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.006756852782978314,
+    "n": 2000,
+    "se": 0.00019131864088198732
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k28/value",
+   "kind": "mean",
+   "label": "d1/null_garch_k28/value",
+   "reads": "no_price",
+   "truth": -0.007,
+   "worker": {
+    "mean": -0.00673751764962789,
+    "n": 2000,
+    "se": 0.00018702293322069567
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.00673751764962789,
+    "n": 2000,
+    "se": 0.00018702293322069567
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.00673751764962789,
+    "n": 2000,
+    "se": 0.00018702293322069567
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k28].measured.value",
+   "z_against_truth": {
+    "coordinator": 1.2709018624675927,
+    "worker": 1.4034768135219495
+   }
+  },
+  {
+   "coordinator": {
+    "k": 98,
+    "n": 2000
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k28/reject_skill",
+   "kind": "rate",
+   "label": "d1/null_garch_k28/reject_skill",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 91,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 96,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 91,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k28].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 4.1331404154027676e-05,
+    "n": 2000,
+    "se": 4.494490094707574e-05
+   },
+   "criterion": "c",
+   "id": "d1/regime_null_k7/drift_free_value",
+   "kind": "mean",
+   "label": "d1/regime_null_k7/drift_free_value",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -2.2625358994058914e-05,
+    "n": 2000,
+    "se": 4.663403250901867e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -2.2625358994058914e-05,
+    "n": 2000,
+    "se": 4.663403250901867e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -2.2625358994058914e-05,
+    "n": 2000,
+    "se": 4.663403250901867e-05
+   },
+   "worker_source": "evaluation_report.json: cells[regime_null_k7].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": 0.9196016296197184,
+    "worker": -0.4851684012032058
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 2.7052883189332735e-05,
+    "n": 2000,
+    "se": 3.676017502906407e-05
+   },
+   "criterion": "c",
+   "id": "d1/regime_null_k7/skill",
+   "kind": "mean",
+   "label": "d1/regime_null_k7/skill",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -8.41749755847739e-06,
+    "n": 2000,
+    "se": 3.846726269316789e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -8.41749755847739e-06,
+    "n": 2000,
+    "se": 3.846726269316789e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -8.41749755847739e-06,
+    "n": 2000,
+    "se": 3.846726269316789e-05
+   },
+   "worker_source": "evaluation_report.json: cells[regime_null_k7].measured.skill",
+   "z_against_truth": {
+    "coordinator": 0.7359291180725782,
+    "worker": -0.21882236918231274
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.0009652886616354461,
+    "n": 2000,
+    "se": 4.512258254926741e-05
+   },
+   "criterion": "c",
+   "id": "d1/regime_null_k7/value",
+   "kind": "mean",
+   "label": "d1/regime_null_k7/value",
+   "reads": "no_price",
+   "truth": -0.0010000000000000002,
+   "worker": {
+    "mean": -0.0010288627493449363,
+    "n": 2000,
+    "se": 4.7166164201127855e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.0010288627493449363,
+    "n": 2000,
+    "se": 4.7166164201127855e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.0010288627493449363,
+    "n": 2000,
+    "se": 4.7166164201127855e-05
+   },
+   "worker_source": "evaluation_report.json: cells[regime_null_k7].measured.value",
+   "z_against_truth": {
+    "coordinator": 0.7692675463921932,
+    "worker": -0.6119376004768671
+   }
+  },
+  {
+   "coordinator": {
+    "k": 105,
+    "n": 2000
+   },
+   "criterion": "c",
+   "id": "d1/regime_null_k7/reject_skill",
+   "kind": "rate",
+   "label": "d1/regime_null_k7/reject_skill",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 104,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 94,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 104,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[regime_null_k7].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 9.709121641225432e-05,
+    "n": 2000,
+    "se": 7.251553440097992e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k7_dip/drift_free_value",
+   "kind": "mean",
+   "label": "d1/null_garch_k7_dip/drift_free_value",
+   "reads": "price",
+   "truth": 0.0,
+   "worker": {
+    "mean": 7.878273666683926e-05,
+    "n": 2000,
+    "se": 7.249319761382098e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 7.878273666683926e-05,
+    "n": 2000,
+    "se": 7.249319761382098e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 7.878273666683926e-05,
+    "n": 2000,
+    "se": 7.249319761382098e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k7_dip].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": 1.338902308509255,
+    "worker": 1.086760403183252
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 4.260339240905221e-05,
+    "n": 2000,
+    "se": 2.925800460187743e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k7_dip/skill",
+   "kind": "mean",
+   "label": "d1/null_garch_k7_dip/skill",
+   "reads": "price",
+   "truth": null,
+   "worker": {
+    "mean": 4.863460271165418e-05,
+    "n": 2000,
+    "se": 2.855406218665343e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 4.863460271165418e-05,
+    "n": 2000,
+    "se": 2.855406218665343e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 4.863460271165418e-05,
+    "n": 2000,
+    "se": 2.855406218665343e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k7_dip].measured.skill",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.0029863838784644063,
+    "n": 2000,
+    "se": 7.378719506620963e-05
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k7_dip/value",
+   "kind": "mean",
+   "label": "d1/null_garch_k7_dip/value",
+   "reads": "price",
+   "truth": null,
+   "worker": {
+    "mean": -0.0030044233828777525,
+    "n": 2000,
+    "se": 7.37807300754679e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.0030044233828777525,
+    "n": 2000,
+    "se": 7.37807300754679e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.0030044233828777525,
+    "n": 2000,
+    "se": 7.37807300754679e-05
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k7_dip].measured.value",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "k": 146,
+    "n": 2000
+   },
+   "criterion": "c",
+   "id": "d1/null_garch_k7_dip/reject_skill",
+   "kind": "rate",
+   "label": "d1/null_garch_k7_dip/reject_skill",
+   "reads": "price",
+   "truth": null,
+   "worker": {
+    "k": 163,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 143,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 163,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[null_garch_k7_dip].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.0012539655508863477,
+    "n": 2000,
+    "se": 5.2408376687794675e-05
+   },
+   "criterion": "d",
+   "id": "d1/linear_b02_k7/drift_free_value",
+   "kind": "mean",
+   "label": "d1/linear_b02_k7/drift_free_value",
+   "reads": "no_price",
+   "truth": 0.00124877654643898,
+   "worker": {
+    "mean": 0.001256521060699701,
+    "n": 2000,
+    "se": 5.443007141646746e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.001256521060699701,
+    "n": 2000,
+    "se": 5.443007141646746e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.001256521060699701,
+    "n": 2000,
+    "se": 5.443007141646746e-05
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b02_k7].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": 0.09901097449133789,
+    "worker": 0.1422837424089403
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.0012438601211449156,
+    "n": 2000,
+    "se": 3.2217069676300055e-05
+   },
+   "criterion": "d",
+   "id": "d1/linear_b02_k7/skill",
+   "kind": "mean",
+   "label": "d1/linear_b02_k7/skill",
+   "reads": "no_price",
+   "truth": 0.0012388344243916924,
+   "worker": {
+    "mean": 0.0012374225190400036,
+    "n": 2000,
+    "se": 3.324639686733025e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.0012374225190400036,
+    "n": 2000,
+    "se": 3.324639686733025e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.0012374225190400036,
+    "n": 2000,
+    "se": 3.324639686733025e-05
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b02_k7].measured.skill",
+   "z_against_truth": {
+    "coordinator": 0.15599484384267864,
+    "worker": -0.04246792087945647
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.0004960519929733016,
+    "n": 2000,
+    "se": 5.226227502310575e-05
+   },
+   "criterion": "d",
+   "id": "d1/linear_b02_k7/value",
+   "kind": "mean",
+   "label": "d1/linear_b02_k7/value",
+   "reads": "no_price",
+   "truth": -0.00050122345356102,
+   "worker": {
+    "mean": -0.0004949767463178426,
+    "n": 2000,
+    "se": 5.427762676322721e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.0004949767463178426,
+    "n": 2000,
+    "se": 5.427762676322721e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.0004949767463178426,
+    "n": 2000,
+    "se": 5.427762676322721e-05
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b02_k7].measured.value",
+   "z_against_truth": {
+    "coordinator": 0.09895207557328854,
+    "worker": 0.11508806879908468
+   }
+  },
+  {
+   "coordinator": {
+    "k": 407,
+    "n": 2000
+   },
+   "criterion": "d",
+   "id": "d1/linear_b02_k7/reject_skill",
+   "kind": "rate",
+   "label": "d1/linear_b02_k7/reject_skill",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 450,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 444,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 450,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b02_k7].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.0037555500948476305,
+    "n": 2000,
+    "se": 5.3716841453653356e-05
+   },
+   "criterion": "d",
+   "id": "d1/linear_b06_k7/drift_free_value",
+   "kind": "mean",
+   "label": "d1/linear_b06_k7/drift_free_value",
+   "reads": "no_price",
+   "truth": 0.00374632963931694,
+   "worker": {
+    "mean": 0.0037547854344716454,
+    "n": 2000,
+    "se": 5.579027263328592e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.0037547854344716454,
+    "n": 2000,
+    "se": 5.579027263328592e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.0037547854344716454,
+    "n": 2000,
+    "se": 5.579027263328592e-05
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b06_k7].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": 0.17164924967983608,
+    "worker": 0.15156396905040842
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.0037253707907699534,
+    "n": 2000,
+    "se": 3.2543636293930695e-05
+   },
+   "criterion": "d",
+   "id": "d1/linear_b06_k7/skill",
+   "kind": "mean",
+   "label": "d1/linear_b06_k7/skill",
+   "reads": "no_price",
+   "truth": 0.0037165032731750775,
+   "worker": {
+    "mean": 0.0037139212599423457,
+    "n": 2000,
+    "se": 3.359588860059846e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.0037139212599423457,
+    "n": 2000,
+    "se": 3.359588860059846e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.0037139212599423457,
+    "n": 2000,
+    "se": 3.359588860059846e-05
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b06_k7].measured.skill",
+   "z_against_truth": {
+    "coordinator": 0.2724808474008683,
+    "worker": -0.07685503614528182
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.002005532550987981,
+    "n": 2000,
+    "se": 5.324334810583832e-05
+   },
+   "criterion": "d",
+   "id": "d1/linear_b06_k7/value",
+   "kind": "mean",
+   "label": "d1/linear_b06_k7/value",
+   "reads": "no_price",
+   "truth": 0.0019963296393169403,
+   "worker": {
+    "mean": 0.002003287627454101,
+    "n": 2000,
+    "se": 5.533532170036567e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.002003287627454101,
+    "n": 2000,
+    "se": 5.533532170036567e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.002003287627454101,
+    "n": 2000,
+    "se": 5.533532170036567e-05
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b06_k7].measured.value",
+   "z_against_truth": {
+    "coordinator": 0.17284622395922228,
+    "worker": 0.12574225509770193
+   }
+  },
+  {
+   "coordinator": {
+    "k": 1591,
+    "n": 2000
+   },
+   "criterion": "d",
+   "id": "d1/linear_b06_k7/reject_skill",
+   "kind": "rate",
+   "label": "d1/linear_b06_k7/reject_skill",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 1622,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 1573,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 1622,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b06_k7].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.0067953871497771785,
+    "n": 2000,
+    "se": 0.00019775921092008285
+   },
+   "criterion": "d",
+   "id": "d1/linear_b06_k28/drift_free_value",
+   "kind": "mean",
+   "label": "d1/linear_b06_k28/drift_free_value",
+   "reads": "no_price",
+   "truth": 0.006805147150533059,
+   "worker": {
+    "mean": 0.0069129725064651735,
+    "n": 2000,
+    "se": 0.0002133649636655558
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.0069129725064651735,
+    "n": 2000,
+    "se": 0.0002133649636655558
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.0069129725064651735,
+    "n": 2000,
+    "se": 0.0002133649636655558
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b06_k28].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": -0.0493529515539223,
+    "worker": 0.5053564281581291
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.006680291062328118,
+    "n": 2000,
+    "se": 9.82631958649495e-05
+   },
+   "criterion": "d",
+   "id": "d1/linear_b06_k28/skill",
+   "kind": "mean",
+   "label": "d1/linear_b06_k28/skill",
+   "reads": "no_price",
+   "truth": 0.00668530658885335,
+   "worker": {
+    "mean": 0.006726470343989791,
+    "n": 2000,
+    "se": 0.00010457788541217829
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.006726470343989791,
+    "n": 2000,
+    "se": 0.00010457788541217829
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.006726470343989791,
+    "n": 2000,
+    "se": 0.00010457788541217829
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b06_k28].measured.skill",
+   "z_against_truth": {
+    "coordinator": -0.05104176066210172,
+    "worker": 0.39361816290509033
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.00020549585243032797,
+    "n": 2000,
+    "se": 0.0001957699354792485
+   },
+   "criterion": "d",
+   "id": "d1/linear_b06_k28/value",
+   "kind": "mean",
+   "label": "d1/linear_b06_k28/value",
+   "reads": "no_price",
+   "truth": -0.00019485284946694093,
+   "worker": {
+    "mean": -9.318643393217779e-05,
+    "n": 2000,
+    "se": 0.00021138911254839536
+   },
+   "worker_seeds_at_base": {
+    "mean": -9.318643393217779e-05,
+    "n": 2000,
+    "se": 0.00021138911254839536
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -9.318643393217779e-05,
+    "n": 2000,
+    "se": 0.00021138911254839536
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b06_k28].measured.value",
+   "z_against_truth": {
+    "coordinator": -0.054364848909679436,
+    "worker": 0.480944426650581
+   }
+  },
+  {
+   "coordinator": {
+    "k": 947,
+    "n": 2000
+   },
+   "criterion": "d",
+   "id": "d1/linear_b06_k28/reject_skill",
+   "kind": "rate",
+   "label": "d1/linear_b06_k28/reject_skill",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 957,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 938,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 957,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[linear_b06_k28].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.004255858337916084,
+    "n": 2000,
+    "se": 7.556317954113299e-05
+   },
+   "criterion": "d",
+   "id": "d1/regime_k7/drift_free_value",
+   "kind": "mean",
+   "label": "d1/regime_k7/drift_free_value",
+   "reads": "no_price",
+   "truth": 0.004194773201795185,
+   "worker": {
+    "mean": 0.004171242167010464,
+    "n": 2000,
+    "se": 7.417826955643152e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.004171242167010464,
+    "n": 2000,
+    "se": 7.417826955643152e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.004171242167010464,
+    "n": 2000,
+    "se": 7.417826955643152e-05
+   },
+   "worker_source": "evaluation_report.json: cells[regime_k7].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": 0.8083981708002007,
+    "worker": -0.3172227516957644
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.004137745072700938,
+    "n": 2000,
+    "se": 5.366285684709832e-05
+   },
+   "criterion": "d",
+   "id": "d1/regime_k7/skill",
+   "kind": "mean",
+   "label": "d1/regime_k7/skill",
+   "reads": "no_price",
+   "truth": 0.004107616525585925,
+   "worker": {
+    "mean": 0.004090940335608339,
+    "n": 2000,
+    "se": 5.2470029912567395e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.004090940335608339,
+    "n": 2000,
+    "se": 5.2470029912567395e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.004090940335608339,
+    "n": 2000,
+    "se": 5.2470029912567395e-05
+   },
+   "worker_source": "evaluation_report.json: cells[regime_k7].measured.skill",
+   "z_against_truth": {
+    "coordinator": 0.5614413559989597,
+    "worker": -0.3178231460011371
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.003254557899319593,
+    "n": 2000,
+    "se": 7.417284310743933e-05
+   },
+   "criterion": "d",
+   "id": "d1/regime_k7/value",
+   "kind": "mean",
+   "label": "d1/regime_k7/value",
+   "reads": "no_price",
+   "truth": 0.0031947732017951853,
+   "worker": {
+    "mean": 0.00317037210122099,
+    "n": 2000,
+    "se": 7.28055970664864e-05
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.00317037210122099,
+    "n": 2000,
+    "se": 7.28055970664864e-05
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.00317037210122099,
+    "n": 2000,
+    "se": 7.28055970664864e-05
+   },
+   "worker_source": "evaluation_report.json: cells[regime_k7].measured.value",
+   "z_against_truth": {
+    "coordinator": 0.8060186858121337,
+    "worker": -0.33515418535627595
+   }
+  },
+  {
+   "coordinator": {
+    "k": 1056,
+    "n": 2000
+   },
+   "criterion": "d",
+   "id": "d1/regime_k7/reject_skill",
+   "kind": "rate",
+   "label": "d1/regime_k7/reject_skill",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 1139,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 1037,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 1139,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[regime_k7].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.012082403938327964,
+    "n": 2000,
+    "se": 0.0002668294707968795
+   },
+   "criterion": "d",
+   "id": "d1/regime_k28/drift_free_value",
+   "kind": "mean",
+   "label": "d1/regime_k28/drift_free_value",
+   "reads": "no_price",
+   "truth": 0.011996120196880924,
+   "worker": {
+    "mean": 0.011865275325070871,
+    "n": 2000,
+    "se": 0.0002575364718623174
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.011865275325070871,
+    "n": 2000,
+    "se": 0.0002575364718623174
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.011865275325070871,
+    "n": 2000,
+    "se": 0.0002575364718623174
+   },
+   "worker_source": "evaluation_report.json: cells[regime_k28].measured.drift_free_value",
+   "z_against_truth": {
+    "coordinator": 0.3233666101025355,
+    "worker": -0.508063463259698
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.0116064007347891,
+    "n": 2000,
+    "se": 0.00018325160890779747
+   },
+   "criterion": "d",
+   "id": "d1/regime_k28/skill",
+   "kind": "mean",
+   "label": "d1/regime_k28/skill",
+   "reads": "no_price",
+   "truth": 0.011645628776087913,
+   "worker": {
+    "mean": 0.011538165061349043,
+    "n": 2000,
+    "se": 0.00017694902517658968
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.011538165061349043,
+    "n": 2000,
+    "se": 0.00017694902517658968
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.011538165061349043,
+    "n": 2000,
+    "se": 0.00017694902517658968
+   },
+   "worker_source": "evaluation_report.json: cells[regime_k28].measured.skill",
+   "z_against_truth": {
+    "coordinator": -0.21406655872009067,
+    "worker": -0.6073145338417302
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.008075942569674541,
+    "n": 2000,
+    "se": 0.0002612858267775645
+   },
+   "criterion": "d",
+   "id": "d1/regime_k28/value",
+   "kind": "mean",
+   "label": "d1/regime_k28/value",
+   "reads": "no_price",
+   "truth": 0.007996120196880924,
+   "worker": {
+    "mean": 0.00786231064515917,
+    "n": 2000,
+    "se": 0.00025216083547419403
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.00786231064515917,
+    "n": 2000,
+    "se": 0.00025216083547419403
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.00786231064515917,
+    "n": 2000,
+    "se": 0.00025216083547419403
+   },
+   "worker_source": "evaluation_report.json: cells[regime_k28].measured.value",
+   "z_against_truth": {
+    "coordinator": 0.3054982881316829,
+    "worker": -0.5306516036486074
+   }
+  },
+  {
+   "coordinator": {
+    "k": 823,
+    "n": 2000
+   },
+   "criterion": "d",
+   "id": "d1/regime_k28/reject_skill",
+   "kind": "rate",
+   "label": "d1/regime_k28/reject_skill",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 886,
+    "n": 2000
+   },
+   "worker_seeds_at_base": {
+    "k": 807,
+    "n": 2000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 886,
+    "n": 2000
+   },
+   "worker_source": "evaluation_report.json: cells[regime_k28].informational.reject_skill_one_sided_5pct",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.12422469897228922,
+    "n": 400,
+    "se": 0.0011026390488611164
+   },
+   "criterion": "c",
+   "id": "risk/regime_null_h7/regime_brier_skill",
+   "kind": "mean",
+   "label": "risk/regime_null_h7/regime_brier_skill",
+   "reads": "no_price",
+   "truth": 0.12393281284444368,
+   "worker": {
+    "mean": 0.12545998022820598,
+    "n": 400,
+    "se": 0.0011866038911944319
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.12545998022820598,
+    "n": 400,
+    "se": 0.0011866038911944319
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.12545998022820598,
+    "n": 400,
+    "se": 0.0011866038911944319
+   },
+   "worker_source": "evaluation_report.json: risk[regime_null_h7].measured.regime_brier_skill",
+   "z_against_truth": {
+    "coordinator": 0.26471593596019616,
+    "worker": 1.2870068900794296
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.30602425395095484,
+    "n": 400,
+    "se": 0.0022552761518434073
+   },
+   "criterion": "c",
+   "id": "risk/regime_null_h7/regime_log_skill",
+   "kind": "mean",
+   "label": "risk/regime_null_h7/regime_log_skill",
+   "reads": "no_price",
+   "truth": 0.30568087186626347,
+   "worker": {
+    "mean": 0.3082369792852911,
+    "n": 400,
+    "se": 0.0024165642319010304
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.3082369792852911,
+    "n": 400,
+    "se": 0.0024165642319010304
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.3082369792852911,
+    "n": 400,
+    "se": 0.0024165642319010304
+   },
+   "worker_source": "evaluation_report.json: risk[regime_null_h7].measured.regime_log_skill",
+   "z_against_truth": {
+    "coordinator": 0.15225722331639793,
+    "worker": 1.057744456068861
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.027755327985627014,
+    "n": 400,
+    "se": 0.0007003103272134815
+   },
+   "criterion": "c",
+   "id": "risk/regime_null_h28/regime_brier_skill",
+   "kind": "mean",
+   "label": "risk/regime_null_h28/regime_brier_skill",
+   "reads": "no_price",
+   "truth": 0.02775450379241255,
+   "worker": {
+    "mean": 0.02807826033090134,
+    "n": 400,
+    "se": 0.0007245151782679638
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.02807826033090134,
+    "n": 400,
+    "se": 0.0007245151782679638
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.02807826033090134,
+    "n": 400,
+    "se": 0.0007245151782679638
+   },
+   "worker_source": "evaluation_report.json: risk[regime_null_h28].measured.regime_brier_skill",
+   "z_against_truth": {
+    "coordinator": 0.0011768971303688608,
+    "worker": 0.4468595665073114
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.06442604999225492,
+    "n": 400,
+    "se": 0.0015133045092292885
+   },
+   "criterion": "c",
+   "id": "risk/regime_null_h28/regime_log_skill",
+   "kind": "mean",
+   "label": "risk/regime_null_h28/regime_log_skill",
+   "reads": "no_price",
+   "truth": 0.06452132821129668,
+   "worker": {
+    "mean": 0.06484256846385139,
+    "n": 400,
+    "se": 0.0015480539283885325
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.06484256846385139,
+    "n": 400,
+    "se": 0.0015480539283885325
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.06484256846385139,
+    "n": 400,
+    "se": 0.0015480539283885325
+   },
+   "worker_source": "evaluation_report.json: risk[regime_null_h28].measured.regime_log_skill",
+   "z_against_truth": {
+    "coordinator": -0.06296037476970542,
+    "worker": 0.20751231379200918
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.12307267978587903,
+    "n": 400,
+    "se": 0.001152903160310176
+   },
+   "criterion": "d",
+   "id": "risk/regime_h7/regime_brier_skill",
+   "kind": "mean",
+   "label": "risk/regime_h7/regime_brier_skill",
+   "reads": "no_price",
+   "truth": 0.12393281284444368,
+   "worker": {
+    "mean": 0.12467298983981748,
+    "n": 400,
+    "se": 0.001094272105818841
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.12467298983981748,
+    "n": 400,
+    "se": 0.001094272105818841
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.12467298983981748,
+    "n": 400,
+    "se": 0.001094272105818841
+   },
+   "worker_source": "evaluation_report.json: risk[regime_h7].measured.regime_brier_skill",
+   "z_against_truth": {
+    "coordinator": -0.7460583752179522,
+    "worker": 0.6764103657928116
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.3037474415422418,
+    "n": 400,
+    "se": 0.0023452782546771788
+   },
+   "criterion": "d",
+   "id": "risk/regime_h7/regime_log_skill",
+   "kind": "mean",
+   "label": "risk/regime_h7/regime_log_skill",
+   "reads": "no_price",
+   "truth": 0.30568087186626347,
+   "worker": {
+    "mean": 0.3073006248336764,
+    "n": 400,
+    "se": 0.002214403555380917
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.3073006248336764,
+    "n": 400,
+    "se": 0.002214403555380917
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.3073006248336764,
+    "n": 400,
+    "se": 0.002214403555380917
+   },
+   "worker_source": "evaluation_report.json: risk[regime_h7].measured.regime_log_skill",
+   "z_against_truth": {
+    "coordinator": -0.8243927219151179,
+    "worker": 0.7314624127462962
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.02739708825347618,
+    "n": 400,
+    "se": 0.0007184541769440155
+   },
+   "criterion": "d",
+   "id": "risk/regime_h28/regime_brier_skill",
+   "kind": "mean",
+   "label": "risk/regime_h28/regime_brier_skill",
+   "reads": "no_price",
+   "truth": 0.02775450379241255,
+   "worker": {
+    "mean": 0.0280974384994637,
+    "n": 400,
+    "se": 0.0007084516607607262
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.0280974384994637,
+    "n": 400,
+    "se": 0.0007084516607607262
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.0280974384994637,
+    "n": 400,
+    "se": 0.0007084516607607262
+   },
+   "worker_source": "evaluation_report.json: risk[regime_h28].measured.regime_brier_skill",
+   "z_against_truth": {
+    "coordinator": -0.49747854547475007,
+    "worker": 0.4840622530024293
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.06381102902915438,
+    "n": 400,
+    "se": 0.0015443790716386846
+   },
+   "criterion": "d",
+   "id": "risk/regime_h28/regime_log_skill",
+   "kind": "mean",
+   "label": "risk/regime_h28/regime_log_skill",
+   "reads": "no_price",
+   "truth": 0.06452132821129668,
+   "worker": {
+    "mean": 0.0652007208857267,
+    "n": 400,
+    "se": 0.00153576957995752
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.0652007208857267,
+    "n": 400,
+    "se": 0.00153576957995752
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.0652007208857267,
+    "n": 400,
+    "se": 0.00153576957995752
+   },
+   "worker_source": "evaluation_report.json: risk[regime_h28].measured.regime_log_skill",
+   "z_against_truth": {
+    "coordinator": -0.4599254128642304,
+    "worker": 0.44237930174969275
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.00019100901490700368,
+    "n": 1000,
+    "se": 0.00016216621829205532
+   },
+   "criterion": "c",
+   "id": "state/regime/skill_sample",
+   "kind": "mean",
+   "label": "state/regime/skill_sample",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -5.8572160511451835e-05,
+    "n": 1000,
+    "se": 0.00016866753083718517
+   },
+   "worker_seeds_at_base": {
+    "mean": -5.8572160511451835e-05,
+    "n": 1000,
+    "se": 0.00016866753083718517
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -5.8572160511451835e-05,
+    "n": 1000,
+    "se": 0.00016866753083718517
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, regime].skill_sample",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.0002039767734620118,
+    "n": 1000,
+    "se": 0.0002051889748632299
+   },
+   "criterion": "c",
+   "id": "state/regime/skill_true_drift",
+   "kind": "mean",
+   "label": "state/regime/skill_true_drift",
+   "reads": "no_price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -0.00014285485446731452,
+    "n": 1000,
+    "se": 0.00020973621117594695
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.00014285485446731452,
+    "n": 1000,
+    "se": 0.00020973621117594695
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.00014285485446731452,
+    "n": 1000,
+    "se": 0.00020973621117594695
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, regime].skill_true_drift",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "k": 61,
+    "n": 1000
+   },
+   "criterion": "c",
+   "id": "state/regime/reject_favourable",
+   "kind": "rate",
+   "label": "state/regime/reject_favourable",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 65,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 58,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 65,
+    "n": 1000
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, regime].reject_favourable",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "k": 45,
+    "n": 1000
+   },
+   "criterion": "c",
+   "id": "state/regime/reject_unfavourable",
+   "kind": "rate",
+   "label": "state/regime/reject_unfavourable",
+   "reads": "no_price",
+   "truth": null,
+   "worker": {
+    "k": 55,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 56,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 55,
+    "n": 1000
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, regime].reject_unfavourable",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.000931702582530821,
+    "n": 1000,
+    "se": 0.00018842219185687047
+   },
+   "criterion": "c",
+   "id": "state/trend/skill_sample",
+   "kind": "mean",
+   "label": "state/trend/skill_sample",
+   "reads": "price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -0.000634105147324373,
+    "n": 1000,
+    "se": 0.00018206201436603628
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.000634105147324373,
+    "n": 1000,
+    "se": 0.00018206201436603628
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.000634105147324373,
+    "n": 1000,
+    "se": 0.00018206201436603628
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, trend].skill_sample",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.00010686517011251147,
+    "n": 1000,
+    "se": 0.00027343185604442787
+   },
+   "criterion": "c",
+   "id": "state/trend/skill_true_drift",
+   "kind": "mean",
+   "label": "state/trend/skill_true_drift",
+   "reads": "price",
+   "truth": 0.0,
+   "worker": {
+    "mean": 0.00014968646470080117,
+    "n": 1000,
+    "se": 0.000248838984255733
+   },
+   "worker_seeds_at_base": {
+    "mean": 0.00014968646470080117,
+    "n": 1000,
+    "se": 0.000248838984255733
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": 0.00014968646470080117,
+    "n": 1000,
+    "se": 0.000248838984255733
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, trend].skill_true_drift",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "k": 41,
+    "n": 1000
+   },
+   "criterion": "c",
+   "id": "state/trend/reject_favourable",
+   "kind": "rate",
+   "label": "state/trend/reject_favourable",
+   "reads": "price",
+   "truth": null,
+   "worker": {
+    "k": 31,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 50,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 31,
+    "n": 1000
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, trend].reject_favourable",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "k": 67,
+    "n": 1000
+   },
+   "criterion": "c",
+   "id": "state/trend/reject_unfavourable",
+   "kind": "rate",
+   "label": "state/trend/reject_unfavourable",
+   "reads": "price",
+   "truth": null,
+   "worker": {
+    "k": 72,
+    "n": 1000
+   },
+   "worker_seeds_at_base": {
+    "k": 53,
+    "n": 1000
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 72,
+    "n": 1000
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, trend].reject_unfavourable",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": -0.002332739558740152,
+    "n": 999,
+    "se": 0.00016363716641718272
+   },
+   "criterion": "c",
+   "id": "state/deep_drawdown/skill_sample",
+   "kind": "mean",
+   "label": "state/deep_drawdown/skill_sample",
+   "reads": "price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -0.002224766181670294,
+    "n": 998,
+    "se": 0.0001672798696652368
+   },
+   "worker_seeds_at_base": {
+    "mean": -0.002224766181670294,
+    "n": 998,
+    "se": 0.0001672798696652368
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -0.002224766181670294,
+    "n": 998,
+    "se": 0.0001672798696652368
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, deep_drawdown].skill_sample",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "mean": 0.00013024470108287996,
+    "n": 1000,
+    "se": 0.0002546411145556289
+   },
+   "criterion": "c",
+   "id": "state/deep_drawdown/skill_true_drift",
+   "kind": "mean",
+   "label": "state/deep_drawdown/skill_true_drift",
+   "reads": "price",
+   "truth": 0.0,
+   "worker": {
+    "mean": -8.489535875968473e-05,
+    "n": 1000,
+    "se": 0.00024306759446775713
+   },
+   "worker_seeds_at_base": {
+    "mean": -8.489535875968473e-05,
+    "n": 1000,
+    "se": 0.00024306759446775713
+   },
+   "worker_seeds_at_task_commit": {
+    "mean": -8.489535875968473e-05,
+    "n": 1000,
+    "se": 0.00024306759446775713
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, deep_drawdown].skill_true_drift",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "k": 40,
+    "n": 999
+   },
+   "criterion": "c",
+   "id": "state/deep_drawdown/reject_favourable",
+   "kind": "rate",
+   "label": "state/deep_drawdown/reject_favourable",
+   "reads": "price",
+   "truth": null,
+   "worker": {
+    "k": 23,
+    "n": 998
+   },
+   "worker_seeds_at_base": {
+    "k": 52,
+    "n": 998
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 23,
+    "n": 998
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, deep_drawdown].reject_favourable",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "k": 77,
+    "n": 999
+   },
+   "criterion": "c",
+   "id": "state/deep_drawdown/reject_unfavourable",
+   "kind": "rate",
+   "label": "state/deep_drawdown/reject_unfavourable",
+   "reads": "price",
+   "truth": null,
+   "worker": {
+    "k": 139,
+    "n": 998
+   },
+   "worker_seeds_at_base": {
+    "k": 63,
+    "n": 998
+   },
+   "worker_seeds_at_task_commit": {
+    "k": 139,
+    "n": 998
+   },
+   "worker_source": "claim_ceilings.json: state_power[regime_null, deep_drawdown].reject_unfavourable",
+   "z_against_truth": {
+    "coordinator": null,
+    "worker": null
+   }
+  },
+  {
+   "coordinator": {
+    "holds": true,
+    "value": {
+     "break_even_closed_form": 3.122502256758253e-17,
+     "decomposition": 1.7760892818473856e-17,
+     "deferral_window_closed_form": 6.661338147750939e-16,
+     "settle_equals_terminal": 0.0,
+     "skill_equals_engine_sample_covariance": 1.0408340855860843e-17
+    }
+   },
+   "criterion": "a",
+   "id": "a/exact",
+   "kind": "exact",
+   "label": "identity residuals within the task's tolerances",
+   "worker": {
+    "holds": true,
+    "value": "handoff: met; evidence is the test file and the selfcheck, rerun in `verification`"
+   },
+   "worker_seeds_at_base": {
+    "holds": true,
+    "value": {
+     "a_break_even_closed_form": true,
+     "a_decomposition_residual": true,
+     "a_skill_equals_engine_sample_covariance": true
+    }
+   },
+   "worker_seeds_at_task_commit": {
+    "holds": true,
+    "value": {
+     "a_break_even_closed_form": true,
+     "a_decomposition_residual": true,
+     "a_skill_equals_engine_timing_cov": true
+    }
+   },
+   "worker_source": "tests/test_lab_decision.py IdentityTest, EngineBridgeTest; lab.decision.selfcheck checks a_*"
+  },
+  {
+   "coordinator": {
+    "holds": true,
+    "value": {
+     "pilot_quantity_and_wealth": 0.0,
+     "pilot_split_worst_loss_and_drawdown": 0.0
+    }
+   },
+   "criterion": "b",
+   "id": "b/exact",
+   "kind": "exact",
+   "label": "pilot arithmetic equals the card's formulas",
+   "worker": {
+    "holds": true,
+    "value": "handoff: met; evidence is the test file and the selfcheck, rerun in `verification`"
+   },
+   "worker_seeds_at_base": {
+    "holds": true,
+    "value": true
+   },
+   "worker_seeds_at_task_commit": {
+    "holds": true,
+    "value": true
+   },
+   "worker_source": "tests/test_lab_decision.py PilotTest; lab.decision.selfcheck check b_pilot_v1_example"
+  },
+  {
+   "coordinator": {
+    "holds": true,
+    "value": {
+     "claim_ceilings.illustrative": true,
+     "evaluation_report.illustrative": true,
+     "pilot_parameters": "illustrative",
+     "problem_parameters": "illustrative",
+     "reading_illustrative": true
+    }
+   },
+   "criterion": "e",
+   "id": "e/exact",
+   "kind": "exact",
+   "label": "`illustrative` is true in every document",
+   "worker": {
+    "holds": true,
+    "value": {
+     "claim_ceilings.illustrative": true,
+     "evaluation_report.illustrative": true
+    }
+   },
+   "worker_seeds_at_base": {
+    "holds": true,
+    "value": null
+   },
+   "worker_seeds_at_task_commit": {
+    "holds": true,
+    "value": null
+   },
+   "worker_source": "the two committed files: illustrative"
+  }
+ ],
+ "coordinator": {
+  "ceilings": {
+   "illustrative": true,
+   "risk_sims": 500,
+   "seed_base": 127000000,
+   "sims": 1000
+  },
+  "evaluation": {
+   "all_within_mc_error": true,
+   "code_sha256": "65a87bbcc0909138997ccf849139f596891bc507ca23c7939fcdae00dd1a3bf8",
+   "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+   "exact_comparisons": 47,
+   "illustrative": true,
+   "largest_abs_z": 2.080103429943416,
+   "risk_sims": 400,
+   "seed_base": 127000000,
+   "sims": 2000,
+   "z_limit": 3.7033560215586094
+  },
+  "how": "lab.decision.SEEDS gets one extra in-memory entry {'acc01': 127000000}; the task's own report() and ceilings() then run unchanged with sims 2000 / risk 400 and sims 1000 / risk 500, as the worker ran them.",
+  "seed_base": 127000000
+ },
+ "document": {
+  "f": {
+   "file": "docs/lab/DECISION_EVALUATION.md",
+   "heading": "## 9. Questions that cannot be tested, and why",
+   "line": 589,
+   "lines": 32,
+   "numbered_or_bulleted_items": 10,
+   "reason": "documentary criterion with no number; the script confirms only that the section exists",
+   "status": "not verifiable here"
+  }
+ },
+ "driver": "validation/acc01/acc01_dec01.py",
+ "driver_sha256": "a8ea8ece69f6a3fa57f4f1621bc6e6a7613d540577f56f79b190c905a718eb61",
+ "extra_support_sha256": {
+  "validation/acc01/acc01_parta.py": "258689394271c1952398d5b6db238d57d56ea18b2235bfe2a1b59800b445fd54"
+ },
+ "format": "btc-lab/acc01-result/1",
+ "identities_on_coordinator_seeds": {
+  "counts": {
+   "decompositions": 800,
+   "engine_trials": 200,
+   "paths": 16400,
+   "pilot_scenarios": 3600,
+   "worlds": 200
+  },
+  "labels": {
+   "pilot_parameters": "illustrative",
+   "problem_parameters": "illustrative",
+   "reading_illustrative": true
+  },
+  "largest_residual": {
+   "break_even_closed_form": 3.122502256758253e-17,
+   "decomposition": 1.7760892818473856e-17,
+   "deferral_window_closed_form": 6.661338147750939e-16,
+   "pilot_quantity_and_wealth": 0.0,
+   "pilot_split_worst_loss_and_drawdown": 0.0,
+   "settle_equals_terminal": 0.0,
+   "skill_equals_engine_sample_covariance": 1.0408340855860843e-17
+  },
+  "pilot_card_example_matches": true,
+  "pilot_card_example_wealth": [
+   [
+    100.0,
+    125.0,
+    112.5
+   ],
+   [
+    100.0,
+    83.3333,
+    91.6667
+   ]
+  ],
+  "seeds": [
+   127002000,
+   127002199
+  ],
+  "tolerance": {
+   "break_even_closed_form": 1e-10,
+   "decomposition": 1e-12,
+   "deferral_window_closed_form": 1e-12,
+   "pilot_quantity_and_wealth": 1e-12,
+   "pilot_split_worst_loss_and_drawdown": 1e-12,
+   "settle_equals_terminal": 1e-12,
+   "skill_equals_engine_sample_covariance": 1e-14
+  },
+  "within_tolerance": {
+   "break_even_closed_form": true,
+   "decomposition": true,
+   "deferral_window_closed_form": true,
+   "pilot_quantity_and_wealth": true,
+   "pilot_split_worst_loss_and_drawdown": true,
+   "settle_equals_terminal": true,
+   "skill_equals_engine_sample_covariance": true
+  }
+ },
+ "reproduction": {
+  "claim_ceilings": {
+   "base": {
+    "differing_leaves": 199,
+    "exit": 0,
+    "first_differences": [
+     {
+      "committed": "193c2f77bda91290a845d9e237a053620edbb2718f9e40713d1cb7cf0b6e6fd6",
+      "path": "/code_sha256",
+      "regenerated": "65a87bbcc0909138997ccf849139f596891bc507ca23c7939fcdae00dd1a3bf8"
+     },
+     {
+      "committed": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+      "path": "/compute_fingerprint",
+      "regenerated": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+     },
+     {
+      "committed": "<absent>",
+      "path": "/decision_inference_status",
+      "regenerated": "<present>"
+     },
+     {
+      "committed": 0.051323770569062045,
+      "path": "/state_power/0/reject_favourable/ci95/0",
+      "regenerated": 0.04513327823499824
+     },
+     {
+      "committed": 0.0820055093133709,
+      "path": "/state_power/0/reject_favourable/ci95/1",
+      "regenerated": 0.0742495762662325
+     },
+     {
+      "committed": 0.065,
+      "path": "/state_power/0/reject_favourable/rate",
+      "regenerated": 0.058
+     },
+     {
+      "committed": 0.04249742737476844,
+      "path": "/state_power/0/reject_unfavourable/ci95/0",
+      "regenerated": 0.043374813385442
+     },
+     {
+      "committed": 0.07090838767737563,
+      "path": "/state_power/0/reject_unfavourable/ci95/1",
+      "regenerated": 0.07202334814973096
+     },
+     {
+      "committed": 0.055,
+      "path": "/state_power/0/reject_unfavourable/rate",
+      "regenerated": 0.056
+     },
+     {
+      "committed": 0.02192400344715857,
+      "path": "/state_power/1/reject_favourable/ci95/0",
+      "regenerated": 0.03813026239274882
+     },
+     {
+      "committed": 0.04366549601229214,
+      "path": "/state_power/1/reject_favourable/ci95/1",
+      "regenerated": 0.06531382024425081
+     },
+     {
+      "committed": 0.031,
+      "path": "/state_power/1/reject_favourable/rate",
+      "regenerated": 0.05
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 873,
+    "max_abs_numeric_difference": 0.08219292450466656,
+    "only_in_committed": 0,
+    "only_in_regenerated": 1
+   },
+   "command": "python -m lab.decision --ceilings --suite report --sims 1000 --risk-sims 500 --workers 2 --out <file>",
+   "committed": "docs/lab/results/dec01/claim_ceilings.json",
+   "task_commit": {
+    "differing_leaves": 0,
+    "exit": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 873,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0
+   }
+  },
+  "evaluation_report": {
+   "base": {
+    "differing_leaves": 36,
+    "exit": 0,
+    "first_differences": [
+     {
+      "committed": 0.045378356153563185,
+      "path": "/cells/0/informational/reject_skill_one_sided_5pct/ci95/0",
+      "regenerated": 0.043099720209557914
+     },
+     {
+      "committed": 0.06532973297403316,
+      "path": "/cells/0/informational/reject_skill_one_sided_5pct/ci95/1",
+      "regenerated": 0.06261795415444468
+     },
+     {
+      "committed": 0.0545,
+      "path": "/cells/0/informational/reject_skill_one_sided_5pct/rate",
+      "regenerated": 0.052
+     },
+     {
+      "committed": 0.045378356153563185,
+      "path": "/cells/1/informational/reject_skill_one_sided_5pct/ci95/0",
+      "regenerated": 0.043099720209557914
+     },
+     {
+      "committed": 0.06532973297403316,
+      "path": "/cells/1/informational/reject_skill_one_sided_5pct/ci95/1",
+      "regenerated": 0.06261795415444468
+     },
+     {
+      "committed": 0.0545,
+      "path": "/cells/1/informational/reject_skill_one_sided_5pct/rate",
+      "regenerated": 0.052
+     },
+     {
+      "committed": 0.043099720209557914,
+      "path": "/cells/2/informational/reject_skill_one_sided_5pct/ci95/0",
+      "regenerated": 0.038561402365168564
+     },
+     {
+      "committed": 0.06261795415444468,
+      "path": "/cells/2/informational/reject_skill_one_sided_5pct/ci95/1",
+      "regenerated": 0.05717544247164658
+     },
+     {
+      "committed": 0.052,
+      "path": "/cells/2/informational/reject_skill_one_sided_5pct/rate",
+      "regenerated": 0.047
+     },
+     {
+      "committed": 0.03720527135020145,
+      "path": "/cells/3/informational/reject_skill_one_sided_5pct/ci95/0",
+      "regenerated": 0.03946691899074102
+     },
+     {
+      "committed": 0.05553732462845745,
+      "path": "/cells/3/informational/reject_skill_one_sided_5pct/ci95/1",
+      "regenerated": 0.05826609175151162
+     },
+     {
+      "committed": 0.0455,
+      "path": "/cells/3/informational/reject_skill_one_sided_5pct/rate",
+      "regenerated": 0.048
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 1007,
+    "max_abs_numeric_difference": 0.05109937936409659,
+    "only_in_committed": 0,
+    "only_in_regenerated": 1
+   },
+   "command": "python -m lab.decision --report --suite report --sims 2000 --risk-sims 400 --workers 2 --out <file>",
+   "committed": "docs/lab/results/dec01/evaluation_report.json",
+   "task_commit": {
+    "differing_leaves": 0,
+    "exit": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 1007,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0
+   }
+  }
+ },
+ "result": "dec01",
+ "support_sha256": {
+  "validation/acc01/acc01_common.py": "7716b44f235681db5fa2e9eec8a05b44761209006555e1d2fb52ef5748a8ea70",
+  "validation/acc01/declaration.json": "d32481927c816b411dff25479d3ce6435f8aa429f90bfdb61c3462d448939151"
+ },
+ "task": "DEC-01",
+ "test_run": false,
+ "verification": {
+  "selfcheck_at_base": {
+   "checks": {
+    "a_break_even_closed_form": true,
+    "a_decomposition_residual": true,
+    "a_skill_equals_engine_sample_covariance": true,
+    "b_pilot_v1_example": true,
+    "c_d_closed_forms_within_mc_error": true,
+    "c_no_risk_skill_on_null": true,
+    "d_proper_scores_penalise_overconfidence": true,
+    "d_risk_forecasts_recover_planted_predictability": true,
+    "e_grids_labelled_illustrative": true
+   },
+   "command": "python -m lab.decision --selfcheck --workers 2",
+   "exit": 0,
+   "largest_abs_z": 2.8655736812234434,
+   "passed": true,
+   "z_limit": 3.7033560215586094
+  },
+  "selfcheck_at_task_commit": {
+   "checks": {
+    "a_break_even_closed_form": true,
+    "a_decomposition_residual": true,
+    "a_skill_equals_engine_timing_cov": true,
+    "b_pilot_v1_example": true,
+    "c_d_closed_forms_within_mc_error": true,
+    "c_no_risk_skill_on_null": true,
+    "d_proper_scores_penalise_overconfidence": true,
+    "d_risk_forecasts_recover_planted_predictability": true,
+    "e_grids_labelled_illustrative": true
+   },
+   "command": "python -m lab.decision --selfcheck --workers 2",
+   "exit": 0,
+   "largest_abs_z": 2.8655736812234434,
+   "passed": true,
+   "z_limit": 3.7033560215586094
+  },
+  "tables_at_base": {
+   "command": "python -m lab.decision --tables <the two committed files>",
+   "distinct_table_rows": 138,
+   "exit": 0,
+   "table_rows": 142,
+   "table_rows_found_verbatim_in_document": 138
+  },
+  "tests_at_base": {
+   "command": "python -m unittest tests.test_lab_decision tests.test_lab_decision_worlds",
+   "errors": 0,
+   "exit": 0,
+   "failing": [],
+   "failures": 0,
+   "ok": true,
+   "ran": 36,
+   "skipped": 0
+  },
+  "tests_at_task_commit": {
+   "command": "python -m unittest tests.test_lab_decision tests.test_lab_decision_worlds",
+   "errors": 0,
+   "exit": 0,
+   "failing": [],
+   "failures": 0,
+   "ok": true,
+   "ran": 36,
+   "skipped": 0
+  }
+ },
+ "worker_seeds_at_base_task_rule": {
+  "all_within_mc_error": true,
+  "code_sha256": "65a87bbcc0909138997ccf849139f596891bc507ca23c7939fcdae00dd1a3bf8",
+  "compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7",
+  "exact_comparisons": 47,
+  "illustrative": true,
+  "largest_abs_z": 1.405760092099602,
+  "risk_sims": 400,
+  "seed_base": 104500000,
+  "sims": 2000,
+  "z_limit": 3.7033560215586094
+ },
+ "worker_task_rule": {
+  "all_within_mc_error": true,
+  "code_sha256": "193c2f77bda91290a845d9e237a053620edbb2718f9e40713d1cb7cf0b6e6fd6",
+  "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0",
+  "exact_comparisons": 47,
+  "illustrative": true,
+  "largest_abs_z": 1.405760092099602,
+  "risk_sims": 400,
+  "seed_base": 104500000,
+  "sims": 2000,
+  "z_limit": 3.7033560215586094
+ }
+}
