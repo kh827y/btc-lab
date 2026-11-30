@@ -1,0 +1,22 @@
+# market/null rows=2500 sims=400 reps=99 opts={} seed0=0 elapsed=131s
+brk raw>0         el  400 up 8.5 lo 7.5 mt +0.04 sd 1.17 sh 0.99 
+brk z90>0         el  400 up 4.0 lo 3.5 mt +0.00 sd 1.01 sh 0.99 
+dip_rank365       el    0 up 0.0 lo 0.0 mt +0.00 sd 0.00 sh 0.00 {'domain: no input of th': 400}
+dip_ret30         el    0 up 0.0 lo 0.0 mt +0.00 sd 0.00 sh 0.00 {'domain: no input of th': 400}
+event raw>0.5     el    0 up 0.0 lo 0.0 mt +0.00 sd 0.00 sh 0.00 {'domain: no input of th': 400}
+flow raw>0        el  400 up 5.2 lo 4.8 mt -0.01 sd 1.02 sh 0.80 
+flow z90>0        el  400 up 5.2 lo 7.0 mt -0.02 sd 1.05 sh 0.80 
+late raw>0        el  400 up 3.0 lo 7.2 mt -0.05 sd 1.03 sh 0.98 
+late z90>0        el  400 up 2.0 lo 5.8 mt -0.08 sd 0.95 sh 0.98 
+lev raw>0         el  400 up 6.0 lo 4.2 mt -0.00 sd 0.98 sh 0.52 
+lev z90>0         el  400 up 6.0 lo 6.2 mt -0.03 sd 1.08 sh 0.52 
+macro raw>0       el    0 up 0.0 lo 0.0 mt +0.00 sd 0.00 sh 0.00 {'domain: no input of th': 399, 'no usable rows': 1}
+macro z90>0       el    0 up 0.0 lo 0.0 mt +0.00 sd 0.00 sh 0.00 {'domain: no input of th': 400}
+mom_ret90         el    0 up 0.0 lo 0.0 mt +0.00 sd 0.00 sh 0.00 {'domain: no input of th': 400}
+rvol raw>0        el  400 up 5.0 lo 1.0 mt +0.23 sd 0.87 sh 0.35 
+rvol z90>0        el  400 up 2.0 lo 2.0 mt +0.03 sd 0.82 sh 0.35 
+slow raw>0        el  400 up 3.2 lo 4.5 mt -0.03 sd 1.01 sh 0.99 
+slow z90>0        el  400 up 6.5 lo 4.2 mt +0.05 sd 1.01 sh 0.99 
+trend_z200        el    0 up 0.0 lo 0.0 mt +0.00 sd 0.00 sh 0.00 {'domain: no input of th': 400}
+val raw>0         el    0 up 0.0 lo 0.0 mt +0.00 sd 0.00 sh 0.00 {'domain: no input of th': 398, 'no usable rows': 2}
+val z90>0         el    0 up 0.0 lo 0.0 mt +0.00 sd 0.00 sh 0.00 {'domain: no input of th': 400}
