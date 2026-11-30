@@ -1,8 +1,13 @@
 const BASE="http://127.0.0.1:18746";
+const BRIDGE_BUILD="0.1.1";
 let busy=false;
 chrome.alarms.get("btc-lab").then(a=>{if(a?.periodInMinutes!==0.5)chrome.alarms.create("btc-lab",{periodInMinutes:0.5});});
 chrome.alarms.onAlarm.addListener(a=>{if(a.name==="btc-lab")poll();});
-chrome.runtime.onMessage.addListener((m,sender)=>{if(sender.id===chrome.runtime.id&&sender.url===chrome.runtime.getURL("popup.html")&&m.action==="poll")poll(true);});
+chrome.runtime.onMessage.addListener((m,sender,respond)=>{
+  if(sender.id!==chrome.runtime.id||sender.url!==chrome.runtime.getURL("popup.html"))return;
+  if(m.action==="bridge-version"){respond({build:BRIDGE_BUILD});return;}
+  if(m.action==="poll")poll(true);
+});
 async function api(key,path,body){
   const r=await fetch(BASE+path,{method:body?"POST":"GET",headers:{"Authorization":"Bearer "+key,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(5000)});
   if(!r.ok)throw Error("Local relay HTTP "+r.status);
