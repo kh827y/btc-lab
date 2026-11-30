@@ -267,6 +267,28 @@ class ResultFilesTest(unittest.TestCase):
 
 
 class ReviewWordingTest(unittest.TestCase):
+    def test_the_review_is_what_the_template_renders_from_the_result_files(self):
+        template = HERE / "review_template.md"
+        if not (REVIEW.is_file() and template.is_file()):
+            self.skipTest("review not written yet")
+        import acc01_tables as T
+        self.assertEqual(T.build(template, T.blocks(K.RESULTS)), REVIEW.read_text("utf-8"))
+
+    def test_every_criterion_of_part_a_has_a_status_from_the_declared_list(self):
+        path = K.RESULTS / "agreement.json"
+        if not path.is_file():
+            self.skipTest("agreement.json not written yet")
+        tasks = K.load(path)["tasks"]
+        for task in ("DATA-01", "DEC-01", "MEM-01"):
+            if task not in tasks:
+                continue
+            got = tasks[task]
+            self.assertTrue(got["m_matches_declaration"], task)
+            seen = {c["criterion"] for c in got["criteria"]} | {o["criterion"] for o in got["other"]}
+            self.assertEqual(seen, set("abcdef"), task)
+            for c in got["criteria"] + got["other"]:
+                self.assertIn(c["status"], D["statuses"], (task, c["criterion"]))
+
     def test_no_acceptance_statement(self):
         if not REVIEW.is_file():
             self.skipTest("review not written yet")

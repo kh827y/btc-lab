@@ -38,7 +38,8 @@ STEPS = (
     ("stat02", "acc01_partc.py", ("--task", "STAT-02"), ("stat02",)),
     ("conf01a", "acc01_partc.py", ("--task", "CONF-01A"), ("conf01a",)),
     ("gen01", "acc01_partc.py", ("--task", "GEN-01"), ("gen01",)),
-    ("decide", "acc01_decide.py", (), ("agreement", "tables")),
+    ("decide", "acc01_decide.py", (), ("agreement",)),
+    ("tables", "acc01_tables.py", (), ("tables.md",)),
 )
 
 
