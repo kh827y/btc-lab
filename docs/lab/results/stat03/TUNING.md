@@ -43,5 +43,65 @@ standardised shocks, same statistic) on the same worlds and seeds.
 
     python -m lab.stat03_run --suite tune --only path_ --out docs/lab/results/stat03/tuning_path.json
     python -m lab.stat03_run --suite tune --scale 0.5 --only map power family cell tour --out docs/lab/results/stat03/tuning.json
+    python docs/lab/results/stat03/experiments/e10_scheme_decision.py
+    python docs/lab/results/stat03/experiments/e13_tuning_summary.py
 
-Results and the decision of section 2 are added below once the runs have finished.
+Code `3812a408a1b48485…` (commit `9adc707`), method `stat03/621c705ebba9`. Seeds: price-path
+sections 2 100 000–2 100 299, 2 120 000–2 120 299, 2 140 000–2 140 299, 2 160 000–2 160 299,
+2 180 000–2 180 299, 2 200 000–2 200 149 (300 worlds per world, 150 in the power worlds);
+other sections the first 75–250 seeds of 2 000 000, 2 020 000, …, 2 360 000 and of
+4 000 000, 4 010 000, …, 4 210 000 (exact ranges in `units[*].seeds` of both files). Runtime
+80 minutes and 75 minutes on two cores; both runs were interrupted once and resumed
+(`invocations` in the files). Under the reporting rule every tuning cell is `incomplete`
+(`tuning_assessment.md`, `tuning_path_assessment.md`), so the tables below pool; they summarise
+tuning seeds and decide no criterion.
+
+**Decision of section 2 (`e10_scheme_decision.out.txt`).** Failing rows on asymmetric worlds:
+sign flips 6 of 40, GJR recursion 9 of 40; on symmetric worlds 5 and 4 of 16. The GJR recursion
+is not better, so **`SCHEME` stays `flip`**. Five of the six failing rows of the candidate are in
+`endo` (mean t −0.18 to +0.17 at 2 500 rows on these 300 worlds; e05 had found −0.03 to +0.03
+on 300 other worlds); in the BENCH-01 market, `skew`, `lev` and `svjump` one row of 32 fails.
+The frozen STAT-02 randomisation fails 7 of its 14 rows in `endo` and the market.
+
+**Batch test on price rules (`e12_price_batch`, seeds 1 120 000–1 120 999). Rejected.** It
+needs no symmetry, and it is not at its level: at 700 rows mean t −0.23 to −0.44 for trend and
+momentum rules and +0.19 to +0.31 for `dip_rank365` in every world, symmetric ones included; at
+2 500 rows it holds in symmetric worlds and fails in `endo` (upper tail 9.5–12%). Randomised
+paths remain the test of price rules.
+
+**Symmetric control (`e11_symmetric`, seeds 1 110 000–1 110 999).** Started, stopped when the
+sandbox was throttled, and not repeated; no output. The tails of 7.0–7.3% that `null_garch`
+showed in the tuning suite were not followed up on tuning seeds. `garch`, the other symmetric
+world, showed none, and pooled over its 21 cells with at least 95% eligible `null_garch` has
+5.9% / 5.4% and a mean t of +0.004.
+
+| Pooled over null records (`e13_tuning_summary.out.txt`) | Upper | Lower | Mean t |
+|---|---|---|---|
+| exogenous, at least 95% of simulations eligible: `s3` / `s2` / `i1` / `b1` | 5.03 / 4.96 / 4.95 / 5.78% | 4.96 / 5.09 / 5.04 / 5.73% | +0.005 / 0.000 / +0.001 / −0.001 |
+| responsive, at least 95% eligible: `s3` / `s2` / `i1` / `b1` | 4.73 / 4.25 / 4.76 / 4.22% | 5.21 / 5.89 / 5.14 / 7.52% | −0.007 / −0.040 / −0.016 / −0.132 |
+| responsive, 80–95% eligible: `s3` / `s2` | 4.49 / 4.00% | 5.36 / 6.49% | −0.022 / −0.081 |
+| price rules, at least 95% eligible, by world (`s3`) | 5.05–5.94% | 4.70–5.48% | −0.017 to +0.054 |
+
+By world, the candidate's responsive records with at least 95% eligible have pooled tails of
+3.2–5.2% (upper) and 4.1–6.7% (lower) and a pooled mean t between −0.08 and +0.04; the widest
+are the BENCH-01 market with drift regimes (3.2% / 6.7%, −0.08) and `drift400` / `drift1400`
+(4.1–4.2% / 5.9–6.0%). Records with 80–95% eligible reach 7.1% in the lower tail (`drift400`).
+
+- **Families**, 56 null cells, 100–150 searches each: any false promotion pooled 3.75% at 5%
+  and 7.24% at 10% for `s3` (`tier` 3.62% / 7.07%, `i1` 5.71% / 10.57%, `b1` 10.31% / 16.97%);
+  49.7% of members took part (`tier` 51.2%). Observed rate above the bound in 2 cells for `s3`
+  and 6 for `tier`; at this size no cell is decided.
+- **Power** against B1 on `linear`, one-sided 5%: `s3` 0.88 and 0.92 at 700 rows, 1.00–1.20
+  from 1 200 rows (`s2` 0.80–0.99, `i1` 0.75–0.98). Families: a true member promoted at 10% in
+  31.4% of searches for `s3`, 32.9% for `b1`, 29.6% for `tier`.
+- **Positive control** (`effect/linear@3`, 100 worlds): `lab.stat03:pipeline` 95%, B1 91%,
+  `lab.stat02:pipeline` 87%, `lab.stat03:pipeline_refuse` 0%, `i1_candidate` 0%.
+- **Cost**: batch test below 1 ms; price rule 0.068 s and 123 recomputed paths per test
+  (99 reference paths plus replacements); a family of 102 members at 2 500 rows 0.48 s.
+
+After the tuning suite and before the freeze, two changes were made to the code that are not
+changes of the method: results of the response scan and of the STAT-02 classifier are remembered
+per dataset (the family search of 102 members then takes about half the time; 10 units of a
+smoke run compared record by record with the earlier code: equal), and the reporting plan lost
+comparators it did not need (`s3_rec`, `s2flip` in `garch`, B1 and I1 in six family sections)
+and gained the supplements of `PROTOCOL.md` section 4.

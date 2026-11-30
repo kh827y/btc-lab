@@ -1,0 +1,1098 @@
+{
+ "code_sha256": "3812a408a1b484858b9b2eba9aff9e2cd78355efe9e2cf873336e4da92fd400f",
+ "complete_run": true,
+ "cost": {
+  "single | price path | b1": {
+   "recomputations_per_test": 0.0,
+   "seconds_per_test": 0.00013,
+   "tests": 57600
+  },
+  "single | price path | i1": {
+   "recomputations_per_test": 0.0,
+   "seconds_per_test": 0.000102,
+   "tests": 57600
+  },
+  "single | price path | rgs": {
+   "recomputations_per_test": 110.3,
+   "seconds_per_test": 0.066622,
+   "tests": 57600
+  },
+  "single | price path | s2": {
+   "recomputations_per_test": 0.0,
+   "seconds_per_test": 4.7e-05,
+   "tests": 57600
+  },
+  "single | price path | s2flip": {
+   "recomputations_per_test": 99.0,
+   "seconds_per_test": 0.044809,
+   "tests": 21600
+  },
+  "single | price path | s3": {
+   "recomputations_per_test": 122.9,
+   "seconds_per_test": 0.06804,
+   "tests": 57600
+  }
+ },
+ "criterion_b": {
+  "b1": {
+   "by_class": {
+    "price_path": {
+     "eligible": 48473,
+     "failed": 0,
+     "incomplete": 168,
+     "simulations": 50400,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "by_true_and_assigned_class": {
+    "price_path -> price_path": {
+     "eligible": 48473,
+     "failed": 0,
+     "incomplete": 168,
+     "simulations": 50400,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "by_world_and_class": {
+    "endo | price_path": {
+     "eligible": 6933,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "garch | price_path": {
+     "eligible": 6962,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "lev | price_path": {
+     "eligible": 6919,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "market | price_path": {
+     "eligible": 6878,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "null_garch | price_path": {
+     "eligible": 6962,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "skew | price_path": {
+     "eligible": 6896,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "svjump | price_path": {
+     "eligible": 6923,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "failed": []
+  },
+  "i1": {
+   "by_class": {
+    "price_path": {
+     "eligible": 0,
+     "failed": 0,
+     "incomplete": 168,
+     "simulations": 50400,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "by_true_and_assigned_class": {
+    "price_path -> price_path": {
+     "eligible": 0,
+     "failed": 0,
+     "incomplete": 168,
+     "simulations": 50400,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "by_world_and_class": {
+    "endo | price_path": {
+     "eligible": 0,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "garch | price_path": {
+     "eligible": 0,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "lev | price_path": {
+     "eligible": 0,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "market | price_path": {
+     "eligible": 0,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "null_garch | price_path": {
+     "eligible": 0,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "skew | price_path": {
+     "eligible": 0,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "svjump | price_path": {
+     "eligible": 0,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "failed": []
+  },
+  "s2": {
+   "by_class": {
+    "price_path": {
+     "eligible": 37579,
+     "failed": 0,
+     "incomplete": 168,
+     "simulations": 50400,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "by_true_and_assigned_class": {
+    "price_path -> price_path": {
+     "eligible": 37579,
+     "failed": 0,
+     "incomplete": 168,
+     "simulations": 50400,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "by_world_and_class": {
+    "endo | price_path": {
+     "eligible": 5380,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "garch | price_path": {
+     "eligible": 5400,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "lev | price_path": {
+     "eligible": 5284,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "market | price_path": {
+     "eligible": 5364,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "null_garch | price_path": {
+     "eligible": 5379,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "skew | price_path": {
+     "eligible": 5339,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "svjump | price_path": {
+     "eligible": 5433,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "failed": []
+  },
+  "s2flip": {
+   "by_class": {
+    "price_path": {
+     "eligible": 14839,
+     "failed": 0,
+     "incomplete": 72,
+     "simulations": 21600,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "by_true_and_assigned_class": {
+    "price_path -> price_path": {
+     "eligible": 14839,
+     "failed": 0,
+     "incomplete": 72,
+     "simulations": 21600,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "by_world_and_class": {
+    "endo | price_path": {
+     "eligible": 4895,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "garch | price_path": {
+     "eligible": 5073,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "market | price_path": {
+     "eligible": 4871,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "failed": []
+  },
+  "s3": {
+   "by_class": {
+    "price_path": {
+     "eligible": 48421,
+     "failed": 0,
+     "incomplete": 168,
+     "simulations": 50400,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "by_true_and_assigned_class": {
+    "price_path -> price_path": {
+     "eligible": 48421,
+     "failed": 0,
+     "incomplete": 168,
+     "simulations": 50400,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "by_world_and_class": {
+    "endo | price_path": {
+     "eligible": 6922,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "garch | price_path": {
+     "eligible": 6956,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "lev | price_path": {
+     "eligible": 6903,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "market | price_path": {
+     "eligible": 6869,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "null_garch | price_path": {
+     "eligible": 6955,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "skew | price_path": {
+     "eligible": 6893,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    },
+    "svjump | price_path": {
+     "eligible": 6923,
+     "failed": 0,
+     "incomplete": 24,
+     "simulations": 7200,
+     "valid": 0,
+     "worst_mean_t": 0.0,
+     "worst_tail": 0.0
+    }
+   },
+   "failed": []
+  }
+ },
+ "criterion_c": {
+  "cells": [],
+  "summary": {
+   "b1": {},
+   "i1": {},
+   "s3": {},
+   "tier": {}
+  }
+ },
+ "criterion_d": {
+  "family": {
+   "i1": {
+    "at_least_90": 0,
+    "cells": 0,
+    "rows": []
+   },
+   "s3": {
+    "at_least_90": 0,
+    "cells": 0,
+    "rows": []
+   },
+   "s3_refuse": {
+    "at_least_90": 0,
+    "cells": 0,
+    "rows": []
+   },
+   "tier": {
+    "at_least_90": 0,
+    "cells": 0,
+    "rows": []
+   }
+  },
+  "positive_control": {
+   "one_sided_cells_of_the_planted_column": []
+  },
+  "single": {
+   "i1": {
+    "at_least_90": 0,
+    "by_bars": {},
+    "cells": 0,
+    "rows": []
+   },
+   "s2": {
+    "at_least_90": 0,
+    "by_bars": {},
+    "cells": 0,
+    "rows": []
+   },
+   "s3": {
+    "at_least_90": 0,
+    "by_bars": {},
+    "cells": 0,
+    "rows": []
+   }
+  },
+  "tournament": {}
+ },
+ "detection": {},
+ "format": "btc-lab/stat03-assessment/1",
+ "invocations": [
+  {
+   "git_head": "9adc707e8eaba12cbd7ca2a76c074125592fd2e8",
+   "seconds": 4401.4,
+   "started_utc": "2026-11-30T20:33:43Z",
+   "units_run": 9
+  }
+ ],
+ "method": "stat03/621c705ebba9",
+ "probes": {
+  "A": [
+   {
+    "bars": 700,
+    "dropped": {
+     "no usable rows": 1
+    },
+    "eligible": 299,
+    "horizon": 7,
+    "lower": [
+     0.05351,
+     0.0332,
+     0.08515
+    ],
+    "mean_t": 0.0204,
+    "rule": "trend_z200",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.08027,
+     0.05453,
+     0.11665
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 7,
+    "lower": [
+     0.03333,
+     0.0182,
+     0.06026
+    ],
+    "mean_t": 0.1164,
+    "rule": "trend_z200",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.08667,
+     0.05983,
+     0.12396
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 7,
+    "lower": [
+     0.06,
+     0.03829,
+     0.09284
+    ],
+    "mean_t": 0.0335,
+    "rule": "mom_ret90",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.06333,
+     0.04092,
+     0.09679
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 7,
+    "lower": [
+     0.05,
+     0.03053,
+     0.08085
+    ],
+    "mean_t": 0.0603,
+    "rule": "mom_ret90",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.08333,
+     0.05708,
+     0.12012
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {
+     "no usable rows": 72,
+     "reference": 2
+    },
+    "eligible": 226,
+    "horizon": 7,
+    "lower": [
+     0.04425,
+     0.02421,
+     0.07952
+    ],
+    "mean_t": -0.0519,
+    "rule": "dip_rank365",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.05752,
+     0.03392,
+     0.09591
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 7,
+    "lower": [
+     0.08667,
+     0.05983,
+     0.12396
+    ],
+    "mean_t": -0.1052,
+    "rule": "dip_rank365",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.03333,
+     0.0182,
+     0.06026
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 7,
+    "lower": [
+     0.05,
+     0.03053,
+     0.08085
+    ],
+    "mean_t": -0.0298,
+    "rule": "dip_ret30",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.04,
+     0.02303,
+     0.0686
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 7,
+    "lower": [
+     0.06667,
+     0.04357,
+     0.10072
+    ],
+    "mean_t": -0.0783,
+    "rule": "dip_ret30",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.05,
+     0.03053,
+     0.08085
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {
+     "no usable rows": 1
+    },
+    "eligible": 299,
+    "horizon": 28,
+    "lower": [
+     0.06355,
+     0.04105,
+     0.09711
+    ],
+    "mean_t": -0.0147,
+    "rule": "trend_z200",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.0602,
+     0.03842,
+     0.09314
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 28,
+    "lower": [
+     0.05,
+     0.03053,
+     0.08085
+    ],
+    "mean_t": 0.1024,
+    "rule": "trend_z200",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.07,
+     0.04624,
+     0.10464
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 28,
+    "lower": [
+     0.03,
+     0.01586,
+     0.05602
+    ],
+    "mean_t": 0.0292,
+    "rule": "mom_ret90",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.04667,
+     0.028,
+     0.0768
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 28,
+    "lower": [
+     0.04333,
+     0.0255,
+     0.07272
+    ],
+    "mean_t": 0.0645,
+    "rule": "mom_ret90",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.07333,
+     0.04892,
+     0.10853
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {
+     "no usable rows": 75,
+     "reference": 2
+    },
+    "eligible": 223,
+    "horizon": 28,
+    "lower": [
+     0.03587,
+     0.01829,
+     0.06918
+    ],
+    "mean_t": -0.0005,
+    "rule": "dip_rank365",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.03587,
+     0.01829,
+     0.06918
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 28,
+    "lower": [
+     0.07333,
+     0.04892,
+     0.10853
+    ],
+    "mean_t": -0.1243,
+    "rule": "dip_rank365",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.02667,
+     0.01357,
+     0.05173
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 28,
+    "lower": [
+     0.06,
+     0.03829,
+     0.09284
+    ],
+    "mean_t": -0.0387,
+    "rule": "dip_ret30",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.05667,
+     0.03568,
+     0.08887
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 28,
+    "lower": [
+     0.07333,
+     0.04892,
+     0.10853
+    ],
+    "mean_t": -0.0808,
+    "rule": "dip_ret30",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.06333,
+     0.04092,
+     0.09679
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {
+     "no usable rows": 3
+    },
+    "eligible": 297,
+    "horizon": 90,
+    "lower": [
+     0.05051,
+     0.03084,
+     0.08165
+    ],
+    "mean_t": 0.0175,
+    "rule": "trend_z200",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.07071,
+     0.04671,
+     0.10567
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 90,
+    "lower": [
+     0.04,
+     0.02303,
+     0.0686
+    ],
+    "mean_t": 0.0843,
+    "rule": "trend_z200",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.06333,
+     0.04092,
+     0.09679
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 90,
+    "lower": [
+     0.03333,
+     0.0182,
+     0.06026
+    ],
+    "mean_t": 0.0669,
+    "rule": "mom_ret90",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.07,
+     0.04624,
+     0.10464
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 90,
+    "lower": [
+     0.03,
+     0.01586,
+     0.05602
+    ],
+    "mean_t": 0.0723,
+    "rule": "mom_ret90",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.06,
+     0.03829,
+     0.09284
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {
+     "no usable rows": 86,
+     "reference": 3
+    },
+    "eligible": 211,
+    "horizon": 90,
+    "lower": [
+     0.04739,
+     0.02594,
+     0.08503
+    ],
+    "mean_t": 0.0008,
+    "rule": "dip_rank365",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.0237,
+     0.01016,
+     0.05426
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 90,
+    "lower": [
+     0.05333,
+     0.03309,
+     0.08487
+    ],
+    "mean_t": -0.0579,
+    "rule": "dip_rank365",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.03333,
+     0.0182,
+     0.06026
+    ]
+   },
+   {
+    "bars": 700,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 90,
+    "lower": [
+     0.05333,
+     0.03309,
+     0.08487
+    ],
+    "mean_t": -0.0163,
+    "rule": "dip_ret30",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.04667,
+     0.028,
+     0.0768
+    ]
+   },
+   {
+    "bars": 2500,
+    "dropped": {},
+    "eligible": 300,
+    "horizon": 90,
+    "lower": [
+     0.07667,
+     0.05163,
+     0.11241
+    ],
+    "mean_t": -0.0294,
+    "rule": "dip_ret30",
+    "seen": 300,
+    "status": "incomplete",
+    "upper": [
+     0.07,
+     0.04624,
+     0.10464
+    ]
+   }
+  ],
+  "B": []
+ },
+ "protocol_commit": "9adc707e8eaba12cbd7ca2a76c074125592fd2e8",
+ "rules": {
+  "bound_05": 0.075,
+  "bound_10": 0.15,
+  "mean_t": 0.1,
+  "min_sims": 2000,
+  "partial_share": 0.5,
+  "positive_control": 0.8,
+  "power_share": 0.9,
+  "refused_share": 0.1
+ },
+ "scale": 1.0,
+ "seed_block": [
+  2100000,
+  2200149
+ ],
+ "seeds": {
+  "path_asym|lev": [
+   2180000,
+   2180299
+  ],
+  "path_asym|skew": [
+   2180000,
+   2180299
+  ],
+  "path_asym|svjump": [
+   2180000,
+   2180299
+  ],
+  "path_endo|endo": [
+   2140000,
+   2140299
+  ],
+  "path_lab|null_garch": [
+   2120000,
+   2120299
+  ],
+  "path_market|market": [
+   2160000,
+   2160299
+  ],
+  "path_power|ar": [
+   2200000,
+   2200149
+  ],
+  "path_power|drift400": [
+   2200000,
+   2200149
+  ],
+  "path_stress|garch": [
+   2100000,
+   2100299
+  ]
+ },
+ "suite": "tune",
+ "summary": {
+  "b_claimed": 0,
+  "b_met": false,
+  "b_valid_failed_incomplete": {
+   "price_path": [
+    0,
+    0,
+    168
+   ]
+  },
+  "c_met": false,
+  "c_summary": {},
+  "d_family": [
+   0,
+   0
+  ],
+  "d_met": false,
+  "d_single": [
+   0,
+   0
+  ],
+  "positive_control": {}
+ }
+}
