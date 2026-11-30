@@ -1,0 +1,47 @@
+{
+  "version": "public-acquire-v1",
+  "items": [
+    {
+      "id": "binance-positioning-api-openInterestHist-2026-11-27",
+      "url": "https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=5m&limit=500&startTime=1795737600000&endTime=1795823999999",
+      "revision": "20261130-v1",
+      "max_bytes": 524288,
+      "sha256": null
+    },
+    {
+      "id": "binance-positioning-api-globalLongShortAccountRatio-2026-11-27",
+      "url": "https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=5m&limit=500&startTime=1795737600000&endTime=1795823999999",
+      "revision": "20261130-v1",
+      "max_bytes": 524288,
+      "sha256": null
+    },
+    {
+      "id": "binance-positioning-api-takerlongshortRatio-2026-11-27",
+      "url": "https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=BTCUSDT&period=5m&limit=500&startTime=1795737600000&endTime=1795823999999",
+      "revision": "20261130-v1",
+      "max_bytes": 524288,
+      "sha256": null
+    },
+    {
+      "id": "binance-positioning-api-openInterestHist-2026-11-28",
+      "url": "https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=5m&limit=500&startTime=1795824000000&endTime=1795910399999",
+      "revision": "20261130-v1",
+      "max_bytes": 524288,
+      "sha256": null
+    },
+    {
+      "id": "binance-positioning-api-globalLongShortAccountRatio-2026-11-28",
+      "url": "https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=5m&limit=500&startTime=1795824000000&endTime=1795910399999",
+      "revision": "20261130-v1",
+      "max_bytes": 524288,
+      "sha256": null
+    },
+    {
+      "id": "binance-positioning-api-takerlongshortRatio-2026-11-28",
+      "url": "https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=BTCUSDT&period=5m&limit=500&startTime=1795824000000&endTime=1795910399999",
+      "revision": "20261130-v1",
+      "max_bytes": 524288,
+      "sha256": null
+    }
+  ]
+}
