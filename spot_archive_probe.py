@@ -14,6 +14,7 @@ import zipfile
 MAX_DOWNLOAD = 64 * 1024 * 1024
 MAX_UNCOMPRESSED = 512 * 1024 * 1024
 MAX_ROWS = 2_000_000
+MAX_EXPLICIT_ROWS = 5_000_000
 DATES = ("2023-01-15", "2023-11-15")
 ROOT = Path(__file__).resolve().parent
 
@@ -69,7 +70,11 @@ def positive_decimal(value):
     return d.is_finite() and d > 0
 
 
-def inspect_csv(venue, day, data):
+def inspect_csv(venue, day, data, *, row_limit=None):
+    # Explicit per-call capacity for large local archives; default unchanged.
+    limit = MAX_ROWS if row_limit is None else row_limit
+    if type(limit) is not int or not 1 <= limit <= MAX_EXPLICIT_ROWS:
+        raise ValueError("Invalid row limit")
     reader = csv.reader(io.TextIOWrapper(io.BytesIO(data), encoding="utf-8-sig", newline=""))
     header = next(reader)
     fields = [s.split("/")[0].strip().lower() for s in header]
@@ -98,7 +103,7 @@ def inspect_csv(venue, day, data):
     invalid = duplicates = outside = backwards = n = 0
     for row in reader:
         n += 1
-        if n > MAX_ROWS:
+        if n > limit:
             raise ValueError("Row cap exceeded")
         try:
             if len(row) != len(fields):
