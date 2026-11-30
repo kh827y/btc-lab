@@ -237,6 +237,17 @@ class DecisionRuleTest(unittest.TestCase):
         self.assertEqual(got["d1/null_garch_k7_dip/reject_skill"]["rec"], {"k": 163, "n": 2000})
 
 
+    def test_mem01_extraction_finds_the_declared_comparisons_in_the_committed_file(self):
+        import acc01_mem01 as X
+        got = X.extract(K.load(K.ROOT / X.ACCEPTANCE))
+        self.assertEqual(sum(v["kind"] != "exact" for v in got.values()), D["agreement"]["comparisons"]["MEM-01"]["m"])
+        self.assertEqual(got["a/honest_family_declared_first"]["rec"], {"k": 102, "n": 1000})
+        self.assertEqual(sum(k.startswith("a/redeclared.") for k in got), 9)
+        self.assertTrue(got["a/exact"]["rec"]["holds"] and got["d/exact"]["rec"]["holds"])
+        self.assertEqual(got["e/pair_recall"]["rec"], {"k": 75600, "n": 75600})
+        self.assertEqual(got["f/canaries_found_in_a_pack"]["rec"], {"k": 0, "n": 3564})
+
+
 class ResultFilesTest(unittest.TestCase):
     """Committed result files name their driver and carry the hash of that driver as it is now."""
 
