@@ -1,0 +1,23 @@
+{
+  "manifest_sha256": "24e373598ebcb59712f6dac24dc9ed4edd47efe80dfb36cbe5e60f36751aa922",
+  "items": [
+    {
+      "id": "tftc-etf-full-history-20261130",
+      "cache_key": "862df30929dbd4c89bf9765194ab6b60178220f9f3989310359a0012983f2994",
+      "sha256": "9732ffbce39ddf24d6eb975279d36ddbb47125f61de6d40d828434c83c43a9ad",
+      "bytes": 210603
+    },
+    {
+      "id": "tftc-etf-latest-20261130",
+      "cache_key": "966a32a61668e7979bec95d0ddbb62b3116e624589fdd3ad4064a95b997dca54",
+      "sha256": "086145e21adec56fecbfc7c78920a7aac2417fa65195aec93672ee87f5579dbb",
+      "bytes": 2163
+    },
+    {
+      "id": "tftc-etf-methodology-20261130",
+      "cache_key": "ff305448127901dd43b629efb953aea5b484770dd04b69631b2b7860cc8f585f",
+      "sha256": "2b6d512b4dd347af3710999708a88144ef5bb9bfd18f6bd54d174784a487ee32",
+      "bytes": 129187
+    }
+  ]
+}
