@@ -1,0 +1,279 @@
+tuning.json: code 3812a408a1b48485, method stat03/621c705ebba9, scale 0.5, seeds [2000000, 4210049], complete True
+single tests, null records pooled by assigned class and share of eligible simulations (candidate's class for s3, b1, i1; STAT-02's class for s2)
+group                                        elig. share method   cells  eligible    up%    lo%  mean t
+exogenous                                    80%+        b1          43      9713   7.75   6.90  +0.023
+exogenous                                    80%+        i1         224     39465   5.10   4.93  +0.007
+exogenous                                    80%+        s2         310     55254   4.83   5.06  +0.000
+exogenous                                    80%+        s3         266     47623   5.07   5.00  +0.007
+exogenous                                    95%+        b1        1888    393358   5.78   5.73  -0.001
+exogenous                                    95%+        i1        1139    243204   4.95   5.04  +0.001
+exogenous                                    95%+        s2        1429    296544   4.96   5.09  +0.000
+exogenous                                    95%+        s3        1223    258906   5.03   4.96  +0.005
+exogenous                                    less        b1          68      8112   6.41   5.63  +0.018
+exogenous                                    less        i1         636     58731   4.52   4.76  -0.007
+exogenous                                    less        s2         578     59934   4.44   4.85  -0.027
+exogenous                                    less        s3         510     54276   5.02   5.17  -0.003
+responsive                                   80%+        b1          28      1235   6.88   2.35  +0.417
+responsive                                   80%+        i1         165      8084   4.19   5.26  -0.036
+responsive                                   80%+        s2         300     29955   4.00   6.49  -0.081
+responsive                                   80%+        s3         335     37681   4.49   5.36  -0.022
+responsive                                   95%+        b1        2698    282327   4.22   7.52  -0.132
+responsive                                   95%+        i1         994     39244   4.76   5.14  -0.016
+responsive                                   95%+        s2        1796    134903   4.25   5.89  -0.040
+responsive                                   95%+        s3        1795    172858   4.73   5.21  -0.007
+responsive                                   less        b1          73      5186   4.13   7.93  -0.191
+responsive                                   less        i1        1640     11570   4.05   5.65  -0.108
+responsive                                   less        s2         665     35514   2.94   7.75  -0.231
+responsive                                   less        s3         669     40760   3.73   6.27  -0.126
+
+candidate by section, world and assigned class
+group                                        elig. share method   cells  eligible    up%    lo%  mean t
+map / ar / exogenous                         80%+        s3          23      4782   5.81   4.85  +0.053
+map / ar / exogenous                         95%+        s3         121     28337   5.26   5.08  +0.019
+map / ar / exogenous                         less        s3          48      6128   4.99   4.72  +0.036
+map / ar / responsive                        80%+        s3           6        79   3.80   7.59  -0.254
+map / ar / responsive                        95%+        s3         116      2017   4.61   4.07  +0.035
+map / ar / responsive                        less        s3          43       134   2.99   5.97  +0.042
+map / drift100 / exogenous                   80%+        s3          27      5675   5.36   5.32  -0.027
+map / drift100 / exogenous                   95%+        s3         118     27599   4.90   5.65  -0.023
+map / drift100 / exogenous                   less        s3          47      5838   5.14   4.78  +0.001
+map / drift100 / responsive                  80%+        s3          26      2330   5.54   5.75  +0.007
+map / drift100 / responsive                  95%+        s3         144     10384   5.19   5.54  -0.014
+map / drift100 / responsive                  less        s3          55      3088   3.40   7.51  -0.226
+map / drift1400 / exogenous                  80%+        s3          23      4621   4.70   4.61  -0.004
+map / drift1400 / exogenous                  95%+        s3         122     28538   5.09   4.77  +0.015
+map / drift1400 / exogenous                  less        s3          47      5901   5.10   5.34  -0.016
+map / drift1400 / responsive                 80%+        s3          16      1875   3.89   6.24  -0.067
+map / drift1400 / responsive                 95%+        s3         154     10933   4.05   5.90  -0.045
+map / drift1400 / responsive                 less        s3          65      3147   3.50   6.74  -0.143
+map / drift400 / exogenous                   80%+        s3          28      5672   5.01   5.55  -0.012
+map / drift400 / exogenous                   95%+        s3         119     27906   4.93   5.28  -0.017
+map / drift400 / exogenous                   less        s3          45      5496   5.55   5.31  -0.011
+map / drift400 / responsive                  80%+        s3          30      2381   3.74   7.10  -0.059
+map / drift400 / responsive                  95%+        s3         149     10387   4.18   5.98  -0.032
+map / drift400 / responsive                  less        s3          59      3136   3.38   7.56  -0.170
+map / drift700 / exogenous                   80%+        s3          25      5147   5.11   4.49  +0.019
+map / drift700 / exogenous                   95%+        s3         120     27966   4.73   4.75  -0.009
+map / drift700 / exogenous                   less        s3          47      5928   5.20   4.91  +0.004
+map / drift700 / responsive                  80%+        s3          28      2213   4.65   6.69  -0.038
+map / drift700 / responsive                  95%+        s3         144     10903   4.26   5.68  -0.054
+map / drift700 / responsive                  less        s3          56      2933   3.92   6.72  -0.093
+map / garch / exogenous                      80%+        s3          24      4931   4.79   4.91  +0.018
+map / garch / exogenous                      95%+        s3         121     28163   4.94   4.99  +0.011
+map / garch / exogenous                      less        s3          47      5828   4.77   5.30  +0.012
+map / garch / responsive                     80%+        s3          31      3500   5.51   4.83  +0.011
+map / garch / responsive                     95%+        s3         157      9981   4.80   5.29  -0.004
+map / garch / responsive                     less        s3          73      4698   4.53   5.36  -0.065
+map / indep / exogenous                      80%+        s3          22      4925   4.87   5.06  +0.006
+map / indep / exogenous                      95%+        s3         109     27130   4.99   4.99  -0.006
+map / indep / exogenous                      less        s3          61      5798   5.05   4.92  +0.006
+map / indep / responsive                     80%+        s3          13      2869   4.74   5.44  -0.017
+map / indep / responsive                     95%+        s3          38      8453   4.21   5.51  -0.057
+map / indep / responsive                     less        s3          37      4331   3.99   5.17  -0.061
+map_market / market / exogenous              80%+        s3           2       420   3.81   6.19  -0.117
+map_market / market / exogenous              95%+        s3          10      2456   4.19   5.25  -0.034
+map_market / market / exogenous              less        s3           6       601   4.49   5.82  -0.057
+map_market / market / responsive             80%+        s3           5       884   5.77   4.64  +0.005
+map_market / market / responsive             95%+        s3          22      2557   3.36   5.44  -0.061
+map_market / market / responsive             less        s3           7       262   2.29  10.31  -0.412
+map_market / market_regime_drift0.003 / exogenous 80%+        s3           2       421   3.56   5.94  -0.089
+map_market / market_regime_drift0.003 / exogenous 95%+        s3          10      2455   4.07   5.05  -0.015
+map_market / market_regime_drift0.003 / exogenous less        s3           6       601   5.32   5.82  -0.057
+map_market / market_regime_drift0.003 / responsive 80%+        s3           1         5   0.00   0.00  -0.184
+map_market / market_regime_drift0.003 / responsive 95%+        s3          16      1066   3.19   6.66  -0.082
+map_market / market_regime_drift0.003 / responsive less        s3           5        11   9.09   9.09  -0.412
+map_resp / resp / exogenous                  80%+        s3          30      2745   4.12   4.99  -0.019
+map_resp / resp / exogenous                  95%+        s3          85      8672   5.20   5.17  -0.003
+map_resp / resp / exogenous                  less        s3          42      2598   4.93   5.77  -0.050
+map_resp / resp / responsive                 80%+        s3          51      5230   3.94   5.28  -0.049
+map_resp / resp / responsive                 95%+        s3         229     24725   4.89   5.30  -0.011
+map_resp / resp / responsive                 less        s3          66      3403   3.85   6.38  -0.152
+map_resp / respa / exogenous                 80%+        s3          26      2334   4.63   5.23  -0.027
+map_resp / respa / exogenous                 95%+        s3          81      8709   5.10   4.73  +0.003
+map_resp / respa / exogenous                 less        s3          43      2505   4.43   5.19  -0.030
+map_resp / respa / responsive                80%+        s3          56      5424   4.26   4.48  -0.008
+map_resp / respa / responsive                95%+        s3         227     24474   4.98   4.56  +0.028
+map_resp / respa / responsive                less        s3          71      3933   3.53   5.87  -0.098
+map_weak / endo / exogenous                  80%+        s3           5       741   5.40   6.21  +0.007
+map_weak / endo / exogenous                  95%+        s3          33      6838   5.53   5.45  +0.021
+map_weak / endo / exogenous                  less        s3          10       325   2.15   5.85  -0.119
+map_weak / endo / responsive                 80%+        s3          23      5073   4.34   5.74  -0.041
+map_weak / endo / responsive                 95%+        s3         119     22050   5.02   5.31  +0.003
+map_weak / endo / responsive                 less        s3          50      4637   2.59   7.38  -0.244
+map_weak / weak / exogenous                  80%+        s3          26      4434   5.59   4.80  +0.049
+map_weak / weak / exogenous                  95%+        s3         146     25918   5.36   4.17  +0.046
+map_weak / weak / exogenous                  less        s3          60      6517   4.85   5.66  -0.017
+map_weak / weak / responsive                 80%+        s3          46      5797   4.40   4.62  +0.005
+map_weak / weak / responsive                 95%+        s3         252     34777   4.89   4.80  +0.016
+map_weak / weak / responsive                 less        s3          81      7042   4.20   5.35  -0.067
+power / linear / exogenous                   80%+        s3           3       775   6.58   3.87  +0.098
+power / linear / exogenous                   95%+        s3          28      8219   5.18   4.27  +0.046
+power / linear / exogenous                   less        s3           1       212   7.08   2.83  +0.177
+power / linear / responsive                  80%+        s3           3        21  14.29   4.76  +0.304
+power / linear / responsive                  95%+        s3          28       151   2.65   1.32  +0.122
+power / linear / responsive                  less        s3           1         5  20.00   0.00  +0.053
+
+candidate by true and assigned class
+group                                        elig. share method   cells  eligible    up%    lo%  mean t
+exogenous -> exogenous                       80%+        s3         171     36362   5.09   5.05  +0.005
+exogenous -> exogenous                       95%+        s3         914    219614   5.01   5.04  +0.001
+exogenous -> exogenous                       less        s3         343     41699   5.08   5.07  +0.003
+exogenous -> responsive                      80%+        s3          77       496   5.44   5.24  -0.066
+exogenous -> responsive                      95%+        s3         780      3635   4.15   6.19  -0.052
+exogenous -> responsive                      less        s3         259       644   6.06   4.66  +0.010
+responsive -> exogenous                      80%+        s3          95     11261   4.99   4.84  +0.014
+responsive -> exogenous                      95%+        s3         309     39292   5.18   4.50  +0.027
+responsive -> exogenous                      less        s3         167     12577   4.83   5.48  -0.024
+responsive -> responsive                     80%+        s3         258     37185   4.48   5.36  -0.021
+responsive -> responsive                     95%+        s3        1015    169223   4.74   5.19  -0.006
+responsive -> responsive                     less        s3         410     40116   3.69   6.30  -0.128
+
+families in which every member is a true null: any false promotion at 5% / 10%, upper Wilson end
+section            world                                   rows    n |    s3: 5%  (up)   10%  (up)  members |  tier: 5%  (up)   10%  (up)  members
+cells              boundary/B/level@rows2500_regime100_dr  2500  100 |        1.0 ( 5.4)   6.0 (12.5)  20.9/48  |        3.0 ( 8.5)  10.0 (17.4)  18.3/48 
+cells              control/B/grid@rows2500_regime700_drif  2500  100 |        1.0 ( 5.4)   4.0 ( 9.8)  80.8/102 |        3.0 ( 8.5)   9.0 (16.2)  85.5/102
+cells              control/B/level@rows2500_regime700_dri  2500  100 |        1.0 ( 5.4)   3.0 ( 8.5)   0.2/48  |        0.0 ( 3.7)   0.0 ( 3.7)   0.0/48 
+cells              market/null/grid                        2500  150 |        5.3 (10.2)  10.7 (16.6)  73.2/102 |        5.3 (10.2)   8.7 (14.3)  88.0/102
+cells              market/null/level                       2500  150 |        0.0 ( 2.5)   0.7 ( 3.7)   0.1/24  |        0.0 ( 2.5)   0.0 ( 2.5)   0.0/24 
+cells              market/regime/grid_exogenous            2500  150 |        2.7 ( 6.7)   4.7 ( 9.3)  73.4/102 |        4.7 ( 9.3)   6.7 (11.8)  86.2/102
+cells              market/regime/level_exogenous           2500  150 |        0.7 ( 3.7)   1.3 ( 4.7)   0.1/16  |        0.0 ( 2.5)   0.0 ( 2.5)   0.0/16 
+cells              trap/B/level@rows2500_regime400_drift0  2500  100 |        6.0 (12.5)   8.0 (15.0)   2.2/48  |        1.0 ( 5.4)   3.0 ( 8.5)   1.9/48 
+cells              trap/B/level@rows2500_regime400_drift0  2500  100 |        2.0 ( 7.0)   3.0 ( 8.5)   0.1/48  |        0.0 ( 3.7)   0.0 ( 3.7)   0.0/48 
+cells              trap/B/level@rows2500_regime700_drift0  2500  100 |        3.0 ( 8.5)   4.0 ( 9.8)   0.1/48  |        0.0 ( 3.7)   0.0 ( 3.7)   0.0/48 
+cells              trap/B/level@rows2500_regime700_drift0  2500  100 |        4.0 ( 9.8)   6.0 (12.5)   0.2/48  |        0.0 ( 3.7)   0.0 ( 3.7)   0.0/48 
+cells              trap/B/level@rows4000_regime700_drift0  4000  100 |        1.0 ( 5.4)   1.0 ( 5.4)   0.1/48  |        0.0 ( 3.7)   1.0 ( 5.4)   0.0/48 
+family_flip        garch                                   2500  100 |        8.0 (15.0)  11.0 (18.6)   9.6/18  |        8.0 (15.0)  11.0 (18.6)   9.3/18 
+family_flip        indep                                   2500  100 |        7.0 (13.7)  15.0 (23.3)   9.6/18  |        4.0 ( 9.8)   9.0 (16.2)   9.0/18 
+family_map         ar                                       700  100 |        3.0 ( 8.5)   4.0 ( 9.8)   3.8/88  |        4.0 ( 9.8)   8.0 (15.0)   6.2/88 
+family_map         ar                                      2500  100 |        4.0 ( 9.8)   8.0 (15.0)  30.6/88  |        1.0 ( 5.4)   2.0 ( 7.0)  28.1/88 
+family_map         drift100                                 700  100 |        3.0 ( 8.5)   9.0 (16.2)   3.6/88  |        9.0 (16.2)  11.0 (18.6)   6.1/88 
+family_map         drift100                                2500  100 |        4.0 ( 9.8)  11.0 (18.6)  30.7/88  |        2.0 ( 7.0)   5.0 (11.2)  27.8/88 
+family_map         drift1400                                700  100 |        7.0 (13.7)  11.0 (18.6)   3.8/88  |        4.0 ( 9.8)   9.0 (16.2)   6.2/88 
+family_map         drift1400                               2500  100 |        3.0 ( 8.5)   6.0 (12.5)  30.2/88  |        4.0 ( 9.8)   9.0 (16.2)  27.2/88 
+family_map         drift400                                 700  100 |        4.0 ( 9.8)   9.0 (16.2)   3.9/88  |        4.0 ( 9.8)   8.0 (15.0)   6.1/88 
+family_map         drift400                                2500  100 |        5.0 (11.2)  10.0 (17.4)  30.0/88  |        4.0 ( 9.8)   7.0 (13.7)  27.2/88 
+family_map         drift700                                 700  100 |        4.0 ( 9.8)   5.0 (11.2)   4.2/88  |        3.0 ( 8.5)   7.0 (13.7)   6.1/88 
+family_map         drift700                                2500  100 |        8.0 (15.0)  11.0 (18.6)  30.1/88  |        4.0 ( 9.8)   7.0 (13.7)  27.1/88 
+family_map         garch                                    700  100 |        5.0 (11.2)   9.0 (16.2)   4.0/88  |        6.0 (12.5)  12.0 (19.8)   6.2/88 
+family_map         garch                                   2500  100 |        2.0 ( 7.0)   4.0 ( 9.8)  30.6/88  |        1.0 ( 5.4)   8.0 (15.0)  27.7/88 
+family_map         indep                                    700  100 |        7.0 (13.7)  11.0 (18.6)   7.7/88  |        7.0 (13.7)  14.0 (22.1)   5.7/88 
+family_map         indep                                   2500  100 |        6.0 (12.5)  15.0 (23.3)  36.7/88  |        6.0 (12.5)  12.0 (19.8)  28.6/88 
+family_null        null_ar                                 2500  150 |        4.0 ( 8.5)   7.3 (12.7)  99.7/102 |        2.7 ( 6.7)   8.0 (13.5)  98.0/102
+family_null        null_drift                              2500  150 |        3.3 ( 7.6)   8.0 (13.5)  99.3/102 |        4.7 ( 9.3)   9.3 (15.1)  98.2/102
+family_null        null_feedback                           2500  150 |        6.0 (11.0)  11.3 (17.4)  99.4/102 |        6.0 (11.0)   8.0 (13.5)  97.6/102
+family_null        null_garch                              2500  150 |        5.3 (10.2)   9.3 (15.1)  99.7/102 |        6.0 (11.0)  10.7 (16.6)  97.9/102
+family_null        null_iid                                2500  150 |        4.7 ( 9.3)  10.0 (15.8) 101.4/102 |        3.3 ( 7.6)   7.3 (12.7)  99.3/102
+family_null        null_persistent                         2500  150 |        3.3 ( 7.6)   4.7 ( 9.3)  85.9/102 |        2.7 ( 6.7)   6.7 (11.8)  87.9/102
+family_panel       resp                                     700  100 |        5.0 (11.2)  13.0 (21.0)   7.2/118 |        9.0 (16.2)  14.0 (22.1)  16.8/118
+family_panel       resp                                    2500  100 |        2.0 ( 7.0)   9.0 (16.2)  80.8/118 |        5.0 (11.2)  11.0 (18.6)  87.3/118
+family_panel       respa                                    700  100 |        7.0 (13.7)  10.0 (17.4)   8.2/118 |        7.0 (13.7)  15.0 (23.3)  17.3/118
+family_panel       respa                                   2500  100 |        4.0 ( 9.8)   9.0 (16.2)  85.4/118 |        8.0 (15.0)  14.0 (22.1)  87.6/118
+family_resp        endo                                     700  100 |        3.0 ( 8.5)   6.0 (12.5)   1.2/48  |        9.0 (16.2)  14.0 (22.1)   4.6/48 
+family_resp        endo                                    2500  100 |        6.0 (12.5)  10.0 (17.4)  16.2/48  |        6.0 (12.5)   9.0 (16.2)  18.5/48 
+family_resp        weak                                     700  100 |        7.0 (13.7)  10.0 (17.4)   4.8/96  |        9.0 (16.2)  17.0 (25.5)   9.4/96 
+family_resp        weak                                    2500  100 |        7.0 (13.7)   9.0 (16.2)  42.6/96  |        4.0 ( 9.8)   6.0 (12.5)  41.8/96 
+family_slow_grid   slow_regime100_drift0.003_rho0.9        2500  150 |        3.3 ( 7.6)   8.0 (13.5) 101.1/102 |        4.0 ( 8.5)  10.7 (16.6)  99.9/102
+family_slow_grid   slow_regime400_drift0.003_rho0.98       2500  150 |        1.3 ( 4.7)   6.7 (11.8)  90.8/102 |        2.0 ( 5.7)   4.7 ( 9.3)  92.4/102
+family_slow_grid   slow_regime400_drift0.003_rho0.995      2500  150 |        3.3 ( 7.6)   6.7 (11.8)  79.9/102 |        4.7 ( 9.3)   8.7 (14.3)  85.3/102
+family_slow_grid   slow_regime700_drift0.003_rho0.995      2500  150 |        4.0 ( 8.5)   9.3 (15.1)  80.4/102 |        2.0 ( 5.7)   6.0 (11.0)  85.5/102
+family_slow_grid   slow_regime700_drift0.003_rho0.995      4000  150 |        4.0 ( 8.5)   8.0 (13.5)  94.4/102 |        4.7 ( 9.3)   8.7 (14.3)  94.5/102
+family_slow_grid   slow_regime700_drift0.003_rho0.999      2500  150 |        4.0 ( 8.5)   7.3 (12.7)  74.6/102 |        4.0 ( 8.5)  10.0 (15.8)  78.5/102
+family_slow_grid   slow_regime700_drift0.0_rho0.999        2500  150 |        6.0 (11.0)   9.3 (15.1)  72.8/102 |        6.0 (11.0)  12.7 (18.9)  78.5/102
+family_slow_level  slow_regime100_drift0.003_rho0.9        2500  150 |        1.3 ( 4.7)   9.3 (15.1)  20.6/48  |        6.0 (11.0)  12.0 (18.2)  17.8/48 
+family_slow_level  slow_regime400_drift0.003_rho0.98       2500  150 |        4.0 ( 8.5)   8.0 (13.5)   2.2/48  |        4.7 ( 9.3)   6.7 (11.8)   2.1/48 
+family_slow_level  slow_regime400_drift0.003_rho0.995      2500  150 |        0.7 ( 3.7)   1.3 ( 4.7)   0.1/48  |        0.0 ( 2.5)   0.0 ( 2.5)   0.0/48 
+family_slow_level  slow_regime700_drift0.003_rho0.995      2500  150 |        0.7 ( 3.7)   0.7 ( 3.7)   0.1/48  |        0.7 ( 3.7)   0.7 ( 3.7)   0.0/48 
+family_slow_level  slow_regime700_drift0.003_rho0.995      4000  150 |        2.7 ( 6.7)   5.3 (10.2)   0.3/48  |        0.0 ( 2.5)   0.0 ( 2.5)   0.0/48 
+family_slow_level  slow_regime700_drift0.003_rho0.999      2500  150 |        4.7 ( 9.3)   4.7 ( 9.3)   0.2/48  |        0.0 ( 2.5)   0.0 ( 2.5)   0.0/48 
+family_slow_level  slow_regime700_drift0.0_rho0.999        2500  150 |        1.3 ( 4.7)   2.0 ( 5.7)   0.2/48  |        0.0 ( 2.5)   0.0 ( 2.5)   0.0/48 
+cells whose observed rate is above 7.5% at 5% or 15% at 10%: s3 2, tier 6 of 56
+  pooled s3   :  3.75% at 5%,  7.24% at 10%, 6800 searches, 49.7% of members took part
+  pooled tier :  3.62% at 5%,  7.07% at 10%, 6800 searches, 51.2% of members took part
+  pooled i1   :  5.71% at 5%, 10.57% at 10%, 6800 searches, 62.9% of members took part
+  pooled b1   : 10.31% at 5%, 16.97% at 10%, 6800 searches, 98.3% of members took part
+
+power: one-sided 5% rejection in the planted direction over all simulations, as a ratio to b1
+  linear@0.06    700  b1  19.8%  s3 0.88  s2 0.80  i1 0.75
+  linear@0.06   1200  b1  26.8%  s3 1.00  s2 0.86  i1 0.83
+  linear@0.06   2500  b1  39.5%  s3 1.13  s2 0.95  i1 0.94
+  linear@0.06   4000  b1  48.2%  s3 1.20  s2 0.97  i1 0.97
+  linear@0.12    700  b1  37.2%  s3 0.92  s2 0.80  i1 0.75
+  linear@0.12   1200  b1  50.7%  s3 1.06  s2 0.92  i1 0.89
+  linear@0.12   2500  b1  68.4%  s3 1.13  s2 0.99  i1 0.98
+  linear@0.12   4000  b1  80.7%  s3 1.12  s2 0.98  i1 0.98
+  family_power, pooled over 16 cells: a true member promoted at 10% / a false one
+    b1          32.9%  /  10.5%   (1200 searches)
+    i1          28.0%  /   9.5%   (1200 searches)
+    s3          31.4%  /   9.2%   (1200 searches)
+    s3_refuse   32.1%  /   8.8%   (1200 searches)
+    tier        29.6%  /   8.7%   (1200 searches)
+
+tournament: share of worlds with a true claim / with a false claim at the pipeline's own level
+  decoy/features_shift/linear@3      baseline                       50 worlds  true   0.0%  false  22.0%
+  decoy/features_shift/linear@3      lab.stat02:pipeline            50 worlds  true   0.0%  false  10.0%
+  decoy/features_shift/linear@3      lab.stat03:pipeline            50 worlds  true   0.0%  false   4.0%
+  decoy/returns_shift/linear@3       baseline                       50 worlds  true   0.0%  false   6.0%
+  decoy/returns_shift/linear@3       lab.stat02:pipeline            50 worlds  true   0.0%  false   6.0%
+  decoy/returns_shift/linear@3       lab.stat03:pipeline            50 worlds  true   0.0%  false   4.0%
+  decoy/returns_sign/linear@3        baseline                       50 worlds  true   0.0%  false  14.0%
+  decoy/returns_sign/linear@3        lab.stat02:pipeline            50 worlds  true   0.0%  false   8.0%
+  decoy/returns_sign/linear@3        lab.stat03:pipeline            50 worlds  true   0.0%  false   6.0%
+  effect/linear@1                    baseline                       50 worlds  true   4.0%  false  10.0%
+  effect/linear@1                    i1_candidate                   50 worlds  true   0.0%  false  12.0%
+  effect/linear@1                    lab.stat02:pipeline            50 worlds  true   8.0%  false  14.0%
+  effect/linear@1                    lab.stat03:pipeline            50 worlds  true  14.0%  false  12.0%
+  effect/linear@1                    lab.stat03:pipeline_refuse     50 worlds  true   0.0%  false  12.0%
+  effect/linear@3                    baseline                      100 worlds  true  91.0%  false  13.0%
+  effect/linear@3                    i1_candidate                  100 worlds  true   0.0%  false   6.0%
+  effect/linear@3                    lab.stat02:pipeline           100 worlds  true  87.0%  false  11.0%
+  effect/linear@3                    lab.stat03:pipeline           100 worlds  true  95.0%  false   9.0%
+  effect/linear@3                    lab.stat03:pipeline_refuse    100 worlds  true   0.0%  false   9.0%
+
+tuning_path.json: code 3812a408a1b48485, scale 1.0, seeds [2100000, 2200149], complete True
+price rules, null records pooled by world (s3: sign flips; rgs: GJR recursion; s2flip: STAT-02)
+group                                        elig. share method   cells  eligible    up%    lo%  mean t
+endo                                         80%+        s2flip       1       240   8.33   1.25  +0.118
+endo                                         95%+        rgs         21      6294   5.75   6.15  -0.031
+endo                                         95%+        s2flip       9      2700   3.22   4.37  -0.054
+endo                                         95%+        s3          21      6294   5.05   5.13  -0.017
+endo                                         less        rgs          3       619   5.01   6.62  +0.026
+endo                                         less        s2flip      14      1955   3.99   3.27  +0.058
+endo                                         less        s3           3       628   5.25   3.66  +0.070
+garch                                        80%+        s2flip       4      1026   5.65   4.09  +0.039
+garch                                        95%+        rgs         21      6299   5.65   5.24  +0.005
+garch                                        95%+        s2flip       9      2700   4.11   3.89  +0.018
+garch                                        95%+        s3          21      6299   5.37   4.70  +0.010
+garch                                        less        rgs          3       648   4.94   4.32  -0.052
+garch                                        less        s2flip      11      1347   4.97   4.83  -0.035
+garch                                        less        s3           3       657   4.41   4.26  -0.068
+lev                                          95%+        rgs         21      6279   5.94   5.08  +0.044
+lev                                          95%+        s3          21      6278   5.48   4.76  +0.054
+lev                                          less        rgs          3       625   4.96   3.84  -0.025
+lev                                          less        s3           3       625   4.48   3.68  -0.015
+market                                       80%+        s2flip       2       501   3.39   6.19  -0.014
+market                                       95%+        rgs         21      6282   4.58   5.40  -0.006
+market                                       95%+        s2flip       9      2700   5.33   4.81  +0.032
+market                                       95%+        s3          21      6282   5.09   5.48  +0.006
+market                                       less        rgs          3       590   3.56   4.07  -0.015
+market                                       less        s2flip      13      1670   4.43   3.65  -0.001
+market                                       less        s3           3       587   4.94   4.43  +0.026
+null_garch                                   95%+        rgs         21      6295   6.08   5.26  +0.005
+null_garch                                   95%+        s3          21      6295   5.94   5.39  +0.004
+null_garch                                   less        rgs          3       658   3.95   3.65  -0.021
+null_garch                                   less        s3           3       660   3.94   4.24  -0.018
+skew                                         95%+        rgs         21      6284   5.47   5.41  -0.007
+skew                                         95%+        s3          21      6284   5.28   4.65  +0.005
+skew                                         less        rgs          3       606   5.28   5.94  -0.031
+skew                                         less        s3           3       609   4.43   3.28  -0.010
+svjump                                       95%+        rgs         21      6291   5.44   6.14  -0.027
+svjump                                       95%+        s3          21      6291   5.66   6.01  -0.015
+svjump                                       less        rgs          3       624   4.33   4.33  +0.032
+svjump                                       less        s3           3       632   6.17   3.96  +0.046
+
+cost: seconds and recomputed paths per test
+  b1        0.0001 s     0.0 paths
+  i1        0.0001 s     0.0 paths
+  rgs       0.0666 s   110.3 paths
+  s2        0.0000 s     0.0 paths
+  s2flip    0.0448 s    99.0 paths
+  s3        0.0680 s   122.9 paths
