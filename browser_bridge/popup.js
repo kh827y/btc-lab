@@ -2,7 +2,7 @@ const key=document.getElementById("key"),status=document.getElementById("status"
 const resume=document.getElementById("resume"),off=document.getElementById("off");
 const ownerPaused=s=>!s.armed&&(s.pausedByOwner===true||s.status==="Остановлено владельцем");
 const canResume=s=>ownerPaused(s)&&!!s.url&&Number.isInteger(s.tabId)&&
-  /^[0-9a-f]{64}$/.test(s.key||"")&&(s.sent||0)<20;
+  /^[0-9a-f]{64}$/.test(s.key||"");
 async function show(){
   const s=await chrome.storage.local.get(["armed","url","status","pausedByOwner","tabId","key","sent"]);
   status.textContent=(s.armed?"Включено":"Остановлено")+"\n"+(s.url||"Чат не привязан")+"\n"+(s.status||"");
@@ -27,7 +27,7 @@ resume.onclick=async()=>{
     if(!canResume(s))throw Error("Возобновление недоступно. Проверь причину остановки.");
     const t=await chrome.tabs.get(s.tabId).catch(()=>null);
     if(!t?.url||new URL(t.url).origin+new URL(t.url).pathname!==s.url)throw Error("Прежняя вкладка закрыта или изменена. Привяжи чат заново.");
-    // Preserve the original pairing and send count. This is not a new pilot.
+    // Preserve the original pairing and send count. Resume the existing binding.
     await chrome.storage.local.set({armed:true,pausedByOwner:false,status:"Возобновлено. Ожидаю задание."});
     await chrome.runtime.sendMessage({action:"poll"});
     await show();

@@ -116,11 +116,6 @@ async function poll(checkComposer=false){
     await chrome.storage.local.set({armed:false,pausedByOwner:false,status:"Остановлено: "+state});return;
   }
   const counts=await chrome.storage.local.get(["sent"]);
-  if((counts.sent||0)>=20){
-    const grant=await api(s.key,"/claim",{id:event.id});
-    if(grant.ok)await api(s.key,"/ack",{id:event.id,status:"blocked"});
-    await chrome.storage.local.set({armed:false,pausedByOwner:false,status:"Лимит пилота: 20 сообщений. Требуется ручная проверка."});return;
-  }
   if(!(await chrome.storage.local.get("armed")).armed)return;
   const grant=await api(s.key,"/claim",{id:event.id});
   if(!grant.ok)return;

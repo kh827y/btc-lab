@@ -1,0 +1,41 @@
+{
+  "manifest_sha256": "b03f143f01516d607a688e13cffa2d158ed618ef76672931cd6bcd9ed229ddff",
+  "items": [
+    {
+      "id": "okx-trades-2026-01-03",
+      "cache_key": "78916aab83ff75253c638103cd49a49c6c1d8888eec13cf846601893c42d347e",
+      "sha256": "5dfe6955daa0ef48c27276e9d2d23414f381163f9df95f948410b962efe88a45",
+      "bytes": 7073969
+    },
+    {
+      "id": "okx-candles-2026-01-03",
+      "cache_key": "506eb9e896bf01cb6a2aef14e4bb6cc30bbee51db099604c4053238c45378aa0",
+      "sha256": "f64fb9e33da27b06c04f30da5e333a2bf6ef240de03e3a85623e7fe2e04a87db",
+      "bytes": 2799
+    },
+    {
+      "id": "okx-trades-2026-01-02",
+      "cache_key": "a379b508282fd7016555434c87e589f33e6ab3d1da3d842f9209d797798baa66",
+      "sha256": "2c2df8dbc23b4cd3ce5495986a130556bde48cd7405e983c064a61cf253f67ba",
+      "bytes": 9020519
+    },
+    {
+      "id": "okx-candles-2026-01-02",
+      "cache_key": "78dd6bf91b3a392d1e26fd58f667d83f692aba734b84522af0c1ec178572f387",
+      "sha256": "fb42c4f1e2f2c559311e1998b2becc7c4a069be2e708e0432f0af36d31d03e4b",
+      "bytes": 2805
+    },
+    {
+      "id": "okx-trades-2026-01-01",
+      "cache_key": "f493fee106030b00d8b1cb341ce669045df5a4f31b089f7f3a65c26a73a9e05b",
+      "sha256": "a5615374d597d83f260f5e2be698e11a5d23ddd3117b50ca14d5888d98625ea3",
+      "bytes": 3003013
+    },
+    {
+      "id": "okx-candles-2026-01-01",
+      "cache_key": "34d4b5b7e7b13603a6404e1db6ebc1046e0967e2dda8cd3352012c3030de1e0a",
+      "sha256": "b4315cb3ecb8be65ba016a4a7d251f00d961b1bbf28b2ad5a777556d5a2ded56",
+      "bytes": 2769
+    }
+  ]
+}
