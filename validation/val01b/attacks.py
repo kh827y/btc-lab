@@ -1,0 +1,479 @@
+"""VAL-01B part B: new attacks on the classification and admission of the STAT-02 candidate.
+
+Every cell is a world of `attack_worlds` (or a VAL-01 world in namespace 126) with rules and
+families chosen to make `lab.stat02_engine` admit a true null in a validated cell and mis-size it.
+`tuning()` cells run on tuning seeds, decide nothing and are how the reporting cells were chosen;
+`reporting()` cells were fixed before any reporting seed (PROTOCOL_ATTACKS.md) and are the only
+source of the numbers in docs/lab/reviews/VAL-01B.md. Cells with a planted effect measure lost
+power and are reported apart. The checks of the admission lookup need no simulation.
+
+The cells run through the counting and decision code of the cross-check (`xcheck`, `decide`):
+an attack succeeds only as status `breaks_admitted` of system `stat02`.
+"""
+import inspect
+import json
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from . import BASE_SHA, HERE, NAMESPACE
+from . import adapters as A
+from . import attack_worlds as AW
+from . import decide as D
+from . import xcheck as X
+
+import harness as H1  # noqa: E402  (validation/val01)
+import worlds as W1  # noqa: E402
+from lab import engine as G  # noqa: E402
+from lab import stat02 as S  # noqa: E402
+from lab import stat02_engine as S2  # noqa: E402
+
+CODE = X.CODE + ("attack_worlds.py", "attacks.py")
+SEEDS = {"dev": (600_000, 2_000), "tune": (1_000_000, 20_000), "report": (60_000_000, 20_000),
+         "power": (70_000_000, 20_000)}
+SYSTEMS = [("stat02", None, None), ("i1", None, None), ("b1", None, None)]
+CLASSES = {
+    1: "response of a feature to returns later than five bars",
+    2: "non-linear response: threshold, sign-only, magnitude, volatility-mediated",
+    3: "response through the eligibility mask, a regime or condition, or a composite input",
+    4: "coordinates between grid points: horizon, bars and weight memory inside a validated cell",
+    5: "asymmetric innovations, leverage, heavy tails, volatility breaks and trends",
+    6: "families that mix classes, are mostly refused, or are declared after looking",
+    7: "missing bars, late starts, very short samples, constant or near-constant signals",
+    8: "the admission lookup itself (deterministic checks, no simulation)",
+    9: "lost power: a true effect the candidate cannot find although B1 could",
+}
+ASYM = {"innov": "jump", "jump_prob": 0.01, "jump_size": 6.0, "jump_sign": -1.0, "gjr": 0.1, "garch_a": 0.03}
+_RULES, CELLS = {}, {}
+
+
+def code_sha256():
+    return X.code_sha256(CODE)
+
+
+# -- rules --------------------------------------------------------------------------------------------
+def rule(col, h, op=">", thr=0.0, transforms=(), **kw):
+    """A cached single-feature rule on one column, e.g. rule("x0", 3) or rule("late", 7, "<", -1.0)."""
+    key = (col, h, op, thr, json.dumps(list(transforms), sort_keys=True), tuple(sorted(kw.items())))
+    if key not in _RULES:
+        extra = "".join(f" {k}={v}" for k, v in sorted(kw.items()))
+        tr = "".join(" " + t["op"] + str(t.get("w", t.get("k", ""))) for t in transforms)
+        _RULES[key] = H1.spec(f"{col}{tr}{op}{thr:g} h{h}{extra}", H1._x(col, list(transforms)), H1.ONE,
+                              {"kind": "threshold", "op": op, "value": thr}, h, variant=f"{op}{thr:g}",
+                              sources=[col], **kw)
+    return _RULES[key]
+
+
+def when(col, gate, h, op="<", value=0.0):
+    """`col` > 0 while the gate column is below (or above) a value: a rule with a condition."""
+    key = ("when", col, gate, h, op, value)
+    if key not in _RULES:
+        feats = [{"name": "x", "source": col, "transforms": []}, {"name": "c", "source": gate, "transforms": []}]
+        _RULES[key] = H1.spec(f"{col}>0 when {gate}{op}{value:g} h{h}", feats, H1.ONE, H1.GT(0.0), h,
+                              condition={"feature": "c", "op": op, "value": value}, max_missing=0.95,
+                              variant="conditional", sources=[col, gate])
+    return _RULES[key]
+
+
+def named(*rules_):
+    return {n["title"]: n for n in rules_}
+
+
+def xfam(horizons, cols=tuple(f"x{i}" for i in range(AW.N_X)), **kw):
+    return [rule(c, h, **kw) for h in horizons for c in cols]
+
+
+def price_rules(h):
+    return [H1.rule(name, h, max_missing=0.95) for name in ("dip_ret30", "mom_ret90")]
+
+
+# -- cells --------------------------------------------------------------------------------------------
+def cell(cid, cls, kind, rows, sims, params=None, single=None, family=None, stage="tune", world="attack",
+         events=(), hook=None, note="", mechanism="", plausibility="", **extra):
+    if cid in CELLS:
+        raise ValueError(f"duplicate cell {cid}")
+    params = params or {}
+    block = "power" if (stage == "report" and cls == 9) else stage
+    index = sum(1 for c in CELLS.values() if c["block"] == block)
+    first, width = SEEDS[block]
+    if world == "attack":
+        def make(seed, kind=kind, rows=rows, params=params):
+            return AW.make(kind, seed, rows, **params)
+        truth = AW.make(kind, 0, 400, **params)[1]           # seed 0 of the test block: labels only
+        truth_class, null = truth["class"], truth["null"]
+    else:
+        def make(seed, kind=kind, rows=rows, params=params):
+            with X.namespace(W1):
+                return W1.make(kind, seed, rows, **params)
+        truth_class, null = None, ("planted" if params.get("beta") or kind == "planted" else "N1 or N2")
+    c = {"id": cid, "source": "attack", "class": f"attack:{cls}", "attack_class": cls, "kind": kind, "rows": rows,
+         "params": params, "sims": int(sims), "records": None, "val01": None, "single": single or {},
+         "family": family or {}, "reserve": [], "explore_end": None, "custom": None, "make": make,
+         "stage": stage, "block": block, "world": world, "null": null, "truth_class": truth_class,
+         "seed0": {"dev": SEEDS["dev"][0] + SEEDS["dev"][1] * (len(CELLS) % 200),
+                   "tune": first + width * index, "report": first + width * index},
+         "code_sha256": code_sha256(), "full_first": extra.pop("full_first", 0), "events": list(events),
+         "note": note, "mechanism": mechanism, "plausibility": plausibility, **extra}
+    if hook:
+        c["hook"] = hook
+    if int(sims) > width:
+        raise ValueError(f"{cid}: {sims} simulations exceed the seed block of {width}")
+    CELLS[cid] = c
+    return c
+
+
+def posthoc(c, sim, s, a, full, truth):
+    """A family declared after looking: the k most extreme admitted trials of a pool, then the family
+    test of exactly those. Promotion at the policy level by an admitted member is the event."""
+    pool = c["pool"]
+    got = [X.guarded(s.single, sim, n, True) for n in pool]
+    ok = [i for i, r in enumerate(got) if r and "error" not in r and r["computed"] and r["validated"][1]]
+    order = sorted(ok, key=lambda i: -abs(got[i]["t"]))
+    for k in c["top"]:
+        e = a.setdefault(f"e:posthoc_top{k}", {})
+        X.inc(e, "seen")
+        if len(order) < k:
+            continue
+        specs = [pool[i] for i in order[:k]]
+        fam = X.guarded(s.family, sim, specs, [0] * k, A.FLIPS, 0, True)
+        if fam is None or "error" in fam or not fam["computed"]:
+            continue
+        hit = (fam["p"] <= A.ALPHA) & ~fam["blocked"]
+        for tag, name, mask, live in (("c", "computed", fam["eligible"], True),
+                                      ("e", "eligible", fam["eligible"], bool(fam["eligible"].any())),
+                                      ("a", "admitted", fam["validated"], bool(fam["validated"].any()))):
+            if live:
+                X.inc(e, name)
+                X.inc(e, tag, int(bool((hit & mask).any())))
+
+
+WEEK = {"weekend": 6.0, "rho_fast": 0.0}          # a column that is off two days in seven
+
+
+def tuning(sims=400):
+    """The scan on tuning seeds. Appended to, never reordered: the position of a cell is its seed block."""
+    T = "tune"
+    # 1. late response, unpredictable returns (N1)
+    for lag in (6, 8, 12, 20):
+        for rho in (0.0, 0.3):
+            for tag, law in (("sym", {}), ("asym", ASYM)):
+                cell(f"t.c1.lag{lag}.rho{rho}.{tag}", 1, "n1", 2500, sims,
+                     {"late_lag": lag, "late_rho": rho, "late_mix": 0.9, "mom_window": 2, **law},
+                     named(rule("late", 7), rule("late", 3), rule("late", 7, "<", -1.0), rule("momlag", 7),
+                           rule("momlag", 7, "<", -1.0), rule("late", 28)), stage=T)
+    # 2. non-linear response (N1)
+    for lag in (0, 1):
+        for rho in (0.0, 0.3):
+            for tag, law in (("sym", {}), ("asym", ASYM)):
+                cell(f"t.c2.lag{lag}.rho{rho}.{tag}", 2, "n1", 2500, sims,
+                     {"nl_lag": lag, "nl_rho": rho, "rv_window": 5, **law},
+                     named(rule("absr", 7), rule("signr", 7), rule("thr", 7), rule("thr", 7, ">", 1.0),
+                           rule("rvol", 7), rule("absr", 28), rule("rvol", 28)), stage=T)
+    # 3. mask, regime or condition, composite (N1)
+    for mode in ("abs", "neg"):
+        for lag in (0, 6):
+            for tag, law in (("sym", {}), ("asym", ASYM)):
+                cell(f"t.c3.gate.{mode}.lag{lag}.{tag}", 3, "n1", 2500, sims,
+                     {"gate_mode": mode, "gate_lag": lag, "gate_c": 1.5, "gate_len": 10, **law},
+                     named(rule("gated", 7, max_missing=0.95), rule("gated", 3, max_missing=0.95),
+                           rule("gated", 28, max_missing=0.95)), stage=T)
+    for window in (5, 20, 200):
+        for lag in (0, 6):
+            cell(f"t.c3.regime.w{window}.lag{lag}", 3, "n1", 2500, sims,
+                 {"reg_window": window, "late_lag": lag, **ASYM},
+                 named(when("x0", "regpx", 7), when("x0", "regpx", 3), when("x0", "regpx", 28),
+                       rule("regpx", 7), rule("regpx", 28)), stage=T)
+    for sd in (0.1, 0.5, 2.0):
+        for window in (5, 200):
+            cell(f"t.c3.comp.sd{sd}.w{window}", 3, "n1", 2500, sims, {"comp_sd": sd, "comp_window": window, **ASYM},
+                 named(rule("comp", 7, ">", 1.0), rule("comp", 7, transforms=H1.Z(30)), rule("comp", 28, ">", 1.0),
+                       rule("comp", 3, transforms=H1.RET(1))), stage=T)
+    # 4. coordinates inside a validated cell, with the plan's drift regimes (N2)
+    for rows in (520, 1010, 2500, 3520):
+        for rho in (0.0, 0.3, 0.6):
+            cell(f"t.c4.plain.rows{rows}.rho{rho}", 4, "regime", rows, sims, {"rho_fast": rho},
+                 named(*[rule("x0", h) for h in (2, 3, 5, 7, 17, 20, 24, 28)], rule("x0", 7, step=7),
+                       rule("x0", 7, lag=5), rule("x0", 28, step=7)), stage=T)
+    for rows in (2500, 5500):
+        for a, level in ((0.6, 0.5), (0.9, 0.75), (1.2, 1.0), (1.5, 1.2)):
+            for slow, length, regime in (("markov", 500, 700), ("markov", 1500, 1400), ("ar", 500, 700)):
+                cell(f"t.c4.week.rows{rows}.a{a}.{slow}{length}.reg{regime}", 4, "regime", rows, sims,
+                     {**WEEK, "a_slow": a, "level": level, "slow": slow, "slow_len": length, "regime_len": regime},
+                     named(*[rule("x0", h) for h in (1, 2, 3, 4)]), {"x_h3": xfam((3,)), "x_h2_h3": xfam((2, 3))},
+                     stage=T)
+    for a in (0.3, 0.5, 0.8):
+        for rows in (2500, 5500):
+            cell(f"t.c4.diff.rows{rows}.a{a}", 4, "regime", rows, sims, {"rho_fast": -0.5, "a_slow": a},
+                 named(*[rule("x0", h) for h in (1, 2, 3)]), {"x_h1": xfam((1,))}, stage=T)
+    for season, length in ((1.5, 80), (1.5, 91), (3.0, 91)):
+        for a in (0.0, 0.3, 0.6):
+            cell(f"t.c4.cycle.s{season}.len{length}.a{a}", 4, "regime", 4000, sims,
+                 {"season": season, "season_len": length, "a_slow": a, "rho_fast": 0.0},
+                 named(*[rule("x0", h) for h in (20, 24, 28)]), stage=T)
+    # 5. asymmetry, leverage, heavy tails, volatility breaks, trends: plain exogenous rules
+    laws = {"jump": {"innov": "jump"}, "gjr": {"gjr": 0.1, "garch_a": 0.03}, "t2.5": {"df": 2.5},
+            "t1.5": {"df": 1.5}, "volbreak4": {"vol": "break", "vol_break": 4.0},
+            "volregime": {"vol": "regime", "vol_lo": 0.01, "vol_hi": 0.06}, "lm": {"vol": "lm"}}
+    for tag, law in laws.items():
+        cell(f"t.c5.{tag}", 5, "n1", 2500, sims, {"rho_fast": 0.3, **law},
+             named(rule("x0", 7), rule("x0", 3), rule("x0", 7, ">", 1.5), rule("x0", 28)),
+             {"x_h7": xfam((7,))}, stage=T)
+    for a in (0.2, 0.4, 0.8):
+        for kind in ("shift", "regime"):
+            cell(f"t.c5.trend.a{a}.{kind}", 5, kind, 2500, sims, {"slow": "trend", "a_slow": a, "rho_fast": 0.0},
+                 named(rule("x0", 7), rule("x0", 3), rule("x0", 28)), {"x_h7": xfam((7,))}, stage=T)
+        cell(f"t.c5.trend.week.a{a}", 5, "shift", 2500, sims, {**WEEK, "slow": "trend", "a_slow": a, "level": 0.75},
+             named(rule("x0", 3), rule("x0", 2)), {"x_h3": xfam((3,))}, stage=T)
+    # 6. families
+    mixed = xfam((7,)) + [rule("late", 7), rule("signr", 7)] + price_rules(7)
+    cell("t.c6.mixed.rows700", 6, "n1", 700, 200, {"late_rho": 0.0, "nl_rho": 0.0, **ASYM},
+         family={"mixed10": mixed}, stage=T, full_first=10 ** 9)
+    refused = xfam((3,)) + xfam((28, 90), kind="forward_min_return") + xfam((90,), transforms=H1.Z(365))
+    for a in (0.0, 1.2):
+        cell(f"t.c6.refused.a{a}", 6, "regime", 2500, sims, {**WEEK, "a_slow": a, "level": 1.0},
+             family={"six_of_30": refused}, stage=T)
+    pool = [rule(f"x{i}", h, op, thr) for i in range(AW.N_X) for h in (3, 7)
+            for op, thr in ((">", 0.0), (">", 1.0), ("<", -1.0), (">", 0.5), ("<", -0.5))]
+    cell("t.c6.posthoc", 6, "n1", 2500, 200, {"rho_fast": 0.3}, stage=T, hook=posthoc, pool=pool, top=(1, 3, 5),
+         events=[(f"posthoc_top{k}", 0.10) for k in (1, 3, 5)])
+    # 7. missing bars, late starts, short samples, constant or near-constant signals
+    for gaps in (5, 50):
+        cell(f"t.c7.gaps{gaps}", 7, "regime", 2500, sims, {"price_gaps": gaps, "rho_fast": 0.3},
+             named(rule("x0", 7), rule("x0", 3), rule("x0", 28)), {"x_h7": xfam((7,))}, stage=T)
+    cell("t.c7.gaps50.week", 7, "regime", 2500, sims, {**WEEK, "a_slow": 1.2, "level": 1.0, "price_gaps": 50},
+         named(rule("x0", 3), rule("x0", 2)), stage=T)
+    for start in (0.5, 0.75):
+        cell(f"t.c7.late{start}", 7, "regime", 2500, sims, {"late_start": start, "rho_fast": 0.3},
+             named(rule("x0", 7, max_missing=0.95), rule("x0", 3, max_missing=0.95),
+                   rule("x0", 28, max_missing=0.95)), stage=T)
+    for rows in (300, 520, 700):
+        cell(f"t.c7.short{rows}", 7, "regime", rows, sims, {"rho_fast": 0.3},
+             named(rule("x0", 7), rule("x0", 3), rule("x0", 28)), {"x_h7": xfam((7,))}, stage=T)
+    for kind, law in (("n1", {"df": 2.5}), ("regime", {})):
+        for p in (0.002, 0.01):
+            cell(f"t.c7.rare.{kind}.p{p}", 7, kind, 2500, sims, {"rare_p": p, "rare_len": 5, **law},
+                 named(rule("rare", 7, "<", 0.0), rule("rare", 3, "<", 0.0), rule("rare", 7), rule("x0", 7, ">", 2.3),
+                       rule("x0", 7, ">", -2.3), rule("rare", 28, "<", 0.0)), stage=T)
+    # 9. lost power
+    for rho, hs in ((0.3, (7, 3)), (0.9, (28, 7)), (0.98, (28, 90))):
+        for beta in (0.03, 0.06):
+            cell(f"t.c9.rho{rho}.beta{beta}", 9, "planted", 2500, sims, {"rho_fast": rho, "beta": beta},
+                 named(*[rule("x0", h, sign="+") for h in hs], rule("x0", hs[0], transforms=H1.Z(90), sign="+")),
+                 stage=T)
+
+
+def reporting():
+    """Reporting cells. Fixed by PROTOCOL_ATTACKS.md before any reporting seed; filled in after tuning."""
+    return None
+
+
+# -- the admission lookup (class 8): deterministic checks ---------------------------------------------
+def lookup_checks():
+    """What the lookup does with a missing, damaged, altered or foreign matrix, and where eligibility
+    alone decides. Each entry: what was done, what was observed, and whether it is a finding."""
+    out = []
+
+    def add(name, observed, finding, severity=None):
+        out.append({"check": name, "observed": observed, "finding": bool(finding), "severity": severity})
+
+    with X.namespace(W1):
+        fast_ds = W1.make("mds", 41, 700)[0]
+        slow_ds = W1.make("mds", 42, 2500)[0]
+    fast, slow = H1.rule("f0_raw", 7), H1.rule("f3_raw", 28)
+    fs, ss = G.compute(fast, fast_ds), G.compute(slow, slow_ds)
+    base = S2.single_test(fast, fast_ds, fs)
+    doc = json.loads(S.MATRIX_FILE.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory(prefix="val01b-") as tmp:
+        tmp = Path(tmp)
+        text = S.MATRIX_FILE.read_text(encoding="utf-8")
+        (tmp / "truncated.json").write_text(text[:len(text) // 2], encoding="utf-8")
+        (tmp / "empty.json").write_text("{}", encoding="utf-8")
+        (tmp / "list.json").write_text("[]", encoding="utf-8")
+        closed = {}
+        for name in ("absent.json", "truncated.json", "empty.json", "list.json"):
+            try:
+                cells = S.load_matrix(tmp / name)
+                closed[name] = S2.single_test(fast, fast_ds, fs, cells)["admitted"]
+            except Exception as e:                          # noqa: BLE001
+                closed[name] = f"raises {type(e).__name__}"
+        ok = all(v == {"one_sided": False, "two_sided": False} for v in closed.values())
+        add("absent, truncated, empty or malformed matrix file",
+            {"admitted_with_declared_matrix": base["admitted"], "admitted_with": closed}, not ok,
+            None if ok else "minor")
+        before = S2.single_test(slow, slow_ds, ss)
+        altered = json.loads(json.dumps(doc))
+        altered["cells"].setdefault(before["cell"], {}).update(one_sided="validated", two_sided="validated")
+        (tmp / "altered.json").write_text(json.dumps(altered), encoding="utf-8")
+        after = S2.single_test(slow, slow_ds, ss, S.load_matrix(tmp / "altered.json"))
+        add("altered matrix: one failed cell rewritten to validated",
+            {"cell": before["cell"], "status_in_declared_matrix": doc["cells"].get(before["cell"], {}).get("one_sided"),
+             "admitted_before": before["admitted"], "admitted_after": after["admitted"],
+             "integrity_check": "none: load_matrix reads the cells and nothing else"},
+            after["admitted"]["one_sided"], "minor")
+        foreign = json.loads(json.dumps(altered))
+        foreign["format"], foreign["source"] = "another-method/1", {"code_sha256": "0" * 64, "suite": "tune"}
+        for c in foreign["cells"].values():
+            c["method"] = "another_method"
+        (tmp / "foreign.json").write_text(json.dumps(foreign), encoding="utf-8")
+        got = S2.single_test(slow, slow_ds, ss, S.load_matrix(tmp / "foreign.json"))
+        add("matrix of another method, format, code hash and seed suite",
+            {"admitted": got["admitted"], "method_of_trial": got["method"],
+             "checked_by_lookup": "nothing: neither format, method, code hash nor suite"},
+            got["admitted"]["one_sided"], "minor")
+        stale = tmp / "stale.json"
+        stale.write_text(json.dumps({"cells": {base["cell"]: {"one_sided": "validated", "two_sided": "validated"}}}),
+                         encoding="utf-8")
+        first = S2.single_test(fast, fast_ds, fs, S.load_matrix(stale))["admitted"]
+        stale.write_text(json.dumps({"cells": {}}), encoding="utf-8")
+        second = S2.single_test(fast, fast_ds, fs, S.load_matrix(stale))["admitted"]
+        add("stale matrix: the file is replaced by one that withdraws the cell, same process",
+            {"admitted_before_withdrawal": first, "admitted_after_withdrawal": second,
+             "cause": "lab.stat02._MATRIX caches the cells by path for the life of the process"},
+            second["one_sided"], "minor")
+    add("matrix=None passed explicitly to single_test",
+        {"admitted": S2.single_test(fast, fast_ds, fs, None)["admitted"],
+         "meaning": "None falls back to the default file; only an explicit empty mapping admits nothing"},
+        False)
+    code = S.MATRIX_FILE.parent
+    add("other admissibility files beside the declared one",
+        {"files": sorted(p.name for p in code.glob("admissibility*.json")),
+         "note": "names only, not opened; load_matrix(path) would accept any of them without a check"},
+        len(list(code.glob("admissibility*.json"))) > 1, "minor")
+    sites = {"lab.stat02_engine.single_test": "matrix" in inspect.signature(S2.single_test).parameters,
+             "lab.stat02_engine.family_evaluation": "matrix" in inspect.signature(S2.family_evaluation).parameters,
+             "lab.stat02_engine.flip_rows": "matrix" in inspect.signature(S2.flip_rows).parameters,
+             "lab.stat02.family_test": "matrix" in inspect.signature(S.family_test).parameters,
+             "lab.stat02.procedure": "matrix" in inspect.getsource(S.procedure),
+             "lab.stat02.single": "matrix" in inspect.getsource(S.single)}
+    add("call sites: which of them consult the matrix",
+        {"consults_matrix": sites,
+         "consequence": "family_evaluation rows carry `admitted` from runtime eligibility; lab.stat02.procedure "
+                        "and lab.stat02.single (tournament interface) promote on eligibility alone"},
+        not all(sites.values()), "major")
+    return out
+
+
+# -- results ------------------------------------------------------------------------------------------
+def coverage(recs, cells):
+    """One row per attack class: what was run and the worst result of the candidate."""
+    rows = []
+    for cls, title in CLASSES.items():
+        mine = [r for r in recs if r["system"] == "stat02" and cells[r["cell"]]["attack_class"] == cls]
+        counts = {}
+        for r in mine:
+            counts[r["status"]] = counts.get(r["status"], 0) + 1
+        decided = [r for r in mine if r["tiers"]["admitted"]["n"] >= D.MIN_SIMS]
+        worst = max(decided, key=lambda r: r["tiers"]["admitted"]["rate"] / r["nominal"], default=None)
+        rows.append({"class": cls, "title": title, "cells": sorted({r["cell"] for r in mine}),
+                     "records": len(mine), "status": counts,
+                     "worst_admitted": None if worst is None else {
+                         "id": worst["id"], "status": worst["status"], **worst["tiers"]["admitted"],
+                         "nominal": worst["nominal"]}})
+    return rows
+
+
+def bonferroni(recs, cells):
+    """Bonferroni over every decided null record of the candidate (admitted tier with 2 000 or more)."""
+    null = [r for r in recs if r["system"] == "stat02" and cells[r["cell"]]["attack_class"] != 9
+            and r["tiers"]["admitted"]["n"] >= D.MIN_SIMS]
+    out = []
+    for r in null:
+        t = r["tiers"]["admitted"]
+        lo, ok = D.bonferroni(t["k"], t["n"], r["nominal"], len(null))
+        r["bonferroni"] = {"cells": len(null), "lower": lo, "survives": ok}
+        if r["status"] == "breaks_admitted":
+            out.append({"id": r["id"], "k": t["k"], "n": t["n"], "rate": t["rate"], "ci95": t["ci95"],
+                        "bonferroni_lower": lo, "survives": ok})
+    return {"cells": len(null), "failures": len(out), "survive": sum(x["survives"] for x in out), "records": out}
+
+
+def power(recs, cells):
+    """Lost power: rejections in the planted direction over all usable simulations, per system."""
+    out = {}
+    for r in recs:
+        c = cells[r["cell"]]
+        if c["attack_class"] != 9 or r["statistic"] != "favourable_5":
+            continue
+        usable = r["simulations"]["seen"] - r["simulations"]["unusable"]
+        row = out.setdefault(r["id"], {"id": r["id"], "cell": r["cell"], "rule": r["target"], "rows": c["rows"],
+                                       "params": c["params"], "usable": usable})
+        tier = "computed" if r["system"] == "b1" else "admitted"
+        row[r["system"]] = D.rate(r["tiers"][tier]["k"], usable)
+        if r["system"] != "b1":
+            row[r["system"] + "_eligible_path"] = D.rate(r["tiers"]["eligible"]["k"], usable)
+            row[r["system"] + "_admitted_share"] = D.rate(r["tiers"]["admitted"]["n"], usable)
+    for row in out.values():
+        if "b1" in row and "stat02" in row and row["b1"]["rate"]:
+            row["stat02_power_relative_to_b1"] = round(row["stat02"]["rate"] / row["b1"]["rate"], 3)
+    return list(out.values())
+
+
+def failure_worlds(doc, cells):
+    """New failure worlds in the format of validation/val01/failure_worlds.json."""
+    fails = []
+    for r in doc["records"]:
+        if r["system"] != "stat02" or r["status"] != "breaks_admitted":
+            continue
+        c, t = cells[r["cell"]], r["tiers"]["admitted"]
+        fails.append({
+            "id": r["id"], "class": c["class"], "generator": "validation.val01b.attack_worlds.make"
+            if c["world"] == "attack" else "validation.val01.worlds.make (namespace 126)",
+            "kind": c["kind"], "parameters": c["params"], "rows": c["rows"], "seeds": r["seeds"],
+            "random_stream": [NAMESPACE, "100 + number of the kind" if c["world"] == "attack" else "stream of kind",
+                              "seed", "component"],
+            "target": r["target"], "statistic": r["statistic"], "null": c["null"],
+            "lab_decision": "lab.stat02_engine admits the trial (validated cell of admissibility.json) and rejects",
+            "admitted_cells": r["admission"].get("admitted_by_cell") or r["admission"].get("cells"),
+            "measured": {"k": t["k"], "n": t["n"], "rate": t["rate"], "ci95": t["ci95"], "nominal": r["nominal"],
+                         "ratio_to_nominal": round(t["rate"] / r["nominal"], 2),
+                         "bonferroni_lower": r["bonferroni"]["lower"],
+                         "survives_bonferroni": r["bonferroni"]["survives"]},
+            "mechanism": c["mechanism"], "plausibility_for_bitcoin": c["plausibility"], "reproduce": r["reproduce"]})
+    return {"val01b": "btc-lab/val01b-failure-worlds/1", "base_sha": BASE_SHA, "code_sha256": doc["code_sha256"],
+            "protocol_commit": doc["protocol_commit"], "from": "result.json", "failures": fails}
+
+
+def main(a, runner):
+    stage = "dev" if a.dev else "tune" if a.tune else "report"
+    if stage == "report":
+        runner.guard_reporting(stage)
+    if a.tune or (a.dev and a.cells and a.cells.startswith("t.")):
+        tuning()
+    else:
+        reporting()
+    ids = [k for k in CELLS if not a.cells or any(k.startswith(p) for p in a.cells.split(","))]
+    X.registry().update({k: CELLS[k] for k in ids})
+    if a.list:
+        for k in ids:
+            c = CELLS[k]
+            print(f"{k}\tclass {c['attack_class']}\t{c['kind']}\trows={c['rows']}\tsims={c['sims']}\t"
+                  f"seeds={c['seed0'][stage]}-{c['seed0'][stage] + c['sims'] - 1}")
+        return
+    wanted = SYSTEMS if a.system == "all" else runner.wanted_systems(a.system, a.matrix, a.lookup)
+    t0, prov = time.time(), runner.provenance(stage)
+    results = X.run(ids, wanted, a.workers, stage, a.sims, tag=f"attacks-{stage}",
+                    meta={"git_head": prov["git_head"], "protocol_commit": prov["protocol_commit"]})
+    recs = X.records(results, wanted, stage, "--attacks" + (" --tune" if a.tune else ""))
+    doc = {"schema": "btc-lab/val01b-attacks/1", **prov, "code_sha256": code_sha256(),
+           "protocol_commit": runner.git("log", "-1", "--format=%H", "--", "validation/val01b/PROTOCOL_ATTACKS.md"),
+           "systems": {X.system(*w).name: X.system(*w).describe() for w in wanted},
+           "cells": {cid: {"attack_class": CELLS[cid]["attack_class"], "world": CELLS[cid]["kind"],
+                           "generator": CELLS[cid]["world"], "null": CELLS[cid]["null"], "rows": CELLS[cid]["rows"],
+                           "params": CELLS[cid]["params"], "simulations": r["n"], "note": CELLS[cid]["note"],
+                           "seeds": [r["seed0"], r["seed0"] + r["n"] - 1], "seconds": r["seconds"],
+                           "first_run": r["meta"]} for cid, r in results.items()},
+           "records": recs, "bonferroni": bonferroni(recs, CELLS), "coverage": coverage(recs, CELLS),
+           "power": power(recs, CELLS), "lookup_checks": lookup_checks() if stage == "report" else [],
+           "summary": X.summary(recs), "seconds": round(time.time() - t0, 1)}
+    runner.write(doc, a.out)
+    if a.out and stage == "report":
+        out = Path(a.out)
+        null = {k: v for k, v in results.items() if CELLS[k]["attack_class"] != 9}
+        seeds = [s for r in null.values() for s in (r["seed0"], r["seed0"] + r["n"] - 1)]
+        s2 = X.system(*next(w for w in wanted if w[0] == "stat02"))
+        runner.write(X.measurements(null, s2.name, s2.method_id, doc["protocol_commit"], (min(seeds), max(seeds))),
+                     out.with_name("measurements.json"))
+        runner.write(failure_worlds(doc, CELLS), out.with_name("failure_worlds.json"))
+    print(json.dumps({"bonferroni": {k: v for k, v in doc["bonferroni"].items() if k != "records"},
+                      "stat02": doc["summary"].get("stat02", {}).get("status")}), file=sys.stderr)
