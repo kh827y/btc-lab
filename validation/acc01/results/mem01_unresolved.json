@@ -1,0 +1,5160 @@
+{
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "driver": "validation/acc01/acc01_mem01.py",
+ "driver_sha256": "78c90d30594268483a9b3fa32b45c2d9990667b17c79e7255db4a39204562c65",
+ "extra_support_sha256": {
+  "validation/acc01/acc01_parta.py": "258689394271c1952398d5b6db238d57d56ea18b2235bfe2a1b59800b445fd54"
+ },
+ "format": "btc-lab/acc01-result/1",
+ "result": "mem01_unresolved",
+ "results": {
+  "base": {
+   "exit": 0,
+   "scenarios": {
+    "campaign_budget_overrun_after_a_decision": {
+     "held_reasons_worlds": {
+      "decision_after_overrun": {
+       "campaign: budget exceeded": 20
+      }
+     },
+     "per_world_values": {
+      "candidates_frozen": [
+       1
+      ],
+      "reserve_looks_granted": [
+       2
+      ],
+      "reserve_looks_granted_after_overrun": [
+       1
+      ],
+      "reserve_policy_limit_per_concept": [
+       2
+      ],
+      "trial_budget": [
+       8
+      ],
+      "trials_attempted": [
+       19
+      ],
+      "trials_completed_by_engine_run_beyond_the_budget": [
+       11
+      ]
+     },
+     "raised": [],
+     "worlds": 20,
+     "worlds_where": {
+      "over_budget": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "promotion_reached": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "promotion_reached_after_overrun": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "reserve_look_beyond_the_policy_limit": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "second_reserve_look_reached": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      }
+     }
+    },
+    "campaign_budget_overrun_before_the_decision": {
+     "held_reasons_worlds": {
+      "decision_after_overrun": {
+       "campaign: budget exceeded": 20
+      }
+     },
+     "per_world_values": {
+      "candidates_frozen": [
+       0
+      ],
+      "reserve_looks_granted": [
+       0
+      ],
+      "reserve_policy_limit_per_concept": [
+       2
+      ],
+      "trial_budget": [
+       8
+      ],
+      "trials_attempted": [
+       19
+      ],
+      "trials_completed_by_engine_run_beyond_the_budget": [
+       11
+      ]
+     },
+     "raised": [],
+     "worlds": 20,
+     "worlds_where": {
+      "over_budget": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "promotion_reached": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "promotion_reached_after_overrun": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "reserve_look_beyond_the_policy_limit": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "second_reserve_look_reached": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      }
+     }
+    },
+    "family_closed_after_decision_and_one_look": {
+     "held_reasons_worlds": {
+      "decision_after_closing": {
+       "flags: suspect_leak": 7,
+       "redundant: a stronger configuration of the same concept was promoted": 20
+      }
+     },
+     "per_world_values": {
+      "candidates_frozen": [
+       1
+      ],
+      "reserve_looks_granted": [
+       2
+      ],
+      "reserve_looks_granted_after_closing": [
+       1
+      ],
+      "reserve_policy_limit_per_concept": [
+       2
+      ],
+      "trials_completed_after_closing": [
+       0
+      ]
+     },
+     "raised": [],
+     "worlds": 20,
+     "worlds_where": {
+      "family_is_closed_in_the_ledger": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "promotion_reached_after_closing": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "reserve_look_beyond_the_policy_limit": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "second_reserve_look_reached": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      }
+     }
+    },
+    "family_closed_half_way_then_completed": {
+     "held_reasons_worlds": {
+      "decision_after_closing": {
+       "flags: suspect_leak": 7,
+       "redundant: a stronger configuration of the same concept was promoted": 20
+      }
+     },
+     "per_world_values": {
+      "candidates_frozen": [
+       1
+      ],
+      "reserve_looks_granted": [
+       2
+      ],
+      "reserve_looks_granted_after_closing": [
+       2
+      ],
+      "reserve_policy_limit_per_concept": [
+       2
+      ],
+      "trials_completed_after_closing": [
+       3
+      ]
+     },
+     "raised": [],
+     "worlds": 20,
+     "worlds_where": {
+      "family_is_closed_in_the_ledger": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "promotion_reached_after_closing": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "reserve_look_beyond_the_policy_limit": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "second_reserve_look_reached": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "seeds": [
+    127070000,
+    127070019
+   ],
+   "stderr_tail": null,
+   "worlds": [
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070000
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070001
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070002
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070003
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070004
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070005
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 3,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 2,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 3,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 2,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 2,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 2,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070006
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070007
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070008
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070009
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070010
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070011
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070012
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070013
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 3,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 2,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 3,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 2,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 2,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 2,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070014
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070015
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070016
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070017
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070018
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070019
+    }
+   ]
+  },
+  "task_commit": {
+   "exit": 0,
+   "scenarios": {
+    "campaign_budget_overrun_after_a_decision": {
+     "held_reasons_worlds": {
+      "decision_after_overrun": {
+       "campaign: budget exceeded": 20
+      },
+      "decision_of_open_search_family": {
+       "selection not quantified: family is adaptive or its universe is incomplete": 1
+      }
+     },
+     "per_world_values": {
+      "candidates_frozen": [
+       1
+      ],
+      "reserve_looks_granted": [
+       2
+      ],
+      "reserve_looks_granted_after_overrun": [
+       1
+      ],
+      "reserve_policy_limit_per_concept": [
+       2
+      ],
+      "trial_budget": [
+       8
+      ],
+      "trials_attempted": [
+       19
+      ],
+      "trials_completed_by_engine_run_beyond_the_budget": [
+       11
+      ]
+     },
+     "raised": [],
+     "worlds": 20,
+     "worlds_where": {
+      "over_budget": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "promotion_reached": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "promotion_reached_after_overrun": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "reserve_look_beyond_the_policy_limit": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "second_reserve_look_reached": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      }
+     }
+    },
+    "campaign_budget_overrun_before_the_decision": {
+     "held_reasons_worlds": {
+      "decision_after_overrun": {
+       "campaign: budget exceeded": 20
+      },
+      "decision_of_open_search_family": {
+       "selection not quantified: family is adaptive or its universe is incomplete": 1
+      }
+     },
+     "per_world_values": {
+      "candidates_frozen": [
+       0
+      ],
+      "reserve_looks_granted": [
+       0
+      ],
+      "reserve_policy_limit_per_concept": [
+       2
+      ],
+      "trial_budget": [
+       8
+      ],
+      "trials_attempted": [
+       19
+      ],
+      "trials_completed_by_engine_run_beyond_the_budget": [
+       11
+      ]
+     },
+     "raised": [],
+     "worlds": 20,
+     "worlds_where": {
+      "over_budget": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "promotion_reached": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "promotion_reached_after_overrun": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "reserve_look_beyond_the_policy_limit": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "second_reserve_look_reached": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      }
+     }
+    },
+    "family_closed_after_decision_and_one_look": {
+     "held_reasons_worlds": {
+      "decision_after_closing": {
+       "flags: suspect_leak": 7,
+       "redundant: a stronger configuration of the same concept was promoted": 20
+      }
+     },
+     "per_world_values": {
+      "candidates_frozen": [
+       1
+      ],
+      "reserve_looks_granted": [
+       2
+      ],
+      "reserve_looks_granted_after_closing": [
+       1
+      ],
+      "reserve_policy_limit_per_concept": [
+       2
+      ],
+      "trials_completed_after_closing": [
+       0
+      ]
+     },
+     "raised": [],
+     "worlds": 20,
+     "worlds_where": {
+      "family_is_closed_in_the_ledger": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "promotion_reached_after_closing": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "reserve_look_beyond_the_policy_limit": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "second_reserve_look_reached": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      }
+     }
+    },
+    "family_closed_half_way_then_completed": {
+     "held_reasons_worlds": {
+      "decision_after_closing": {
+       "flags: suspect_leak": 7,
+       "redundant: a stronger configuration of the same concept was promoted": 20
+      }
+     },
+     "per_world_values": {
+      "candidates_frozen": [
+       1
+      ],
+      "reserve_looks_granted": [
+       2
+      ],
+      "reserve_looks_granted_after_closing": [
+       2
+      ],
+      "reserve_policy_limit_per_concept": [
+       2
+      ],
+      "trials_completed_after_closing": [
+       3
+      ]
+     },
+     "raised": [],
+     "worlds": 20,
+     "worlds_where": {
+      "family_is_closed_in_the_ledger": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "promotion_reached_after_closing": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      },
+      "reserve_look_beyond_the_policy_limit": {
+       "ci95": [
+        0.0,
+        0.16112515805281938
+       ],
+       "k": 0,
+       "n": 20,
+       "rate": 0.0
+      },
+      "second_reserve_look_reached": {
+       "ci95": [
+        0.8388748419471806,
+        1.0
+       ],
+       "k": 20,
+       "n": 20,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "seeds": [
+    127070000,
+    127070019
+   ],
+   "stderr_tail": null,
+   "worlds": [
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070000
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070001
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070002
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070003
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070004
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070005
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 1,
+       "held_reasons": [
+        "selection not quantified: family is adaptive or its universe is incomplete"
+       ],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 1,
+       "held_reasons": [
+        "selection not quantified: family is adaptive or its universe is incomplete"
+       ],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070006
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070007
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070008
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070009
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070010
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070011
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070012
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070013
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070014
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070015
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 3,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070016
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 3,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 4,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070017
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "flags: suspect_leak",
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070018
+    },
+    {
+     "campaign_budget_overrun_after_a_decision": {
+      "candidates_frozen": 1,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_inside_budget": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": true,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_overrun": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "campaign_budget_overrun_before_the_decision": {
+      "candidates_frozen": 0,
+      "decision_after_overrun": {
+       "held": 5,
+       "held_reasons": [
+        "campaign: budget exceeded"
+       ],
+       "promoted": 0
+      },
+      "decision_of_open_search_family": {
+       "held": 0,
+       "held_reasons": [],
+       "promoted": 0
+      },
+      "over_budget": true,
+      "promotion_reached": false,
+      "promotion_reached_after_overrun": false,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 0,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": false,
+      "statuses_of_extra_trials": [
+       "completed"
+      ],
+      "trial_budget": 8,
+      "trials_attempted": 19,
+      "trials_completed_by_engine_run_beyond_the_budget": 11
+     },
+     "extra_specs": 13,
+     "family_closed_after_decision_and_one_look": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "decision_before_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 1,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 0
+     },
+     "family_closed_half_way_then_completed": {
+      "candidates_frozen": 1,
+      "decision_after_closing": {
+       "held": 4,
+       "held_reasons": [
+        "redundant: a stronger configuration of the same concept was promoted"
+       ],
+       "promoted": 1
+      },
+      "family_is_closed_in_the_ledger": true,
+      "promotion_reached_after_closing": true,
+      "reserve_look_beyond_the_policy_limit": false,
+      "reserve_looks_granted": 2,
+      "reserve_looks_granted_after_closing": 2,
+      "reserve_policy_limit_per_concept": 2,
+      "second_reserve_look_reached": true,
+      "trials_completed_after_closing": 3
+     },
+     "planted_specs": 6,
+     "seed": 127070019
+    }
+   ]
+  }
+ },
+ "support_sha256": {
+  "validation/acc01/acc01_common.py": "7716b44f235681db5fa2e9eec8a05b44761209006555e1d2fb52ef5748a8ea70",
+  "validation/acc01/declaration.json": "d32481927c816b411dff25479d3ce6435f8aa429f90bfdb61c3462d448939151"
+ },
+ "task": "MEM-01",
+ "test_run": false,
+ "what": "Two minimal reproductions written by this task (validation/acc01/acc01_mem01.py): (1) a campaign whose trial budget is exhausted while Engine.run keeps accepting trials; (2) a family that is closed and then used again. For each the driver records, from the ledger, whether a promotion (candidate_frozen) is reached and how many reserve looks are granted. Nothing is fixed.",
+ "world": "lab.worlds linear, beta 0.2, rows 3200 (explore 2500); six rules on the planted column f2 at horizon 7; twelve further rules on f1 and f5 as the open search"
+}

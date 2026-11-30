@@ -1,0 +1,1147 @@
+{
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "committed_file": "validation/val01/result.json",
+ "committed_provenance": {
+  "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+  "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+ },
+ "determinism": {
+  "one_worker": {
+   "differing_leaves": 0,
+   "first_differences": [],
+   "identical": true,
+   "leaves_compared": 30,
+   "max_abs_numeric_difference": 0.0,
+   "only_in_committed": 0,
+   "only_in_regenerated": 0
+  },
+  "one_worker_equals_two_workers": true,
+  "produced": true,
+  "second_run": {
+   "differing_leaves": 0,
+   "first_differences": [],
+   "identical": true,
+   "leaves_compared": 30,
+   "max_abs_numeric_difference": 0.0,
+   "only_in_committed": 0,
+   "only_in_regenerated": 0
+  },
+  "two_runs_identical": true,
+  "unit": "E.rows2500.beta0.03"
+ },
+ "driver": "validation/acc01/acc01_partb.py",
+ "driver_sha256": "c27379328c53acbdcd4710182ac02789262258472b7f827d3bc60fea70448a8c",
+ "extra_support_sha256": {
+  "validation/acc01/acc01_parta.py": "258689394271c1952398d5b6db238d57d56ea18b2235bfe2a1b59800b445fd54"
+ },
+ "format": "btc-lab/acc01-result/1",
+ "result": "val01",
+ "runner": "python validation/val01/run.py --cells <ids> --out <work file>; an id is a prefix for the runner, every cell it returns is compared.",
+ "sample": {
+  "generator": [
+   127,
+   4,
+   50000000
+  ],
+  "run_here": 11,
+  "sampled": 11,
+  "share_of_all_units_by_worker_cost": 0.0842,
+  "units": 85,
+  "worker_cost_s": 359.9
+ },
+ "summary": {
+  "identical_at_base": 0,
+  "identical_at_task_commit": 11,
+  "not_produced": [],
+  "units": 11
+ },
+ "support_sha256": {
+  "validation/acc01/acc01_common.py": "7716b44f235681db5fa2e9eec8a05b44761209006555e1d2fb52ef5748a8ea70",
+  "validation/acc01/declaration.json": "d32481927c816b411dff25479d3ce6435f8aa429f90bfdb61c3462d448939151"
+ },
+ "task": "VAL-01",
+ "test_run": false,
+ "units": [
+  {
+   "base": {
+    "differing_leaves": 12,
+    "first_differences": [
+     {
+      "committed": 0.1405,
+      "path": "/E.rows2500.beta0.03/events/lab_one_prespecified_one_sided_test/ci95/0",
+      "regenerated": 0.1221
+     },
+     {
+      "committed": 0.2004,
+      "path": "/E.rows2500.beta0.03/events/lab_one_prespecified_one_sided_test/ci95/1",
+      "regenerated": 0.179
+     },
+     {
+      "committed": 101,
+      "path": "/E.rows2500.beta0.03/events/lab_one_prespecified_one_sided_test/k",
+      "regenerated": 89
+     },
+     {
+      "committed": 0.1683,
+      "path": "/E.rows2500.beta0.03/events/lab_one_prespecified_one_sided_test/rate",
+      "regenerated": 0.1483
+     },
+     {
+      "committed": 0.0479,
+      "path": "/E.rows2500.beta0.03/events/search_of_102_promotes_a_false_rule/ci95/0",
+      "regenerated": 0.0493
+     },
+     {
+      "committed": 0.0876,
+      "path": "/E.rows2500.beta0.03/events/search_of_102_promotes_a_false_rule/ci95/1",
+      "regenerated": 0.0895
+     },
+     {
+      "committed": 39,
+      "path": "/E.rows2500.beta0.03/events/search_of_102_promotes_a_false_rule/k",
+      "regenerated": 40
+     },
+     {
+      "committed": 0.065,
+      "path": "/E.rows2500.beta0.03/events/search_of_102_promotes_a_false_rule/rate",
+      "regenerated": 0.0667
+     },
+     {
+      "committed": 0.0325,
+      "path": "/E.rows2500.beta0.03/events/search_of_102_promotes_a_true_rule/ci95/0",
+      "regenerated": 0.0204
+     },
+     {
+      "committed": 0.0666,
+      "path": "/E.rows2500.beta0.03/events/search_of_102_promotes_a_true_rule/ci95/1",
+      "regenerated": 0.0489
+     },
+     {
+      "committed": 28,
+      "path": "/E.rows2500.beta0.03/events/search_of_102_promotes_a_true_rule/k",
+      "regenerated": 19
+     },
+     {
+      "committed": 0.0467,
+      "path": "/E.rows2500.beta0.03/events/search_of_102_promotes_a_true_rule/rate",
+      "regenerated": 0.0317
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 30,
+    "max_abs_numeric_difference": 12,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "E.rows2500.beta0.03"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 30,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "E.rows2500.beta0.03"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "E.rows2500.beta0.03",
+   "worker_cost_s": 42.5
+  },
+  {
+   "base": {
+    "differing_leaves": 33,
+    "first_differences": [
+     {
+      "committed": 0.0639,
+      "path": "/M.volregime700.rho0.999/family/raw_min/any_at_0_05/ci95/0",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.0858,
+      "path": "/M.volregime700.rho0.999/family/raw_min/any_at_0_05/ci95/1",
+      "regenerated": 0.0017
+     },
+     {
+      "committed": 163,
+      "path": "/M.volregime700.rho0.999/family/raw_min/any_at_0_05/k",
+      "regenerated": 0
+     },
+     {
+      "committed": 0.0741,
+      "path": "/M.volregime700.rho0.999/family/raw_min/any_at_0_05/rate",
+      "regenerated": 0.0
+     },
+     {
+      "committed": "inconclusive",
+      "path": "/M.volregime700.rho0.999/family/raw_min/any_at_0_05/verdict",
+      "regenerated": "clear"
+     },
+     {
+      "committed": 0.1409,
+      "path": "/M.volregime700.rho0.999/family/raw_min/any_at_0_10/ci95/0",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.1712,
+      "path": "/M.volregime700.rho0.999/family/raw_min/any_at_0_10/ci95/1",
+      "regenerated": 0.0017
+     },
+     {
+      "committed": 342,
+      "path": "/M.volregime700.rho0.999/family/raw_min/any_at_0_10/k",
+      "regenerated": 0
+     },
+     {
+      "committed": 0.1555,
+      "path": "/M.volregime700.rho0.999/family/raw_min/any_at_0_10/rate",
+      "regenerated": 0.0
+     },
+     {
+      "committed": "inconclusive",
+      "path": "/M.volregime700.rho0.999/family/raw_min/any_at_0_10/verdict",
+      "regenerated": "clear"
+     },
+     {
+      "committed": 0.0375,
+      "path": "/M.volregime700.rho0.999/family/raw_min/promoted_e2/ci95/0",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.055,
+      "path": "/M.volregime700.rho0.999/family/raw_min/promoted_e2/ci95/1",
+      "regenerated": 0.0017
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 144,
+    "max_abs_numeric_difference": 412,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "M.volregime700.rho0.999"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 144,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "M.volregime700.rho0.999"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "M.volregime700.rho0.999",
+   "worker_cost_s": 10.1
+  },
+  {
+   "base": {
+    "differing_leaves": 374,
+    "first_differences": [
+     {
+      "committed": 0.0368,
+      "path": "/D.jump6/family/grid102/any_at_0_05/ci95/0",
+      "regenerated": 0.0377
+     },
+     {
+      "committed": 0.055,
+      "path": "/D.jump6/family/grid102/any_at_0_05/ci95/1",
+      "regenerated": 0.0561
+     },
+     {
+      "committed": 90,
+      "path": "/D.jump6/family/grid102/any_at_0_05/k",
+      "regenerated": 92
+     },
+     {
+      "committed": 0.045,
+      "path": "/D.jump6/family/grid102/any_at_0_05/rate",
+      "regenerated": 0.046
+     },
+     {
+      "committed": 3.863576125695545e-14,
+      "path": "/D.jump6/max_abs_diff_lab_vs_independent",
+      "regenerated": Infinity
+     },
+     {
+      "committed": 40,
+      "path": "/D.jump6/single/f0_rare_h28/batches/0",
+      "regenerated": 13
+     },
+     {
+      "committed": 0.039,
+      "path": "/D.jump6/single/f0_rare_h28/favourable_5/ci95/0",
+      "regenerated": 0.0386
+     },
+     {
+      "committed": 0.0577,
+      "path": "/D.jump6/single/f0_rare_h28/favourable_5/ci95/1",
+      "regenerated": 0.0572
+     },
+     {
+      "committed": 95,
+      "path": "/D.jump6/single/f0_rare_h28/favourable_5/k",
+      "regenerated": 94
+     },
+     {
+      "committed": 0.0475,
+      "path": "/D.jump6/single/f0_rare_h28/favourable_5/rate",
+      "regenerated": 0.047
+     },
+     {
+      "committed": 0.0413,
+      "path": "/D.jump6/single/f0_rare_h28/two_sided_5/ci95/0",
+      "regenerated": 0.0395
+     },
+     {
+      "committed": 0.0604,
+      "path": "/D.jump6/single/f0_rare_h28/two_sided_5/ci95/1",
+      "regenerated": 0.0583
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 800,
+    "max_abs_numeric_difference": 36,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "D.jump6",
+     "D.jump6garch"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 800,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "D.jump6",
+     "D.jump6garch"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "D.jump6",
+   "worker_cost_s": 149.9
+  },
+  {
+   "base": {
+    "differing_leaves": 21,
+    "first_differences": [
+     {
+      "committed": 0.0413,
+      "path": "/M.step1.h90/family/raw_min/any_at_0_05/ci95/0",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.0545,
+      "path": "/M.step1.h90/family/raw_min/any_at_0_05/ci95/1",
+      "regenerated": 0.001
+     },
+     {
+      "committed": 190,
+      "path": "/M.step1.h90/family/raw_min/any_at_0_05/k",
+      "regenerated": 0
+     },
+     {
+      "committed": 0.0475,
+      "path": "/M.step1.h90/family/raw_min/any_at_0_05/rate",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.093,
+      "path": "/M.step1.h90/family/raw_min/any_at_0_10/ci95/0",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.1118,
+      "path": "/M.step1.h90/family/raw_min/any_at_0_10/ci95/1",
+      "regenerated": 0.001
+     },
+     {
+      "committed": 408,
+      "path": "/M.step1.h90/family/raw_min/any_at_0_10/k",
+      "regenerated": 0
+     },
+     {
+      "committed": 0.102,
+      "path": "/M.step1.h90/family/raw_min/any_at_0_10/rate",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.0782,
+      "path": "/M.step1.h90/family/raw_min/promoted_e2/ci95/0",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.0956,
+      "path": "/M.step1.h90/family/raw_min/promoted_e2/ci95/1",
+      "regenerated": 0.001
+     },
+     {
+      "committed": 346,
+      "path": "/M.step1.h90/family/raw_min/promoted_e2/k",
+      "regenerated": 0
+     },
+     {
+      "committed": 0.0865,
+      "path": "/M.step1.h90/family/raw_min/promoted_e2/rate",
+      "regenerated": 0.0
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 89,
+    "max_abs_numeric_difference": 408,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "M.step1.h90"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 89,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "M.step1.h90"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "M.step1.h90",
+   "worker_cost_s": 10.7
+  },
+  {
+   "base": {
+    "differing_leaves": 123,
+    "first_differences": [
+     {
+      "committed": 5.1514348342607263e-14,
+      "path": "/A.garch_t5.rows700/max_abs_diff_lab_vs_independent",
+      "regenerated": 6.405853997437025
+     },
+     {
+      "committed": 0.105,
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/favourable_5/ci95/0",
+      "regenerated": 0.0392
+     },
+     {
+      "committed": 0.132,
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/favourable_5/ci95/1",
+      "regenerated": 0.057
+     },
+     {
+      "committed": 259,
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/favourable_5/k",
+      "regenerated": 104
+     },
+     {
+      "committed": 0.1178,
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/favourable_5/rate",
+      "regenerated": 0.0473
+     },
+     {
+      "committed": "FAIL",
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/favourable_5/verdict",
+      "regenerated": "clear"
+     },
+     {
+      "committed": 0.907,
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/mean_t",
+      "regenerated": 0.162
+     },
+     {
+      "committed": 0.021,
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/se_mean_t",
+      "regenerated": 0.024
+     },
+     {
+      "committed": 0.0471,
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/two_sided_5/ci95/0",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.0664,
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/two_sided_5/ci95/1",
+      "regenerated": 0.0017
+     },
+     {
+      "committed": 123,
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/two_sided_5/k",
+      "regenerated": 0
+     },
+     {
+      "committed": 0.056,
+      "path": "/A.garch_t5.rows700/single/dip_rank365_h28/two_sided_5/rate",
+      "regenerated": 0.0
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 441,
+    "max_abs_numeric_difference": 254,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "A.garch_t5.rows700"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 441,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "A.garch_t5.rows700"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "A.garch_t5.rows700",
+   "worker_cost_s": 13.2
+  },
+  {
+   "base": {
+    "differing_leaves": 12,
+    "first_differences": [
+     {
+      "committed": 0.4436,
+      "path": "/E.rows4000.beta0.06/events/lab_one_prespecified_one_sided_test/ci95/0",
+      "regenerated": 0.4419
+     },
+     {
+      "committed": 0.5233,
+      "path": "/E.rows4000.beta0.06/events/lab_one_prespecified_one_sided_test/ci95/1",
+      "regenerated": 0.5216
+     },
+     {
+      "committed": 290,
+      "path": "/E.rows4000.beta0.06/events/lab_one_prespecified_one_sided_test/k",
+      "regenerated": 289
+     },
+     {
+      "committed": 0.4833,
+      "path": "/E.rows4000.beta0.06/events/lab_one_prespecified_one_sided_test/rate",
+      "regenerated": 0.4817
+     },
+     {
+      "committed": 0.0711,
+      "path": "/E.rows4000.beta0.06/events/search_of_102_promotes_a_false_rule/ci95/0",
+      "regenerated": 0.0755
+     },
+     {
+      "committed": 0.1174,
+      "path": "/E.rows4000.beta0.06/events/search_of_102_promotes_a_false_rule/ci95/1",
+      "regenerated": 0.1229
+     },
+     {
+      "committed": 55,
+      "path": "/E.rows4000.beta0.06/events/search_of_102_promotes_a_false_rule/k",
+      "regenerated": 58
+     },
+     {
+      "committed": 0.0917,
+      "path": "/E.rows4000.beta0.06/events/search_of_102_promotes_a_false_rule/rate",
+      "regenerated": 0.0967
+     },
+     {
+      "committed": 0.3356,
+      "path": "/E.rows4000.beta0.06/events/search_of_102_promotes_a_true_rule/ci95/0",
+      "regenerated": 0.2968
+     },
+     {
+      "committed": 0.4127,
+      "path": "/E.rows4000.beta0.06/events/search_of_102_promotes_a_true_rule/ci95/1",
+      "regenerated": 0.372
+     },
+     {
+      "committed": 224,
+      "path": "/E.rows4000.beta0.06/events/search_of_102_promotes_a_true_rule/k",
+      "regenerated": 200
+     },
+     {
+      "committed": 0.3733,
+      "path": "/E.rows4000.beta0.06/events/search_of_102_promotes_a_true_rule/rate",
+      "regenerated": 0.3333
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 30,
+    "max_abs_numeric_difference": 24,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "E.rows4000.beta0.06"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 30,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "E.rows4000.beta0.06"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "E.rows4000.beta0.06",
+   "worker_cost_s": 60.0
+  },
+  {
+   "base": {
+    "differing_leaves": 12,
+    "first_differences": [
+     {
+      "committed": 0.3388,
+      "path": "/E.rows2500.beta0.06/events/lab_one_prespecified_one_sided_test/ci95/0",
+      "regenerated": 0.3097
+     },
+     {
+      "committed": 0.4161,
+      "path": "/E.rows2500.beta0.06/events/lab_one_prespecified_one_sided_test/ci95/1",
+      "regenerated": 0.3856
+     },
+     {
+      "committed": 226,
+      "path": "/E.rows2500.beta0.06/events/lab_one_prespecified_one_sided_test/k",
+      "regenerated": 208
+     },
+     {
+      "committed": 0.3767,
+      "path": "/E.rows2500.beta0.06/events/lab_one_prespecified_one_sided_test/rate",
+      "regenerated": 0.3467
+     },
+     {
+      "committed": 0.0522,
+      "path": "/E.rows2500.beta0.06/events/search_of_102_promotes_a_false_rule/ci95/0",
+      "regenerated": 0.0551
+     },
+     {
+      "committed": 0.0933,
+      "path": "/E.rows2500.beta0.06/events/search_of_102_promotes_a_false_rule/ci95/1",
+      "regenerated": 0.097
+     },
+     {
+      "committed": 42,
+      "path": "/E.rows2500.beta0.06/events/search_of_102_promotes_a_false_rule/k",
+      "regenerated": 44
+     },
+     {
+      "committed": 0.07,
+      "path": "/E.rows2500.beta0.06/events/search_of_102_promotes_a_false_rule/rate",
+      "regenerated": 0.0733
+     },
+     {
+      "committed": 0.2123,
+      "path": "/E.rows2500.beta0.06/events/search_of_102_promotes_a_true_rule/ci95/0",
+      "regenerated": 0.1793
+     },
+     {
+      "committed": 0.281,
+      "path": "/E.rows2500.beta0.06/events/search_of_102_promotes_a_true_rule/ci95/1",
+      "regenerated": 0.2444
+     },
+     {
+      "committed": 147,
+      "path": "/E.rows2500.beta0.06/events/search_of_102_promotes_a_true_rule/k",
+      "regenerated": 126
+     },
+     {
+      "committed": 0.245,
+      "path": "/E.rows2500.beta0.06/events/search_of_102_promotes_a_true_rule/rate",
+      "regenerated": 0.21
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 30,
+    "max_abs_numeric_difference": 21,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "E.rows2500.beta0.06"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 30,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "E.rows2500.beta0.06"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "E.rows2500.beta0.06",
+   "worker_cost_s": 42.6
+  },
+  {
+   "base": {
+    "differing_leaves": 65,
+    "first_differences": [
+     {
+      "committed": 6.483702463810914e-14,
+      "path": "/P.feedback.rho0.999.rows2500/max_abs_diff_lab_vs_independent",
+      "regenerated": 3.002203659997674
+     },
+     {
+      "committed": 0.0051,
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/favourable_5/ci95/0",
+      "regenerated": 0.035
+     },
+     {
+      "committed": 0.0118,
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/favourable_5/ci95/1",
+      "regenerated": 0.0498
+     },
+     {
+      "committed": 22,
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/favourable_5/k",
+      "regenerated": 118
+     },
+     {
+      "committed": 0.0078,
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/favourable_5/rate",
+      "regenerated": 0.0418
+     },
+     {
+      "committed": -0.637,
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/mean_t",
+      "regenerated": -0.049
+     },
+     {
+      "committed": 0.018,
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/se_mean_t",
+      "regenerated": 0.02
+     },
+     {
+      "committed": 0.0622,
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/two_sided_5/ci95/0",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.0812,
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/two_sided_5/ci95/1",
+      "regenerated": 0.0014
+     },
+     {
+      "committed": 201,
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/two_sided_5/k",
+      "regenerated": 0
+     },
+     {
+      "committed": 0.0711,
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/two_sided_5/rate",
+      "regenerated": 0.0
+     },
+     {
+      "committed": "inconclusive",
+      "path": "/P.feedback.rho0.999.rows2500/single/f0_raw_h28/two_sided_5/verdict",
+      "regenerated": "clear"
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 124,
+    "max_abs_numeric_difference": 230,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "P.feedback.rho0.999.rows2500"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 124,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "P.feedback.rho0.999.rows2500"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "P.feedback.rho0.999.rows2500",
+   "worker_cost_s": 6.1
+  },
+  {
+   "base": {
+    "differing_leaves": 122,
+    "first_differences": [
+     {
+      "committed": 3.9968028886505635e-14,
+      "path": "/A.gauss.rows700/max_abs_diff_lab_vs_independent",
+      "regenerated": 7.2053775234858595
+     },
+     {
+      "committed": 0.1204,
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/favourable_5/ci95/0",
+      "regenerated": 0.0413
+     },
+     {
+      "committed": 0.1489,
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/favourable_5/ci95/1",
+      "regenerated": 0.0596
+     },
+     {
+      "committed": 294,
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/favourable_5/k",
+      "regenerated": 109
+     },
+     {
+      "committed": 0.134,
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/favourable_5/rate",
+      "regenerated": 0.0497
+     },
+     {
+      "committed": "FAIL",
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/favourable_5/verdict",
+      "regenerated": "clear"
+     },
+     {
+      "committed": 0.934,
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/mean_t",
+      "regenerated": 0.14
+     },
+     {
+      "committed": 0.022,
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/se_mean_t",
+      "regenerated": 0.024
+     },
+     {
+      "committed": 0.0531,
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/two_sided_5/ci95/0",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.0734,
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/two_sided_5/ci95/1",
+      "regenerated": 0.0017
+     },
+     {
+      "committed": 137,
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/two_sided_5/k",
+      "regenerated": 0
+     },
+     {
+      "committed": 0.0624,
+      "path": "/A.gauss.rows700/single/dip_rank365_h28/two_sided_5/rate",
+      "regenerated": 0.0
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 443,
+    "max_abs_numeric_difference": 276,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "A.gauss.rows700"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 443,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "A.gauss.rows700"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "A.gauss.rows700",
+   "worker_cost_s": 12.2
+  },
+  {
+   "base": {
+    "differing_leaves": 189,
+    "first_differences": [
+     {
+      "committed": 1.7319479184152442e-14,
+      "path": "/D.gjr/max_abs_diff_lab_vs_independent",
+      "regenerated": Infinity
+     },
+     {
+      "committed": 40,
+      "path": "/D.gjr/single/f0_rare_h28/batches/0",
+      "regenerated": 13
+     },
+     {
+      "committed": 0.0467,
+      "path": "/D.gjr/single/f0_rare_h28/favourable_5/ci95/0",
+      "regenerated": 0.049
+     },
+     {
+      "committed": 0.067,
+      "path": "/D.gjr/single/f0_rare_h28/favourable_5/ci95/1",
+      "regenerated": 0.0697
+     },
+     {
+      "committed": 112,
+      "path": "/D.gjr/single/f0_rare_h28/favourable_5/k",
+      "regenerated": 117
+     },
+     {
+      "committed": 0.056,
+      "path": "/D.gjr/single/f0_rare_h28/favourable_5/rate",
+      "regenerated": 0.0585
+     },
+     {
+      "committed": 0.03,
+      "path": "/D.gjr/single/f0_rare_h28/mean_t",
+      "regenerated": 0.033
+     },
+     {
+      "committed": 0.0354,
+      "path": "/D.gjr/single/f0_rare_h28/two_sided_5/ci95/0",
+      "regenerated": 0.0413
+     },
+     {
+      "committed": 0.0533,
+      "path": "/D.gjr/single/f0_rare_h28/two_sided_5/ci95/1",
+      "regenerated": 0.0604
+     },
+     {
+      "committed": 87,
+      "path": "/D.gjr/single/f0_rare_h28/two_sided_5/k",
+      "regenerated": 100
+     },
+     {
+      "committed": 0.0435,
+      "path": "/D.gjr/single/f0_rare_h28/two_sided_5/rate",
+      "regenerated": 0.05
+     },
+     {
+      "committed": 0.0413,
+      "path": "/D.gjr/single/f0_rare_h28/unfavourable_5/ci95/0",
+      "regenerated": 0.0404
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 389,
+    "max_abs_numeric_difference": 36,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "D.gjr"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 389,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "D.gjr"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "D.gjr",
+   "worker_cost_s": 11.4
+  },
+  {
+   "base": {
+    "differing_leaves": 5,
+    "first_differences": [
+     {
+      "committed": 0.596,
+      "path": "/M.volbreak1.8.trend3.gauss/single/f0_raw_h28_min/two_sided_5/ci95/0",
+      "regenerated": 0.0
+     },
+     {
+      "committed": 0.6386,
+      "path": "/M.volbreak1.8.trend3.gauss/single/f0_raw_h28_min/two_sided_5/ci95/1",
+      "regenerated": 0.0019
+     },
+     {
+      "committed": 1235,
+      "path": "/M.volbreak1.8.trend3.gauss/single/f0_raw_h28_min/two_sided_5/k",
+      "regenerated": 0
+     },
+     {
+      "committed": 0.6175,
+      "path": "/M.volbreak1.8.trend3.gauss/single/f0_raw_h28_min/two_sided_5/rate",
+      "regenerated": 0.0
+     },
+     {
+      "committed": "FAIL",
+      "path": "/M.volbreak1.8.trend3.gauss/single/f0_raw_h28_min/two_sided_5/verdict",
+      "regenerated": "clear"
+     }
+    ],
+    "identical": false,
+    "leaves_compared": 39,
+    "max_abs_numeric_difference": 1235,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "M.volbreak1.8.trend3.gauss"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "7b0b9050087b98b6517e08e1a1cfa9ed6cb3bdc90e8dd6682c114210fcc653a7"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 39,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "M.volbreak1.8.trend3.gauss"
+    ],
+    "produced": true,
+    "provenance": {
+     "code_sha256": "106ae041abe11298611252ed1351207915a2fb1ac5773ba0f2e246e03c07d292",
+     "lab_compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+    }
+   },
+   "unit": "M.volbreak1.8.trend3.gauss",
+   "worker_cost_s": 1.2
+  }
+ ],
+ "verification": {
+  "tests_at_base": {
+   "command": "python -m unittest discover -s validation/val01 -p test_*.py",
+   "errors": 0,
+   "exit": 1,
+   "failing": [
+    "test_lab_and_independent_statistics_agree_on_fixed_inputs (test_val01.AgreementTest.test_lab_and_independent_statistics_agree_on_fixed_inputs)",
+    "test_one_world_of_a_cell_is_deterministic (test_val01.AgreementTest.test_one_world_of_a_cell_is_deterministic)"
+   ],
+   "failures": 2,
+   "ok": false,
+   "ran": 18,
+   "skipped": 0
+  },
+  "tests_at_task_commit": {
+   "command": "python -m unittest discover -s validation/val01 -p test_*.py",
+   "errors": 0,
+   "exit": 0,
+   "failing": [],
+   "failures": 0,
+   "ok": true,
+   "ran": 18,
+   "skipped": 0
+  }
+ }
+}

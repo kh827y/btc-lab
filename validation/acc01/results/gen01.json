@@ -1,0 +1,44 @@
+{
+ "artifact_directories_unchanged_by_the_commands": true,
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "check_gen01b": {
+  "command": "python -m lab.gen01a --check docs/lab/results/gen01b",
+  "exit": 0,
+  "output": [
+   "artifacts match"
+  ]
+ },
+ "driver": "validation/acc01/acc01_partc.py",
+ "driver_sha256": "66f1cd6d0a3dc358eba9c242cf03b070d1f7a65917d50e90d5fe2b901f075845",
+ "extra_support_sha256": {
+  "validation/acc01/acc01_parta.py": "258689394271c1952398d5b6db238d57d56ea18b2235bfe2a1b59800b445fd54"
+ },
+ "format": "btc-lab/acc01-result/1",
+ "intact_gen01a": {
+  "command": "python -m lab.gen01a --intact docs/lab/results/gen01a",
+  "exit": 0,
+  "output": [
+   "intact"
+  ]
+ },
+ "result": "gen01",
+ "summary": {
+  "all_as_stated_in_the_handoffs": true
+ },
+ "support_sha256": {
+  "validation/acc01/acc01_common.py": "7716b44f235681db5fa2e9eec8a05b44761209006555e1d2fb52ef5748a8ea70",
+  "validation/acc01/declaration.json": "d32481927c816b411dff25479d3ce6435f8aa429f90bfdb61c3462d448939151"
+ },
+ "task": "GEN-01",
+ "test_run": false,
+ "tests": {
+  "command": "python -m unittest tests.test_lab_gen01a",
+  "errors": 0,
+  "exit": 0,
+  "failing": [],
+  "failures": 0,
+  "ok": true,
+  "ran": 44,
+  "skipped": 0
+ }
+}

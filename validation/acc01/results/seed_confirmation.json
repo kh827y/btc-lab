@@ -1,0 +1,344 @@
+{
+ "all_confirmed": true,
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "coordinator_block": [
+  127000000,
+  127099999
+ ],
+ "driver": "validation/acc01/acc01_seeds.py",
+ "driver_sha256": "8b1019856bd94a795190f150846deb305b7f59fc2595e1677ae262c47495cc12",
+ "format": "btc-lab/acc01-result/1",
+ "result": "seed_confirmation",
+ "rule": "validation/acc01/acc01_seeds.py: (1) no handoff, WORKSTREAMS.md entry or task source file contains an integer in 127000000-127099999 in any digit grouping; (2) the seed ranges each handoff or source declares (transcribed in `declared_ranges` with file and line evidence checked by the script) do not intersect the coordinator block or, for DATA-01, stream 11.",
+ "support_sha256": {
+  "validation/acc01/acc01_common.py": "7716b44f235681db5fa2e9eec8a05b44761209006555e1d2fb52ef5748a8ea70",
+  "validation/acc01/declaration.json": "d32481927c816b411dff25479d3ce6435f8aa429f90bfdb61c3462d448939151"
+ },
+ "tasks": {
+  "BENCH-01": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "docs/lab/handoffs/BENCH-01.md",
+       "found": true,
+       "pattern": "`tune` 0.999, `dev` 1000.99.999, `oracle` 100.000.199.999"
+      }
+     ],
+     "integers": [
+      0,
+      199999
+     ],
+     "meets_coordinator_block": false,
+     "what": "tune 0-999, dev 1000-99999, oracle 100000-199999"
+    },
+    {
+     "evidence": [
+      {
+       "file": "docs/lab/handoffs/BENCH-01.md",
+       "found": true,
+       "pattern": "No owner key exists; the protected suite has never been run"
+      }
+     ],
+     "integers": null,
+     "meets_coordinator_block": false,
+     "what": "protected seeds derive from an owner key; the handoff states that no key exists and that the protected suite was never run, so no such integer was drawn"
+    }
+   ],
+   "files_scanned": 18,
+   "namespace": 103
+  },
+  "CONF-01A": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "lab/conf01a_worlds.py",
+       "found": true,
+       "pattern": "SEEDS = \\{\"test\": \\(0, 1_000\\), \"tune\": \\(10_000, 20_000\\), \"report\": \\(50_000, 100_000\\)\\}"
+      }
+     ],
+     "integers": [
+      0,
+      99999
+     ],
+     "meets_coordinator_block": false,
+     "what": "test 0-999, tune 10000-19999, report 50000-99999"
+    }
+   ],
+   "files_scanned": 17,
+   "namespace": 123
+  },
+  "DATA-01": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "docs/lab/handoffs/DATA-01.md",
+       "found": true,
+       "pattern": "streams 1, 2 and 3 are used"
+      },
+      {
+       "file": "lab/pit/fixtures.py",
+       "found": true,
+       "pattern": "STREAM_TEST, STREAM_REPORT = 1, 2"
+      },
+      {
+       "file": "lab/pit/selfcheck.py",
+       "found": true,
+       "pattern": "1_000_000 \\+ seed"
+      }
+     ],
+     "integers": [
+      0,
+      1999999
+     ],
+     "meets_coordinator_block": false,
+     "what": "streams 1 (tests), 2 (report), 3 (confirmation) of namespace 105; seed integers 0..trials-1 and 1000000+seed"
+    }
+   ],
+   "files_scanned": 19,
+   "namespace": 105,
+   "stream_11_mentioned_in": [],
+   "streams_in_committed_results": [
+    2,
+    3
+   ]
+  },
+  "DEC-01": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "lab/decision.py",
+       "found": true,
+       "pattern": "SEEDS = \\{\"dev\": 104_000_000, \"report\": 104_500_000\\}"
+      },
+      {
+       "file": "docs/lab/handoffs/DEC-01.md",
+       "found": true,
+       "pattern": "development from 104000000"
+      }
+     ],
+     "integers": [
+      104000000,
+      104999999
+     ],
+     "meets_coordinator_block": false,
+     "what": "development from 104000000, reporting from 104500000"
+    },
+    {
+     "evidence": [
+      {
+       "file": "lab/decision.py",
+       "found": true,
+       "pattern": "default_rng\\(\\[NAMESPACE, 99, 0\\]\\)"
+      }
+     ],
+     "integers": [
+      0,
+      0
+     ],
+     "meets_coordinator_block": false,
+     "what": "selfcheck identity inputs, stream 99 seed 0"
+    }
+   ],
+   "files_scanned": 8,
+   "namespace": 104
+  },
+  "GEN-01A": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "docs/lab/handoffs/GEN-01B.md",
+       "found": true,
+       "pattern": "tests use fixture seeds 0-39 and latent seed 51"
+      }
+     ],
+     "integers": [
+      0,
+      51
+     ],
+     "meets_coordinator_block": false,
+     "what": "fixture seeds 0-39 and latent seed 51 (namespace 122, streams 0-5)"
+    }
+   ],
+   "files_scanned": 31,
+   "namespace": 122
+  },
+  "GEN-01B": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "docs/lab/handoffs/GEN-01B.md",
+       "found": true,
+       "pattern": "Artifacts use fixture seeds 0-3"
+      },
+      {
+       "file": "docs/lab/handoffs/GEN-01B.md",
+       "found": true,
+       "pattern": "has not been drawn from"
+      }
+     ],
+     "integers": [
+      0,
+      51
+     ],
+     "meets_coordinator_block": false,
+     "what": "fixture seeds 0-3 and 0-7 in artifacts, 0-39 and 51 in tests; stream 6 not drawn"
+    }
+   ],
+   "files_scanned": 41,
+   "namespace": 122
+  },
+  "MEM-01": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "tests/test_lab_memory_acceptance.py",
+       "found": true,
+       "pattern": "TUNING, REPORT, TEST = 107_000_000, 107_500_000, 107_900_000"
+      }
+     ],
+     "integers": [
+      107000000,
+      107999999
+     ],
+     "meets_coordinator_block": false,
+     "what": "tuning 107000000, report 107500000, tests 107900000; streams add 10000"
+    }
+   ],
+   "files_scanned": 16,
+   "namespace": 107
+  },
+  "SEARCH-01": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "lab/adaptive.py",
+       "found": true,
+       "pattern": "SEEDS = \\{\"tune\": 106_000_000, \"report\": 106_500_000\\}"
+      }
+     ],
+     "integers": [
+      106000000,
+      106999999
+     ],
+     "meets_coordinator_block": false,
+     "what": "tuning from 106000000, reporting from 106500000"
+    }
+   ],
+   "files_scanned": 9,
+   "namespace": 106
+  },
+  "STAT-01": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "lab/sizemap.py",
+       "found": true,
+       "pattern": "SEEDS = \\{\"stress\": \\{\"tune\": 10_000, \"report\": 50_000\\},"
+      },
+      {
+       "file": "lab/sizemap.py",
+       "found": true,
+       "pattern": "\"lab\": \\{\"tune\": 200_000, \"report\": 300_000\\}\\}"
+      }
+     ],
+     "integers": [
+      10000,
+      399999
+     ],
+     "meets_coordinator_block": false,
+     "what": "stress worlds tune 10000 / report 50000; lab.worlds tune 200000 / report 300000"
+    }
+   ],
+   "files_scanned": 18,
+   "namespace": 101
+  },
+  "STAT-02": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "lab/stat02.py",
+       "found": true,
+       "pattern": "SEEDS = \\{\"tune\": 121_000_000, \"report\": 121_600_000\\}"
+      },
+      {
+       "file": "docs/lab/handoffs/STAT-02.md",
+       "found": true,
+       "pattern": "121 800 000.121 854 999"
+      }
+     ],
+     "integers": [
+      121000000,
+      121854999
+     ],
+     "meets_coordinator_block": false,
+     "what": "every range of the handoff table, 121000000-121854999"
+    }
+   ],
+   "files_scanned": 40,
+   "namespace": 121
+  },
+  "VAL-01": {
+   "confirmed": true,
+   "coordinator_integers_found": {},
+   "declared_ranges": [
+    {
+     "evidence": [
+      {
+       "file": "validation/val01/worlds.py",
+       "found": true,
+       "pattern": "TUNING_SEED0 = 0"
+      },
+      {
+       "file": "validation/val01/worlds.py",
+       "found": true,
+       "pattern": "REPORT_SEED0 = 1_000_000"
+      },
+      {
+       "file": "validation/val01/worlds.py",
+       "found": true,
+       "pattern": "FIXED_SEED0 = 9_000_000"
+      }
+     ],
+     "integers": [
+      0,
+      9999999
+     ],
+     "meets_coordinator_block": false,
+     "what": "tuning from 0, reporting from 1000000, fixed inputs from 9000000"
+    }
+   ],
+   "files_scanned": 19,
+   "namespace": 102
+  }
+ }
+}

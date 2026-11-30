@@ -1,0 +1,336 @@
+{
+ "base": "95514f61bb82d6013dbfe18a4655c6a8d494901f",
+ "committed_file": "docs/lab/results/stat01/report.json",
+ "committed_provenance": {
+  "code_sha256": "ed74f17f3cf3bfb387361b9f4d3004cbc05a1080d6114eee0471a788125a07fe",
+  "compute_fingerprint": "113ad4f591ea46b1283f19cd9ce01da8d98d3568dcee47e30f9daf3d484464d0"
+ },
+ "determinism": {
+  "one_worker": {
+   "differing_leaves": 0,
+   "first_differences": [],
+   "identical": true,
+   "leaves_compared": 207,
+   "max_abs_numeric_difference": 0.0,
+   "only_in_committed": 0,
+   "only_in_regenerated": 0
+  },
+  "one_worker_equals_two_workers": true,
+  "produced": true,
+  "second_run": {
+   "differing_leaves": 0,
+   "first_differences": [],
+   "identical": true,
+   "leaves_compared": 207,
+   "max_abs_numeric_difference": 0.0,
+   "only_in_committed": 0,
+   "only_in_regenerated": 0
+  },
+  "two_runs_identical": true,
+  "unit": "probe_b__grid__700_0.0_0.999__b0__r2500"
+ },
+ "driver": "validation/acc01/acc01_partb.py",
+ "driver_sha256": "c27379328c53acbdcd4710182ac02789262258472b7f827d3bc60fea70448a8c",
+ "extra_support_sha256": {
+  "validation/acc01/acc01_parta.py": "258689394271c1952398d5b6db238d57d56ea18b2235bfe2a1b59800b445fd54"
+ },
+ "format": "btc-lab/acc01-result/1",
+ "result": "stat01",
+ "runner": "lab.sizemap.Runner('report', workers, 1.0, <work dir>).single / .family with the arguments lab.sizemap.run uses for that build",
+ "sample": {
+  "generator": [
+   127,
+   3,
+   50000000
+  ],
+  "run_here": 5,
+  "sampled": 5,
+  "share_of_all_units_by_worker_cost": 0.0425,
+  "units": 47,
+  "worker_cost_s": 354.7
+ },
+ "summary": {
+  "identical_at_base": 5,
+  "identical_at_task_commit": 5,
+  "not_produced": [],
+  "units": 5
+ },
+ "support_sha256": {
+  "validation/acc01/acc01_common.py": "7716b44f235681db5fa2e9eec8a05b44761209006555e1d2fb52ef5748a8ea70",
+  "validation/acc01/declaration.json": "d32481927c816b411dff25479d3ce6435f8aa429f90bfdb61c3462d448939151"
+ },
+ "task": "STAT-01",
+ "test_run": false,
+ "units": [
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 207,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "family"
+    ],
+    "produced": true,
+    "provenance": {
+     "beta": 0.0,
+     "code_sha256": "de4e54de15249d6cedc63876635e2c0a79e5fea8316ea27de16e4b20e59542d2",
+     "family": "grid",
+     "kind": [
+      700,
+      0.0,
+      0.999
+     ],
+     "section": "probe_b"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 207,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "family"
+    ],
+    "produced": true,
+    "provenance": {
+     "beta": 0.0,
+     "code_sha256": "8eb975f08332b2cf1cc730bfea4c596ebc04ad54867a5286b7d6c30b8dd95f00",
+     "family": "grid",
+     "kind": [
+      700,
+      0.0,
+      0.999
+     ],
+     "section": "probe_b"
+    }
+   },
+   "unit": "probe_b__grid__700_0.0_0.999__b0__r2500",
+   "worker_cost_s": 162.3
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 207,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "family"
+    ],
+    "produced": true,
+    "provenance": {
+     "beta": 0.0,
+     "code_sha256": "de4e54de15249d6cedc63876635e2c0a79e5fea8316ea27de16e4b20e59542d2",
+     "family": "level",
+     "kind": [
+      700,
+      0.003,
+      0.995
+     ],
+     "section": "probe_b"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 207,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "family"
+    ],
+    "produced": true,
+    "provenance": {
+     "beta": 0.0,
+     "code_sha256": "8eb975f08332b2cf1cc730bfea4c596ebc04ad54867a5286b7d6c30b8dd95f00",
+     "family": "level",
+     "kind": [
+      700,
+      0.003,
+      0.995
+     ],
+     "section": "probe_b"
+    }
+   },
+   "unit": "probe_b__level__700_0.003_0.995__b0__r4000",
+   "worker_cost_s": 149.7
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 1155,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "cells",
+     "families",
+     "seeds"
+    ],
+    "produced": true,
+    "provenance": {
+     "beta": 0.06,
+     "code_sha256": "de4e54de15249d6cedc63876635e2c0a79e5fea8316ea27de16e4b20e59542d2",
+     "family": null,
+     "kind": "linear",
+     "section": "single_power"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 1155,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "cells",
+     "families",
+     "seeds"
+    ],
+    "produced": true,
+    "provenance": {
+     "beta": 0.06,
+     "code_sha256": "8eb975f08332b2cf1cc730bfea4c596ebc04ad54867a5286b7d6c30b8dd95f00",
+     "family": null,
+     "kind": "linear",
+     "section": "single_power"
+    }
+   },
+   "unit": "single_power__linear__b0.06",
+   "worker_cost_s": 11.6
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 1299,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "cells",
+     "families",
+     "seeds"
+    ],
+    "produced": true,
+    "provenance": {
+     "beta": 0.0,
+     "code_sha256": "de4e54de15249d6cedc63876635e2c0a79e5fea8316ea27de16e4b20e59542d2",
+     "family": null,
+     "kind": "null_iid",
+     "section": "probe_a"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 1299,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "cells",
+     "families",
+     "seeds"
+    ],
+    "produced": true,
+    "provenance": {
+     "beta": 0.0,
+     "code_sha256": "8eb975f08332b2cf1cc730bfea4c596ebc04ad54867a5286b7d6c30b8dd95f00",
+     "family": null,
+     "kind": "null_iid",
+     "section": "probe_a"
+    }
+   },
+   "unit": "probe_a__null_iid__b0",
+   "worker_cost_s": 19.4
+  },
+  {
+   "base": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 1155,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "cells",
+     "families",
+     "seeds"
+    ],
+    "produced": true,
+    "provenance": {
+     "beta": 0.12,
+     "code_sha256": "de4e54de15249d6cedc63876635e2c0a79e5fea8316ea27de16e4b20e59542d2",
+     "family": null,
+     "kind": "linear",
+     "section": "single_power"
+    }
+   },
+   "task_commit": {
+    "differing_leaves": 0,
+    "first_differences": [],
+    "identical": true,
+    "leaves_compared": 1155,
+    "max_abs_numeric_difference": 0.0,
+    "only_in_committed": 0,
+    "only_in_regenerated": 0,
+    "pieces": [
+     "cells",
+     "families",
+     "seeds"
+    ],
+    "produced": true,
+    "provenance": {
+     "beta": 0.12,
+     "code_sha256": "8eb975f08332b2cf1cc730bfea4c596ebc04ad54867a5286b7d6c30b8dd95f00",
+     "family": null,
+     "kind": "linear",
+     "section": "single_power"
+    }
+   },
+   "unit": "single_power__linear__b0.12",
+   "worker_cost_s": 11.7
+  }
+ ],
+ "verification": {
+  "tests_at_base": {
+   "command": "python -m unittest tests.test_lab_inference tests.test_lab_inference_core",
+   "errors": 0,
+   "exit": 0,
+   "failing": [],
+   "failures": 0,
+   "ok": true,
+   "ran": 38,
+   "skipped": 0
+  },
+  "tests_at_task_commit": {
+   "command": "python -m unittest tests.test_lab_inference tests.test_lab_inference_core",
+   "errors": 0,
+   "exit": 0,
+   "failing": [],
+   "failures": 0,
+   "ok": true,
+   "ran": 38,
+   "skipped": 0
+  }
+ }
+}
