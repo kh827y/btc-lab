@@ -193,3 +193,18 @@ class LocalDockerTest(unittest.TestCase):
                     self.skipTest("Symlink creation unavailable")
                 with self.assertRaises(ValueError):
                     d.market_mounts()
+
+    def test_growing_repository_member_limit(self):
+        commit="b"*40
+        prefix="btc-lab-"+commit+"/"
+        buf=io.BytesIO()
+        with zipfile.ZipFile(buf,"w") as z:
+            z.writestr(prefix+"docker_unit_task.py","pass")
+            z.writestr(prefix+"tests/test_example.py","pass")
+            for i in range(510):
+                z.writestr(prefix+"docs/file"+str(i)+".txt","x")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(d,"ROOT",Path(tmp)):
+            code=Path(tmp)/"code"
+            code.mkdir()
+            d.unpack_code(buf.getvalue(),code,commit)
+            self.assertTrue((code/"docs/file509.txt").is_file())

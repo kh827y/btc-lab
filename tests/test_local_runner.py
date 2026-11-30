@@ -353,3 +353,49 @@ class LocalRunnerTest(unittest.TestCase):
                 r.fetch_public_resource("https://example.com/data",100)
             sock.connect.assert_called_once_with(("8.8.8.8",443))
             context.wrap_socket.assert_called_once_with(sock,server_hostname="example.com")
+
+    def test_bulk_campaign_gaps_resume_and_refusal(self):
+        from types import SimpleNamespace
+        from urllib.error import HTTPError
+        job={"id":"bulk","task":"public_acquire","commit":"a"*40}
+        items=[dict(id="item-"+str(i),url="https://example.com/"+str(i),
+                    revision="v1",max_bytes=100,sha256=None) for i in range(132)]
+        plan=dict(version="public-acquire-v2",items=items)
+        def reader(url,**kw):
+            return json.dumps({"sha":job["commit"]} if url.endswith("/commits/main") else plan).encode()
+        calls=[]
+        def fetch(url,cap):
+            calls.append(url)
+            if url.endswith("/2"):
+                raise r.PublicResourceCap("size")
+            if url.endswith("/3"):
+                raise HTTPError(url,404,"missing",None,None)
+            return b"fixture"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(r,"ROOT",Path(tmp)), patch.object(r.shutil,"disk_usage",return_value=SimpleNamespace(free=32*1024**3)):
+            first=r.public_acquire_result(job,reader,fetch,lambda _:None)
+            self.assertEqual(first["status"],"partial")
+            self.assertEqual((first["requests"],first["stored_items"],first["gap_items"]),(132,130,2))
+            self.assertEqual(first["unattempted_items"],0)
+            self.assertEqual(len(list(Path(tmp).rglob("*.blob"))),130)
+            plan["items"]=[x for x in items if x["id"] not in ("item-2","item-3")]
+            cached=r.public_acquire_result(job,reader,lambda *_:self.fail("redownload"),lambda _:None)
+            self.assertEqual((cached["status"],cached["requests"]),("ok",0))
+            plan["items"]=[{**x,"revision":"fresh"} for x in items[:3]]
+            def refused(url,cap):
+                raise HTTPError(url,429,"rate limited",None,None)
+            bad=r.public_acquire_result(job,reader,refused,lambda _:None)
+            self.assertEqual((bad["status"],bad["requests"],bad["unattempted_items"]),("error",1,2))
+            self.assertEqual(bad["items"][0]["http_status"],429)
+            from threading import Event
+            stop=Event()
+            stop.set()
+            paused=r.public_acquire_result(job,reader,lambda *_:self.fail("request after stop"),lambda _:None,stop)
+            self.assertEqual(paused["requests"],0)
+            self.assertEqual(paused["items"][0]["reason"],"owner_stop")
+            with patch.object(r.shutil,"disk_usage",return_value=SimpleNamespace(free=r.BULK_MIN_FREE)):
+                full=r.public_acquire_result(job,reader,lambda *_:self.fail("disk reserve"),lambda _:None)
+                self.assertEqual(full["items"][0]["reason"],"free_space")
+            plan["version"]="public-acquire-v1"
+            plan["items"]=items
+            with self.assertRaises(ValueError):
+                r.public_acquire_result(job,reader,fetch,lambda _:None)

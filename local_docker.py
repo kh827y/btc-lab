@@ -148,7 +148,7 @@ def unpack_code(raw,code,commit):
     total=0
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         infos=z.infolist()
-        if len(infos)>500:
+        if len(infos)>2000:
             raise ValueError("Too many ZIP members")
         for info in infos:
             parts=info.filename.rstrip("/").split("/")
