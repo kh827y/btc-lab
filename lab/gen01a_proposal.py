@@ -142,7 +142,7 @@ def check_pack(pack):
             bad.append("the recorded digest is not the digest of the content")
         if len(canonical_json(pack)) > CONTEXT_BYTES:
             bad.append(f"more than {CONTEXT_BYTES} bytes")
-    except (TypeError, ValueError) as e:
+    except (TypeError, ValueError, RecursionError) as e:    # GEN-01C (C36): too deep to encode
         bad.append(f"not canonical JSON ({type(e).__name__})")
     return sorted(set(bad))
 
@@ -153,12 +153,19 @@ def context(ledger, boundaries=None, limit=CONTEXT_TRIALS):
     This is the only way anything about past research reaches a prompt. The allow-list, the
     removal of author text and the canary check are MEM-01's; the check here is a second look
     at the result, not a second mechanism.
+
+    GEN-01C (C35): `limit` trials of valid specs can be longer than the byte bound, and a long
+    ledger is not an attack. The bound stays; the pack is asked for again with fewer trials,
+    the most recent ones, until it fits. It is still built by MEM-01 only, the result is
+    deterministic in the ledger, and whatever does not pass the check is refused as before.
     """
     from .ledger import Ledger
     from .memory import context_pack
     if not isinstance(ledger, Ledger):
         raise ContextError("a ledger is required: a pack is built here, never accepted")
     pack = context_pack(ledger, limit, boundaries)
+    while len(pack["trials"]) > 1 and len(canonical_json(pack)) > CONTEXT_BYTES:
+        pack = context_pack(ledger, max(1, len(pack["trials"]) * 3 // 4), boundaries)
     problems = check_pack(pack)
     if problems:
         raise ContextError("; ".join(problems))
