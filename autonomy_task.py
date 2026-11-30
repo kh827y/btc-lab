@@ -1,4 +1,4 @@
-"""Targeted daily recovery overlay; preserve monthly archives and all discrepancies."""
+"""Materialize verified hourly reference series with missing-only recovery and extend source catalog."""
 import json
 import csv
 import sys
@@ -98,138 +98,136 @@ def parse(raw,name,family,a,b):
     return parse_rows(rows(raw,name),family,a,b)
 
 
-SPECS=(("markPriceKlines",date(2026,6,29)),("indexPriceKlines",date(2026,6,29)),
-       ("premiumIndexKlines",date(2026,6,29)),("klines",date(2024,10,28)))
 PRIOR=Path("/prior")
-AUDIT=PRIOR/"autonomy-binance-mark-index-verify-001"
-GAPS=PRIOR/"autonomy-mark-index-gap-catalog-002"
-def raw_map(raw,name):
-    rr=rows(raw,name)
-    if rr and rr[0][0] in ("open_time","openTime"):rr=rr[1:]
-    out={}
-    for row in rr:
-        if len(row)!=12:raise ValueError("raw row shape")
-        t=int(row[0])
-        if t in out:raise ValueError("duplicate raw time")
-        out[t]=row
-    return out
+CAT="autonomy-mark-index-gap-catalog-002"
+AUDIT="autonomy-binance-mark-index-verify-001"
+RECOVERY="autonomy-binance-reference-gap-verify-001"
+CURRENT="autonomy-binance-reference-consolidate-001"
+CAP=16*1024*1024
 
-def equal_raw(a,b):
-    # Compare all 12 source fields, including volume/count/ignore fields.
-    return all(Decimal(x)==Decimal(y) for x,y in zip(a,b))
+def doc(job,name):
+    raw=read(PRIOR/job/name,CAP)
+    obj=json.loads(raw,object_pairs_hook=unique_object)
+    if obj.get("research_eligible") is not False:
+        raise ValueError("source admission")
+    return obj,sha(raw),len(raw)
 
-def missing_only(old,new,missing):
-    if set(new)-set(old)-set(missing):raise ValueError("unlisted missing hour")
-    conflicts=[t for t in sorted(set(new)&set(old)) if not equal_raw(old[t],new[t])]
-    return sorted(set(new)&set(missing)),conflicts
+def merge(old,new,expected_missing):
+    if set(old)&set(new) or not set(new)<=set(expected_missing):
+        raise ValueError("overlay conflict")
+    return {**old,**new}
 
 def self_test():
-    a=["1"]*12
-    b=["1.0"]*12
-    assert equal_raw(a,b)
-    assert missing_only({0:a},{0:b,1:a},{1})==([1],[])
-    b[7]="2"
-    assert missing_only({0:a},{0:b,1:a},{1})==([1],[0])
-    try:missing_only({}, {1:a}, {2})
-    except ValueError:pass
-    else:raise AssertionError("unlisted recovery accepted")
+    assert merge({1:"a"},{2:"b"},{2})=={1:"a",2:"b"}
+    for candidate in ({1:"b"},{3:"c"}):
+        try:merge({1:"a"},candidate,{2})
+        except ValueError:pass
+        else:raise AssertionError("unsafe overlay")
 
 def run():
     self_test()
-    pins=pinned("autonomy_reference_gap",8)
-    monthly=pinned("autonomy_mark_index_monthly",120)
-    old=load(AUDIT/"mark_index_audit.json",16*1024*1024)
-    gap=load(GAPS/"mark_index_gap_audit.json")
-    cat=load(GAPS/"unified_source_catalog.json",16*1024*1024)
-    if old["research_eligible"] is not False or gap["research_eligible"] is not False or cat["research_eligible"] is not False or len(cat["entries"])!=24:
-        raise ValueError("prior audit flags")
-    if set(pins)!={family+"-"+d.isoformat()+"-"+suffix for family,d in SPECS for suffix in ("zip","checksum")}:
-        raise ValueError("receipt scope")
-    indexed={e["id"]:e for e in cat["entries"]}
-    e=indexed["binance_mark_index_audit"]
-    if sha(read(AUDIT/"mark_index_audit.json",16*1024*1024))!=e["sha256"]:
-        raise ValueError("prior audit digest")
-    metrics=dict(self_test_pass=True,checksum_pairs_verified=0,recovered_hours=0,overlap_hours=0,overlap_conflicts=0,
-                 rejected_monthly_rows_at_missing_hours=0,failed_families=0,oi_newly_referenced=0,oi_new_reference_outside=0)
-    report={}
-    overlay={}
-    for family,d in SPECS:
-        label=d.isoformat()
-        month=d.replace(day=1)
-        mlabel=label[:7]
-        missing=set(gap["gaps"][family])
-        if missing!=set(old["coverage"][family]["missing_hour_ms"]) or len(missing)!=(1 if family=="klines" else 24) or not missing<=set(range(ms(d),ms(d+timedelta(days=1)),HOUR)):
-            raise ValueError("prior missing grid")
-        result=dict(date=label,missing_before=len(missing))
-        try:
-            raw,name,h=pair(pins,family,"daily",label)
-            metrics["checksum_pairs_verified"]+=1
-            daily=parse(raw,name,family,d,d+timedelta(days=1))
-            if family in FAMILIES:
-                mr,mn,mh=pair(monthly,family,"monthly",mlabel)
-            else:
-                url,mn=identity(family,"monthly",mlabel)
-                mr,mh=read_cached_archive(ROOT/family/mlabel,url,mn)
-            original=[x for x in old["coverage"][family]["source_periods"] if x["period"]==mlabel]
-            if len(original)!=1 or original[0]["source_sha256"]!=mh:raise ValueError("monthly prior source")
-            parsed=parse(mr,mn,family,month,next_month(month))
-            prior={t:r for t,r in parsed.items() if ms(d)<=t<ms(d+timedelta(days=1))}
-            if set(prior)!=set(range(ms(d),ms(d+timedelta(days=1)),HOUR))-missing:
-                raise ValueError("monthly prior coverage")
-            oldraw=raw_map(mr,mn)
-            newraw=raw_map(raw,name)
-            old_accepted={t:oldraw[t] for t in prior}
-            new_accepted={t:newraw[t] for t in daily}
-            candidates,conflicts=missing_only(old_accepted,new_accepted,missing)
-            rejected=[t for t in candidates if t in oldraw]
-            # A rejected monthly row is not a silently replaceable absent row.
-            # Retain candidate separately and do not admit it automatically.
-            approved=[] if conflicts else [t for t in candidates if t not in rejected]
-            result.update(daily_sha256=h,monthly_sha256=mh,daily_valid_hours=len(daily),
-                          overlapping_hours=len(set(prior)&set(daily)),overlap_conflict_hours=conflicts,
-                          rejected_monthly_rows_at_missing_hours=rejected,candidate_hours=candidates,
-                          recovered_hours=len(approved),missing_after=len(missing)-len(approved))
-            metrics["overlap_hours"]+=result["overlapping_hours"]
-            metrics["overlap_conflicts"]+=len(conflicts)
-            metrics["rejected_monthly_rows_at_missing_hours"]+=len(rejected)
-            # Recheck only affected OI slots, with exact previous source hash.
-            if family in ("klines","markPriceKlines") and approved:
-                prior_oi=[x for x in old["oi_days"] if x["date"]==label]
-                q,samples=inspect_day(ROOT/"metrics",d,include_samples=True)
-                if len(prior_oi)!=1 or q["source_sha256"]!=prior_oi[0]["source_sha256"]:
-                    raise ValueError("OI source changed")
-                seen=outside=0
-                with localcontext() as ctx:
-                    ctx.prec=40
-                    for slot,(quantity,value) in samples.items():
-                        t=ms(d)+(slot//12)*HOUR
-                        if t in approved:
-                            seen+=1
-                            ratio=value/quantity
-                            b=daily[t]
-                            outside+=not (Decimal(".9")*Decimal(b["low"])<=ratio<=Decimal("1.1")*Decimal(b["high"]))
-                result.update(oi_newly_referenced=seen,oi_new_reference_outside=outside)
-                metrics["oi_newly_referenced"]+=seen
-                metrics["oi_new_reference_outside"]+=outside
-            overlay[family]=dict(source_sha256=h,monthly_source_sha256=mh,
-                                 rows=[daily[t] for t in approved])
-            metrics["recovered_hours"]+=len(approved)
-            metrics[family+"_recovered_hours"]=len(approved)
-        except ERR as exc:
-            metrics["failed_families"]+=1
-            result.update(error_type=type(exc).__name__,recovered_hours=0,missing_after=len(missing))
-            metrics[family+"_recovered_hours"]=0
-        report[family]=result
-    metrics["remaining_missing_hours"]=73-metrics["recovered_hours"]
-    metrics["all_four_common_hours_after_overlay"]=25512-len(set.union(*(set(gap["gaps"][f])-{r["hour_ms"] for r in overlay.get(f,{}).get("rows",[])} for f,d in SPECS)))
-    with (WORK/"binance_reference_gap_overlay.json").open("x",encoding="utf-8") as out:
-        json.dump(dict(schema="binance-reference-gap-overlay-v1",families=overlay,
-                       research_eligible=False,availability_time_verified=False),out,indent=2,allow_nan=False)
-    with (WORK/"binance_reference_gap_recovery_audit.json").open("x",encoding="utf-8") as out:
-        json.dump(dict(metrics=metrics,details=report,research_eligible=False,availability_time_verified=False,
-                       limitations=["Daily archives are a later source snapshot, not historical PIT proof.",
-                       "No monthly replacement. Overlap conflicts quarantine the family; rejected monthly rows not auto-filled.",
-                       "OI diagnostic is broad range plausibility only."]),out,indent=2,allow_nan=False)
+    cat,ch,_=doc(CAT,"unified_source_catalog.json")
+    if cat["schema"]!="btc-lab-source-catalog-v1" or len(cat["entries"])!=24 or cat["failures"]:
+        raise ValueError("catalog scope")
+    entries=list(cat["entries"])
+    ids=set()
+    for e in entries:
+        if e["id"] in ids or e["research_eligible"] is not False or e["availability_time_verified"] is not False:
+            raise ValueError("entry identity")
+        ids.add(e["id"])
+        for field in ("job","file"):
+            if not isinstance(e[field],str) or Path(e[field]).name!=e[field] or e[field] in (".",".."):
+                raise ValueError("entry path")
+        raw=read(PRIOR/e["job"]/e["file"],CAP)
+        if sha(raw)!=e["sha256"] or len(raw)!=e["bytes"]:
+            raise ValueError("catalog digest changed")
+    audit,ah,_=doc(AUDIT,"mark_index_audit.json")
+    gaps,_,_=doc(CAT,"mark_index_gap_audit.json")
+    rec,rh,rn=doc(RECOVERY,"binance_reference_gap_recovery_audit.json")
+    overlay,oh,on=doc(RECOVERY,"binance_reference_gap_overlay.json")
+    if audit["failed_periods"] or rec["metrics"]["recovered_hours"]!=72 or rec["metrics"]["overlap_conflicts"]!=0 or rec["metrics"]["failed_families"]!=0 or overlay["schema"]!="binance-reference-gap-overlay-v1":
+        raise ValueError("prior recovery identity")
+    def append(key,job,name,h,n,kind,coverage,checkpoint):
+        if key in ids:raise ValueError("duplicate catalog entry")
+        ids.add(key)
+        entries.append(dict(id=key,job=job,file=name,sha256=h,bytes=n,kind=kind,coverage=coverage,checkpoint=checkpoint,
+                            research_eligible=False,availability_time_verified=False,
+                            limitation="Archive snapshot with explicit missing slots; no historical availability proof."))
+    append("binance_reference_gap_overlay",RECOVERY,"binance_reference_gap_overlay.json",oh,on,"product",{"series_hour_rows":72},"DATA-86")
+    append("binance_reference_gap_recovery_audit",RECOVERY,"binance_reference_gap_recovery_audit.json",rh,rn,"audit",rec["metrics"],"DATA-86")
+    nov=pinned("autonomy_nov_hourly",112)
+    grid=set(range(ms(FIRST),ms(END),HOUR))
+    allsets={}
+    metrics=dict(self_test_pass=True,previous_catalog_entries_verified=24,reference_pairs_rechecked=0,overlay_rows=0)
+    summary={}
+    for family in (*FAMILIES,*REFS):
+        cov=audit["coverage"][family]
+        oldmissing=set(cov["missing_hour_ms"])
+        if oldmissing!=set(gaps["gaps"][family]):raise ValueError("gap mismatch")
+        if family in FAMILIES:
+            obj,h,_=doc(AUDIT,family+".json")
+            if obj["quality"]!=cov or obj["family"]!=family or obj["schema"]!="binance-mark-index-hourly-v1":
+                raise ValueError("prior product")
+            bars={row["hour_ms"]:row for row in obj["rows"]}
+            if len(bars)!=len(obj["rows"]):raise ValueError("duplicate source row")
+        else:
+            bars={}
+            expected={x["period"]:x for x in cov["source_periods"]}
+            for kind,label,lo,hi in periods():
+                if kind=="daily":
+                    raw,name,h=pair(nov,family,kind,label)
+                else:
+                    url,name=identity(family,kind,label)
+                    raw,h=read_cached_archive(ROOT/family/label,url,name)
+                p=parse(raw,name,family,lo,hi)
+                if expected[label]["source_sha256"]!=h or expected[label]["hours"]!=len(p) or bars.keys()&p.keys():
+                    raise ValueError("reference provenance")
+                if family=="klines":
+                    rr=rows(raw,name)
+                    if rr and rr[0][0] in ("open_time","openTime"):rr=rr[1:]
+                    for r in rr:
+                        t=int(r[0])
+                        if t in p:
+                            count=int(r[8])
+                            if count<0:raise ValueError("negative trade count")
+                            p[t].update(base_volume=r[5],quote_volume=r[7],trade_count=count,taker_buy_base=r[9],taker_buy_quote=r[10])
+                bars.update(p)
+                metrics["reference_pairs_rechecked"]+=1
+        if set(bars)!=grid-oldmissing:raise ValueError("base grid")
+        supplement=overlay["families"][family]
+        new={r["hour_ms"]:r for r in supplement["rows"]}
+        expected_count=0 if family=="klines" else 24
+        if len(new)!=len(supplement["rows"]) or len(new)!=expected_count or supplement["source_sha256"]!=rec["details"][family]["daily_sha256"]:
+            raise ValueError("overlay identity")
+        merged=merge(bars,new,oldmissing)
+        missing=sorted(grid-set(merged))
+        if len(missing)!=(1 if family=="klines" else 0):raise ValueError("final coverage")
+        metrics["overlay_rows"]+=len(new)
+        metrics[family+"_hours"]=len(merged)
+        metrics[family+"_missing_hours"]=len(missing)
+        allsets[family]=set(merged)
+        name=family+"_consolidated.json"
+        quality=dict(expected_hours=len(grid),hours=len(merged),missing_hour_ms=missing,
+                     original_source_periods=cov["source_periods"],overlay_sha256=oh,
+                     overlay_source_sha256=supplement["source_sha256"],overlay_hours=len(new))
+        payload=json.dumps(dict(schema="binance-hourly-reference-consolidated-v1",family=family,contract="USD-M BTCUSDT",
+                                rows=[merged[t] for t in sorted(merged)],quality=quality,
+                                research_eligible=False,availability_time_verified=False),
+                           separators=(",",":"),allow_nan=False).encode()
+        with (WORK/name).open("xb") as out:out.write(payload)
+        append("binance_"+family+"_consolidated",CURRENT,name,sha(payload),len(payload),"product",
+               dict(rows=len(merged),expected_hours=len(grid),missing_hours=len(missing),overlay_hours=len(new)),"DATA-87")
+        summary[family]=quality
+    metrics["all_four_common_hours"]=len(set.intersection(*allsets.values()))
+    metrics["indexed_entries"]=len(entries)
+    metrics["indexed_products"]=sum(e["kind"]=="product" for e in entries)
+    metrics["indexed_audits"]=sum(e["kind"]=="audit" for e in entries)
+    metrics["research_eligible_entries"]=0
+    with (WORK/"unified_source_catalog.json").open("x",encoding="utf-8") as out:
+        json.dump(dict(cat,entries=entries,parent_catalog_sha256=ch,metrics=metrics,
+                       limitations=cat["limitations"]+["Consolidated four Binance reference series using missing-only recovery; original products retained."]),out,indent=2,allow_nan=False)
+    with (WORK/"binance_reference_consolidation_audit.json").open("x",encoding="utf-8") as out:
+        json.dump(dict(metrics=metrics,coverage=summary,research_eligible=False,availability_time_verified=False),out,indent=2,allow_nan=False)
     return metrics
 
 if __name__=="__main__":
