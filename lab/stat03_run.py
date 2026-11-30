@@ -629,6 +629,8 @@ SUITES = {"tune": (S3.BLOCKS["tune_suite"][0], SECTION_SEEDS, S3.BLOCKS["tune_to
           "smoke": (200_000, 5_000, 600_000, 2_000)}
 # (section, type, settings, simulations in tune, simulations in report). The position of a
 # section in this list fixes its seed block; a new section is appended, never inserted.
+MORE = {"specs": ("price", ("dip_rank365", "trend_z200"), None), "rows": (700,), "n_total": 2500, "labels": ("s3",)}
+TUNE_PATHS = ("rgs",)      # tuning suite only: the alternative randomisation measured beside the candidate
 SECTIONS = [
     ("map", "single", {"source": "stress", "kinds": R2.STRESS_NULLS, "specs": "columns", "rows": ROWS4}, 500, 2600),
     ("map_weak", "single", {"source": "stat02", "kinds": ("weak", "endo"), "specs": None, "rows": ROWS4}, 500, 2600),
@@ -667,6 +669,15 @@ SECTIONS = [
                                "rows": (700, 2500)}, 200, 2000),
     ("family_panel", "family", {"source": "stat03", "kinds": ("resp", "respa"), "family": "panel",
                                 "rows": (700, 2500)}, 200, 2000),
+    # Supplements of the price-path sections (reporting only): the two rules that have no test on
+    # part of the observed 700-row paths get further simulations on seeds of their own, so that
+    # their measurements reach 2 000 eligible simulations. The assessment adds a supplement to
+    # the record of the same world, rule, horizon and rows (`lab.stat03_assess.SUPPLEMENT`).
+    ("path_more_stress", "path", dict(source="stress", kinds=("garch",), **MORE), 0, 2200),
+    ("path_more_lab", "path", dict(source="lab", kinds=("null_garch",), **MORE), 0, 2200),
+    ("path_more_endo", "path", dict(source="stat02", kinds=("endo",), **MORE), 0, 2200),
+    ("path_more_market", "path", dict(source="market", kinds=R2.MARKET[:1], **MORE), 0, 2200),
+    ("path_more_asym", "path", dict(source="stat03", kinds=("skew", "lev", "svjump"), **MORE), 0, 2200),
 ]
 # Family cells of the BENCH-01 tournament in which every member is a true null (prefix of the cell
 # id, simulations in tune, in report). Judged by `cell_chunk` with the designs of FAMILY_REPORT.
@@ -721,9 +732,10 @@ def plan(suite, scale=1.0):
                                           n_total=cfg.get("n_total", rows),
                                           designs=cfg.get("designs", FAMILY_REPORT)))
                 else:
+                    more = TUNE_PATHS if kind == "path" and suite == "tune" else ()
                     units.append(dict(base, id=f"{name}|{tag}", specs=cfg["specs"] or world_kind, rows=cfg["rows"],
                                       n_total=cfg.get("n_total", max(cfg["rows"])),
-                                      methods=cfg.get("labels", SINGLE_METHODS)))
+                                      methods=tuple(cfg.get("labels", SINGLE_METHODS)) + more))
     cells = [c for c in T.dev_cells() if c["mode"] == "family"]
     index = 0
     for prefix, tune, report in CELLS:
@@ -809,13 +821,17 @@ def run(suite, workers=2, scale=1.0, work="data/stat-03/work", out=None, only=No
     result = {"format": FORMAT, "suite": suite, "scale": scale, "method": A.METHOD_ID, "constants": A.CONSTANTS,
               "code_sha256": code, "protocol_commit": invocations[0]["git_head"], "namespace": S3.NAMESPACE,
               "nominal": NOMINAL, "sign_flips": FLIPS, "planned_units": len(units), "units": {}}
+    earlier = previous_units(out, result)
     pool = _pool(workers)
     started = time.time()
     try:
         for u in units:
             saved = work / (sha256_hex(json.dumps([u["id"], u["sims"], u["first"], code]).encode())[:24] + ".json")
+            kept = earlier.get(u["id"])
             if saved.is_file():
                 result["units"][u["id"]] = json.loads(saved.read_text("utf-8"))
+            elif kept and kept["sims"] == u["sims"] and kept["seeds"][0] == u["first"]:
+                result["units"][u["id"]] = kept          # finished by an earlier invocation, work directory lost
             else:
                 got = run_unit(u, pool)
                 saved.write_text(json.dumps(got), "utf-8")
@@ -833,12 +849,37 @@ def run(suite, workers=2, scale=1.0, work="data/stat-03/work", out=None, only=No
     return dict(result, invocations=invocations, complete=len(result["units"]) == len(units))
 
 
+def previous_units(path, result):
+    """Units of an earlier, interrupted invocation as far as the result file at `path` holds them:
+    only if that file was written by the same code, method, suite and scale. With them a run
+    resumes from the committed partial file alone, without the work directory, and no finished
+    unit is computed twice."""
+    if not path or not Path(path).is_file():
+        return {}
+    try:
+        old = json.loads(Path(path).read_text("utf-8"))
+    except ValueError:
+        return {}
+    same = all(old.get(k) == result[k] for k in ("format", "suite", "scale", "method", "code_sha256", "namespace"))
+    return dict(old.get("units", {})) if same else {}
+
+
 def write_result(result, path):
     seeds = [u["seeds"] for u in result["units"].values()]
     result = dict(result, seed_block=[min(s[0] for s in seeds), max(s[1] for s in seeds)] if seeds else None,
                   elapsed_s=round(sum(u["elapsed_s"] for u in result["units"].values()), 1))
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    Path(path).write_text(dumps_result(result), encoding="utf-8", newline="\n")
+
+
+def dumps_result(result):
+    """The result file: one line per unit, keys sorted, so that the file stays small and a partial
+    file differs from the next one only by added lines."""
+    head = {k: v for k, v in result.items() if k != "units"}
+    lines = [json.dumps(k) + ":" + json.dumps(v, sort_keys=True, separators=(",", ":"))
+             for k, v in sorted(result["units"].items())]
+    body = json.dumps(head, sort_keys=True, indent=1)
+    return body[:body.rstrip().rstrip("}").rstrip().__len__()] + ',\n "units":{\n' + ",\n".join(lines) + "\n }\n}\n"
 
 
 # -- comparison of two result sets (M1) ---------------------------------------------------------------
