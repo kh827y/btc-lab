@@ -1,0 +1,1059 @@
+{
+ "best": {
+  "breaks": {
+   "mdd/brier": [
+    "fhs:ewma97",
+    "imp:ewma97",
+    "imp:ewma97",
+    "imp:ewma97"
+   ],
+   "mdd/crps": [
+    "fhs:ewma97",
+    "fhs:ewma97",
+    "imp:ewma97",
+    "imp:ewma97"
+   ],
+   "mdd/log": [
+    "fhs:ewma97",
+    "fhs:ewma97",
+    "imp:ewma97",
+    "imp:ewma97"
+   ],
+   "mdd/pinball": [
+    "imp:ewma97",
+    "imp:ewma97",
+    "imp:ewma97",
+    "imp:ewma97"
+   ],
+   "min/brier": [
+    "fhs:ewma97",
+    "imp:ewma97",
+    "imp:ewma97",
+    "imp:ewma97"
+   ],
+   "min/crps": [
+    "fhs:ewma97",
+    "imp:ewma97",
+    "imp:ewma97",
+    "imp:ewma97"
+   ],
+   "min/log": [
+    "fhs:ewma97",
+    "imp:ewma97",
+    "imp:ewma97",
+    "imp:ewma97"
+   ],
+   "min/pinball": [
+    "imp:ewma97",
+    "imp:ewma97",
+    "imp:ewma97",
+    "imp:ewma97"
+   ],
+   "rv/brier": [
+    "fhs:ewma97",
+    "fhs:roll365",
+    "fhs:roll365",
+    "fhs:roll365"
+   ],
+   "rv/crps": [
+    "fhs:ewma97",
+    "fhs:roll90",
+    "fhs:roll90",
+    "fhs:roll90"
+   ],
+   "rv/log": [
+    "fhs:ewma97",
+    "fhs:roll90",
+    "fhs:roll365",
+    "fhs:roll365"
+   ],
+   "rv/mse_log": [
+    "c:ewma97",
+    "ewma97",
+    "ewma97",
+    "ewma97"
+   ],
+   "rv/pinball": [
+    "fhs:ewma97",
+    "fhs:ewma97",
+    "fhs:ewma97",
+    "fhs:ewma97"
+   ],
+   "rv/qlike": [
+    "c:ewma97",
+    "c:ewma97",
+    "c:ewma97",
+    "c:ewma97"
+   ]
+  },
+  "const": {
+   "mdd/brier": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "mdd/crps": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "mdd/log": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "mdd/pinball": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "min/brier": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "min/crps": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "min/log": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "min/pinball": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "rv/brier": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "rv/crps": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "rv/log": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "rv/mse_log": [
+    "c:uncond",
+    "c:garch",
+    "uncond",
+    "uncond"
+   ],
+   "rv/pinball": [
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "rv/qlike": [
+    "uncond",
+    "uncond",
+    "uncond",
+    "uncond"
+   ]
+  },
+  "decline": {
+   "mdd/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "mdd/crps": [
+    "fhs:ewma94",
+    "fhs:garch",
+    "fhs:garch",
+    "imp:ewma97"
+   ],
+   "mdd/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "mdd/pinball": [
+    "imp:ewma94",
+    "imp:ewma94",
+    "imp:ewma97",
+    "imp:ewma97"
+   ],
+   "min/brier": [
+    "fhs:garch",
+    "imp:ewma94",
+    "imp:ewma94",
+    "imp:ewma94"
+   ],
+   "min/crps": [
+    "fhs:ewma94",
+    "fhs:ewma94",
+    "imp:ewma94",
+    "imp:ewma94"
+   ],
+   "min/log": [
+    "fhs:ewma94",
+    "imp:ewma94",
+    "imp:ewma94",
+    "imp:ewma97"
+   ],
+   "min/pinball": [
+    "imp:ewma94",
+    "imp:ewma94",
+    "imp:ewma94",
+    "imp:ewma97"
+   ],
+   "rv/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/mse_log": [
+    "c:garch",
+    "c:garch",
+    "c:garch",
+    "c:garch"
+   ],
+   "rv/pinball": [
+    "imp:garch",
+    "imp:garch",
+    "imp:garch",
+    "imp:garch"
+   ],
+   "rv/qlike": [
+    "c:garch",
+    "c:garch",
+    "c:garch",
+    "c:garch"
+   ]
+  },
+  "garch_t": {
+   "mdd/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "mdd/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "mdd/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "mdd/pinball": [
+    "fhs:garch",
+    "imp:garch",
+    "imp:garch",
+    "imp:garch"
+   ],
+   "min/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "min/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "min/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "min/pinball": [
+    "fhs:garch",
+    "imp:garch",
+    "imp:garch",
+    "imp:garch"
+   ],
+   "rv/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/mse_log": [
+    "c:garch",
+    "c:garch",
+    "c:garch",
+    "c:garch"
+   ],
+   "rv/pinball": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/qlike": [
+    "garch",
+    "garch",
+    "garch",
+    "garch"
+   ]
+  },
+  "leverage": {
+   "mdd/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "mdd/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "mdd/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "mdd/pinball": [
+    "imp:garch",
+    "imp:garch",
+    "imp:garch",
+    "imp:garch"
+   ],
+   "min/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "min/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "min/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "imp:garch",
+    "imp:garch"
+   ],
+   "min/pinball": [
+    "imp:garch",
+    "imp:garch",
+    "imp:garch",
+    "imp:garch"
+   ],
+   "rv/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/mse_log": [
+    "c:garch",
+    "c:garch",
+    "c:garch",
+    "c:garch"
+   ],
+   "rv/pinball": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/qlike": [
+    "garch",
+    "garch",
+    "garch",
+    "garch"
+   ]
+  },
+  "regime": {
+   "mdd/brier": [
+    "fhs:ewma94",
+    "fhs:ewma94",
+    "fhs:ewma94",
+    "fhs:ewma94"
+   ],
+   "mdd/crps": [
+    "fhs:ewma94",
+    "fhs:ewma94",
+    "imp:ewma94",
+    "imp:ewma94"
+   ],
+   "mdd/log": [
+    "fhs:ewma94",
+    "fhs:ewma94",
+    "fhs:ewma94",
+    "fhs:ewma94"
+   ],
+   "mdd/pinball": [
+    "imp:ewma94",
+    "imp:ewma94",
+    "imp:ewma97",
+    "imp:garch"
+   ],
+   "min/brier": [
+    "fhs:ewma94",
+    "fhs:ewma94",
+    "imp:ewma94",
+    "imp:ewma94"
+   ],
+   "min/crps": [
+    "fhs:ewma94",
+    "fhs:ewma94",
+    "imp:ewma94",
+    "imp:ewma94"
+   ],
+   "min/log": [
+    "fhs:ewma94",
+    "imp:ewma94",
+    "imp:ewma94",
+    "imp:ewma94"
+   ],
+   "min/pinball": [
+    "imp:ewma94",
+    "imp:ewma94",
+    "imp:ewma94",
+    "imp:ewma97"
+   ],
+   "rv/brier": [
+    "fhs:ewma94",
+    "fhs:ewma97",
+    "fhs:ewma97",
+    "fhs:ewma97"
+   ],
+   "rv/crps": [
+    "fhs:ewma97",
+    "fhs:ewma97",
+    "fhs:ewma97",
+    "fhs:garch"
+   ],
+   "rv/log": [
+    "fhs:ewma94",
+    "fhs:ewma94",
+    "fhs:ewma97",
+    "fhs:ewma97"
+   ],
+   "rv/mse_log": [
+    "c:ewma94",
+    "ewma94",
+    "c:garch",
+    "c:garch"
+   ],
+   "rv/pinball": [
+    "fhs:ewma97",
+    "fhs:har",
+    "fhs:har",
+    "emp"
+   ],
+   "rv/qlike": [
+    "c:ewma94",
+    "garch",
+    "garch",
+    "garch"
+   ]
+  },
+  "signal:k0.2": {
+   "mdd/brier": [
+    "fhs:garch",
+    "fhs:har",
+    "imp:har",
+    "imp:har"
+   ],
+   "mdd/crps": [
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har",
+    "imp:har"
+   ],
+   "mdd/log": [
+    "fhs:garch",
+    "fhs:har",
+    "imp:har",
+    "imp:har"
+   ],
+   "mdd/pinball": [
+    "imp:garch",
+    "imp:har",
+    "imp:har",
+    "imp:har"
+   ],
+   "min/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "imp:har",
+    "imp:har"
+   ],
+   "min/crps": [
+    "fhs:garch",
+    "fhs:har",
+    "imp:har",
+    "imp:har"
+   ],
+   "min/log": [
+    "fhs:garch",
+    "fhs:har",
+    "imp:har",
+    "imp:har"
+   ],
+   "min/pinball": [
+    "fhs:garch",
+    "imp:har",
+    "imp:har",
+    "imp:har"
+   ],
+   "rv/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har"
+   ],
+   "rv/crps": [
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har",
+    "fhs:har"
+   ],
+   "rv/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har"
+   ],
+   "rv/mse_log": [
+    "c:garch",
+    "c:garch",
+    "c:har",
+    "c:har"
+   ],
+   "rv/pinball": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har"
+   ],
+   "rv/qlike": [
+    "garch",
+    "garch",
+    "har",
+    "har"
+   ]
+  },
+  "signal:k0.4": {
+   "mdd/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "imp:har"
+   ],
+   "mdd/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har"
+   ],
+   "mdd/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "imp:har"
+   ],
+   "mdd/pinball": [
+    "fhs:garch",
+    "imp:har",
+    "imp:har",
+    "imp:har"
+   ],
+   "min/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har"
+   ],
+   "min/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har",
+    "imp:har"
+   ],
+   "min/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "imp:har"
+   ],
+   "min/pinball": [
+    "fhs:garch",
+    "imp:har",
+    "imp:har",
+    "imp:har"
+   ],
+   "rv/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har"
+   ],
+   "rv/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "rv/mse_log": [
+    "c:garch",
+    "c:garch",
+    "c:garch",
+    "c:har"
+   ],
+   "rv/pinball": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har"
+   ],
+   "rv/qlike": [
+    "garch",
+    "c:garch",
+    "har",
+    "har"
+   ]
+  },
+  "signal:k0.8": {
+   "mdd/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har"
+   ],
+   "mdd/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har"
+   ],
+   "mdd/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "imp:har"
+   ],
+   "mdd/pinball": [
+    "fhs:garch",
+    "imp:har",
+    "imp:har",
+    "imp:har"
+   ],
+   "min/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch"
+   ],
+   "min/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har"
+   ],
+   "min/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har"
+   ],
+   "min/pinball": [
+    "fhs:garch",
+    "fhs:garch",
+    "imp:har",
+    "imp:har"
+   ],
+   "rv/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har"
+   ],
+   "rv/crps": [
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har",
+    "fhs:har"
+   ],
+   "rv/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har"
+   ],
+   "rv/mse_log": [
+    "c:garch",
+    "c:garch",
+    "c:har",
+    "c:har"
+   ],
+   "rv/pinball": [
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har",
+    "fhs:har"
+   ],
+   "rv/qlike": [
+    "garch",
+    "c:garch",
+    "c:garch",
+    "har"
+   ]
+  },
+  "volstate:acc0.75": {
+   "mdd/brier": [
+    "fhs:garch",
+    "imp:har",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "mdd/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "imp:har",
+    "imp:uncond"
+   ],
+   "mdd/log": [
+    "fhs:garch",
+    "imp:har",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "mdd/pinball": [
+    "imp:garch",
+    "imp:har",
+    "imp:har",
+    "imp:uncond"
+   ],
+   "min/brier": [
+    "fhs:garch",
+    "imp:har",
+    "imp:har",
+    "imp:uncond"
+   ],
+   "min/crps": [
+    "fhs:garch",
+    "imp:har",
+    "imp:har",
+    "imp:uncond"
+   ],
+   "min/log": [
+    "fhs:garch",
+    "imp:har",
+    "imp:har",
+    "imp:uncond"
+   ],
+   "min/pinball": [
+    "imp:garch",
+    "imp:har",
+    "imp:har",
+    "imp:uncond"
+   ],
+   "rv/brier": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "emp"
+   ],
+   "rv/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "fhs:garch",
+    "emp"
+   ],
+   "rv/log": [
+    "fhs:garch",
+    "fhs:garch",
+    "emp",
+    "emp"
+   ],
+   "rv/mse_log": [
+    "c:garch",
+    "c:garch",
+    "c:garch",
+    "c:har"
+   ],
+   "rv/pinball": [
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har",
+    "emp"
+   ],
+   "rv/qlike": [
+    "garch",
+    "garch",
+    "har",
+    "uncond"
+   ]
+  },
+  "volstate:acc1": {
+   "mdd/brier": [
+    "fhs:garch",
+    "imp:har",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "mdd/crps": [
+    "fhs:garch",
+    "fhs:garch",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "mdd/log": [
+    "fhs:garch",
+    "imp:har",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "mdd/pinball": [
+    "imp:garch",
+    "imp:har",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "min/brier": [
+    "fhs:garch",
+    "imp:har",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "min/crps": [
+    "fhs:garch",
+    "imp:har",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "min/log": [
+    "fhs:garch",
+    "imp:har",
+    "imp:uncond",
+    "imp:uncond"
+   ],
+   "min/pinball": [
+    "imp:garch",
+    "imp:har",
+    "imp:har",
+    "imp:uncond"
+   ],
+   "rv/brier": [
+    "fhs:garch",
+    "fhs:har",
+    "emp",
+    "emp"
+   ],
+   "rv/crps": [
+    "fhs:garch",
+    "fhs:har",
+    "fhs:har",
+    "emp"
+   ],
+   "rv/log": [
+    "fhs:garch",
+    "fhs:har",
+    "emp",
+    "emp"
+   ],
+   "rv/mse_log": [
+    "c:garch",
+    "c:har",
+    "c:har",
+    "c:har"
+   ],
+   "rv/pinball": [
+    "fhs:har",
+    "fhs:har",
+    "emp",
+    "emp"
+   ],
+   "rv/qlike": [
+    "c:garch",
+    "har",
+    "har",
+    "uncond"
+   ]
+  }
+ },
+ "format": "btc-lab/risk01a-choice/1",
+ "pb_tests": [
+  "iid",
+  "fb02",
+  "bm4"
+ ],
+ "refs_code_sha256": "cbe1ae192ad869a31fefd0cc0fc1423d69b97dd3f26d8350ce7e592d1df9bbdb",
+ "refs_sha256": "f887039e3c0015ffa3f090b451090fb194b40291572d03c757acb849f2b21d97",
+ "tests": [
+  "hln",
+  "sub",
+  "nw3",
+  "fb05",
+  "bm4"
+ ],
+ "tuning_code_sha256": "cbe1ae192ad869a31fefd0cc0fc1423d69b97dd3f26d8350ce7e592d1df9bbdb",
+ "tuning_sha256": "5beb637855b96daa4673e4f641a332941ab002b7079fcfa5e6cc7d5c303ff0ee",
+ "tuning_shares": {
+  "bm12": {
+   "entries": 16800,
+   "passed": 7746,
+   "share": 0.4610714285714286
+  },
+  "bm12h1": {
+   "entries": 16800,
+   "passed": 7604,
+   "share": 0.45261904761904764
+  },
+  "bm4": {
+   "entries": 16800,
+   "passed": 10389,
+   "share": 0.6183928571428572
+  },
+  "bm8": {
+   "entries": 16800,
+   "passed": 8590,
+   "share": 0.5113095238095238
+  },
+  "fb02": {
+   "entries": 16800,
+   "passed": 10449,
+   "share": 0.6219642857142857
+  },
+  "fb05": {
+   "entries": 16800,
+   "passed": 10896,
+   "share": 0.6485714285714286
+  },
+  "fb10": {
+   "entries": 16800,
+   "passed": 10181,
+   "share": 0.6060119047619048
+  },
+  "hln": {
+   "entries": 16800,
+   "passed": 5781,
+   "share": 0.34410714285714283
+  },
+  "nw1": {
+   "entries": 16800,
+   "passed": 3195,
+   "share": 0.19017857142857142
+  },
+  "nw3": {
+   "entries": 16800,
+   "passed": 3585,
+   "share": 0.21339285714285713
+  },
+  "pb_bm12": {
+   "entries": 1200,
+   "passed": 666,
+   "share": 0.555
+  },
+  "pb_bm4": {
+   "entries": 1200,
+   "passed": 800,
+   "share": 0.6666666666666666
+  },
+  "pb_bm8": {
+   "entries": 1200,
+   "passed": 708,
+   "share": 0.59
+  },
+  "pb_fb02": {
+   "entries": 1200,
+   "passed": 809,
+   "share": 0.6741666666666667
+  },
+  "pb_fb05": {
+   "entries": 1200,
+   "passed": 815,
+   "share": 0.6791666666666667
+  },
+  "pb_fb10": {
+   "entries": 1200,
+   "passed": 742,
+   "share": 0.6183333333333333
+  },
+  "pb_iid": {
+   "entries": 1200,
+   "passed": 227,
+   "share": 0.18916666666666668
+  },
+  "sub": {
+   "entries": 16800,
+   "passed": 8596,
+   "share": 0.5116666666666667
+  }
+ }
+}
