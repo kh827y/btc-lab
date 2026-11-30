@@ -1,0 +1,30 @@
+{
+ "files": {
+  "counterexamples_revised.json": "b142a0d455eb30fecf9f83437235762f0794edbdc10679b9daf9ecb32bc14d4c",
+  "examples.json": "8ccba82ee4371e604b8833715571497c76e1c6b765bfd81a5454526653f76a85",
+  "extensions/fixture_registry.json": "740b744a203fee3a1691361b7c8b3636fa79687b05c932b7946bfd51e4b1a9be",
+  "extensions/lifecycle.json": "02932785fc4b21bb12b0f719c82965243e7c2c3cf0e7c16466b73bbec92b0458",
+  "extensions/proposed_pack.json": "0d10903c33a74bd6124bcb308db9d5e3820c06eb02a8ebd9af89dda7d385e831",
+  "grammar.json": "9b55b379929ead907673e396930293fcd513ececdb004dd0978569130a37a835",
+  "proposals/card.json": "7335cfa16d36a14b7dff7f34608c87b93f04f11c65c9697b394b78865ecf9022",
+  "proposals/competing.txt": "3c07ab67baafee464cf50fadbcbf83ca3ca4fc162b59327cfc65d631e211432e",
+  "proposals/complex.txt": "d4c80e77441281a1c50f586f2ee30d3506da01274960d2e1965921a7b89f831c",
+  "proposals/expected.json": "77de8f1036b5941f98ed18c58a44df81cf2410bb78dd140e1c73c3b843e2d1d4",
+  "proposals/fenced.txt": "769f7f04d719f4436b417621a6fd00bdb60b0b2b4f388e6feb56865e17fb472e",
+  "proposals/hostile.txt": "2d17cabdcb29c1f5fe65355ee0a777ed70f3df153d085916443e6d1503a88d78",
+  "proposals/invalid.txt": "ad3ce933603c3384a81f5a141d42038fecebc23861f490071c905cd4032e1236",
+  "proposals/malformed_empty.txt": "7f2e7da9416e1a7c91a084ca8a6fb2973af12f6912f395e6dbdfa6c0ceadfede",
+  "proposals/malformed_nan.txt": "3dd2e38116aac8709708920d56c92c00668e180e722fc78328934c1605935eae",
+  "proposals/malformed_prose.txt": "bb5a85e3a1d778b59a3179f10f19666604c087936b48477bd6fdfc40f461efd9",
+  "proposals/malformed_repeated_key.txt": "b51eefbb12aa1d8ce1c75ef72f737c6b2d10f226ba67a6146e51e9441ea4103f",
+  "proposals/related.txt": "70653d16dd38f88b4a332549fd262b2f0b2ccb82bbce67b7aa850a01b98ea04d",
+  "proposals/valid.txt": "519606e697844ac3436b6b0121f2a079329c0f37315fa2032771d4633b65e858",
+  "proposals/with_extension.txt": "831fa79521182057ce571b9b7f5c5bb709bc806feb19320b2bc452e93854988c",
+  "spaces.json": "891d562e5c4cf5a6a503ce3dde7dd03d91b4b3f606fd944544bbc7c9a27b1a4d",
+  "tables.md": "9a2818370ee7d46f76542549cd4108f58f4b83814ec2ece71739de34e608d27e",
+  "taxonomy.json": "1d6ef75aa67345747e5097b48b3fc180c60e8a385acf9999a3116afdef0f65ce",
+  "worlds.json": "2be2f77994aa36072b53658360ab009c88d90babc89e38784bd232d3404ef7df"
+ },
+ "revision": "GEN-01B",
+ "task": "GEN-01A"
+}

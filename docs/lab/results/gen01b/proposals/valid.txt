@@ -1,0 +1,186 @@
+{
+ "format": "btc-lab/proposal/0",
+ "hypotheses": [
+  {
+   "title": "High funding precedes lower returns",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "Dips inside an uptrend recover",
+   "mechanism": {
+    "statement": "Inside an uptrend a sharp weekly decline is followed by higher returns.",
+    "channel": "Sellers in an uptrend meet persistent underlying demand."
+   },
+   "features": [
+    {
+     "name": "d",
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "logret",
+       "k": 7
+      },
+      {
+       "op": "rank",
+       "w": 365
+      }
+     ]
+    },
+    {
+     "name": "t",
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 200
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "d",
+    "op": "<",
+    "value": 0.1
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "+"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect is the same outside the uptrend.",
+    "refuted_by": [
+     "same_outside_regime",
+     "opposite_sign"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Sell-offs are followed by the same returns in any regime.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "price"
+    ]
+   },
+   "given": {
+    "feature": "t",
+    "op": ">",
+    "value": 0.0
+   },
+   "versus": "outside"
+  },
+  {
+   "title": "ETF creations beyond the trailing return",
+   "mechanism": {
+    "statement": "Net ETF creations are followed by higher returns after the trailing return is removed.",
+    "channel": "Allocations through funds arrive in streaks."
+   },
+   "features": [
+    {
+     "name": "e",
+     "concept": "etf_net_flow",
+     "transforms": [
+      {
+       "op": "rmean",
+       "w": 7
+      }
+     ]
+    },
+    {
+     "name": "r",
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "logret",
+       "k": 28
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "e",
+    "op": ">",
+    "value": 0.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 14
+   },
+   "expected": {
+    "direction": "+"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect vanishes once the trailing return is removed.",
+    "refuted_by": [
+     "explained_by_controls"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Creations follow the price with a settlement delay.",
+     "control": "r"
+    }
+   ],
+   "data": {
+    "domains": [
+     "etf",
+     "price"
+    ]
+   },
+   "versus": "controls",
+   "controls": [
+    "r"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,313 @@
+{
+ "format": "btc-lab/proposal/0",
+ "hypotheses": [
+  {
+   "title": "Momentum",
+   "mechanism": {
+    "statement": "A rising price keeps rising.",
+    "channel": "Information is incorporated gradually."
+   },
+   "features": [
+    {
+     "name": "p",
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "logret",
+       "k": 28
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "p",
+    "op": ">",
+    "value": 0.0
+   },
+   "target": {
+    "class": "trend_continuation",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "+"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Drift alone explains it.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "price"
+    ]
+   }
+  },
+  {
+   "title": "Mean reversion",
+   "mechanism": {
+    "statement": "A rising price falls back.",
+    "channel": "Buyers exhaust resting liquidity."
+   },
+   "features": [
+    {
+     "name": "p",
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "logret",
+       "k": 28
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "p",
+    "op": ">",
+    "value": 0.0
+   },
+   "target": {
+    "class": "reversal",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Drift alone explains it.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "price"
+    ]
+   }
+  },
+  {
+   "title": "High funding precedes lower returns",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "Low funding precedes higher returns",
+   "mechanism": {
+    "statement": "When funding is low the forward return is higher.",
+    "channel": "Crowded shorts pay to hold."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": "<",
+    "value": -1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "+"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is low after declines.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "High funding precedes lower returns",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "all": [
+     {
+      "feature": "x",
+      "op": ">",
+      "value": 1.0
+     },
+     {
+      "feature": "x",
+      "op": "<",
+      "value": 0.0
+     }
+    ]
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "Uptrend inside a downtrend",
+   "mechanism": {
+    "statement": "Above its average inside a downtrend the forward return is higher.",
+    "channel": "Trends persist."
+   },
+   "features": [
+    {
+     "name": "p",
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 200
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "p",
+    "op": ">",
+    "value": 0.5
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "+"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Drift alone explains it.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "price"
+    ]
+   },
+   "given": {
+    "feature": "p",
+    "op": "<",
+    "value": 0.0
+   }
+  }
+ ]
+}

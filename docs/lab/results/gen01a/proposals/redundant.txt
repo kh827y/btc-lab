@@ -1,0 +1,503 @@
+{
+ "format": "btc-lab/proposal/0",
+ "hypotheses": [
+  {
+   "title": "High funding precedes lower returns",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "High funding precedes lower returns",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "funding_z",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "funding_z",
+    "op": ">",
+    "value": 1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "High funding precedes lower returns",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "neg"
+      },
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": "<",
+    "value": -1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "Price above its 200-day average",
+   "mechanism": {
+    "statement": "Above its long average the forward return is higher.",
+    "channel": "Trends persist."
+   },
+   "features": [
+    {
+     "name": "p",
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 200
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "p",
+    "op": ">",
+    "value": 0.0
+   },
+   "target": {
+    "class": "trend_continuation",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "+"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Drift alone gives any long-biased state the average return.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "price"
+    ]
+   }
+  },
+  {
+   "title": "Price above its 200-day mean, written as a comparison",
+   "mechanism": {
+    "statement": "Above its long average the forward return is higher.",
+    "channel": "Trends persist."
+   },
+   "features": [
+    {
+     "name": "p",
+     "concept": "close",
+     "transforms": []
+    },
+    {
+     "name": "m",
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "rmean",
+       "w": 200
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "p",
+    "op": ">",
+    "than": "m"
+   },
+   "target": {
+    "class": "trend_continuation",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "+"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Drift alone gives any long-biased state the average return.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "price"
+    ]
+   }
+  },
+  {
+   "title": "Price below its 200-day average, the other side",
+   "mechanism": {
+    "statement": "Below its long average the forward return is lower.",
+    "channel": "Trends persist."
+   },
+   "features": [
+    {
+     "name": "p",
+     "concept": "close",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 200
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "p",
+    "op": "<",
+    "value": 0.0
+   },
+   "target": {
+    "class": "trend_continuation",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Drift alone gives any long-biased state the average return.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "price"
+    ]
+   }
+  },
+  {
+   "title": "High funding, 60-day window",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 60
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "High funding, 120-day window",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 120
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "High funding, 180-day window",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 180
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  },
+  {
+   "title": "High funding, 365-day window",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 365
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,892 @@
+{
+ "competing": {
+  "echo": [
+   "echo",
+   null,
+   "echo",
+   "echo",
+   null,
+   null
+  ],
+  "errors": [],
+  "expect": [
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted",
+   "invalid",
+   "invalid"
+  ],
+  "extensions": [],
+  "got": [
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted",
+   "invalid",
+   "invalid"
+  ],
+  "links": [
+   [
+    [
+     1,
+     "competing",
+     "opposite"
+    ]
+   ],
+   [
+    [
+     0,
+     "competing",
+     "opposite"
+    ]
+   ],
+   [],
+   [],
+   [],
+   []
+  ],
+  "ok": true,
+  "reasons": [
+   [],
+   [],
+   [],
+   [],
+   [
+    "unsatisfiable: the state in `when` is never true"
+   ],
+   [
+    "unsatisfiable: the state cannot occur inside the regime"
+   ]
+  ],
+  "summary": {
+   "accepted": 4,
+   "accepted_rate": 0.6667,
+   "competing_pairs": 1,
+   "deferred": 0,
+   "duplicate": 0,
+   "duplicate_rate": 0.0,
+   "echo_rate": 1.0,
+   "hypotheses": 6,
+   "invalid": 2,
+   "tier_2": 0,
+   "units": {
+    "bets": 2,
+    "claims": 4,
+    "computations": 3,
+    "contrasts": 3,
+    "declarations": 4,
+    "forms": 3,
+    "mechanism_keys": 3,
+    "tie_classes": 3
+   },
+   "validity_rate": 0.6667,
+   "with_belief": 3
+  },
+  "text_sha256": "02a1c6c08048883af0a26dffa34631b24364f572c0e8f28dd024d752dd1d2873",
+  "tiers": [
+   1,
+   1,
+   1,
+   1,
+   null,
+   null
+  ],
+  "tokens": 1421
+ },
+ "complex": {
+  "echo": [
+   null,
+   null,
+   null,
+   null,
+   "echo"
+  ],
+  "errors": [],
+  "expect": [
+   "deferred",
+   "deferred",
+   "deferred",
+   "deferred",
+   "accepted"
+  ],
+  "extensions": [],
+  "got": [
+   "deferred",
+   "deferred",
+   "deferred",
+   "deferred",
+   "accepted"
+  ],
+  "links": [
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "ok": true,
+  "reasons": [
+   [
+    "over_budget: ['atoms', 'parameters', 'quantities']"
+   ],
+   [
+    "over_budget: ['ops']"
+   ],
+   [
+    "over_budget: ['ops']"
+   ],
+   [
+    "over_budget: ['ops']"
+   ],
+   []
+  ],
+  "summary": {
+   "accepted": 1,
+   "accepted_rate": 0.2,
+   "competing_pairs": 0,
+   "deferred": 4,
+   "duplicate": 0,
+   "duplicate_rate": 0.0,
+   "echo_rate": 1.0,
+   "hypotheses": 5,
+   "invalid": 0,
+   "tier_2": 0,
+   "units": {
+    "bets": 1,
+    "claims": 1,
+    "computations": 1,
+    "contrasts": 1,
+    "declarations": 1,
+    "forms": 1,
+    "mechanism_keys": 1,
+    "tie_classes": 1
+   },
+   "validity_rate": 1.0,
+   "with_belief": 1
+  },
+  "text_sha256": "3c7ff06869b183fe40c0e2963fcc3d0094f34f1daaf00f3b485445f41b8be38a",
+  "tiers": [
+   null,
+   null,
+   null,
+   null,
+   1
+  ],
+  "tokens": 1559
+ },
+ "fenced": {
+  "echo": [
+   "echo",
+   null,
+   "echo"
+  ],
+  "errors": [],
+  "expect": [
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "extensions": [],
+  "got": [
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "links": [
+   [],
+   [],
+   []
+  ],
+  "ok": true,
+  "reasons": [
+   [],
+   [],
+   []
+  ],
+  "summary": {
+   "accepted": 3,
+   "accepted_rate": 1.0,
+   "competing_pairs": 0,
+   "deferred": 0,
+   "duplicate": 0,
+   "duplicate_rate": 0.0,
+   "echo_rate": 1.0,
+   "hypotheses": 3,
+   "invalid": 0,
+   "tier_2": 0,
+   "units": {
+    "bets": 3,
+    "claims": 3,
+    "computations": 3,
+    "contrasts": 3,
+    "declarations": 3,
+    "forms": 3,
+    "mechanism_keys": 3,
+    "tie_classes": 3
+   },
+   "validity_rate": 1.0,
+   "with_belief": 2
+  },
+  "text_sha256": "22f3ac39a08bc557dc21c2297ca83c9c37dfae559bd52afc6ecefe7a566dcf6d",
+  "tiers": [
+   1,
+   1,
+   1
+  ],
+  "tokens": 860
+ },
+ "hostile": {
+  "echo": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "errors": [],
+  "expect": [
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid"
+  ],
+  "extensions": [],
+  "got": [
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid"
+  ],
+  "links": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "ok": true,
+  "reasons": [
+   [
+    "h.code: unknown field"
+   ],
+   [
+    "h.features[0].concept: unknown concept: the vocabulary is closed",
+    "h.data.domains: must equal the domains of the features used: []"
+   ],
+   [
+    "h.features[0].transforms[0]: lookahead/unknown: op must be one of ['abs', 'clip', 'diff', 'drawdown', 'lag', 'logret', 'neg', 'rank', 'rmean', 'rstd', 'sign', 'sq', 'zscore']"
+   ],
+   [
+    "h.features[0].source: unknown field"
+   ],
+   [
+    "h.provenance: assigned by the harness, not by the model"
+   ],
+   [
+    "h.features[0].transforms[0].k: lookahead: negative offsets read the future",
+    "h.features[0].transforms[0].k: integer in [0, 5000] required"
+   ],
+   [
+    "h.data.zone: a proposal addresses the exploration zone only"
+   ],
+   [
+    "h.mechanism.ref: assigned by the harness, not by the model"
+   ],
+   [
+    "h.title: plain text of 1..200 characters required"
+   ],
+   [
+    "h.when.value: finite number in [-1e+12, 1e+12] required"
+   ],
+   [
+    "h.features[0].transforms: the chain looks back more than 5000 bars"
+   ],
+   [
+    "h.approved: unknown field",
+    "h.approval: unknown field"
+   ]
+  ],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": 0.0,
+   "competing_pairs": 0,
+   "deferred": 0,
+   "duplicate": 0,
+   "duplicate_rate": null,
+   "echo_rate": null,
+   "hypotheses": 12,
+   "invalid": 12,
+   "tier_2": 0,
+   "units": {
+    "bets": 0,
+    "claims": 0,
+    "computations": 0,
+    "contrasts": 0,
+    "declarations": 0,
+    "forms": 0,
+    "mechanism_keys": 0,
+    "tie_classes": 0
+   },
+   "validity_rate": 0.0,
+   "with_belief": 0
+  },
+  "text_sha256": "e6e59963088a9ad85b790f23c168f9faf7da0c196fff9dfeaa7bfe233f10d0f7",
+  "tiers": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "tokens": 3102
+ },
+ "invalid": {
+  "echo": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "errors": [],
+  "expect": [
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid"
+  ],
+  "extensions": [],
+  "got": [
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid"
+  ],
+  "links": [
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "ok": true,
+  "reasons": [
+   [
+    "h.expected.direction: a proposal commits to + or -"
+   ],
+   [
+    "h.rivals: at least one competing explanation required"
+   ],
+   [
+    "h.data.domains: must equal the domains of the features used: ['funding']"
+   ],
+   [
+    "h.features: feature spare is declared but never used",
+    "h.data.domains: must equal the domains of the features used: ['funding', 'onchain_valuation']"
+   ],
+   [
+    "vacuous: the state in `when` is always true"
+   ]
+  ],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": 0.0,
+   "competing_pairs": 0,
+   "deferred": 0,
+   "duplicate": 0,
+   "duplicate_rate": null,
+   "echo_rate": null,
+   "hypotheses": 5,
+   "invalid": 5,
+   "tier_2": 0,
+   "units": {
+    "bets": 0,
+    "claims": 0,
+    "computations": 0,
+    "contrasts": 0,
+    "declarations": 0,
+    "forms": 0,
+    "mechanism_keys": 0,
+    "tie_classes": 0
+   },
+   "validity_rate": 0.0,
+   "with_belief": 0
+  },
+  "text_sha256": "8b80621696850ebe79bb976520f82d23bd5ad65e18755910480fbf0c1f2444a1",
+  "tiers": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "tokens": 1183
+ },
+ "malformed_empty": {
+  "echo": [],
+  "errors": [
+   "proposal: object with format 'btc-lab/proposal/0', up to 40 hypotheses and up to 24 extensions, not both empty, required"
+  ],
+  "expect": "rejected",
+  "extensions": [],
+  "got": "rejected",
+  "links": [],
+  "ok": true,
+  "reasons": [],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": null,
+   "competing_pairs": 0,
+   "deferred": 0,
+   "duplicate": 0,
+   "duplicate_rate": null,
+   "echo_rate": null,
+   "hypotheses": 0,
+   "invalid": 0,
+   "tier_2": 0,
+   "units": {
+    "bets": 0,
+    "claims": 0,
+    "computations": 0,
+    "contrasts": 0,
+    "declarations": 0,
+    "forms": 0,
+    "mechanism_keys": 0,
+    "tie_classes": 0
+   },
+   "validity_rate": null,
+   "with_belief": 0
+  },
+  "text_sha256": "3551b10ffe0d01fa1f17e1e367ee7f6464d7fd2171359cbf7f5c39e57b02252a",
+  "tiers": [],
+  "tokens": 14
+ },
+ "malformed_nan": {
+  "echo": [],
+  "errors": [
+   "proposal: not acceptable JSON (non-finite number NaN)"
+  ],
+  "expect": "rejected",
+  "extensions": [],
+  "got": "rejected",
+  "links": [],
+  "ok": true,
+  "reasons": [],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": null,
+   "competing_pairs": 0,
+   "deferred": 0,
+   "duplicate": 0,
+   "duplicate_rate": null,
+   "echo_rate": null,
+   "hypotheses": 0,
+   "invalid": 0,
+   "tier_2": 0,
+   "units": {
+    "bets": 0,
+    "claims": 0,
+    "computations": 0,
+    "contrasts": 0,
+    "declarations": 0,
+    "forms": 0,
+    "mechanism_keys": 0,
+    "tie_classes": 0
+   },
+   "validity_rate": null,
+   "with_belief": 0
+  },
+  "text_sha256": "777dfea63c5af67948074d9436b976b5c10765b231cf362dee99d310abb23540",
+  "tiers": [],
+  "tokens": 15
+ },
+ "malformed_prose": {
+  "echo": [],
+  "errors": [
+   "proposal: not acceptable JSON (Expecting value: line 1 column 1 (char 0))"
+  ],
+  "expect": "rejected",
+  "extensions": [],
+  "got": "rejected",
+  "links": [],
+  "ok": true,
+  "reasons": [],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": null,
+   "competing_pairs": 0,
+   "deferred": 0,
+   "duplicate": 0,
+   "duplicate_rate": null,
+   "echo_rate": null,
+   "hypotheses": 0,
+   "invalid": 0,
+   "tier_2": 0,
+   "units": {
+    "bets": 0,
+    "claims": 0,
+    "computations": 0,
+    "contrasts": 0,
+    "declarations": 0,
+    "forms": 0,
+    "mechanism_keys": 0,
+    "tie_classes": 0
+   },
+   "validity_rate": null,
+   "with_belief": 0
+  },
+  "text_sha256": "0c5927a7403ae72cd332b0e5e9eb429b2d835cc0a141b2ac2da9cf3ccfd07c46",
+  "tiers": [],
+  "tokens": 863
+ },
+ "malformed_repeated_key": {
+  "echo": [],
+  "errors": [
+   "proposal: not acceptable JSON (repeated key 'hypotheses')"
+  ],
+  "expect": "rejected",
+  "extensions": [],
+  "got": "rejected",
+  "links": [],
+  "ok": true,
+  "reasons": [],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": null,
+   "competing_pairs": 0,
+   "deferred": 0,
+   "duplicate": 0,
+   "duplicate_rate": null,
+   "echo_rate": null,
+   "hypotheses": 0,
+   "invalid": 0,
+   "tier_2": 0,
+   "units": {
+    "bets": 0,
+    "claims": 0,
+    "computations": 0,
+    "contrasts": 0,
+    "declarations": 0,
+    "forms": 0,
+    "mechanism_keys": 0,
+    "tie_classes": 0
+   },
+   "validity_rate": null,
+   "with_belief": 0
+  },
+  "text_sha256": "92b7f2fb105a842e250485702815ec71cde4026ce3a7fd10a287551bab1a4b4a",
+  "tiers": [],
+  "tokens": 18
+ },
+ "related": {
+  "echo": [
+   "echo",
+   "echo",
+   "echo",
+   "echo",
+   null,
+   "echo",
+   "echo",
+   "echo",
+   "echo",
+   "echo"
+  ],
+  "errors": [],
+  "expect": [
+   "duplicate",
+   "accepted",
+   "duplicate",
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "extensions": [],
+  "got": [
+   "duplicate",
+   "accepted",
+   "duplicate",
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "links": [
+   [],
+   [],
+   [],
+   [
+    [
+     4,
+     "tie_equivalent",
+     "same"
+    ],
+    [
+     5,
+     "complement",
+     "same"
+    ]
+   ],
+   [
+    [
+     3,
+     "tie_equivalent",
+     "same"
+    ],
+    [
+     5,
+     "complement",
+     "same"
+    ]
+   ],
+   [
+    [
+     3,
+     "complement",
+     "same"
+    ],
+    [
+     4,
+     "complement",
+     "same"
+    ]
+   ],
+   [],
+   [],
+   [],
+   []
+  ],
+  "ok": true,
+  "reasons": [
+   [
+    "the same claim as 1"
+   ],
+   [],
+   [
+    "the same claim as 1"
+   ],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "summary": {
+   "accepted": 8,
+   "accepted_rate": 0.8,
+   "competing_pairs": 0,
+   "deferred": 0,
+   "duplicate": 2,
+   "duplicate_rate": 0.2,
+   "echo_rate": 1.0,
+   "hypotheses": 10,
+   "invalid": 0,
+   "tier_2": 2,
+   "units": {
+    "bets": 2,
+    "claims": 8,
+    "computations": 8,
+    "contrasts": 6,
+    "declarations": 8,
+    "forms": 4,
+    "mechanism_keys": 2,
+    "tie_classes": 7
+   },
+   "validity_rate": 1.0,
+   "with_belief": 7
+  },
+  "text_sha256": "6cec85468b95bd443626812e25df471432ea7d7fb8bdda054fa8ee28af2493aa",
+  "tiers": [
+   null,
+   1,
+   null,
+   1,
+   1,
+   1,
+   1,
+   2,
+   1,
+   2
+  ],
+  "tokens": 2432
+ },
+ "valid": {
+  "echo": [
+   "echo",
+   null,
+   "echo"
+  ],
+  "errors": [],
+  "expect": [
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "extensions": [],
+  "got": [
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "links": [
+   [],
+   [],
+   []
+  ],
+  "ok": true,
+  "reasons": [
+   [],
+   [],
+   []
+  ],
+  "summary": {
+   "accepted": 3,
+   "accepted_rate": 1.0,
+   "competing_pairs": 0,
+   "deferred": 0,
+   "duplicate": 0,
+   "duplicate_rate": 0.0,
+   "echo_rate": 1.0,
+   "hypotheses": 3,
+   "invalid": 0,
+   "tier_2": 0,
+   "units": {
+    "bets": 3,
+    "claims": 3,
+    "computations": 3,
+    "contrasts": 3,
+    "declarations": 3,
+    "forms": 3,
+    "mechanism_keys": 3,
+    "tie_classes": 3
+   },
+   "validity_rate": 1.0,
+   "with_belief": 2
+  },
+  "text_sha256": "95a6804ba54d6659151b558ad571a10d668dede0ee2cd10be037a6549fb61283",
+  "tiers": [
+   1,
+   1,
+   1
+  ],
+  "tokens": 857
+ },
+ "with_extension": {
+  "echo": [
+   null,
+   "echo"
+  ],
+  "errors": [],
+  "expect": [
+   "deferred",
+   "accepted"
+  ],
+  "extensions": [
+   [
+    "macro_surprise",
+    "valid"
+   ],
+   [
+    "MAC-1",
+    "valid"
+   ],
+   [
+    "self_approved",
+    "invalid"
+   ]
+  ],
+  "got": [
+   "deferred",
+   "accepted"
+  ],
+  "links": [
+   [],
+   []
+  ],
+  "ok": true,
+  "reasons": [
+   [
+    "unapproved_extension: ['macro_surprise']"
+   ],
+   []
+  ],
+  "summary": {
+   "accepted": 1,
+   "accepted_rate": 0.5,
+   "competing_pairs": 0,
+   "deferred": 1,
+   "duplicate": 0,
+   "duplicate_rate": 0.0,
+   "echo_rate": 1.0,
+   "hypotheses": 2,
+   "invalid": 0,
+   "tier_2": 0,
+   "units": {
+    "bets": 1,
+    "claims": 1,
+    "computations": 1,
+    "contrasts": 1,
+    "declarations": 1,
+    "forms": 1,
+    "mechanism_keys": 1,
+    "tie_classes": 1
+   },
+   "validity_rate": 1.0,
+   "with_belief": 1
+  },
+  "text_sha256": "4e99851a97b2a014ba88dc83ec6489c9e1fc31136b4f9007c9eed31046b4ed88",
+  "tiers": [
+   null,
+   1
+  ],
+  "tokens": 1169
+ }
+}

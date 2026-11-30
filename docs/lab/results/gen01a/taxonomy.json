@@ -1,0 +1,2395 @@
+{
+ "concepts": {
+  "book_depth": {
+   "cadence": "1D",
+   "definition": "resting liquidity near the mid price",
+   "derive": null,
+   "domain": "orderbook",
+   "group": "book",
+   "kind": "level",
+   "quantity": "book_depth",
+   "signed": false
+  },
+  "book_imbalance": {
+   "cadence": "1D",
+   "definition": "bid minus ask resting liquidity, scaled",
+   "derive": null,
+   "domain": "orderbook",
+   "group": "book",
+   "kind": "rate",
+   "quantity": "book_imbalance",
+   "signed": true
+  },
+  "close": {
+   "cadence": "1D",
+   "definition": "BTC spot price at the bar close",
+   "derive": null,
+   "domain": "price",
+   "group": "price_vol",
+   "kind": "price",
+   "quantity": "close",
+   "signed": false
+  },
+  "cvd": {
+   "cadence": "1D",
+   "definition": "cumulative taker_net_flow (cumulative volume delta)",
+   "derive": null,
+   "domain": "cvd",
+   "group": "spot_flow",
+   "kind": "cumulative",
+   "quantity": "spot_net_taker_flow",
+   "signed": true
+  },
+  "dollar_index": {
+   "cadence": "1D",
+   "definition": "broad US dollar index",
+   "derive": null,
+   "domain": "macro",
+   "group": "macro",
+   "kind": "price",
+   "quantity": "dollar_index",
+   "signed": false
+  },
+  "drawdown": {
+   "cadence": "1D",
+   "definition": "close relative to its trailing 365-bar maximum, minus one",
+   "derive": {
+    "from": "close",
+    "transforms": [
+     {
+      "op": "drawdown",
+      "w": 365
+     }
+    ]
+   },
+   "domain": "price",
+   "group": "price_vol",
+   "kind": "depth",
+   "quantity": "drawdown",
+   "signed": true
+  },
+  "equity_index": {
+   "cadence": "1D",
+   "definition": "broad equity index",
+   "derive": null,
+   "domain": "macro",
+   "group": "macro",
+   "kind": "price",
+   "quantity": "equity_index",
+   "signed": false
+  },
+  "etf_holdings": {
+   "cadence": "1D",
+   "definition": "BTC held by spot ETFs",
+   "derive": null,
+   "domain": "etf",
+   "group": "spot_flow",
+   "kind": "stock",
+   "quantity": "etf_net_flow",
+   "signed": false
+  },
+  "etf_net_flow": {
+   "cadence": "1D",
+   "definition": "net creations of spot ETF shares per bar",
+   "derive": null,
+   "domain": "etf",
+   "group": "spot_flow",
+   "kind": "flow",
+   "quantity": "etf_net_flow",
+   "signed": true
+  },
+  "event_macro": {
+   "cadence": "event",
+   "definition": "scheduled macro release on this bar",
+   "derive": null,
+   "domain": "events",
+   "group": "macro",
+   "kind": "event",
+   "quantity": "event_macro",
+   "signed": false
+  },
+  "event_shock": {
+   "cadence": "event",
+   "definition": "unscheduled significant market event on this bar",
+   "derive": null,
+   "domain": "events",
+   "group": "macro",
+   "kind": "event",
+   "quantity": "event_shock",
+   "signed": false
+  },
+  "exchange_balance": {
+   "cadence": "1D",
+   "definition": "BTC held on exchanges",
+   "derive": null,
+   "domain": "holders",
+   "group": "holders",
+   "kind": "stock",
+   "quantity": "exchange_balance",
+   "signed": false
+  },
+  "funding_rate": {
+   "cadence": "1D",
+   "definition": "perpetual funding rate",
+   "derive": null,
+   "domain": "funding",
+   "group": "leverage",
+   "kind": "rate",
+   "quantity": "funding_rate",
+   "signed": true
+  },
+  "iv_atm": {
+   "cadence": "1D",
+   "definition": "at-the-money implied volatility",
+   "derive": null,
+   "domain": "options",
+   "group": "options",
+   "kind": "level",
+   "quantity": "iv_atm",
+   "signed": false
+  },
+  "iv_skew": {
+   "cadence": "1D",
+   "definition": "put minus call implied volatility at equal delta",
+   "derive": null,
+   "domain": "options",
+   "group": "options",
+   "kind": "rate",
+   "quantity": "iv_skew",
+   "signed": true
+  },
+  "iv_term": {
+   "cadence": "1D",
+   "definition": "long-tenor minus short-tenor implied volatility",
+   "derive": null,
+   "domain": "options",
+   "group": "options",
+   "kind": "rate",
+   "quantity": "iv_term",
+   "signed": true
+  },
+  "liq_long": {
+   "cadence": "1D",
+   "definition": "liquidated long notional per bar",
+   "derive": null,
+   "domain": "liquidations",
+   "group": "leverage",
+   "kind": "flow",
+   "quantity": "liq_long",
+   "signed": false
+  },
+  "liq_short": {
+   "cadence": "1D",
+   "definition": "liquidated short notional per bar",
+   "derive": null,
+   "domain": "liquidations",
+   "group": "leverage",
+   "kind": "flow",
+   "quantity": "liq_short",
+   "signed": false
+  },
+  "lth_supply": {
+   "cadence": "1D",
+   "definition": "supply held by long-term holders",
+   "derive": null,
+   "domain": "holders",
+   "group": "holders",
+   "kind": "stock",
+   "quantity": "lth_supply",
+   "signed": false
+  },
+  "mvrv": {
+   "cadence": "1D",
+   "definition": "market value over realised value",
+   "derive": null,
+   "domain": "onchain_valuation",
+   "group": "holders",
+   "kind": "level",
+   "quantity": "mvrv",
+   "signed": false
+  },
+  "net_liquidity": {
+   "cadence": "1W",
+   "definition": "central-bank balance sheet net of reserve drains",
+   "derive": null,
+   "domain": "liquidity",
+   "group": "macro",
+   "kind": "stock",
+   "quantity": "net_liquidity",
+   "signed": false
+  },
+  "open_interest": {
+   "cadence": "1D",
+   "definition": "open interest of BTC perpetuals and futures",
+   "derive": null,
+   "domain": "open_interest",
+   "group": "leverage",
+   "kind": "stock",
+   "quantity": "open_interest",
+   "signed": false
+  },
+  "perp_basis": {
+   "cadence": "1D",
+   "definition": "perpetual or futures premium over spot",
+   "derive": null,
+   "domain": "derivatives",
+   "group": "leverage",
+   "kind": "rate",
+   "quantity": "perp_basis",
+   "signed": true
+  },
+  "real_yield": {
+   "cadence": "1D",
+   "definition": "long-maturity real interest rate",
+   "derive": null,
+   "domain": "macro",
+   "group": "macro",
+   "kind": "rate",
+   "quantity": "real_yield",
+   "signed": true
+  },
+  "realized_vol": {
+   "cadence": "1D",
+   "definition": "trailing 30-bar standard deviation of 1-bar log returns",
+   "derive": {
+    "from": "close",
+    "transforms": [
+     {
+      "k": 1,
+      "op": "logret"
+     },
+     {
+      "op": "rstd",
+      "w": 30
+     }
+    ]
+   },
+   "domain": "price",
+   "group": "price_vol",
+   "kind": "level",
+   "quantity": "realized_vol",
+   "signed": false
+  },
+  "sopr": {
+   "cadence": "1D",
+   "definition": "spent output profit ratio",
+   "derive": null,
+   "domain": "onchain_valuation",
+   "group": "holders",
+   "kind": "level",
+   "quantity": "sopr",
+   "signed": false
+  },
+  "spot_volume": {
+   "cadence": "1D",
+   "definition": "executed spot volume per bar",
+   "derive": null,
+   "domain": "volume",
+   "group": "spot_flow",
+   "kind": "flow",
+   "quantity": "spot_volume",
+   "signed": false
+  },
+  "stablecoin_supply": {
+   "cadence": "1D",
+   "definition": "outstanding stablecoin supply",
+   "derive": null,
+   "domain": "liquidity",
+   "group": "macro",
+   "kind": "stock",
+   "quantity": "stablecoin_supply",
+   "signed": false
+  },
+  "structural_era": {
+   "cadence": "event",
+   "definition": "0/1 flag of a structural date declared in advance (never searched)",
+   "derive": null,
+   "domain": "events",
+   "group": "macro",
+   "kind": "event",
+   "quantity": "structural_era",
+   "signed": false
+  },
+  "taker_net_flow": {
+   "cadence": "1D",
+   "definition": "taker buy minus taker sell spot volume",
+   "derive": null,
+   "domain": "spot_flow",
+   "group": "spot_flow",
+   "kind": "flow",
+   "quantity": "spot_net_taker_flow",
+   "signed": true
+  }
+ },
+ "controls": {
+  "realized_vol": {
+   "concept": "realized_vol",
+   "transforms": []
+  },
+  "trailing_return": {
+   "concept": "close",
+   "transforms": [
+    {
+     "k": 28,
+     "op": "logret"
+    }
+   ]
+  }
+ },
+ "domains": {
+  "cvd": "spot_flow",
+  "derivatives": "leverage",
+  "etf": "spot_flow",
+  "events": "macro",
+  "funding": "leverage",
+  "holders": "holders",
+  "liquidations": "leverage",
+  "liquidity": "macro",
+  "macro": "macro",
+  "onchain_valuation": "holders",
+  "open_interest": "leverage",
+  "options": "options",
+  "orderbook": "book",
+  "price": "price_vol",
+  "spot_flow": "spot_flow",
+  "volume": "spot_flow"
+ },
+ "groups": {
+  "book": "resting order-book liquidity (quotes, not trades)",
+  "holders": "holders, supply and on-chain valuation",
+  "leverage": "derivatives quantity and price of leverage",
+  "macro": "macroeconomics, liquidity conditions and events",
+  "options": "options",
+  "price_vol": "price and realised volatility",
+  "spot_flow": "spot executed flow and ETF (related, not interchangeable)"
+ },
+ "horizons": {
+  "long": [
+   90,
+   180
+  ],
+  "micro": [
+   7,
+   14,
+   28
+  ],
+  "swing": [
+   28,
+   90
+  ]
+ },
+ "kinds": {
+  "cumulative": "signed running total of a flow",
+  "depth": "non-positive distance below a running maximum",
+  "event": "sparse 0/1 indicator",
+  "flow": "per-bar quantity (signed, or non-negative activity)",
+  "level": "positive, roughly stationary level",
+  "price": "positive, trending level",
+  "rate": "signed, roughly stationary level",
+  "stock": "positive, trending quantity outstanding"
+ },
+ "mechanisms": [
+  {
+   "ceiling": null,
+   "channel": "Information is incorporated gradually and demand persists, so trends continue.",
+   "claim": "After price is in an established uptrend the forward return is higher than otherwise.",
+   "given": null,
+   "horizons": "swing",
+   "id": "TRD-1",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "unstable_across_halves"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "A state that is long-biased in a rising market inherits the average return without any timing content"
+    },
+    {
+     "control": "realized_vol",
+     "statement": "The state coincides with a volatility regime; the effect is volatility timing"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "close",
+      "above_ma"
+     ],
+     [
+      "close",
+      "rising"
+     ]
+    ]
+   },
+   "target": "trend_continuation",
+   "theme": "trend_confirmation",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "A trend carried by executed spot demand reflects accumulation rather than leverage.",
+   "claim": "Within an uptrend, periods of net spot buying are followed by higher returns than other uptrend periods.",
+   "given": "g",
+   "horizons": "swing",
+   "id": "TRD-2",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "cross_domain",
+    "conditional"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "The state only records the price move that produced it"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "close",
+      "above_ma"
+     ]
+    ],
+    "x": [
+     [
+      "taker_net_flow",
+      "net_pos"
+     ],
+     [
+      "etf_net_flow",
+      "net_pos"
+     ],
+     [
+      "spot_volume",
+      "burst"
+     ]
+    ]
+   },
+   "target": "trend_continuation",
+   "theme": "trend_confirmation",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "An advance without participation exhausts resting liquidity and reverts.",
+   "claim": "A price advance without net spot buying or rising open interest is followed by lower returns than other periods.",
+   "given": null,
+   "horizons": "swing",
+   "id": "TRD-3",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_components"
+   ],
+   "relations": [
+    "divergence",
+    "cross_domain",
+    "interaction"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "The joint state adds nothing beyond its two component states"
+    }
+   ],
+   "roles": {
+    "a": [
+     [
+      "close",
+      "rising"
+     ]
+    ],
+    "b": [
+     [
+      "taker_net_flow",
+      "!net_pos"
+     ],
+     [
+      "etf_net_flow",
+      "!net_pos"
+     ],
+     [
+      "open_interest",
+      "!rising"
+     ]
+    ]
+   },
+   "target": "reversal",
+   "theme": "trend_confirmation",
+   "versus": "rest",
+   "when": [
+    "all",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "ceiling": null,
+   "channel": "In an uptrend, sellers are liquidity takers facing persistent underlying demand.",
+   "claim": "A sharp short-term decline is followed by higher returns inside a long uptrend than the same decline outside one.",
+   "given": "g",
+   "horizons": "swing",
+   "id": "DIP-1",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "same_outside_regime"
+   ],
+   "relations": [
+    "regime_dependent",
+    "conditional"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "Sell-offs are followed by the same returns in any regime"
+    },
+    {
+     "control": "realized_vol",
+     "statement": "The state coincides with a volatility regime; the effect is volatility timing"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "close",
+      "above_ma"
+     ]
+    ],
+    "x": [
+     [
+      "close",
+      "sell_off"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "dip_in_uptrend",
+   "versus": "outside",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Forced selling removes leveraged holders and leaves price below what demand supports.",
+   "claim": "Within an uptrend, a burst of long liquidations is followed by higher returns.",
+   "given": "g",
+   "horizons": "micro",
+   "id": "DIP-2",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "cross_domain",
+    "conditional"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "The state only records the price move that produced it"
+    },
+    {
+     "control": "realized_vol",
+     "statement": "The state coincides with a volatility regime; the effect is volatility timing"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "close",
+      "above_ma"
+     ]
+    ],
+    "x": [
+     [
+      "liq_long",
+      "burst"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "dip_in_uptrend",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Passive selling met by aggressive buying indicates absorption of supply.",
+   "claim": "A price decline during which spot flow stays net positive is followed by higher returns.",
+   "given": null,
+   "horizons": "micro",
+   "id": "DIP-3",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_components"
+   ],
+   "relations": [
+    "divergence",
+    "cross_domain",
+    "interaction"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "The joint state adds nothing beyond its two component states"
+    }
+   ],
+   "roles": {
+    "a": [
+     [
+      "close",
+      "!rising"
+     ]
+    ],
+    "b": [
+     [
+      "taker_net_flow",
+      "net_pos"
+     ],
+     [
+      "etf_net_flow",
+      "net_pos"
+     ]
+    ]
+   },
+   "target": "reversal",
+   "theme": "dip_in_uptrend",
+   "versus": "rest",
+   "when": [
+    "all",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "ceiling": "descriptive",
+   "channel": "Capitulation transfers supply to holders with longer horizons.",
+   "claim": "After price has fallen far below its trailing peak the long-horizon forward return is higher than otherwise.",
+   "given": null,
+   "horizons": "long",
+   "id": "DDN-1",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "Too few independent episodes exist for any test; the statement is descriptive"
+    },
+    {
+     "control": null,
+     "statement": "Survivorship: the asset is studied because past drawdowns recovered"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "drawdown",
+      "deep"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "deep_drawdown",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": "descriptive",
+   "channel": "Coins moving to holders who rarely sell reduce the supply available to further selling.",
+   "claim": "Within a deep drawdown, accumulation by long-term holders is followed by higher returns than other drawdown periods.",
+   "given": "g",
+   "horizons": "long",
+   "id": "DDN-2",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "cross_domain",
+    "conditional"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "Holder supply rises mechanically with coin age during any quiet period"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "drawdown",
+      "deep"
+     ]
+    ],
+    "x": [
+     [
+      "lth_supply",
+      "rising"
+     ],
+     [
+      "exchange_balance",
+      "contraction"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "deep_drawdown",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": "descriptive",
+   "channel": "Holders in aggregate loss have little left to sell, which sets a valuation floor.",
+   "claim": "When market value is low against realised value the long-horizon forward return is higher than otherwise.",
+   "given": null,
+   "horizons": "long",
+   "id": "DDN-3",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "Realised value is a slow function of past price; the state restates the drawdown"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "mvrv",
+      "low"
+     ],
+     [
+      "sopr",
+      "low"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "deep_drawdown",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": "descriptive",
+   "channel": "A capitulation clears leveraged supply in one event.",
+   "claim": "A deep drawdown with a burst of long liquidations on unusually high spot volume is followed by higher returns than other periods.",
+   "given": null,
+   "horizons": "swing",
+   "id": "DDN-4",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_components"
+   ],
+   "relations": [
+    "interaction",
+    "cross_domain"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "The joint state adds nothing beyond its component states"
+    }
+   ],
+   "roles": {
+    "a": [
+     [
+      "drawdown",
+      "deep"
+     ]
+    ],
+    "b": [
+     [
+      "liq_long",
+      "burst"
+     ]
+    ],
+    "c": [
+     [
+      "spot_volume",
+      "burst"
+     ]
+    ]
+   },
+   "target": "reversal",
+   "theme": "deep_drawdown",
+   "versus": "rest",
+   "when": [
+    "all",
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "ceiling": null,
+   "channel": "Volatility clusters, so wide recent moves imply wide moves ahead.",
+   "claim": "When volatility is high the minimum forward return is lower than otherwise.",
+   "given": null,
+   "horizons": "micro",
+   "id": "RSK-1",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "The statement is about dispersion, not direction: the maximum rises equally"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "realized_vol",
+      "high"
+     ],
+     [
+      "iv_atm",
+      "high"
+     ]
+    ]
+   },
+   "target": "downside_risk",
+   "theme": "decline_risk",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Crowded leveraged longs are forced sellers on a decline, which deepens it.",
+   "claim": "While funding is positive, fast growth of open interest is followed by a lower minimum forward return than other positive-funding periods.",
+   "given": "g",
+   "horizons": "micro",
+   "id": "RSK-2",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "cross_domain",
+    "conditional"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "The state only records the price move that produced it"
+    },
+    {
+     "control": "realized_vol",
+     "statement": "The state coincides with a volatility regime; the effect is volatility timing"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "funding_rate",
+      "positive"
+     ]
+    ],
+    "x": [
+     [
+      "open_interest",
+      "surge"
+     ]
+    ]
+   },
+   "target": "downside_risk",
+   "theme": "decline_risk",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Hedging demand reflects information about downside held by option buyers.",
+   "claim": "When puts are expensive against calls the minimum forward return is lower than otherwise.",
+   "given": null,
+   "horizons": "micro",
+   "id": "RSK-3",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "Skew is a risk premium paid after declines and forecasts nothing"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "iv_skew",
+      "high"
+     ]
+    ]
+   },
+   "target": "downside_risk",
+   "theme": "decline_risk",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "A thin book turns a given sell order into a larger price move.",
+   "claim": "When resting liquidity is thin the minimum forward return is lower than otherwise.",
+   "given": null,
+   "horizons": "micro",
+   "id": "RSK-4",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": "realized_vol",
+     "statement": "Depth is withdrawn after volatility rises and adds nothing to it"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "book_depth",
+      "low"
+     ]
+    ]
+   },
+   "target": "downside_risk",
+   "theme": "decline_risk",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Persistent selling by spot holders extends a decline.",
+   "claim": "Within a downtrend, heavy net spot selling is followed by a lower minimum forward return than other downtrend periods.",
+   "given": "g",
+   "horizons": "swing",
+   "id": "RSK-5",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "cross_domain",
+    "conditional"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "The state only records the price move that produced it"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "close",
+      "!above_ma"
+     ]
+    ],
+    "x": [
+     [
+      "taker_net_flow",
+      "drain"
+     ],
+     [
+      "etf_net_flow",
+      "drain"
+     ],
+     [
+      "exchange_balance",
+      "surge"
+     ]
+    ]
+   },
+   "target": "downside_risk",
+   "theme": "decline_risk",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Tighter conditions raise the return required to hold a non-yielding asset.",
+   "claim": "While financial conditions tighten the forward return is lower than otherwise.",
+   "given": null,
+   "horizons": "swing",
+   "id": "RSK-6",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "cross_domain",
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "A handful of macro cycles exist; the state is one long episode, not many"
+    },
+    {
+     "control": null,
+     "statement": "The effect is the equity-market move of the same period"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "real_yield",
+      "increasing"
+     ],
+     [
+      "dollar_index",
+      "above_ma"
+     ],
+     [
+      "net_liquidity",
+      "contraction"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "decline_risk",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Crowded longs pay to hold, and their unwinding removes demand.",
+   "claim": "When leveraged long exposure is expensive the forward return is lower than otherwise.",
+   "given": null,
+   "horizons": "swing",
+   "id": "OVH-1",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "Funding is high after rallies; the state restates the trailing return"
+    },
+    {
+     "control": null,
+     "statement": "Funding is positive most of the time and inherits drift"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "funding_rate",
+      "high"
+     ],
+     [
+      "funding_rate",
+      "positive"
+     ],
+     [
+      "perp_basis",
+      "high"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "overheating",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": "descriptive",
+   "channel": "Large unrealised profits make holders willing sellers.",
+   "claim": "When market value is high against realised value the long-horizon forward return is lower than otherwise.",
+   "given": null,
+   "horizons": "long",
+   "id": "OVH-2",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "The state restates a long rally and its timing is unknowable in advance"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "mvrv",
+      "high"
+     ],
+     [
+      "sopr",
+      "high"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "overheating",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "A rally carried by new leverage has no further buyers once positions are full.",
+   "claim": "After a sharp advance, fast growth of open interest is followed by lower returns than other periods after a sharp advance.",
+   "given": "g",
+   "horizons": "swing",
+   "id": "OVH-3",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "cross_domain",
+    "conditional"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "The state only records the price move that produced it"
+    },
+    {
+     "control": "realized_vol",
+     "statement": "The state coincides with a volatility regime; the effect is volatility timing"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "close",
+      "run_up"
+     ]
+    ],
+    "x": [
+     [
+      "open_interest",
+      "surge"
+     ]
+    ]
+   },
+   "target": "reversal",
+   "theme": "overheating",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Option sellers demand more for a turbulent period they expect to arrive soon.",
+   "claim": "When near-dated implied volatility is high against longer tenors the forward realised volatility is higher than otherwise.",
+   "given": null,
+   "horizons": "micro",
+   "id": "OVH-4",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": "realized_vol",
+     "statement": "Implied volatility follows realised volatility and adds nothing to it"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "iv_term",
+      "low"
+     ],
+     [
+      "iv_atm",
+      "high"
+     ]
+    ]
+   },
+   "target": "volatility",
+   "theme": "overheating",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Holders with the longest horizons sell into strength and supply the market.",
+   "claim": "After a sharp advance, distribution by long-term holders is followed by lower returns than other periods after a sharp advance.",
+   "given": "g",
+   "horizons": "swing",
+   "id": "OVH-5",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "cross_domain",
+    "conditional"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "The state only records the price move that produced it"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "close",
+      "run_up"
+     ]
+    ],
+    "x": [
+     [
+      "lth_supply",
+      "contraction"
+     ],
+     [
+      "exchange_balance",
+      "surge"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "overheating",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Compressed ranges build positions that are forced out when price leaves the range.",
+   "claim": "After volatility has been unusually low the forward realised volatility is higher than its own recent level predicts.",
+   "given": null,
+   "horizons": "micro",
+   "id": "REG-1",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "Volatility mean-reverts from any extreme; the statement is that reversion"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "realized_vol",
+      "low"
+     ]
+    ]
+   },
+   "target": "volatility",
+   "theme": "regime_transition",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "A broken trend changes the behaviour of participants who followed it.",
+   "claim": "After price has fallen below its long trailing average the minimum forward return is lower than otherwise.",
+   "given": null,
+   "horizons": "swing",
+   "id": "REG-2",
+   "lags": [],
+   "narrative": "-",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "unstable_across_halves"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "A state that is long-biased in a rising market inherits the average return without any timing content"
+    },
+    {
+     "control": "realized_vol",
+     "statement": "The state coincides with a volatility regime; the effect is volatility timing"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "close",
+      "!above_ma"
+     ]
+    ]
+   },
+   "target": "downside_risk",
+   "theme": "regime_transition",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "A change in who holds and trades the asset changes what an indicator measures.",
+   "claim": "The relationship between the state and the forward return differs after a declared structural date.",
+   "given": "g",
+   "horizons": "swing",
+   "id": "REG-3",
+   "lags": [],
+   "narrative": null,
+   "refuted_by": [
+    "same_outside_regime"
+   ],
+   "relations": [
+    "behaviour_change",
+    "regime_dependent"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "One structural date gives two samples; any difference may be chance"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "structural_era",
+      "on"
+     ]
+    ],
+    "x": [
+     [
+      "funding_rate",
+      "high"
+     ],
+     [
+      "etf_net_flow",
+      "net_pos"
+     ],
+     [
+      "exchange_balance",
+      "contraction"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "regime_transition",
+   "versus": "outside",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Growing liquidity supplies the buyers that absorb forced selling.",
+   "claim": "A sharp short-term decline is followed by higher returns while liquidity is growing than the same decline while it is not.",
+   "given": "g",
+   "horizons": "swing",
+   "id": "REG-4",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "same_outside_regime"
+   ],
+   "relations": [
+    "regime_dependent",
+    "cross_domain"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "Liquidity regimes last years and coincide with the trend"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "net_liquidity",
+      "rising"
+     ]
+    ],
+    "x": [
+     [
+      "close",
+      "sell_off"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "regime_transition",
+   "versus": "outside",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "New purchasing power reaches the spot market only after it has been issued.",
+   "claim": "Fast growth of available liquidity is followed, with a delay, by higher returns.",
+   "given": null,
+   "horizons": "swing",
+   "id": "REG-5",
+   "lags": [
+    7,
+    28
+   ],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "lead_lag",
+    "cross_domain"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "Supply is issued in response to price and follows it"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "stablecoin_supply",
+      "surge"
+     ],
+     [
+      "net_liquidity",
+      "surge"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "regime_transition",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Disagreement between price and executed flow marks an unstable balance of participants.",
+   "claim": "When price and net spot flow move in the same direction the minimum forward return is higher than when they disagree.",
+   "given": null,
+   "horizons": "micro",
+   "id": "REG-6",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "divergence",
+    "interaction"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "Sign agreement is the normal state and carries no information"
+    }
+   ],
+   "roles": {
+    "a": [
+     [
+      "close",
+      "rising"
+     ]
+    ],
+    "b": [
+     [
+      "taker_net_flow",
+      "net_pos"
+     ],
+     [
+      "cvd",
+      "increasing"
+     ]
+    ]
+   },
+   "target": "downside_risk",
+   "theme": "regime_transition",
+   "versus": "rest",
+   "when": [
+    "product",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "ceiling": null,
+   "channel": "Large buyers split orders over days, so flow persists.",
+   "claim": "After unusually strong net spot buying the forward return over one to four weeks is higher than otherwise.",
+   "given": null,
+   "horizons": "micro",
+   "id": "MIC-1",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "The price impact of the flow is already in the price and partly reverts"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "taker_net_flow",
+      "burst"
+     ],
+     [
+      "taker_net_flow",
+      "net_pos"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "microtrend",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Allocations through funds arrive in streaks.",
+   "claim": "After net ETF creations the forward return over one to four weeks is higher than otherwise.",
+   "given": null,
+   "horizons": "micro",
+   "id": "MIC-2",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "Creations follow the price with a settlement delay"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "etf_net_flow",
+      "net_pos"
+     ],
+     [
+      "etf_net_flow",
+      "burst"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "microtrend",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Participants adjust to news over days, not at once.",
+   "claim": "After a significant event, a positive short-term return is followed by higher returns than other post-event periods.",
+   "given": "g",
+   "horizons": "micro",
+   "id": "MIC-3",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "conditional",
+    "cross_domain"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "A state that is long-biased in a rising market inherits the average return without any timing content"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "event_macro",
+      "recent"
+     ],
+     [
+      "event_shock",
+      "recent"
+     ]
+    ],
+    "x": [
+     [
+      "close",
+      "rising"
+     ]
+    ]
+   },
+   "target": "trend_continuation",
+   "theme": "microtrend",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Crowded shorts forced to buy back start a move that others then follow.",
+   "claim": "While funding is negative, a burst of short liquidations is followed by higher returns.",
+   "given": "g",
+   "horizons": "micro",
+   "id": "MIC-4",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power",
+    "explained_by_controls"
+   ],
+   "relations": [
+    "cross_domain",
+    "conditional"
+   ],
+   "rivals": [
+    {
+     "control": "trailing_return",
+     "statement": "The state only records the price move that produced it"
+    }
+   ],
+   "roles": {
+    "g": [
+     [
+      "funding_rate",
+      "!positive"
+     ]
+    ],
+    "x": [
+     [
+      "liq_short",
+      "burst"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "microtrend",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Resting demand absorbs selling and leaves price free to rise.",
+   "claim": "When resting bids exceed resting offers the forward return is higher than otherwise.",
+   "given": null,
+   "horizons": "micro",
+   "id": "MIC-5",
+   "lags": [],
+   "narrative": "+",
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "Quotes are cancelled before they trade and reveal nothing about intent"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "book_imbalance",
+      "positive"
+     ],
+     [
+      "book_imbalance",
+      "high"
+     ]
+    ]
+   },
+   "target": "expected_return",
+   "theme": "microtrend",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "Wide ranges make a lower price inside the deferral window more likely.",
+   "claim": "When volatility is high, deferring or splitting a purchase ends with more BTC per unit of capital than buying at once.",
+   "given": null,
+   "horizons": "micro",
+   "id": "ENT-1",
+   "lags": [],
+   "narrative": null,
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "Deferral gives up drift; the value depends on a future drift history cannot fix"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "realized_vol",
+      "high"
+     ]
+    ]
+   },
+   "target": "decision",
+   "theme": "entry_choice",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": null,
+   "channel": "If trends continue, waiting for a correction costs more than it saves.",
+   "claim": "The state identifies origins at which buying at once beats deferring the purchase.",
+   "given": null,
+   "horizons": "micro",
+   "id": "ENT-2",
+   "lags": [],
+   "narrative": null,
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "Deferral gives up drift; the value depends on a future drift history cannot fix"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "close",
+      "above_ma"
+     ],
+     [
+      "close",
+      "sell_off"
+     ]
+    ]
+   },
+   "target": "decision",
+   "theme": "entry_choice",
+   "versus": "rest",
+   "when": "x"
+  },
+  {
+   "ceiling": "descriptive",
+   "channel": "Declines continue in clusters, so part of the capital meets a lower price.",
+   "claim": "In a deep drawdown, splitting a purchase ends with more BTC per unit of capital than buying at once.",
+   "given": null,
+   "horizons": "micro",
+   "id": "ENT-3",
+   "lags": [],
+   "narrative": null,
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "relations": [
+    "single"
+   ],
+   "rivals": [
+    {
+     "control": null,
+     "statement": "Too few independent drawdowns exist for any test; the statement is descriptive"
+    }
+   ],
+   "roles": {
+    "x": [
+     [
+      "drawdown",
+      "deep"
+     ]
+    ]
+   },
+   "target": "decision",
+   "theme": "entry_choice",
+   "versus": "rest",
+   "when": "x"
+  }
+ ],
+ "refuters": {
+  "explained_by_components": "the joint state adds nothing beyond its component states",
+  "explained_by_controls": "the effect vanishes once the declared controls are removed",
+  "no_effect_at_power": "an effect of the stated useful size is excluded",
+  "not_replicated": "the effect is absent on data not used to propose it",
+  "opposite_sign": "the estimated effect has the opposite sign",
+  "same_outside_regime": "the effect is the same outside the declared regime",
+  "unstable_across_halves": "the sign differs between the two halves of the sample"
+ },
+ "regimes": {
+  "deep_drawdown": [
+   "drawdown",
+   "deep"
+  ],
+  "etf_inflow": [
+   "etf_net_flow",
+   "net_pos"
+  ],
+  "funding_positive": [
+   "funding_rate",
+   "positive"
+  ],
+  "high_vol": [
+   "realized_vol",
+   "high"
+  ],
+  "leverage_build": [
+   "open_interest",
+   "surge"
+  ],
+  "liquidity_growing": [
+   "net_liquidity",
+   "rising"
+  ],
+  "post_event": [
+   "event_macro",
+   "recent"
+  ],
+  "structural_era": [
+   "structural_era",
+   "on"
+  ],
+  "uptrend": [
+   "close",
+   "above_ma"
+  ]
+ },
+ "relations": {
+  "behaviour_change": "a relationship claimed to differ across a declared structural era",
+  "conditional": "a relationship stated inside a declared regime",
+  "cross_domain": "states from two or more mechanism groups",
+  "divergence": "two quantities moving against each other",
+  "interaction": "a joint state claimed to carry more than its parts",
+  "lead_lag": "a state that is claimed to act with a delay",
+  "regime_dependent": "a relationship claimed to differ inside and outside a regime",
+  "single": "one indicator state against the outcome"
+ },
+ "sha256": "6c7560c13c5ea0505af90456203e698c0b808e9864ea68b2cb956bd3ee3c4768",
+ "states": {
+  "above_ma": {
+   "chain": [
+    [
+     "zscore",
+     {
+      "w": "w"
+     }
+    ]
+   ],
+   "kinds": [
+    "price"
+   ],
+   "ladder": {
+    "w": [
+     200,
+     50
+    ]
+   },
+   "meaning": "above its trailing average",
+   "op": ">",
+   "signed_only": false,
+   "value": 0.0
+  },
+  "burst": {
+   "chain": [
+    [
+     "rmean",
+     {
+      "w": "k"
+     }
+    ],
+    [
+     "zscore",
+     {
+      "w": 180
+     }
+    ]
+   ],
+   "kinds": [
+    "flow"
+   ],
+   "ladder": {
+    "k": [
+     7,
+     28
+    ]
+   },
+   "meaning": "unusually large over the last k bars",
+   "op": ">",
+   "signed_only": false,
+   "value": 1.0
+  },
+  "contraction": {
+   "chain": [
+    [
+     "logret",
+     {
+      "k": "k"
+     }
+    ],
+    [
+     "zscore",
+     {
+      "w": 180
+     }
+    ]
+   ],
+   "kinds": [
+    "stock"
+   ],
+   "ladder": {
+    "k": [
+     28,
+     7
+    ]
+   },
+   "meaning": "shrinking unusually fast",
+   "op": "<",
+   "signed_only": false,
+   "value": -1.0
+  },
+  "deep": {
+   "chain": [],
+   "kinds": [
+    "depth"
+   ],
+   "ladder": {
+    "v": [
+     -0.5,
+     -0.3
+    ]
+   },
+   "meaning": "far below the trailing peak",
+   "op": "<",
+   "signed_only": false,
+   "value": "v"
+  },
+  "drain": {
+   "chain": [
+    [
+     "rmean",
+     {
+      "w": "k"
+     }
+    ],
+    [
+     "zscore",
+     {
+      "w": 180
+     }
+    ]
+   ],
+   "kinds": [
+    "flow"
+   ],
+   "ladder": {
+    "k": [
+     7,
+     28
+    ]
+   },
+   "meaning": "unusually negative over the last k bars",
+   "op": "<",
+   "signed_only": true,
+   "value": -1.0
+  },
+  "high": {
+   "chain": [
+    [
+     "zscore",
+     {
+      "w": "w"
+     }
+    ]
+   ],
+   "kinds": [
+    "rate",
+    "level"
+   ],
+   "ladder": {
+    "w": [
+     90,
+     365
+    ]
+   },
+   "meaning": "high against its own recent history",
+   "op": ">",
+   "signed_only": false,
+   "value": 1.0
+  },
+  "increasing": {
+   "chain": [
+    [
+     "diff",
+     {
+      "k": "k"
+     }
+    ]
+   ],
+   "kinds": [
+    "rate",
+    "cumulative"
+   ],
+   "ladder": {
+    "k": [
+     28,
+     7
+    ]
+   },
+   "meaning": "higher than k bars ago",
+   "op": ">",
+   "signed_only": false,
+   "value": 0.0
+  },
+  "low": {
+   "chain": [
+    [
+     "zscore",
+     {
+      "w": "w"
+     }
+    ]
+   ],
+   "kinds": [
+    "rate",
+    "level"
+   ],
+   "ladder": {
+    "w": [
+     90,
+     365
+    ]
+   },
+   "meaning": "low against its own recent history",
+   "op": "<",
+   "signed_only": false,
+   "value": -1.0
+  },
+  "net_pos": {
+   "chain": [
+    [
+     "rmean",
+     {
+      "w": "k"
+     }
+    ]
+   ],
+   "kinds": [
+    "flow"
+   ],
+   "ladder": {
+    "k": [
+     28,
+     7
+    ]
+   },
+   "meaning": "net positive over the last k bars",
+   "op": ">",
+   "signed_only": true,
+   "value": 0.0
+  },
+  "on": {
+   "chain": [],
+   "kinds": [
+    "event"
+   ],
+   "ladder": {},
+   "meaning": "the event flag is set on this bar",
+   "op": ">",
+   "signed_only": false,
+   "value": 0.5
+  },
+  "positive": {
+   "chain": [],
+   "kinds": [
+    "rate"
+   ],
+   "ladder": {},
+   "meaning": "above zero",
+   "op": ">",
+   "signed_only": true,
+   "value": 0.0
+  },
+  "recent": {
+   "chain": [
+    [
+     "rmean",
+     {
+      "w": "w"
+     }
+    ]
+   ],
+   "kinds": [
+    "event"
+   ],
+   "ladder": {
+    "w": [
+     7,
+     28
+    ]
+   },
+   "meaning": "the event flag was set within the last w bars",
+   "op": ">",
+   "signed_only": false,
+   "value": 0.0
+  },
+  "rising": {
+   "chain": [
+    [
+     "logret",
+     {
+      "k": "k"
+     }
+    ]
+   ],
+   "kinds": [
+    "price",
+    "stock",
+    "level"
+   ],
+   "ladder": {
+    "k": [
+     28,
+     7
+    ]
+   },
+   "meaning": "higher than k bars ago",
+   "op": ">",
+   "signed_only": false,
+   "value": 0.0
+  },
+  "run_up": {
+   "chain": [
+    [
+     "logret",
+     {
+      "k": "k"
+     }
+    ],
+    [
+     "rank",
+     {
+      "w": 365
+     }
+    ]
+   ],
+   "kinds": [
+    "price"
+   ],
+   "ladder": {
+    "k": [
+     28,
+     7
+    ]
+   },
+   "meaning": "trailing return in its top decile of the last year",
+   "op": ">",
+   "signed_only": false,
+   "value": 0.9
+  },
+  "sell_off": {
+   "chain": [
+    [
+     "logret",
+     {
+      "k": "k"
+     }
+    ],
+    [
+     "rank",
+     {
+      "w": 365
+     }
+    ]
+   ],
+   "kinds": [
+    "price"
+   ],
+   "ladder": {
+    "k": [
+     7,
+     28
+    ]
+   },
+   "meaning": "trailing return in its bottom decile of the last year",
+   "op": "<",
+   "signed_only": false,
+   "value": 0.1
+  },
+  "surge": {
+   "chain": [
+    [
+     "logret",
+     {
+      "k": "k"
+     }
+    ],
+    [
+     "zscore",
+     {
+      "w": 180
+     }
+    ]
+   ],
+   "kinds": [
+    "stock"
+   ],
+   "ladder": {
+    "k": [
+     28,
+     7
+    ]
+   },
+   "meaning": "growing unusually fast",
+   "op": ">",
+   "signed_only": false,
+   "value": 1.0
+  }
+ },
+ "targets": {
+  "decision": [
+   "deferral_value"
+  ],
+  "downside_risk": [
+   "forward_min_return"
+  ],
+  "expected_return": [
+   "forward_log_return"
+  ],
+  "reversal": [
+   "forward_log_return"
+  ],
+  "trend_continuation": [
+   "forward_log_return"
+  ],
+  "volatility": [
+   "forward_realized_vol"
+  ]
+ },
+ "taxonomy": "btc-lab/taxonomy/0",
+ "themes": {
+  "decline_risk": "estimating the risk of further declines",
+  "deep_drawdown": "buying after deep drawdowns, including in downward trends",
+  "dip_in_uptrend": "buying corrections within an upward trend",
+  "entry_choice": "buying now, waiting or splitting an entry on equal capital",
+  "microtrend": "identifying microtrends lasting 1-4 weeks",
+  "overheating": "detecting overheating",
+  "regime_transition": "detecting market regime transitions",
+  "trend_confirmation": "buying after confirmation of an upward trend"
+ }
+}

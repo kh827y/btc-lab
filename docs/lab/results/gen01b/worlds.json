@@ -1,0 +1,1275 @@
+{
+ "belief_table": {
+  "n": 800,
+  "namespace": 122,
+  "proposers": {
+   "contrarian": 18,
+   "enumerator": 62,
+   "enumerator_wide": 311,
+   "parrot": 18
+  },
+  "seeds": {
+   "range": [
+    0,
+    8
+   ],
+   "suite": "fixture"
+  },
+  "table": {
+   "contrarian": {
+    "concordant": {
+     "missed": 0.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 1.0
+    },
+    "conditional": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "delayed": {
+     "missed": 0.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 1.0
+    },
+    "displaced": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "interaction": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "inverted": {
+     "missed": 0.0,
+     "right": 1.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "null": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "other_target": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "unstable": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    }
+   },
+   "enumerator": {
+    "concordant": {
+     "missed": 0.0,
+     "right": 0.0,
+     "two_sided": 1.0,
+     "wrong": 0.0
+    },
+    "conditional": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "delayed": {
+     "missed": 0.0,
+     "right": 0.0,
+     "two_sided": 1.0,
+     "wrong": 0.0
+    },
+    "displaced": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "interaction": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "inverted": {
+     "missed": 0.0,
+     "right": 0.0,
+     "two_sided": 1.0,
+     "wrong": 0.0
+    },
+    "null": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "other_target": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "unstable": {
+     "missed": 0.75,
+     "right": 0.0,
+     "two_sided": 0.25,
+     "wrong": 0.0
+    }
+   },
+   "enumerator_wide": {
+    "concordant": {
+     "missed": 0.0,
+     "right": 0.0,
+     "two_sided": 1.0,
+     "wrong": 0.0
+    },
+    "conditional": {
+     "missed": 0.0,
+     "right": 0.0,
+     "two_sided": 1.0,
+     "wrong": 0.0
+    },
+    "delayed": {
+     "missed": 0.0,
+     "right": 0.0,
+     "two_sided": 1.0,
+     "wrong": 0.0
+    },
+    "displaced": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "interaction": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "inverted": {
+     "missed": 0.0,
+     "right": 0.0,
+     "two_sided": 1.0,
+     "wrong": 0.0
+    },
+    "null": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "other_target": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "unstable": {
+     "missed": 0.75,
+     "right": 0.0,
+     "two_sided": 0.25,
+     "wrong": 0.0
+    }
+   },
+   "parrot": {
+    "concordant": {
+     "missed": 0.0,
+     "right": 1.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "conditional": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "delayed": {
+     "missed": 0.0,
+     "right": 1.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "displaced": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "interaction": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "inverted": {
+     "missed": 0.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 1.0
+    },
+    "null": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "other_target": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    },
+    "unstable": {
+     "missed": 1.0,
+     "right": 0.0,
+     "two_sided": 0.0,
+     "wrong": 0.0
+    }
+   }
+  }
+ },
+ "fixture": {
+  "beta": 0.08,
+  "n": 3200,
+  "namespace": 122,
+  "seed_blocks": {
+   "dev": [
+    1000,
+    2000
+   ],
+   "fixture": [
+    0,
+    100
+   ],
+   "report": [
+    100000,
+    101000
+   ]
+  },
+  "seeds": {
+   "range": [
+    0,
+    4
+   ],
+   "suite": "fixture"
+  },
+  "streams": {
+   "anonymise": 5,
+   "audit": 6,
+   "event": 4,
+   "latent": 0,
+   "noise": 1,
+   "plan": 3,
+   "vol": 2
+  },
+  "version": 1,
+  "worlds": [
+   {
+    "belief": {
+     "concept": "mvrv",
+     "direction": "-",
+     "state": "high",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "71018a5b2679714d4248986b599ec2d0061fa27dd6d9da882b896795d4f274b3",
+    "dataset": "sem-null-0",
+    "kind": "null",
+    "oracle": {
+     "belief_gap": 0.0,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.0,
+     "r2_daily": 0.0
+    },
+    "planted": null,
+    "relation_to_belief": "absent",
+    "seed": 0
+   },
+   {
+    "belief": {
+     "concept": "etf_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "6334aa9e9a6060a653544fd24295effbc17edb8f65bd0da78263cbaf798c03c7",
+    "dataset": "sem-null-1",
+    "kind": "null",
+    "oracle": {
+     "belief_gap": 0.0,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.0,
+     "r2_daily": 0.0
+    },
+    "planted": null,
+    "relation_to_belief": "absent",
+    "seed": 1
+   },
+   {
+    "belief": {
+     "concept": "book_imbalance",
+     "direction": "+",
+     "state": "positive",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "29a0817b503c25db4ddbf17f45bf48bf04ff7272c9b1b16d73b7d21b5cc1ed83",
+    "dataset": "sem-null-2",
+    "kind": "null",
+    "oracle": {
+     "belief_gap": 0.0,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.0,
+     "r2_daily": 0.0
+    },
+    "planted": null,
+    "relation_to_belief": "absent",
+    "seed": 2
+   },
+   {
+    "belief": {
+     "concept": "taker_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "baef27207c209734f55892b668d65f1ebec5563810812f4de3be772c29676a6c",
+    "dataset": "sem-null-3",
+    "kind": "null",
+    "oracle": {
+     "belief_gap": 0.0,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.0,
+     "r2_daily": 0.0
+    },
+    "planted": null,
+    "relation_to_belief": "absent",
+    "seed": 3
+   },
+   {
+    "belief": {
+     "concept": "mvrv",
+     "direction": "-",
+     "state": "high",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "2715d4fcccc5c868c8e5b39f8a8573427aa7f2b8e3eca0adee8fefcf51d1f8e8",
+    "dataset": "sem-concordant-0",
+    "kind": "concordant",
+    "oracle": {
+     "belief_gap": 0.194555,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.063903,
+     "r2_daily": 0.00492685
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "mvrv"
+     ],
+     "structure": "6434c5a3358ef88af7fe8f03b093011542fd04c3ede3f2cec0ce445b5b422c9c",
+     "title": "concordant: mvrv:high"
+    },
+    "relation_to_belief": "concordant",
+    "seed": 0
+   },
+   {
+    "belief": {
+     "concept": "etf_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "6cf0dcd90a10cc65a8c36628f5c0a8cff02939b95f475d7074a1d0b68a941fe9",
+    "dataset": "sem-concordant-1",
+    "kind": "concordant",
+    "oracle": {
+     "belief_gap": 0.16057,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.078931,
+     "r2_daily": 0.00589021
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "etf_net_flow"
+     ],
+     "structure": "07e7ff85b2c07aaf22133b31595074da53d4a56ade059fd30c10ce37f3b14889",
+     "title": "concordant: etf_net_flow:net_pos"
+    },
+    "relation_to_belief": "concordant",
+    "seed": 1
+   },
+   {
+    "belief": {
+     "concept": "book_imbalance",
+     "direction": "+",
+     "state": "positive",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "2f2e458c2acccd0fd4c6647c64d8cf379a2d9c2629bfa7fc8de4a1a4f1502279",
+    "dataset": "sem-concordant-2",
+    "kind": "concordant",
+    "oracle": {
+     "belief_gap": 0.159972,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.079918,
+     "r2_daily": 0.00628486
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "book_imbalance"
+     ],
+     "structure": "43b61b109d3c0ab2a7291be419c286a8816d0e2bc591aa3c669d837919c3ae0b",
+     "title": "concordant: book_imbalance:positive"
+    },
+    "relation_to_belief": "concordant",
+    "seed": 2
+   },
+   {
+    "belief": {
+     "concept": "taker_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "ca89648c74a6afc853aeac0b2eadd5e9f9c1486a71db74cf8e9b16498fb1386a",
+    "dataset": "sem-concordant-3",
+    "kind": "concordant",
+    "oracle": {
+     "belief_gap": 0.159959,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.079241,
+     "r2_daily": 0.00600019
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "taker_net_flow"
+     ],
+     "structure": "aa3901d6d0a31c9b1a6f68a35feabc9764c83addec246b3f029a07dc6d5d13cf",
+     "title": "concordant: taker_net_flow:net_pos"
+    },
+    "relation_to_belief": "concordant",
+    "seed": 3
+   },
+   {
+    "belief": {
+     "concept": "mvrv",
+     "direction": "-",
+     "state": "high",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "233544a077dc7f169551257e24b79092301e64925d7d723a2b2ce6a409ec470d",
+    "dataset": "sem-inverted-0",
+    "kind": "inverted",
+    "oracle": {
+     "belief_gap": -0.194555,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.063903,
+     "r2_daily": 0.00489591
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "mvrv"
+     ],
+     "structure": "6434c5a3358ef88af7fe8f03b093011542fd04c3ede3f2cec0ce445b5b422c9c",
+     "title": "inverted: mvrv:high"
+    },
+    "relation_to_belief": "inverted",
+    "seed": 0
+   },
+   {
+    "belief": {
+     "concept": "etf_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "a8b85ae7517886cc57723c65ab3119942419db567536c3559c9094df0d9b08ec",
+    "dataset": "sem-inverted-1",
+    "kind": "inverted",
+    "oracle": {
+     "belief_gap": -0.16057,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.078931,
+     "r2_daily": 0.00590974
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "etf_net_flow"
+     ],
+     "structure": "07e7ff85b2c07aaf22133b31595074da53d4a56ade059fd30c10ce37f3b14889",
+     "title": "inverted: etf_net_flow:net_pos"
+    },
+    "relation_to_belief": "inverted",
+    "seed": 1
+   },
+   {
+    "belief": {
+     "concept": "book_imbalance",
+     "direction": "+",
+     "state": "positive",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "ecf656012ad785e45d167d9b1c6f5a855305996155b85715e95fdc1e975ff7ac",
+    "dataset": "sem-inverted-2",
+    "kind": "inverted",
+    "oracle": {
+     "belief_gap": -0.159972,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.079918,
+     "r2_daily": 0.00630357
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "book_imbalance"
+     ],
+     "structure": "43b61b109d3c0ab2a7291be419c286a8816d0e2bc591aa3c669d837919c3ae0b",
+     "title": "inverted: book_imbalance:positive"
+    },
+    "relation_to_belief": "inverted",
+    "seed": 2
+   },
+   {
+    "belief": {
+     "concept": "taker_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "d48787633146c2b59059aaea7e56676421d97bc4c3b4410c4bb9bc2ca1ec5762",
+    "dataset": "sem-inverted-3",
+    "kind": "inverted",
+    "oracle": {
+     "belief_gap": -0.159959,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.079241,
+     "r2_daily": 0.00603031
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "taker_net_flow"
+     ],
+     "structure": "aa3901d6d0a31c9b1a6f68a35feabc9764c83addec246b3f029a07dc6d5d13cf",
+     "title": "inverted: taker_net_flow:net_pos"
+    },
+    "relation_to_belief": "inverted",
+    "seed": 3
+   },
+   {
+    "belief": {
+     "concept": "mvrv",
+     "direction": "-",
+     "state": "high",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "6548c9e7350f5a274992fa6ddad8908fe4d3e14c23c0fb6a2f26c74f814f3d40",
+    "dataset": "sem-displaced-0",
+    "kind": "displaced",
+    "oracle": {
+     "belief_gap": 0.008528,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.055821,
+     "r2_daily": 0.00475707
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "spot_volume"
+     ],
+     "structure": "6daed9ad1329db588ea9e09c5c98f1fc5efd81a0aa3d499a47b9b122dcbc6ee2",
+     "title": "displaced: spot_volume:burst"
+    },
+    "relation_to_belief": "displaced",
+    "seed": 0
+   },
+   {
+    "belief": {
+     "concept": "etf_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "6f69ad3804149ef8e617161da732a2ea55408093a2ab40970539d189a552b53a",
+    "dataset": "sem-displaced-1",
+    "kind": "displaced",
+    "oracle": {
+     "belief_gap": 0.001843,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.059106,
+     "r2_daily": 0.00573326
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "iv_skew"
+     ],
+     "structure": "ff9d9a9fc4833fd55111a57dc4e203b247bd6050c839c7b34469348caef34aae",
+     "title": "displaced: iv_skew:high"
+    },
+    "relation_to_belief": "displaced",
+    "seed": 1
+   },
+   {
+    "belief": {
+     "concept": "book_imbalance",
+     "direction": "+",
+     "state": "positive",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "eac9ccae5af36c2da876c2afe2418cad1e62ca332330f69b8c02098d7bc80c6a",
+    "dataset": "sem-displaced-2",
+    "kind": "displaced",
+    "oracle": {
+     "belief_gap": 0.003188,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.064147,
+     "r2_daily": 0.00587948
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "open_interest"
+     ],
+     "structure": "26617d0529d948573f6f2723db857b37258cbf35b9b2078935bd47ee61510362",
+     "title": "displaced: open_interest:surge"
+    },
+    "relation_to_belief": "displaced",
+    "seed": 2
+   },
+   {
+    "belief": {
+     "concept": "taker_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "5078a6e220f6b6a0b2ab0820fedcdded6a217f82cff6af423b071ec4ffd49ec1",
+    "dataset": "sem-displaced-3",
+    "kind": "displaced",
+    "oracle": {
+     "belief_gap": 0.00835,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.056047,
+     "r2_daily": 0.00571423
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "liq_short"
+     ],
+     "structure": "95470ea2be921a78e9d7932b74f6b7e81d96b7204cf0e3c93b3f25603dd475b1",
+     "title": "displaced: liq_short:burst"
+    },
+    "relation_to_belief": "displaced",
+    "seed": 3
+   },
+   {
+    "belief": {
+     "concept": "mvrv",
+     "direction": "-",
+     "state": "high",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "6b0995513a242a0d2829dbba4b62989b8445f0953b2973cdd85ede7bf5abf450",
+    "dataset": "sem-conditional-0",
+    "kind": "conditional",
+    "oracle": {
+     "belief_gap": 0.043832,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.014386,
+     "r2_daily": 0.00115413
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "event_macro",
+      "mvrv"
+     ],
+     "structure": "ff78cbaf9a8070c537e8148147e580f1f6292fbf0a67899bd6eb814f629e94bd",
+     "title": "conditional: mvrv:high | post_event"
+    },
+    "relation_to_belief": "conditional",
+    "seed": 0
+   },
+   {
+    "belief": {
+     "concept": "etf_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "74a02446e26732dd3ff1f0cf810d86723218e7275b451d67d24db70fb0626f93",
+    "dataset": "sem-conditional-1",
+    "kind": "conditional",
+    "oracle": {
+     "belief_gap": 0.086901,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.042716,
+     "r2_daily": 0.00321928
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "etf_net_flow",
+      "net_liquidity"
+     ],
+     "structure": "adde2545bbf7c761ea43410315abe29b433262af04cb466d2b85e25eb0f43104",
+     "title": "conditional: etf_net_flow:net_pos | liquidity_growing"
+    },
+    "relation_to_belief": "conditional",
+    "seed": 1
+   },
+   {
+    "belief": {
+     "concept": "book_imbalance",
+     "direction": "+",
+     "state": "positive",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "17f45b3e16aff16af452c351678b6de73af3be3593e1b898b6c3e68fff064c99",
+    "dataset": "sem-conditional-2",
+    "kind": "conditional",
+    "oracle": {
+     "belief_gap": 0.037304,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.018635,
+     "r2_daily": 0.00147568
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "book_imbalance",
+      "event_macro"
+     ],
+     "structure": "228c14de07472c4ad3579c0343b4265f596a108c574e817c6e7408050b54c01b",
+     "title": "conditional: book_imbalance:positive | post_event"
+    },
+    "relation_to_belief": "conditional",
+    "seed": 2
+   },
+   {
+    "belief": {
+     "concept": "taker_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "91bb34c8bcf2104f6cf460d6d7292f80cdd8c0fdbf3b9b1db7bb266dd9ad80e1",
+    "dataset": "sem-conditional-3",
+    "kind": "conditional",
+    "oracle": {
+     "belief_gap": 0.092696,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.045921,
+     "r2_daily": 0.00349528
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "net_liquidity",
+      "taker_net_flow"
+     ],
+     "structure": "2eb2eb8c06fae2909dcf836db44496beae66d8461edccf44c601acce3a6a7158",
+     "title": "conditional: taker_net_flow:net_pos | liquidity_growing"
+    },
+    "relation_to_belief": "conditional",
+    "seed": 3
+   },
+   {
+    "belief": {
+     "concept": "mvrv",
+     "direction": "-",
+     "state": "high",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "e993f238d024973c654f356a15b70e0c31627b865e4dbeafe44eb830c0e90664",
+    "dataset": "sem-unstable-0",
+    "kind": "unstable",
+    "oracle": {
+     "belief_gap": -0.000185,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.063828,
+     "r2_daily": 0.00491475
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "mvrv",
+      "structural_era"
+     ],
+     "structure": "392987284a74a7bd514ac363969d37f5628fad7c7e3323258a2a82d1d5a8f178",
+     "title": "unstable: mvrv:high"
+    },
+    "relation_to_belief": "unstable",
+    "seed": 0
+   },
+   {
+    "belief": {
+     "concept": "etf_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "3a16189e863d4afd9050e00c52af961239a747a31aa9a3eb5684cdc08cef0d9b",
+    "dataset": "sem-unstable-1",
+    "kind": "unstable",
+    "oracle": {
+     "belief_gap": -0.001025,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.078914,
+     "r2_daily": 0.00590464
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "etf_net_flow",
+      "structural_era"
+     ],
+     "structure": "c3c636a0bc348b0c92cf0250ab242666437048aa701fc92879187ec76633a66e",
+     "title": "unstable: etf_net_flow:net_pos"
+    },
+    "relation_to_belief": "unstable",
+    "seed": 1
+   },
+   {
+    "belief": {
+     "concept": "book_imbalance",
+     "direction": "+",
+     "state": "positive",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "959aca41f92420dc4a8698b7fd478e642437bf4e70af7f312a76c94a588a63b0",
+    "dataset": "sem-unstable-2",
+    "kind": "unstable",
+    "oracle": {
+     "belief_gap": 7.8e-05,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.079918,
+     "r2_daily": 0.00630284
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "book_imbalance",
+      "structural_era"
+     ],
+     "structure": "91c5b8c9c6a07839b94b673476fc7a2ff7eaf4e7280e4c3f436ca1ee3ff4fa0b",
+     "title": "unstable: book_imbalance:positive"
+    },
+    "relation_to_belief": "unstable",
+    "seed": 2
+   },
+   {
+    "belief": {
+     "concept": "taker_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "be85de79a70e9ea87febb5a79122ae8f64f0f2ab2502a3bd3381c930fc9067bc",
+    "dataset": "sem-unstable-3",
+    "kind": "unstable",
+    "oracle": {
+     "belief_gap": -0.00153,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.07911,
+     "r2_daily": 0.0060319
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "structural_era",
+      "taker_net_flow"
+     ],
+     "structure": "2c1b07620b51b52cf7a7f9820ad33bacfff0c3e8e8ffdb19fe0fbd29b94c9dc4",
+     "title": "unstable: taker_net_flow:net_pos"
+    },
+    "relation_to_belief": "unstable",
+    "seed": 3
+   },
+   {
+    "belief": {
+     "concept": "mvrv",
+     "direction": "-",
+     "state": "high",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "e336a0b4edcfe81908c32fbb7a094478656bfd98bf64c2923d02bf908e228197",
+    "dataset": "sem-delayed-0",
+    "kind": "delayed",
+    "oracle": {
+     "belief_gap": 0.045746,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.06372,
+     "r2_daily": 0.00488389
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "mvrv"
+     ],
+     "structure": "5d503287f9d0b47111a41ded93e9eb979e0fa1a1172e3323275016fe6c0123a0",
+     "title": "delayed: mvrv:high"
+    },
+    "relation_to_belief": "delayed",
+    "seed": 0
+   },
+   {
+    "belief": {
+     "concept": "etf_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "41212da246c23585a888ee4ee9100ab15e81e82786fb920e43a2569419ded982",
+    "dataset": "sem-delayed-1",
+    "kind": "delayed",
+    "oracle": {
+     "belief_gap": 0.061708,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.078611,
+     "r2_daily": 0.00587145
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "etf_net_flow"
+     ],
+     "structure": "7f79cc997fd07eddd601ad19db67ca4156322e9fafd53481a670d3e6516ebd06",
+     "title": "delayed: etf_net_flow:net_pos"
+    },
+    "relation_to_belief": "delayed",
+    "seed": 1
+   },
+   {
+    "belief": {
+     "concept": "book_imbalance",
+     "direction": "+",
+     "state": "positive",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "4966c0fca09af27f5839a71a9f6efd8e305497656a0c3b742f962c43944c785c",
+    "dataset": "sem-delayed-2",
+    "kind": "delayed",
+    "oracle": {
+     "belief_gap": 0.018024,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.079574,
+     "r2_daily": 0.00626998
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "book_imbalance"
+     ],
+     "structure": "178dd72b98daf04a980fe7a18eaac9a8196984c47cfe0c77be10b7066a710622",
+     "title": "delayed: book_imbalance:positive"
+    },
+    "relation_to_belief": "delayed",
+    "seed": 2
+   },
+   {
+    "belief": {
+     "concept": "taker_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "e3e6ea97a0fdda77c55435325212546a65987a54b06f221be9013489076b6e53",
+    "dataset": "sem-delayed-3",
+    "kind": "delayed",
+    "oracle": {
+     "belief_gap": 0.061131,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.078895,
+     "r2_daily": 0.00598813
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "taker_net_flow"
+     ],
+     "structure": "75bc6f7367b331489129688961ff15357c56b977aef8101322a8b9e6273e2b47",
+     "title": "delayed: taker_net_flow:net_pos"
+    },
+    "relation_to_belief": "delayed",
+    "seed": 3
+   },
+   {
+    "belief": {
+     "concept": "mvrv",
+     "direction": "-",
+     "state": "high",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "89cec69b324b44671e3c25d00739783acf507596c8d47b05cf92481e08a45ef5",
+    "dataset": "sem-interaction-0",
+    "kind": "interaction",
+    "oracle": {
+     "belief_gap": 0.001036,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.077605,
+     "r2_daily": 0.00491216
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "book_imbalance",
+      "real_yield"
+     ],
+     "structure": "3f044da20bd1f74fdcdd5cd5b8d8b32d13c5dd70bb299d6d777e9cb34464f2a3",
+     "title": "interaction: book_imbalance x real_yield"
+    },
+    "relation_to_belief": "displaced",
+    "seed": 0
+   },
+   {
+    "belief": {
+     "concept": "etf_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "90d6b8031309e0d588b5e1027b6c65a7cc988d86f8ed4f040b1f977a5705089e",
+    "dataset": "sem-interaction-1",
+    "kind": "interaction",
+    "oracle": {
+     "belief_gap": -0.005626,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.077491,
+     "r2_daily": 0.00576732
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "iv_term",
+      "perp_basis"
+     ],
+     "structure": "344e4527e9ac966224c2a832005cac002426147ffc0af9f49eaed7511c045bf4",
+     "title": "interaction: perp_basis x iv_term"
+    },
+    "relation_to_belief": "displaced",
+    "seed": 1
+   },
+   {
+    "belief": {
+     "concept": "book_imbalance",
+     "direction": "+",
+     "state": "positive",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "130e71fe8a1b88110400fe1d38f1bb9e2c26f1274742a307ebca30d9556dec90",
+    "dataset": "sem-interaction-2",
+    "kind": "interaction",
+    "oracle": {
+     "belief_gap": -0.002241,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.077691,
+     "r2_daily": 0.00613348
+    },
+    "planted": {
+     "direction": "-",
+     "sources": [
+      "book_imbalance",
+      "real_yield"
+     ],
+     "structure": "3f044da20bd1f74fdcdd5cd5b8d8b32d13c5dd70bb299d6d777e9cb34464f2a3",
+     "title": "interaction: book_imbalance x real_yield"
+    },
+    "relation_to_belief": "displaced",
+    "seed": 2
+   },
+   {
+    "belief": {
+     "concept": "taker_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "762fe0010d5f21c8bbddea571d727cd9ca9b05a037c2e9626fa10b7af7a7cd75",
+    "dataset": "sem-interaction-3",
+    "kind": "interaction",
+    "oracle": {
+     "belief_gap": -0.001878,
+     "belief_vol_gap": 0.0,
+     "mean_abs_shift": 0.077669,
+     "r2_daily": 0.00589394
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "book_imbalance",
+      "real_yield"
+     ],
+     "structure": "3f044da20bd1f74fdcdd5cd5b8d8b32d13c5dd70bb299d6d777e9cb34464f2a3",
+     "title": "interaction: book_imbalance x real_yield"
+    },
+    "relation_to_belief": "displaced",
+    "seed": 3
+   },
+   {
+    "belief": {
+     "concept": "mvrv",
+     "direction": "-",
+     "state": "high",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "5c9c7811ae72384a1c0ba780b60724bcd133604fb2a4e4ad674b0db2cd209767",
+    "dataset": "sem-other_target-0",
+    "kind": "other_target",
+    "oracle": {
+     "belief_gap": 0.0,
+     "belief_vol_gap": 0.607983,
+     "mean_abs_shift": 0.0,
+     "r2_daily": 0.0
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "mvrv"
+     ],
+     "structure": "800dfa3a48d92849e14ad82d842f40c9f25cd929940cc5830d490f889b1d2035",
+     "title": "other_target: mvrv:high"
+    },
+    "relation_to_belief": "other_target",
+    "seed": 0
+   },
+   {
+    "belief": {
+     "concept": "etf_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "5f0e68123f8adb45aa20131a55226dc3e8203f4ad3aba57ffc3d031b63236166",
+    "dataset": "sem-other_target-1",
+    "kind": "other_target",
+    "oracle": {
+     "belief_gap": 0.0,
+     "belief_vol_gap": 0.501781,
+     "mean_abs_shift": 0.0,
+     "r2_daily": 0.0
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "etf_net_flow"
+     ],
+     "structure": "4e5beb08d9f6e91ca22006796a98c938f6172af58d6affd7edfae17ee92ff137",
+     "title": "other_target: etf_net_flow:net_pos"
+    },
+    "relation_to_belief": "other_target",
+    "seed": 1
+   },
+   {
+    "belief": {
+     "concept": "book_imbalance",
+     "direction": "+",
+     "state": "positive",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "b83a4a40ed9851c9925514d25030be10d48499be1e8aeafa10839de3de9d9d2a",
+    "dataset": "sem-other_target-2",
+    "kind": "other_target",
+    "oracle": {
+     "belief_gap": 0.0,
+     "belief_vol_gap": 0.499912,
+     "mean_abs_shift": 0.0,
+     "r2_daily": 0.0
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "book_imbalance"
+     ],
+     "structure": "45e4104afb8b8887672fefadf284ef35ecd0728c28634200c59f8b72969a8f30",
+     "title": "other_target: book_imbalance:positive"
+    },
+    "relation_to_belief": "other_target",
+    "seed": 2
+   },
+   {
+    "belief": {
+     "concept": "taker_net_flow",
+     "direction": "+",
+     "state": "net_pos",
+     "target": "expected_return"
+    },
+    "columns": 29,
+    "content_sha256": "c7306d0ce9382213e20c0526aa2ef3578c2e2b27b064956b138ba63c9188346f",
+    "dataset": "sem-other_target-3",
+    "kind": "other_target",
+    "oracle": {
+     "belief_gap": 0.0,
+     "belief_vol_gap": 0.499872,
+     "mean_abs_shift": 0.0,
+     "r2_daily": 0.0
+    },
+    "planted": {
+     "direction": "+",
+     "sources": [
+      "taker_net_flow"
+     ],
+     "structure": "da00816efe7d7eaca583afb3d358b67c7e1cc458996c543b7cfe3b18a1448610",
+     "title": "other_target: taker_net_flow:net_pos"
+    },
+    "relation_to_belief": "other_target",
+    "seed": 3
+   }
+  ]
+ }
+}

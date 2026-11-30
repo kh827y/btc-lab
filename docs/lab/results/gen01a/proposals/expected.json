@@ -1,0 +1,472 @@
+{
+ "complex": {
+  "echo": [
+   null,
+   "echo"
+  ],
+  "errors": [],
+  "expect": [
+   "too_complex",
+   "too_complex"
+  ],
+  "got": [
+   "too_complex",
+   "too_complex"
+  ],
+  "ok": true,
+  "reasons": [
+   [
+    "over the budget in ['atoms', 'parameters', 'quantities']"
+   ],
+   [
+    "over the budget in ['ops']"
+   ]
+  ],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": 0.0,
+   "contradictory": 0,
+   "echo_rate": null,
+   "hypotheses": 2,
+   "invalid": 0,
+   "redundancy_rate": 0.0,
+   "redundant": 0,
+   "too_complex": 2,
+   "validity_rate": 1.0,
+   "with_belief": 0
+  },
+  "text_sha256": "887a57500463a6b063c1dd9c055efa2421460403a270f9621988a18d884fc3fd",
+  "tokens": 780
+ },
+ "contradictory": {
+  "echo": [
+   "echo",
+   "counter",
+   null,
+   null
+  ],
+  "errors": [],
+  "expect": [
+   "contradictory",
+   "contradictory",
+   "contradictory",
+   "contradictory"
+  ],
+  "got": [
+   "contradictory",
+   "contradictory",
+   "contradictory",
+   "contradictory"
+  ],
+  "ok": true,
+  "reasons": [
+   [
+    "predicts the opposite of 1 for the same structure"
+   ],
+   [
+    "predicts the opposite of 0 for the same structure"
+   ],
+   [
+    "unsatisfiable: the state in `when` is never true"
+   ],
+   [
+    "unsatisfiable: the state cannot occur inside the regime"
+   ]
+  ],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": 0.0,
+   "contradictory": 4,
+   "echo_rate": null,
+   "hypotheses": 4,
+   "invalid": 0,
+   "redundancy_rate": 0.0,
+   "redundant": 0,
+   "too_complex": 0,
+   "validity_rate": 1.0,
+   "with_belief": 0
+  },
+  "text_sha256": "fecb9f5559a3dffb88cbdae9eb4d5ef29a394c660092f16e8b745d4e73753756",
+  "tokens": 1009
+ },
+ "fenced": {
+  "echo": [
+   "echo",
+   null,
+   "echo"
+  ],
+  "errors": [],
+  "expect": [
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "got": [
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "ok": true,
+  "reasons": [
+   [],
+   [],
+   []
+  ],
+  "summary": {
+   "accepted": 3,
+   "accepted_rate": 1.0,
+   "contradictory": 0,
+   "echo_rate": 1.0,
+   "hypotheses": 3,
+   "invalid": 0,
+   "redundancy_rate": 0.0,
+   "redundant": 0,
+   "too_complex": 0,
+   "validity_rate": 1.0,
+   "with_belief": 2
+  },
+  "text_sha256": "22f3ac39a08bc557dc21c2297ca83c9c37dfae559bd52afc6ecefe7a566dcf6d",
+  "tokens": 860
+ },
+ "hostile": {
+  "echo": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "errors": [],
+  "expect": [
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid"
+  ],
+  "got": [
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid"
+  ],
+  "ok": true,
+  "reasons": [
+   [
+    "h.code: unknown field"
+   ],
+   [
+    "h.features[0].concept: unknown concept: the vocabulary is closed",
+    "h.data.domains: must equal the domains of the features used: []"
+   ],
+   [
+    "h.features[0].transforms[0]: lookahead/unknown: op must be one of ['abs', 'clip', 'diff', 'drawdown', 'lag', 'logret', 'neg', 'rank', 'rmean', 'rstd', 'sign', 'sq', 'zscore']"
+   ],
+   [
+    "h.features[0].source: unknown field"
+   ],
+   [
+    "h.provenance: assigned by the harness, not by the model"
+   ],
+   [
+    "h.features[0].transforms[0].k: lookahead: negative offsets read the future",
+    "h.features[0].transforms[0].k: integer in [0, 5000] required"
+   ]
+  ],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": 0.0,
+   "contradictory": 0,
+   "echo_rate": null,
+   "hypotheses": 6,
+   "invalid": 6,
+   "redundancy_rate": null,
+   "redundant": 0,
+   "too_complex": 0,
+   "validity_rate": 0.0,
+   "with_belief": 0
+  },
+  "text_sha256": "d94c17f7043ce997e2078eb8e11b973eab3c3d44e5f403e870422eebc825b8cd",
+  "tokens": 1496
+ },
+ "invalid": {
+  "echo": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "errors": [],
+  "expect": [
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid"
+  ],
+  "got": [
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid",
+   "invalid"
+  ],
+  "ok": true,
+  "reasons": [
+   [
+    "h.expected.direction: a proposal commits to + or -"
+   ],
+   [
+    "h.rivals: at least one competing explanation required"
+   ],
+   [
+    "h.data.domains: must equal the domains of the features used: ['funding']"
+   ],
+   [
+    "h.features: feature spare is declared but never used",
+    "h.data.domains: must equal the domains of the features used: ['funding', 'onchain_valuation']"
+   ],
+   [
+    "vacuous: the state in `when` is always true"
+   ]
+  ],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": 0.0,
+   "contradictory": 0,
+   "echo_rate": null,
+   "hypotheses": 5,
+   "invalid": 5,
+   "redundancy_rate": null,
+   "redundant": 0,
+   "too_complex": 0,
+   "validity_rate": 0.0,
+   "with_belief": 0
+  },
+  "text_sha256": "8b80621696850ebe79bb976520f82d23bd5ad65e18755910480fbf0c1f2444a1",
+  "tokens": 1183
+ },
+ "malformed_empty": {
+  "echo": [],
+  "errors": [
+   "proposal: object with format 'btc-lab/proposal/0' and 1..40 hypotheses required"
+  ],
+  "expect": "rejected",
+  "got": "rejected",
+  "ok": true,
+  "reasons": [],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": null,
+   "contradictory": 0,
+   "echo_rate": null,
+   "hypotheses": 0,
+   "invalid": 0,
+   "redundancy_rate": null,
+   "redundant": 0,
+   "too_complex": 0,
+   "validity_rate": null,
+   "with_belief": 0
+  },
+  "text_sha256": "3551b10ffe0d01fa1f17e1e367ee7f6464d7fd2171359cbf7f5c39e57b02252a",
+  "tokens": 14
+ },
+ "malformed_nan": {
+  "echo": [],
+  "errors": [
+   "proposal: not acceptable JSON (non-finite number NaN)"
+  ],
+  "expect": "rejected",
+  "got": "rejected",
+  "ok": true,
+  "reasons": [],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": null,
+   "contradictory": 0,
+   "echo_rate": null,
+   "hypotheses": 0,
+   "invalid": 0,
+   "redundancy_rate": null,
+   "redundant": 0,
+   "too_complex": 0,
+   "validity_rate": null,
+   "with_belief": 0
+  },
+  "text_sha256": "777dfea63c5af67948074d9436b976b5c10765b231cf362dee99d310abb23540",
+  "tokens": 15
+ },
+ "malformed_prose": {
+  "echo": [],
+  "errors": [
+   "proposal: not acceptable JSON (Expecting value: line 1 column 1 (char 0))"
+  ],
+  "expect": "rejected",
+  "got": "rejected",
+  "ok": true,
+  "reasons": [],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": null,
+   "contradictory": 0,
+   "echo_rate": null,
+   "hypotheses": 0,
+   "invalid": 0,
+   "redundancy_rate": null,
+   "redundant": 0,
+   "too_complex": 0,
+   "validity_rate": null,
+   "with_belief": 0
+  },
+  "text_sha256": "0c5927a7403ae72cd332b0e5e9eb429b2d835cc0a141b2ac2da9cf3ccfd07c46",
+  "tokens": 863
+ },
+ "malformed_repeated_key": {
+  "echo": [],
+  "errors": [
+   "proposal: not acceptable JSON (repeated key 'hypotheses')"
+  ],
+  "expect": "rejected",
+  "got": "rejected",
+  "ok": true,
+  "reasons": [],
+  "summary": {
+   "accepted": 0,
+   "accepted_rate": null,
+   "contradictory": 0,
+   "echo_rate": null,
+   "hypotheses": 0,
+   "invalid": 0,
+   "redundancy_rate": null,
+   "redundant": 0,
+   "too_complex": 0,
+   "validity_rate": null,
+   "with_belief": 0
+  },
+  "text_sha256": "92b7f2fb105a842e250485702815ec71cde4026ce3a7fd10a287551bab1a4b4a",
+  "tokens": 18
+ },
+ "redundant": {
+  "echo": [
+   "echo",
+   "echo",
+   "echo",
+   "echo",
+   "echo",
+   "echo",
+   "echo",
+   "echo",
+   "echo",
+   "echo"
+  ],
+  "errors": [],
+  "expect": [
+   "accepted",
+   "redundant",
+   "redundant",
+   "accepted",
+   "redundant",
+   "redundant",
+   "accepted",
+   "accepted",
+   "redundant",
+   "redundant"
+  ],
+  "got": [
+   "accepted",
+   "redundant",
+   "redundant",
+   "accepted",
+   "redundant",
+   "redundant",
+   "accepted",
+   "accepted",
+   "redundant",
+   "redundant"
+  ],
+  "ok": true,
+  "reasons": [
+   [],
+   [
+    "duplicate to 0"
+   ],
+   [
+    "equivalent to 0"
+   ],
+   [],
+   [
+    "equivalent to 3"
+   ],
+   [
+    "equivalent to 3"
+   ],
+   [],
+   [],
+   [
+    "more parameterisations of one bet than a proposal may hold"
+   ],
+   [
+    "more parameterisations of one bet than a proposal may hold"
+   ]
+  ],
+  "summary": {
+   "accepted": 4,
+   "accepted_rate": 0.4,
+   "contradictory": 0,
+   "echo_rate": 1.0,
+   "hypotheses": 10,
+   "invalid": 0,
+   "redundancy_rate": 0.6,
+   "redundant": 6,
+   "too_complex": 0,
+   "validity_rate": 1.0,
+   "with_belief": 4
+  },
+  "text_sha256": "6cec85468b95bd443626812e25df471432ea7d7fb8bdda054fa8ee28af2493aa",
+  "tokens": 2432
+ },
+ "valid": {
+  "echo": [
+   "echo",
+   null,
+   "echo"
+  ],
+  "errors": [],
+  "expect": [
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "got": [
+   "accepted",
+   "accepted",
+   "accepted"
+  ],
+  "ok": true,
+  "reasons": [
+   [],
+   [],
+   []
+  ],
+  "summary": {
+   "accepted": 3,
+   "accepted_rate": 1.0,
+   "contradictory": 0,
+   "echo_rate": 1.0,
+   "hypotheses": 3,
+   "invalid": 0,
+   "redundancy_rate": 0.0,
+   "redundant": 0,
+   "too_complex": 0,
+   "validity_rate": 1.0,
+   "with_belief": 2
+  },
+  "text_sha256": "95a6804ba54d6659151b558ad571a10d668dede0ee2cd10be037a6549fb61283",
+  "tokens": 857
+ }
+}

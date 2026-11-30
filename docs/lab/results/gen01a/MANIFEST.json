@@ -1,0 +1,24 @@
+{
+ "files": {
+  "examples.json": "0b690fe2b7359cabcec952c9255ff089fc6e0814c7f9ab7e21df09e880d31c4f",
+  "grammar.json": "ca89c346030757dfc0286e48fdc70afcd71568456d244df149eab09a83982abb",
+  "proposals/card.json": "5212bb21fda968dbba9cd19cc436bb571b1646dc98ce6d99dbc4b2386401ecc4",
+  "proposals/complex.txt": "a31058d3eb2f56b1bf44310aeb10db43b069219d2d8ff2f28d7e6942310af8e7",
+  "proposals/contradictory.txt": "e72a537a808b212ab01f0037f93f6524ade78bb0549bb2a40b548a9bea95f83d",
+  "proposals/expected.json": "e5436e0969306d7bb75ae840cacad55687e4cde8dcd9372575f978b4102acf69",
+  "proposals/fenced.txt": "769f7f04d719f4436b417621a6fd00bdb60b0b2b4f388e6feb56865e17fb472e",
+  "proposals/hostile.txt": "3f22c1d73b0b939478ea63060b0e01529a34541a5d3c8224090eb54728321b38",
+  "proposals/invalid.txt": "ad3ce933603c3384a81f5a141d42038fecebc23861f490071c905cd4032e1236",
+  "proposals/malformed_empty.txt": "7f2e7da9416e1a7c91a084ca8a6fb2973af12f6912f395e6dbdfa6c0ceadfede",
+  "proposals/malformed_nan.txt": "3dd2e38116aac8709708920d56c92c00668e180e722fc78328934c1605935eae",
+  "proposals/malformed_prose.txt": "bb5a85e3a1d778b59a3179f10f19666604c087936b48477bd6fdfc40f461efd9",
+  "proposals/malformed_repeated_key.txt": "b51eefbb12aa1d8ce1c75ef72f737c6b2d10f226ba67a6146e51e9441ea4103f",
+  "proposals/redundant.txt": "70653d16dd38f88b4a332549fd262b2f0b2ccb82bbce67b7aa850a01b98ea04d",
+  "proposals/valid.txt": "519606e697844ac3436b6b0121f2a079329c0f37315fa2032771d4633b65e858",
+  "spaces.json": "ab91250a9b505c6b81a821f36c0411ad1d9a5c6b45a05de0b38344a8b9c70236",
+  "tables.md": "22642fe09e230bfe6b638913e124c48f231d1f3a1fe5eceea70b1474b43d4e48",
+  "taxonomy.json": "1d6ef75aa67345747e5097b48b3fc180c60e8a385acf9999a3116afdef0f65ce",
+  "worlds.json": "ff97e62eb646a3fd96d0476ae1883495f57cd4cbbbafaabf04140837480fbe31"
+ },
+ "task": "GEN-01A"
+}

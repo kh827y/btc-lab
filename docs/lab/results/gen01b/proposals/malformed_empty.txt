@@ -1,0 +1,4 @@
+{
+ "format": "btc-lab/proposal/0",
+ "hypotheses": []
+}

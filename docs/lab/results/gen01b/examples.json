@@ -1,0 +1,480 @@
+{
+ "behavioural": {
+  "clusters": [
+   0,
+   0,
+   2
+  ],
+  "panel": "sem-null-0",
+  "rules": [
+   "cvd diff 28 > 0",
+   "taker_net_flow rmean 28 > 0",
+   "funding_rate zscore 90 > 1"
+  ]
+ },
+ "decomposition": {
+  "ancestors": [
+   {
+    "level": 2,
+    "needs": [
+     "boolean_state"
+    ],
+    "status": "needs_core02",
+    "title": "[without:0] DDN-4 drawdown:deep[v=-0.5] liq_long:burst[w=7,w=180] spot_volume:burst[w=7,w=180] h28"
+   },
+   {
+    "level": 2,
+    "needs": [
+     "boolean_state",
+     "transform:drawdown"
+    ],
+    "status": "needs_core02",
+    "title": "[without:1] DDN-4 drawdown:deep[v=-0.5] liq_long:burst[w=7,w=180] spot_volume:burst[w=7,w=180] h28"
+   },
+   {
+    "level": 2,
+    "needs": [
+     "boolean_state",
+     "transform:drawdown"
+    ],
+    "status": "needs_core02",
+    "title": "[without:2] DDN-4 drawdown:deep[v=-0.5] liq_long:burst[w=7,w=180] spot_volume:burst[w=7,w=180] h28"
+   },
+   {
+    "level": 1,
+    "needs": [],
+    "status": "v1",
+    "title": "[without:0] [without:0] DDN-4 drawdown:deep[v=-0.5] liq_long:burst[w=7,w=180] spot_volume:burst[w=7,w=180] h28"
+   },
+   {
+    "level": 1,
+    "needs": [],
+    "status": "v1",
+    "title": "[without:1] [without:0] DDN-4 drawdown:deep[v=-0.5] liq_long:burst[w=7,w=180] spot_volume:burst[w=7,w=180] h28"
+   },
+   {
+    "level": 1,
+    "needs": [
+     "transform:drawdown"
+    ],
+    "status": "needs_core02",
+    "title": "[without:1] [without:1] DDN-4 drawdown:deep[v=-0.5] liq_long:burst[w=7,w=180] spot_volume:burst[w=7,w=180] h28"
+   }
+  ],
+  "components": [
+   "without:0",
+   "without:1",
+   "without:2"
+  ],
+  "hypothesis": "DDN-4 drawdown:deep[v=-0.5] liq_long:burst[w=7,w=180] spot_volume:burst[w=7,w=180] h28",
+  "level": 3,
+  "status": {
+   "needs": [
+    "boolean_state",
+    "transform:drawdown"
+   ],
+   "specs": [],
+   "status": "needs_core02"
+  }
+ },
+ "eligibility": {
+  "catalog": {
+   "close": {
+    "grade": "verified",
+    "history_bars": 4000,
+    "uses": [
+     "explore"
+    ]
+   },
+   "funding_rate": {
+    "grade": "assumed",
+    "history_bars": 90,
+    "uses": [
+     "measure"
+    ]
+   }
+  },
+  "reasons": [
+   "funding_rate: 90 bars of history, 118 needed",
+   "funding_rate: not permitted for use 'explore'"
+  ]
+ },
+ "lowering": {
+  "canonical": {
+   "core": {
+    "controls": [],
+    "data": {
+     "frequency": "1D",
+     "max_staleness_bars": null,
+     "min_grade": null
+    },
+    "decision": null,
+    "features": {
+     "f_d9e239b6822f1673": {
+      "concept": "funding_rate",
+      "transforms": [
+       {
+        "op": "zscore",
+        "w": 90
+       }
+      ]
+     }
+    },
+    "given": null,
+    "target": {
+     "concept": "close",
+     "horizon": 28,
+     "kind": "forward_log_return"
+    },
+    "versus": "rest",
+    "when": {
+     "feature": "f_d9e239b6822f1673",
+     "op": ">",
+     "value": 1.0
+    }
+   },
+   "direction": "any",
+   "issues": [],
+   "notes": [],
+   "outside": null,
+   "rivals": [
+    [
+     "f_a2aad9ad234915a6",
+     null
+    ]
+   ]
+  },
+  "complexity": {
+   "atoms": 1,
+   "controls": 0,
+   "depth": 1,
+   "level": 1,
+   "ops": 1,
+   "over": [],
+   "parameters": 3,
+   "quantities": 1
+  },
+  "hypothesis": {
+   "assumptions": [],
+   "controls": [],
+   "data": {
+    "domains": [
+     "funding",
+     "price"
+    ],
+    "frequency": "1D",
+    "max_staleness_bars": null,
+    "min_grade": null,
+    "min_history_bars": null,
+    "zone": "explore"
+   },
+   "decision": null,
+   "expected": {
+    "direction": "any",
+    "minimum_effect": null,
+    "outside": null
+   },
+   "falsifier": {
+    "refuted_by": [
+     "explained_by_controls",
+     "no_effect_at_power",
+     "opposite_sign"
+    ],
+    "statement": "Refuted if the effect vanishes once the declared controls are removed; or an effect of the stated useful size is excluded; or the estimated effect has the opposite sign."
+   },
+   "features": [
+    {
+     "concept": "close",
+     "name": "k_trailing_return",
+     "transforms": [
+      {
+       "k": 28,
+       "op": "logret"
+      }
+     ]
+    },
+    {
+     "concept": "funding_rate",
+     "name": "x",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "given": null,
+   "grammar": "btc-lab/hypothesis/0",
+   "mechanism": {
+    "channel": "Crowded longs pay to hold, and their unwinding removes demand.",
+    "ref": "OVH-1",
+    "statement": "When leveraged long exposure is expensive the forward return is lower than otherwise."
+   },
+   "provenance": {
+    "citation": null,
+    "context_sha256": null,
+    "generator": "lab.gen01a/1",
+    "generator_version": null,
+    "knowledge_cutoff": null,
+    "model": null,
+    "origin": "programmatic",
+    "parents": [],
+    "prompt_sha256": null,
+    "space_sha256": null,
+    "taxonomy_sha256": "6c7560c13c5ea0505af90456203e698c0b808e9864ea68b2cb956bd3ee3c4768"
+   },
+   "rivals": [
+    {
+     "control": "k_trailing_return",
+     "predicts": null,
+     "statement": "Funding is high after rallies; the state restates the trailing return"
+    },
+    {
+     "control": null,
+     "predicts": null,
+     "statement": "Funding is positive most of the time and inherits drift"
+    }
+   ],
+   "target": {
+    "class": "expected_return",
+    "concept": "close",
+    "horizon": 28,
+    "kind": "forward_log_return"
+   },
+   "title": "OVH-1 funding_rate:high[w=90] h28",
+   "versus": "rest",
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 1.0
+   }
+  },
+  "relations": [
+   "single"
+  ],
+  "requirements": {
+   "concepts": [
+    "close",
+    "funding_rate"
+   ],
+   "domains": [
+    "funding",
+    "price"
+   ],
+   "frequency": "1D",
+   "groups": [
+    "leverage",
+    "price_vol"
+   ],
+   "lookback_bars": 89,
+   "maturity_bars": 29,
+   "max_staleness_bars": null,
+   "min_grade": null,
+   "min_history_bars": 118,
+   "zone": "explore"
+  },
+  "rival_tests": [
+   "[rival:0] OVH-1 funding_rate:high[w=90] h28"
+  ],
+  "spec": {
+   "baseline": {
+    "kind": "exposure_matched"
+   },
+   "condition": null,
+   "contract": "btc-lab/experiment/1",
+   "costs": {
+    "fee_bps_per_side": 0.0
+   },
+   "data": {
+    "dataset": "dataset",
+    "end": null,
+    "start": null,
+    "step": 1,
+    "zone": "explore"
+   },
+   "evaluation": {
+    "min_obs": 100,
+    "minimum_useful_effect": null,
+    "primary_metric": "timing_cov"
+   },
+   "evidence_level": "exploratory",
+   "extensions": {
+    "GEN-01A": {
+     "bet": "cb7ca2da86734fe18416",
+     "claim": "b904c4d1c82986443b32a9bfcfa15a12f294b4612150f8fa79ebc593cb188081",
+     "class": "expected_return",
+     "declared_direction": "any",
+     "form": "ec69e0300fd5b7075066",
+     "groups": [
+      "leverage",
+      "price_vol"
+     ],
+     "hypothesis": "931c287fad5f7a1295757ec592339de4061c1016e8740317154ea7f24053e095",
+     "kinds": [
+      "rate"
+     ],
+     "level": 1,
+     "mechanism": "OVH-1",
+     "minimum_effect": null,
+     "price_derived": false,
+     "refuted_by": [
+      "explained_by_controls",
+      "no_effect_at_power",
+      "opposite_sign"
+     ],
+     "role": "claim",
+     "structure": "8c1e70cf45cd3dd9be5fb9dae9c4946f9141443a3d9819a78d5eb7be2b8a6cde",
+     "taxonomy": "6c7560c13c5ea0505af90456203e698c0b808e9864ea68b2cb956bd3ee3c4768"
+    }
+   },
+   "family": "family",
+   "features": [
+    {
+     "name": "x0",
+     "source": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "hypothesis": {
+    "expected_sign": "any",
+    "falsifier": "Refuted if the effect vanishes once the declared controls are removed; or an effect of the stated useful size is excluded; or the estimated effect has the opposite sign.",
+    "mechanism": "Crowded longs pay to hold, and their unwinding removes demand.",
+    "statement": "When leveraged long exposure is expensive the forward return is lower than otherwise."
+   },
+   "missing": {
+    "max_fraction": 0.5,
+    "policy": "skip"
+   },
+   "position": {
+    "kind": "threshold",
+    "op": ">",
+    "value": 1.0
+   },
+   "preregistration": null,
+   "provenance": {
+    "context_sha256": null,
+    "generator": "lab.gen01a/1",
+    "generator_version": null,
+    "knowledge_cutoff": null,
+    "model": null,
+    "origin": "programmatic",
+    "parents": [],
+    "prompt_sha256": null,
+    "run": null
+   },
+   "question": "Does this state at the close predict the forward return relative to an always-on position of the same average size?",
+   "seed": 0,
+   "signal": {
+    "feature": "x0",
+    "kind": "feature"
+   },
+   "target": {
+    "execution_lag": 1,
+    "horizon": 28,
+    "kind": "forward_log_return",
+    "source": "close"
+   },
+   "title": "OVH-1 funding_rate:high[w=90] h28 [claim]"
+  },
+  "status": "v1"
+ },
+ "relations_to": {
+  "hypothesis": "High funding precedes lower returns",
+  "not_merged": {
+   "complement": "equal only for an estimand that treats the two groups alike, and another rule for a decision or a one-sided position: decided by the accepted inference (STAT-02)",
+   "tie_equivalent": "equal only if no value sits on a threshold: decided by behaviour on a panel (lab.memory)"
+  },
+  "others": {
+   "complement": {
+    "notes": [],
+    "relation": "complement"
+   },
+   "cvd_change_and_net_flow": {
+    "notes": [],
+    "relation": "same_bet"
+   },
+   "negated": {
+    "notes": [
+     "neg folded into the comparison"
+    ],
+    "relation": "duplicate"
+   },
+   "negation_instead_of_other_side": {
+    "notes": [],
+    "relation": "tie_equivalent"
+   },
+   "opposite": {
+    "notes": [],
+    "relation": "competing"
+   },
+   "other_falsifier": {
+    "notes": [],
+    "relation": "restatement"
+   },
+   "other_group": {
+    "notes": [],
+    "relation": "unrelated"
+   },
+   "other_leverage_price": {
+    "notes": [],
+    "relation": "related"
+   },
+   "other_tail": {
+    "notes": [],
+    "relation": "same_bet"
+   },
+   "other_window": {
+    "notes": [],
+    "relation": "same_form"
+   },
+   "renamed": {
+    "notes": [],
+    "relation": "duplicate"
+   }
+  }
+ },
+ "unnecessary_transforms": {
+  "canonical": [
+   {
+    "op": "abs"
+   },
+   {
+    "k": 7,
+    "op": "lag"
+   }
+  ],
+  "chain": [
+   {
+    "k": 3,
+    "op": "lag"
+   },
+   {
+    "op": "neg"
+   },
+   {
+    "op": "neg"
+   },
+   {
+    "op": "abs"
+   },
+   {
+    "op": "abs"
+   },
+   {
+    "k": 4,
+    "op": "lag"
+   }
+  ],
+  "notes": [
+   "neg applied twice cancels",
+   "abs applied twice is abs",
+   "two lags are one lag"
+  ]
+ }
+}

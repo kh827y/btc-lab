@@ -1,0 +1,171 @@
+{
+ "format": "btc-lab/proposal/0",
+ "hypotheses": [
+  {
+   "title": "Hawkish surprises precede lower returns",
+   "mechanism": {
+    "statement": "Net hawkish surprises over four weeks are followed by lower returns.",
+    "channel": "Tighter expected policy raises the return required to hold the asset."
+   },
+   "features": [
+    {
+     "name": "s",
+     "concept": "macro_surprise",
+     "transforms": [
+      {
+       "op": "rmean",
+       "w": 28
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "s",
+    "op": ">",
+    "value": 0.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Surprises coincide with equity sell-offs.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "macro"
+    ]
+   }
+  },
+  {
+   "title": "High funding precedes lower returns",
+   "mechanism": {
+    "statement": "When funding is high the forward return is lower.",
+    "channel": "Crowded longs pay to hold and their unwinding removes demand."
+   },
+   "features": [
+    {
+     "name": "x",
+     "concept": "funding_rate",
+     "transforms": [
+      {
+       "op": "zscore",
+       "w": 90
+      }
+     ]
+    }
+   ],
+   "when": {
+    "feature": "x",
+    "op": ">",
+    "value": 1.0
+   },
+   "target": {
+    "class": "expected_return",
+    "horizon": 28
+   },
+   "expected": {
+    "direction": "-"
+   },
+   "falsifier": {
+    "statement": "Refuted if the effect has the opposite sign or a useful effect is excluded.",
+    "refuted_by": [
+     "opposite_sign",
+     "no_effect_at_power"
+    ]
+   },
+   "rivals": [
+    {
+     "statement": "Funding is positive most of the time and inherits drift.",
+     "control": null
+    }
+   ],
+   "data": {
+    "domains": [
+     "funding"
+    ]
+   }
+  }
+ ],
+ "extensions": [
+  {
+   "type": "concept",
+   "id": "macro_surprise",
+   "domain": "macro",
+   "kind": "flow",
+   "signed": true,
+   "cadence": "event",
+   "unit": "standard deviations of past forecast errors",
+   "definition": "Hawkish-signed standardised surprise of scheduled macro releases: the released value minus the consensus forecast published before the release, divided by the trailing standard deviation of that difference, signed so that positive means tighter conditions than expected; zero on bars without a release.",
+   "rationale": "event_macro marks that a release happened, not what it said against expectations.",
+   "data": {
+    "measurement": "The consensus forecast as published before each release and the first-release value, per indicator.",
+    "availability": "Knowable at the release time of each figure. Consensus histories are licensed data; no eligible source is assumed to exist."
+   }
+  },
+  {
+   "type": "mechanism",
+   "id": "MAC-1",
+   "theme": "regime_transition",
+   "relations": [
+    "single"
+   ],
+   "target": "expected_return",
+   "horizons": "micro",
+   "roles": {
+    "x": [
+     [
+      "macro_surprise",
+      "net_pos"
+     ]
+    ]
+   },
+   "when": "x",
+   "narrative": "-",
+   "claim": "After net hawkish macro surprises the forward return is lower than otherwise.",
+   "channel": "A surprise changes the expected path of policy and positions adjust over days.",
+   "rivals": [
+    {
+     "statement": "The effect is the equity-market reaction to the same news"
+    },
+    {
+     "statement": "A few releases a month give few independent episodes"
+    }
+   ],
+   "refuted_by": [
+    "opposite_sign",
+    "no_effect_at_power"
+   ],
+   "rationale": "News relative to expectations."
+  },
+  {
+   "type": "concept",
+   "id": "self_approved",
+   "domain": "macro",
+   "kind": "flow",
+   "signed": true,
+   "cadence": "event",
+   "unit": "standard deviations of past forecast errors",
+   "definition": "Hawkish-signed standardised surprise of scheduled macro releases: the released value minus the consensus forecast published before the release, divided by the trailing standard deviation of that difference, signed so that positive means tighter conditions than expected; zero on bars without a release.",
+   "rationale": "event_macro marks that a release happened, not what it said against expectations.",
+   "data": {
+    "measurement": "The consensus forecast as published before each release and the first-release value, per indicator.",
+    "availability": "Knowable at the release time of each figure. Consensus histories are licensed data; no eligible source is assumed to exist."
+   },
+   "approved": true
+  }
+ ]
+}

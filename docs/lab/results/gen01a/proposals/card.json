@@ -1,0 +1,434 @@
+{
+ "budget": {
+  "atoms": 3,
+  "controls": 2,
+  "depth": 2,
+  "ops": 3,
+  "parameters": 8,
+  "quantities": 3
+ },
+ "concepts": {
+  "book_depth": {
+   "definition": "resting liquidity near the mid price",
+   "domain": "orderbook",
+   "kind": "level"
+  },
+  "book_imbalance": {
+   "definition": "bid minus ask resting liquidity, scaled",
+   "domain": "orderbook",
+   "kind": "rate"
+  },
+  "close": {
+   "definition": "BTC spot price at the bar close",
+   "domain": "price",
+   "kind": "price"
+  },
+  "cvd": {
+   "definition": "cumulative taker_net_flow (cumulative volume delta)",
+   "domain": "cvd",
+   "kind": "cumulative"
+  },
+  "dollar_index": {
+   "definition": "broad US dollar index",
+   "domain": "macro",
+   "kind": "price"
+  },
+  "drawdown": {
+   "definition": "close relative to its trailing 365-bar maximum, minus one",
+   "domain": "price",
+   "kind": "depth"
+  },
+  "equity_index": {
+   "definition": "broad equity index",
+   "domain": "macro",
+   "kind": "price"
+  },
+  "etf_holdings": {
+   "definition": "BTC held by spot ETFs",
+   "domain": "etf",
+   "kind": "stock"
+  },
+  "etf_net_flow": {
+   "definition": "net creations of spot ETF shares per bar",
+   "domain": "etf",
+   "kind": "flow"
+  },
+  "event_macro": {
+   "definition": "scheduled macro release on this bar",
+   "domain": "events",
+   "kind": "event"
+  },
+  "event_shock": {
+   "definition": "unscheduled significant market event on this bar",
+   "domain": "events",
+   "kind": "event"
+  },
+  "exchange_balance": {
+   "definition": "BTC held on exchanges",
+   "domain": "holders",
+   "kind": "stock"
+  },
+  "funding_rate": {
+   "definition": "perpetual funding rate",
+   "domain": "funding",
+   "kind": "rate"
+  },
+  "iv_atm": {
+   "definition": "at-the-money implied volatility",
+   "domain": "options",
+   "kind": "level"
+  },
+  "iv_skew": {
+   "definition": "put minus call implied volatility at equal delta",
+   "domain": "options",
+   "kind": "rate"
+  },
+  "iv_term": {
+   "definition": "long-tenor minus short-tenor implied volatility",
+   "domain": "options",
+   "kind": "rate"
+  },
+  "liq_long": {
+   "definition": "liquidated long notional per bar",
+   "domain": "liquidations",
+   "kind": "flow"
+  },
+  "liq_short": {
+   "definition": "liquidated short notional per bar",
+   "domain": "liquidations",
+   "kind": "flow"
+  },
+  "lth_supply": {
+   "definition": "supply held by long-term holders",
+   "domain": "holders",
+   "kind": "stock"
+  },
+  "mvrv": {
+   "definition": "market value over realised value",
+   "domain": "onchain_valuation",
+   "kind": "level"
+  },
+  "net_liquidity": {
+   "definition": "central-bank balance sheet net of reserve drains",
+   "domain": "liquidity",
+   "kind": "stock"
+  },
+  "open_interest": {
+   "definition": "open interest of BTC perpetuals and futures",
+   "domain": "open_interest",
+   "kind": "stock"
+  },
+  "perp_basis": {
+   "definition": "perpetual or futures premium over spot",
+   "domain": "derivatives",
+   "kind": "rate"
+  },
+  "real_yield": {
+   "definition": "long-maturity real interest rate",
+   "domain": "macro",
+   "kind": "rate"
+  },
+  "realized_vol": {
+   "definition": "trailing 30-bar standard deviation of 1-bar log returns",
+   "domain": "price",
+   "kind": "level"
+  },
+  "sopr": {
+   "definition": "spent output profit ratio",
+   "domain": "onchain_valuation",
+   "kind": "level"
+  },
+  "spot_volume": {
+   "definition": "executed spot volume per bar",
+   "domain": "volume",
+   "kind": "flow"
+  },
+  "stablecoin_supply": {
+   "definition": "outstanding stablecoin supply",
+   "domain": "liquidity",
+   "kind": "stock"
+  },
+  "structural_era": {
+   "definition": "0/1 flag of a structural date declared in advance (never searched)",
+   "domain": "events",
+   "kind": "event"
+  },
+  "taker_net_flow": {
+   "definition": "taker buy minus taker sell spot volume",
+   "domain": "spot_flow",
+   "kind": "flow"
+  }
+ },
+ "example": {
+  "assumptions": [],
+  "data": {
+   "domains": [
+    "funding",
+    "price"
+   ]
+  },
+  "expected": {
+   "direction": "-"
+  },
+  "falsifier": {
+   "refuted_by": [
+    "explained_by_controls",
+    "no_effect_at_power",
+    "opposite_sign"
+   ],
+   "statement": "Refuted if the effect vanishes once the declared controls are removed; or an effect of the stated useful size is excluded; or the estimated effect has the opposite sign."
+  },
+  "features": [
+   {
+    "concept": "funding_rate",
+    "name": "x",
+    "transforms": [
+     {
+      "op": "zscore",
+      "w": 90
+     }
+    ]
+   },
+   {
+    "concept": "close",
+    "name": "k_trailing_return",
+    "transforms": [
+     {
+      "k": 28,
+      "op": "logret"
+     }
+    ]
+   }
+  ],
+  "mechanism": {
+   "channel": "Crowded longs pay to hold, and their unwinding removes demand.",
+   "statement": "When leveraged long exposure is expensive the forward return is lower than otherwise."
+  },
+  "rivals": [
+   {
+    "control": "k_trailing_return",
+    "statement": "Funding is high after rallies; the state restates the trailing return"
+   },
+   {
+    "control": null,
+    "statement": "Funding is positive most of the time and inherits drift"
+   }
+  ],
+  "target": {
+   "class": "expected_return",
+   "horizon": 28
+  },
+  "title": "OVH-1 funding_rate:high[w=90] h28",
+  "versus": "rest",
+  "when": {
+   "feature": "x",
+   "op": ">",
+   "value": 1.0
+  }
+ },
+ "format": "btc-lab/proposal/0",
+ "grammar": {
+  "budget": {
+   "atoms": 3,
+   "controls": 2,
+   "depth": 2,
+   "ops": 3,
+   "parameters": 8,
+   "quantities": 3
+  },
+  "directions": [
+   "+",
+   "-",
+   "any"
+  ],
+  "expressions": [
+   {
+    "feature": "<name>",
+    "op": "> or <",
+    "value": "<number>"
+   },
+   {
+    "feature": "<name>",
+    "op": "> or <",
+    "than": "<name>"
+   },
+   {
+    "op": "> or <",
+    "product": [
+     "<name>",
+     "<name>"
+    ],
+    "value": "<number>"
+   },
+   {
+    "score": "<name>"
+   },
+   {
+    "all": [
+     "<expression>",
+     "..."
+    ]
+   },
+   {
+    "any": [
+     "<expression>",
+     "..."
+    ]
+   },
+   {
+    "not": "<expression>"
+   }
+  ],
+  "fields": {
+   "assumptions": false,
+   "controls": false,
+   "data": false,
+   "decision": false,
+   "expected": true,
+   "falsifier": true,
+   "features": true,
+   "given": false,
+   "grammar": true,
+   "mechanism": true,
+   "provenance": true,
+   "rivals": false,
+   "target": true,
+   "title": true,
+   "versus": false,
+   "when": true
+  },
+  "grammar": "btc-lab/hypothesis/0",
+  "limits": {
+   "assumptions": 8,
+   "atoms": 6,
+   "controls": 3,
+   "depth": 3,
+   "features": 6,
+   "horizon": 365,
+   "rivals": 6,
+   "text": 600,
+   "transforms": 4
+  },
+  "origins": [
+   "programmatic",
+   "llm",
+   "human",
+   "literature",
+   "residual"
+  ],
+  "proposed_transforms": [
+   "drawdown"
+  ],
+  "refuted_by": [
+   "explained_by_components",
+   "explained_by_controls",
+   "no_effect_at_power",
+   "not_replicated",
+   "opposite_sign",
+   "same_outside_regime",
+   "unstable_across_halves"
+  ],
+  "targets": {
+   "decision": [
+    "deferral_value"
+   ],
+   "downside_risk": [
+    "forward_min_return"
+   ],
+   "expected_return": [
+    "forward_log_return"
+   ],
+   "reversal": [
+    "forward_log_return"
+   ],
+   "trend_continuation": [
+    "forward_log_return"
+   ],
+   "volatility": [
+    "forward_realized_vol"
+   ]
+  },
+  "transforms": {
+   "abs": [],
+   "clip": [
+    "lo",
+    "hi"
+   ],
+   "diff": [
+    "k"
+   ],
+   "drawdown": [
+    "w"
+   ],
+   "lag": [
+    "k"
+   ],
+   "logret": [
+    "k"
+   ],
+   "neg": [],
+   "rank": [
+    "w"
+   ],
+   "rmean": [
+    "w"
+   ],
+   "rstd": [
+    "w"
+   ],
+   "sign": [],
+   "sq": [],
+   "zscore": [
+    "w"
+   ]
+  },
+  "v1_targets": [
+   "forward_log_return",
+   "forward_min_return"
+  ],
+  "versus": [
+   "rest",
+   "outside",
+   "controls"
+  ]
+ },
+ "item_fields": {
+  "assumptions": false,
+  "controls": false,
+  "data": true,
+  "decision": false,
+  "expected": true,
+  "falsifier": true,
+  "features": true,
+  "given": false,
+  "mechanism": true,
+  "rivals": true,
+  "target": true,
+  "title": true,
+  "versus": false,
+  "when": true
+ },
+ "limits": {
+  "assumptions": 8,
+  "atoms": 6,
+  "bytes": 200000,
+  "controls": 3,
+  "depth": 3,
+  "features": 6,
+  "horizon": 365,
+  "hypotheses": 40,
+  "rivals": 6,
+  "text": 600,
+  "transforms": 4
+ },
+ "rules": [
+  "Reply with one JSON object and nothing else: {\"format\": \"btc-lab/proposal/0\", \"hypotheses\": [...]}.",
+  "Use only the concepts, transforms, expression forms, targets and codes listed here.",
+  "Every hypothesis states a mechanism (statement and channel), the data domains it needs, an expected direction (+ or -), a falsifier and at least one rival explanation.",
+  "A rival explanation that a declared feature could account for names it in `control`.",
+  "Propose distinct ideas. Variants of one idea with other windows or thresholds are redundant.",
+  "Do not rely on what you remember about market history. A familiar story is a rival to be tested, not evidence.",
+  "Do not write code, file names, URLs or commands. Unknown fields are rejected."
+ ],
+ "taxonomy_sha256": "6c7560c13c5ea0505af90456203e698c0b808e9864ea68b2cb956bd3ee3c4768"
+}
