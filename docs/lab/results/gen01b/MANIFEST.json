@@ -1,6 +1,6 @@
 {
  "files": {
-  "counterexamples_revised.json": "b142a0d455eb30fecf9f83437235762f0794edbdc10679b9daf9ecb32bc14d4c",
+  "counterexamples_revised.json": "29a6ae8844e910f24e91176d12989b3878b178e181796859d54d58435983975c",
   "examples.json": "8ccba82ee4371e604b8833715571497c76e1c6b765bfd81a5454526653f76a85",
   "extensions/fixture_registry.json": "740b744a203fee3a1691361b7c8b3636fa79687b05c932b7946bfd51e4b1a9be",
   "extensions/lifecycle.json": "02932785fc4b21bb12b0f719c82965243e7c2c3cf0e7c16466b73bbec92b0458",

@@ -64,11 +64,18 @@ DEFERRED = {
 
 
 def keys(n, vocab=None):
-    """Every identifier of a hypothesis, with its declared prediction."""
-    exact, mirror = G.canonical(n, vocab), G.canonical(n, vocab, "mirror")
+    """Every identifier of a hypothesis, with its declared prediction.
+
+    GEN-01C (C31): a loose form that has an issue is empty. That happens for a state that holds
+    only on ties (`x` equal to a threshold): without the ties nothing is left of it. An empty
+    form says nothing about which quantities a hypothesis reads, so its `ties` and `mirror`
+    keys are made from its exact computation and relate it to its exact copies only."""
+    exact, ties, mirror = (G.canonical(n, vocab, mode) for mode in G.MODES)
+    structure = digest(exact["core"])
+    loose = lambda c: digest(["only on ties", structure]) if c["issues"] else digest(c["core"])
     return {"hypothesis": G.hypothesis_id(n), "claim": G.claim_id(n, vocab),
-            "structure": digest(exact["core"]), "ties": G.structure_id(n, vocab, "ties"),
-            "mirror": digest(mirror["core"]), "form": G.form_id(n, vocab),
+            "structure": structure, "ties": loose(ties),
+            "mirror": loose(mirror), "form": G.form_id(n, vocab),
             "bet": G.bet_id(n, vocab), "mechanism": G.mechanism_key(n, vocab),
             "explains": n["mechanism"]["ref"],
             "direction": exact["direction"], "outside": exact["outside"],

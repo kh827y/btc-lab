@@ -322,19 +322,21 @@ def extend(vocab, items, pending=False):
 
 
 def _uses(items, vocab):
-    """Ids of concepts, states and operators that the mechanisms among `items` rest on."""
+    """(type, id) of the concepts, states and operators that the mechanisms among `items` rest
+    on. GEN-01C (C38): typed, because a concept, a state and an operator may share a name, and
+    a concept called like an operator in use is not thereby in use."""
     used = set()
 
     def walk(concept):
-        used.add(concept)
+        used.add(("concept", concept))
         d = vocab[concept]["derive"] or {}
         for leaf in d.get("args", [d] if d else []):
-            used.update(t["op"] for t in leaf["transforms"])
+            used.update(("operator", t["op"]) for t in leaf["transforms"])
             walk(leaf.get("concept", leaf.get("from")))
     for m in (x for x in items if x["type"] == "mechanism"):
         for concept, state in (o for options in m["roles"].values() for o in options):
-            used.add(state.lstrip("!"))
-            used.update(step[0] for step in vocab.states[state.lstrip("!")]["chain"])
+            used.add(("state", state.lstrip("!")))
+            used.update(("operator", step[0]) for step in vocab.states[state.lstrip("!")]["chain"])
             walk(concept)
     return used
 
@@ -348,9 +350,12 @@ def _order(items):
         d = x.get("derive") if isinstance(x, dict) and x.get("type") == "concept" else None
         d = d if isinstance(d, dict) else {}
         leaves = d.get("args") if isinstance(d.get("args"), list) else [{"concept": d.get("from")}]
-        names = {leaf.get("concept") for leaf in leaves if isinstance(leaf, dict)}
+        # GEN-01C (C33): only a name can be an input; a list or an object there is malformed
+        # and is refused by the check of the item, not by an exception here.
+        names = {c for c in (leaf.get("concept") for leaf in leaves if isinstance(leaf, dict))
+                 if isinstance(c, str)}
         if isinstance(x, dict) and isinstance(x.get("id"), str):
-            inputs.setdefault(x["id"], set()).update(c for c in names if isinstance(c, str))
+            inputs.setdefault(x["id"], set()).update(names)
 
     def depth(name, seen=()):
         if name not in inputs or name in seen:       # not of this pack, or a cycle: no order helps
@@ -360,7 +365,7 @@ def _order(items):
     def content(x):
         try:
             return digest(x)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, RecursionError):
             return ""
     return lambda i: (TYPES.index(items[i]["type"]) if isinstance(items[i], dict)
                       and items[i].get("type") in TYPES else len(TYPES),
@@ -397,7 +402,7 @@ def review(items, vocab=None, rejected=()):
             continue
         try:
             item = _CHECK[kind](v, raw, working)
-        except (TypeError, KeyError, ValueError, AttributeError) as e:
+        except (TypeError, KeyError, ValueError, AttributeError, RecursionError) as e:
             v.err("x", f"malformed item ({type(e).__name__})")
             item = None
         rec["id"] = item.get("id") if item else None
@@ -419,7 +424,7 @@ def review(items, vocab=None, rejected=()):
             working = extend(working, [item], True)
     used = _uses([records[i]["item"] for i in order], working)
     for i in list(order):
-        if records[i]["type"] != "mechanism" and records[i]["id"] not in used:
+        if records[i]["type"] != "mechanism" and (records[i]["type"], records[i]["id"]) not in used:
             records[i].update(status="invalid", reasons=[
                 "orphan: no mechanism in the pack uses it. A quantity enters with a falsifiable "
                 "claim about it, or not at all"])
@@ -543,6 +548,13 @@ def status(doc, vocab=None, binding=None, catalog=None):
             missing = [c for c, _ in G.leaves(concept, vocab) if c not in binding]
             reasons["missing_data"] += [f"{c}: no column is bound to it" for c in missing]
             binding.update({c: c for c in missing})
+    target = n["target"]["concept"]
+    if target not in binding:
+        # GEN-01C (C34): the target of a spec is a column. A derived concept can be a feature
+        # without a column of its own, never a target: that is data that is missing, said here
+        # instead of raised by `lower`.
+        reasons["missing_data"].append(f"{target}: no column is bound to it, and a target is a column")
+        binding[target] = target
     reasons["missing_data"] = sorted(set(reasons["missing_data"])) \
         + (G.eligible(n, catalog, vocab) if catalog is not None else [])
     approved = T.Vocab(vocab, vocab.states, vocab.mechanisms, vocab.ops, vocab.sha256, vocab.parent)
