@@ -36,4 +36,5 @@ if __name__ == "__main__":
     print(f"seeds {first} .. {first + SIMS - 1}, {SIMS} simulations per world")
     C.pooled(records, METHODS, "pooled over rules and horizons (summary only)", by=("world", "class_assigned", "bars"))
     C.table(records, METHODS, "per cell")
+    C.dump(records, "e01")
     timer.done()
