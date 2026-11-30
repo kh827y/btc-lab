@@ -21,6 +21,11 @@ def main(argv=None):
         if name == "benchmark":
             p.add_argument("--null-sims", type=int)
             p.add_argument("--kinds", nargs="*")
+            p.add_argument("--rows-explore", type=int, help="rows a search may use (default 2500)")
+            p.add_argument("--rows-reserve", type=int, help="reserve rows after them (default 700)")
+            p.add_argument("--horizons", type=int, nargs="+", help="label horizons (default 7 28)")
+            p.add_argument("--family", help="grid (default) or windows, which needs --family-size")
+            p.add_argument("--family-size", type=int, help="configurations in the family")
     verify = sub.add_parser("verify", help="check a ledger's hash chain")
     verify.add_argument("path")
     ledger = sub.add_parser("ledger", help="read-only owner ledger tools")
@@ -64,8 +69,12 @@ def main(argv=None):
         if args.command == "centring":
             report = benchmark.centring_experiment(args.sims, args.kind, args.skip, args.workers)
         elif args.command == "benchmark":
+            # Only what was given is passed on, so run() keeps the one copy of the defaults.
+            given = {k: getattr(args, k) for k in ("rows_explore", "rows_reserve", "horizons",
+                                                   "family", "family_size")
+                     if getattr(args, k) is not None}
             report = benchmark.run(args.suite, args.sims, args.null_sims, args.kinds, key=key,
-                                   workers=args.workers)
+                                   workers=args.workers, **given)
         else:
             report = benchmark.adaptive_experiment(args.sims, workers=args.workers,
                                                    suite=args.suite, key=key)
