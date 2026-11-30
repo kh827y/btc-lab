@@ -725,6 +725,23 @@ class DecisionTest(unittest.TestCase):
         self.assertAlmostEqual(rows[3]["windows"][365], 275 / 90, places=12)
 
 
+@unittest.skipUnless(HAVE, NEED)
+class ContractProposalTest(unittest.TestCase):
+    def test_the_proposed_extension_is_ignored_by_contract_v1(self):
+        from lab.spec import compute_id, normalize, spec_id
+        root = Path(__file__).resolve().parents[1]
+        spec = json.loads((root / "lab" / "examples" / "conditional_rule.json").read_text(encoding="utf-8"))
+        text = (root / "docs" / "lab" / "results" / "risk01a" / "CONTRACT_PROPOSAL.md").read_text(encoding="utf-8")
+        block = text[text.index('"extensions": {"RISK-01A": {'):]
+        block = block[:block.index("```")]
+        ext = json.loads("{" + block + "}")["extensions"]
+        self.assertEqual(ext["RISK-01A"]["schema"], "btc-lab/risk-forecast/0")
+        self.assertEqual(ext["RISK-01A"]["target"]["kind"], "realised_variance")
+        carried = dict(spec, extensions=ext)
+        self.assertEqual(compute_id(normalize(carried)), compute_id(normalize(spec)))    # the engine computes none of it
+        self.assertNotEqual(spec_id(normalize(carried)), spec_id(normalize(spec)))       # but it is on record
+
+
 RESULTS = Path(__file__).resolve().parents[1] / "docs" / "lab" / "results" / "risk01a"
 
 
