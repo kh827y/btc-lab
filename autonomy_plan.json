@@ -2,23 +2,86 @@
   "version": "public-acquire-v1",
   "items": [
     {
-      "id": "tftc-etf-full-history-20261130",
-      "url": "https://www.tftc.io/bitcoin-etf-flows/data.json",
-      "max_bytes": 8388608,
+      "id": "explore21-full-bitcoin-hashrate",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-hashrate?from=2009-01-14&to=2026-11-28",
+      "max_bytes": 2097152,
       "revision": "20261130-v1",
       "sha256": null
     },
     {
-      "id": "tftc-etf-latest-20261130",
-      "url": "https://www.tftc.io/bitcoin-etf-flows/latest.json",
-      "max_bytes": 1048576,
+      "id": "explore21-method-bitcoin-hashrate",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-hashrate/changelog",
+      "max_bytes": 262144,
       "revision": "20261130-v1",
       "sha256": null
     },
     {
-      "id": "tftc-etf-methodology-20261130",
-      "url": "https://www.tftc.io/bitcoin-etf-flows/methodology",
-      "max_bytes": 1048576,
+      "id": "explore21-full-bitcoin-mining-difficulty",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mining-difficulty?from=2009-01-03&to=2026-11-28",
+      "max_bytes": 2097152,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "explore21-method-bitcoin-mining-difficulty",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mining-difficulty/changelog",
+      "max_bytes": 262144,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "explore21-full-bitcoin-block-interval",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-block-interval?from=2009-01-27&to=2026-11-28",
+      "max_bytes": 2097152,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "explore21-method-bitcoin-block-interval",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-block-interval/changelog",
+      "max_bytes": 262144,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "explore21-full-bitcoin-block-size",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-block-size?from=2009-01-03&to=2026-11-28",
+      "max_bytes": 2097152,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "explore21-method-bitcoin-block-size",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-block-size/changelog",
+      "max_bytes": 262144,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "explore21-full-bitcoin-transactions-per-day",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-transactions-per-day?from=2009-01-03&to=2026-11-28",
+      "max_bytes": 2097152,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "explore21-method-bitcoin-transactions-per-day",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-transactions-per-day/changelog",
+      "max_bytes": 262144,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "explore21-full-bitcoin-mvrv-z-score",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-z-score?from=2011-09-16&to=2026-11-28",
+      "max_bytes": 2097152,
+      "revision": "20261130-v1",
+      "sha256": null
+    },
+    {
+      "id": "explore21-method-bitcoin-mvrv-z-score",
+      "url": "https://data.explore21.com/v1/metrics/bitcoin-mvrv-z-score/changelog",
+      "max_bytes": 262144,
       "revision": "20261130-v1",
       "sha256": null
     }
