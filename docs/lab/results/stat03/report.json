@@ -1,0 +1,69 @@
+{
+ "code_sha256": "0799859f7424a0d60c737e2c7d1e62ac02fcb88805da0c820ddcc2e09a47dbbf",
+ "complete": false,
+ "constants": {
+  "batch_rule": [
+   "stress",
+   0.01,
+   0.1
+  ],
+  "energy": true,
+  "family_corr": 0.05,
+  "family_paths": 0,
+  "ladder": 2.0,
+  "min_rows": 100,
+  "q_family": 12,
+  "q_min": 6,
+  "response": {
+   "corr": 0.1,
+   "first_lags": 6,
+   "lags": 60,
+   "windows": [
+    5,
+    10,
+    20,
+    40,
+    80,
+    160,
+    320
+   ],
+   "z": 5.0
+  },
+  "scheme": "flip",
+  "single_paths": 99,
+  "version": 2,
+  "weights": {
+   "centre": true,
+   "lam": 0.94,
+   "lam_w": 0.9,
+   "mode": "norm",
+   "vol": true
+  }
+ },
+ "elapsed_s": 72.9,
+ "format": "btc-lab/stat03/1",
+ "invocations": [
+  {
+   "git_head": "cd6303cbcc08a51f96e36d17afa8c5abdcbe5d86",
+   "seconds": 72.9,
+   "started_utc": "2026-11-30T23:27:58Z",
+   "units_run": 2
+  }
+ ],
+ "method": "stat03/45b5838ef7e0",
+ "namespace": 124,
+ "nominal": 0.05,
+ "planned_units": 148,
+ "protocol_commit": "cd6303cbcc08a51f96e36d17afa8c5abdcbe5d86",
+ "scale": 1.0,
+ "seed_block": [
+  52120000,
+  52120499
+ ],
+ "sign_flips": 999,
+ "suite": "report",
+ "units":{
+"tour|effect/linear@3|baseline":{"elapsed_s":33.0,"group":"positive_control","own":{"any_claim":[465,500],"any_false":[38,500],"any_true":[461,500]},"pipeline":"baseline","pipeline_cpu_s":40.7,"scores":{"best_capture":0.6134470143677843,"claimed_over_true":1.13,"levels":{"0.05":{"any_claim":[444,500],"any_false":[23,500],"any_true":[440,500],"mean_false":0.05,"mean_true":3.058},"0.1":{"any_claim":[465,500],"any_false":[38,500],"any_true":[461,500],"mean_false":0.1,"mean_true":3.46},"own":{"any_claim":[465,500],"any_false":[38,500],"any_true":[461,500],"mean_false":0.1,"mean_true":3.46}},"sims":500,"tested_mean":102.0,"top_claim_true":[457,465],"true_hypotheses":15},"section":"tournament","seeds":[52120000,52120499],"sims":500,"type":"tournament","world":"effect/linear@3"},
+"tour|effect/linear@3|i1_candidate":{"elapsed_s":39.9,"group":"positive_control","own":{"any_claim":[57,500],"any_false":[56,500],"any_true":[0,500]},"pipeline":"i1_candidate","pipeline_cpu_s":56.7,"scores":{"best_capture":0.6134470143677843,"levels":{"0.05":{"any_claim":[21,500],"any_false":[21,500],"any_true":[0,500],"mean_false":0.056,"mean_true":0.0},"0.1":{"any_claim":[57,500],"any_false":[56,500],"any_true":[0,500],"mean_false":0.152,"mean_true":0.0},"own":{"any_claim":[57,500],"any_false":[56,500],"any_true":[0,500],"mean_false":0.152,"mean_true":0.0}},"sims":500,"tested_mean":102.0,"top_claim_true":[0,57],"true_hypotheses":15},"section":"tournament","seeds":[52120000,52120499],"sims":500,"type":"tournament","world":"effect/linear@3"}
+ }
+}
