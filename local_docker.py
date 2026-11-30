@@ -12,9 +12,27 @@ import time
 import uuid
 import zipfile
 from pathlib import Path
+from datetime import date, timedelta
 
 ROOT=Path(r"D:\Проекты\btc-lab")
 ARCHIVE=ROOT/"data"/"binance_1m"
+OI_ARCHIVE=ROOT/"data"/"acquisition_post2023"/"binance_derivatives_v1"/"metrics"
+OI_FILES=("docker_oi_audit_task.py","audit_oi_raw.py")
+TASKS=("archive_check","unit_tests","oi_grid_audit","lab_work")
+# Category-level roots, not the whole project or data tree. Explicitly exclude
+# controller, provider keys, research, journals and external workspace folders.
+MARKET_ROOTS=("binance_1m","binance_spot_hourly_v1","binance_minute_hourly_v1",
+    "spot_hourly_v1","okx_funding_v1","autonomous_sources",
+    "acquisition_post2023/binance_derivatives_v1","acquisition_post2023/binance_spot_hourly_v1",
+    "acquisition_post2023/binance_minute_hourly_v1","acquisition_post2023/binance_funding_v1",
+    "acquisition_post2023/okx_funding_v1","acquisition_post2023/spot_hourly_v1",
+    "acquisition_post2023/dvol_v1","acquisition_sources/coinmetrics_btc_v1",
+    "acquisition_pre2024/coinmetrics_btc_v1","acquisition_post2023/coinmetrics_btc_v1",
+    "acquisition_post2023/coinmetrics_community_gap_v1",
+    "acquisition_pre2024/explore21_v1","acquisition_post2023/explore21_v1")
+WORK_ROOT="autonomous_work"
+WORK_TIMEOUT=1800
+WORK_MIN_FREE=8*1024**3
 DOCKER=Path(r"D:\Docker\resources\bin\docker.exe")
 HOST="npipe:////./pipe/dockerDesktopLinuxEngine"
 IMAGE="python:3.12-slim"
@@ -159,40 +177,82 @@ def unpack_code(raw,code,commit):
 
 def stage(job,folder,fetch):
     commit=job["commit"]
-    if job["task"] not in ("archive_check","unit_tests") or not re.fullmatch(r"[0-9a-f]{40}",commit):
+    if job["task"] not in TASKS or not re.fullmatch(r"[0-9a-f]{40}",commit):
         raise ValueError("Invalid job")
     head=json.loads(fetch("https://api.github.com/repos/"+OFFICIAL+"/commits/main"))
     if head.get("sha")!=commit:
         raise ValueError("Docker job must target current official main")
     code=under(folder/"code")
     code.mkdir(exist_ok=False)
-    if job["task"]=="unit_tests":
+    if job["task"] in ("unit_tests","lab_work"):
         raw=fetch("https://codeload.github.com/"+OFFICIAL+"/zip/"+commit,limit=8*1024*1024)
         unpack_code(raw,code,commit)
+        if job["task"]=="lab_work" and not (code/"autonomy_task.py").is_file():
+            raise ValueError("Missing reviewed autonomy entry point")
         return code
-    for name in FILES:
+    for name in (OI_FILES if job["task"]=="oi_grid_audit" else FILES):
         raw=fetch("https://raw.githubusercontent.com/"+OFFICIAL+"/"+commit+"/"+name,limit=256*1024)
         write(code/name,raw)
     return code
 
+def check_market_tree(folder):
+    # Read-only mounts must not accidentally expose linked or nonregular files.
+    check_tree(folder)
+    for current,dirs,files in os.walk(folder,followlinks=False):
+        for n in files:
+            s=under(Path(current)/n).lstat()
+            if not stat.S_ISREG(s.st_mode) or s.st_nlink!=1:
+                raise ValueError("Nonregular or hard-linked market file")
+ 
+def market_mounts():
+    mounts=[]
+    for rel in MARKET_ROOTS:
+        p=under(ROOT/"data"/rel)
+        if p.exists():
+            check_market_tree(p)
+            mounts.extend(["--mount","type=bind,source="+str(p)+",target=/market/"+rel+",readonly"])
+    return mounts
+
+def work_folder(code):
+    # Host writes are limited to a NEW job-owned directory, never a source root.
+    jid=code.parent.name
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}",jid):
+        raise ValueError("Invalid work identity")
+    root=under(ROOT/"data"/WORK_ROOT)
+    root.mkdir(exist_ok=True)
+    check_market_tree(root)
+    work=under(root/jid)
+    work.mkdir(exist_ok=False)
+    return root,work
+
 def create_args(name,code,image,task="archive_check"):
     if not re.fullmatch(r"btc-lab-[0-9a-f]{32}",name) or not re.fullmatch(r"sha256:[0-9a-f]{64}",image):
         raise ValueError("Invalid fixed container identity")
-    if task not in ("archive_check","unit_tests"):
+    if task not in TASKS:
         raise ValueError("Invalid Docker task")
     args=["create","--name",name,"--pull","never","--network","none",
         "--read-only","--cap-drop","ALL","--security-opt","no-new-privileges",
         "--user","65534:65534","--pids-limit","64","--memory","2g","--memory-swap","2g",
-        "--cpus","2","--log-driver","none","--tmpfs","/tmp:rw,noexec,nosuid,size="+("128m" if task=="unit_tests" else "32m")+",mode=1777",
+        "--cpus","2","--log-driver","none","--tmpfs","/tmp:rw,noexec,nosuid,size="+("256m" if task=="lab_work" else "128m" if task=="unit_tests" else "32m")+",mode=1777",
         "--mount","type=bind,source="+str(under(code))+",target=/app,readonly",
         ]
     if task=="archive_check":
         return args+["--mount","type=bind,source="+str(under(ARCHIVE))+",target=/archive,readonly",
                      "--workdir","/app",image,"python","-I","-S","-B","-u","/app/docker_archive_task.py"]
+    if task=="oi_grid_audit":
+        return args+["--mount","type=bind,source="+str(under(OI_ARCHIVE))+",target=/oi,readonly",
+                     "--workdir","/app",image,"python","-I","-S","-B","-u","/app/docker_oi_audit_task.py"]
+    if task=="lab_work":
+        root,work=work_folder(Path(code))
+        return args+market_mounts()+[
+            "--mount","type=bind,source="+str(root)+",target=/prior,readonly",
+            "--mount","type=bind,source="+str(work)+",target=/work",
+            "--env","HOME=/tmp","--env","OPENBLAS_NUM_THREADS=1","--env","OMP_NUM_THREADS=1",
+            "--workdir","/app",image,"python","-I","-B","-u","/app/autonomy_task.py"]
     return args+["--env","OPENBLAS_NUM_THREADS=1","--env","OMP_NUM_THREADS=1","--env","HOME=/tmp",
                  "--workdir","/app",image,"python","-I","-B","-u","/app/docker_unit_task.py"]
 
-def attach(cid):
+def attach(cid,timeout=TIMEOUT,work=False):
     p=subprocess.Popen(command("start","--attach",cid),cwd=ROOT,stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     buf=bytearray()
@@ -208,10 +268,12 @@ def attach(cid):
             buf.extend(chunk)
     reader=threading.Thread(target=drain,daemon=True)
     reader.start()
-    deadline=time.monotonic()+TIMEOUT
+    deadline=time.monotonic()+timeout
     try:
         while p.poll() is None:
             space()
+            if work and shutil.disk_usage(ROOT).free<WORK_MIN_FREE:
+                raise ValueError("Autonomous workspace free-space guard")
             if overflow.is_set() or time.monotonic()>deadline:
                 raise TimeoutError("Container exceeded time/output limit")
             time.sleep(.25)
@@ -225,6 +287,61 @@ def attach(cid):
             p.wait(timeout=10)
         p.stdout.close()
 
+def validate_oi_report(report):
+    """Only fixed-span coverage metadata crosses the host/mailbox boundary."""
+    keys={"version","status","days","expected_days","inspected_days","expected_slots",
+          "valid_slots","research_eligible","units_verified","pit_verified"}
+    if (not isinstance(report,dict) or set(report)!=keys
+            or report["version"]!="docker-oi-grid-v1"
+            or any(report[k] is not False for k in ("research_eligible","units_verified","pit_verified"))):
+        raise ValueError("Unexpected OI report schema")
+    rows=report["days"]
+    start=date(2024,1,1)
+    n=(date(2026,4,1)-start).days
+    if not isinstance(rows,list) or len(rows)!=n:
+        raise ValueError("Unexpected OI day count")
+    inspected=valid=0
+    for i,row in enumerate(rows):
+        if (not isinstance(row,list) or len(row) not in (2,12)
+                or row[0]!=(start+timedelta(days=i)).isoformat()):
+            raise ValueError("Unexpected OI day identity")
+        if len(row)==2:
+            if row[1] is not None:
+                raise ValueError("Unexpected unavailable marker")
+            continue
+        if not isinstance(row[1],str) or not re.fullmatch(r"[0-9a-f]{64}",row[1]):
+            raise ValueError("Unexpected OI hash")
+        if any(type(x) is not int or not 0<=x<=2000 for x in row[2:]):
+            raise ValueError("Unexpected OI counts")
+        count,slots,*quality=row[2:]
+        if slots>min(288,count) or any(x>count for x in quality) or quality[-1]>288:
+            raise ValueError("Inconsistent OI counts")
+        inspected+=1
+        valid+=slots
+    expected={"expected_days":n,"inspected_days":inspected,"expected_slots":n*288,"valid_slots":valid}
+    if any(type(report[k]) is not int or report[k]!=v for k,v in expected.items()):
+        raise ValueError("Inconsistent OI totals")
+    if report["status"]!=("ok" if inspected==n else "error"):
+        raise ValueError("Inconsistent OI status")
+    return report
+
+
+def validate_work_report(report):
+    # Generic bounded, numeric/boolean metadata (not rows or free-form logs).
+    # The reviewed task is responsible for keeping raw/derived market values local.
+    if (not isinstance(report,dict) or set(report)!={"version","status","metrics","research_eligible"}
+            or report["version"]!="lab-work-v1" or report["status"] not in ("ok","error")
+            or report["research_eligible"] is not False or not isinstance(report["metrics"],dict)
+            or len(report["metrics"])>512):
+        raise ValueError("Unexpected autonomous report schema")
+    import math
+    for k,v in report["metrics"].items():
+        if (not re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]{0,95}",k)
+                or not (v is None or type(v) is bool or type(v) is int and abs(v)<=10**15
+                        or type(v) is float and math.isfinite(v) and abs(v)<=10**15)):
+            raise ValueError("Invalid autonomous metric")
+    return report
+
 def run(job,folder,control,fetch,utc):
     result={"version":"docker-job-result-v1",**job,"started_utc":utc(),"status":"error"}
     cid=None
@@ -232,37 +349,54 @@ def run(job,folder,control,fetch,utc):
     phase="preflight"
     try:
         preflight(archive=job["task"]=="archive_check")
-        pin=TEST_IMAGE_FILE if job["task"]=="unit_tests" else "docker_image.txt"
+        if job["task"]=="oi_grid_audit":
+            check_tree(OI_ARCHIVE)
+        if job["task"]=="lab_work" and shutil.disk_usage(ROOT).free<WORK_MIN_FREE:
+            raise ValueError("Autonomous workspace free-space guard")
+        pin=TEST_IMAGE_FILE if job["task"] in ("unit_tests","lab_work") else "docker_image.txt"
         image=under(control/pin).read_text(encoding="ascii").strip()
         result["image_id"]=image
         code=stage(job,folder,fetch)
         name="btc-lab-"+uuid.uuid4().hex
+        phase="prepare_mounts"
+        args=create_args(name,code,image,job["task"])
         phase="create"
         creating=True
-        value=docker(*create_args(name,code,image,job["task"]),timeout=60)
+        value=docker(*args,timeout=60)
         if not re.fullmatch(r"[0-9a-f]{64}",value):
             raise ValueError("Container ID not acknowledged")
         cid=value
         creating=False
         write(folder/"container_id.txt",cid.encode("ascii"))
         phase="execute"
-        rc,raw=attach(cid)
+        if job["task"]=="lab_work":
+            rc,raw=attach(cid,timeout=WORK_TIMEOUT,work=True)
+        else:
+            rc,raw=attach(cid)
         write(folder/"container.log",raw)
         if rc:
-            result.update(exit_code=rc,log_tail=raw[-8000:].decode("utf-8","replace"))
+            result.update(exit_code=rc)
+            if job["task"] not in ("oi_grid_audit","lab_work"):
+                result["log_tail"]=raw[-8000:].decode("utf-8","replace")
         else:
             phase="report"
             _,marker,payload=raw.rpartition(b"BTC_LAB_REPORT ")
             if not marker or len(payload)>MAX_REPORT:
                 raise ValueError("Missing or oversized report")
             report=json.loads(payload)
-            if (not isinstance(report,dict) or report.get("version")!=("docker-unit-v1" if job["task"]=="unit_tests" else "docker-archive-v1")
+            if job["task"]=="oi_grid_audit":
+                if raw!=b"BTC_LAB_REPORT "+payload:
+                    raise ValueError("Unexpected OI report framing")
+                validate_oi_report(report)
+            elif job["task"]=="lab_work":
+                validate_work_report(report)
+            elif (not isinstance(report,dict) or report.get("version")!=("docker-unit-v1" if job["task"]=="unit_tests" else "docker-archive-v1")
                 or report.get("status") not in ("ok","error")):
                 raise ValueError("Unexpected report")
             write(folder/"report.json",payload)
             result.update(report=report,report_sha256=hashlib.sha256(payload).hexdigest(),
                           status=report["status"],exit_code=rc)
-            if report["status"]=="error":
+            if report["status"]=="error" and job["task"] not in ("oi_grid_audit","lab_work"):
                 result["log_tail"]=raw[-12000:].decode("utf-8","replace")
     except (OSError,ValueError,KeyError,TypeError,zipfile.BadZipFile,subprocess.SubprocessError) as exc:
         result.update(stage=phase,error_type=type(exc).__name__)
