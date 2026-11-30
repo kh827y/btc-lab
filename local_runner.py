@@ -2,7 +2,7 @@
 import base64
 import csv
 import hashlib
-import http.client
+import http.client as http_client
 import ipaddress
 import socket
 import ssl
@@ -497,7 +497,7 @@ def fetch_public_resource(url,limit):
     host=p.hostname
     ip=public_ipv4(host)
     context=ssl.create_default_context()
-    class PinnedHTTPS(http.client.HTTPSConnection):
+    class PinnedHTTPS(http_client.HTTPSConnection):
         def connect(self):
             sock=socket.socket(socket.AF_INET,socket.SOCK_STREAM)
             try:
@@ -618,7 +618,7 @@ def public_acquire_result(job,public_reader=public_fetch,getter=fetch_public_res
             result["items"].append(row)
             if len(result["items"])%10==0 or len(result["items"])==len(plan["items"]):
                 print("Public acquisition:",job["id"],str(len(result["items"]))+"/"+str(len(plan["items"])),flush=True)
-        except (OSError,ValueError,KeyError,TypeError,http.client.HTTPException) as exc:
+        except (OSError,ValueError,KeyError,TypeError,http_client.HTTPException) as exc:
             row.update(status="error",error_type=type(exc).__name__)
             if isinstance(exc,HTTPError):
                 row["http_status"]=exc.code

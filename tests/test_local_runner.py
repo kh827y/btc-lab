@@ -325,3 +325,31 @@ class LocalRunnerTest(unittest.TestCase):
                 plan["items"]=[item,item]
                 with self.assertRaises(ValueError):
                     r.public_acquire_result(job,reader,lambda *_:self.fail("invalid plan"))
+
+
+    def test_public_https_no_redirect_or_proxy(self):
+        from unittest.mock import MagicMock
+        from urllib.error import HTTPError
+        response=MagicMock()
+        response.__enter__.return_value=response
+        response.status=200
+        response.getheader.side_effect=lambda key,default=None: {"Content-Length":"3"}.get(key,default)
+        response.read1.side_effect=[b"abc",b""]
+        with patch.object(r,"public_ipv4",return_value="8.8.8.8"),patch.object(r.http_client.HTTPSConnection,"request") as request,patch.object(r.http_client.HTTPSConnection,"getresponse",return_value=response):
+            self.assertEqual(r.fetch_public_resource("https://example.com/data?q=1",100),b"abc")
+            self.assertEqual(request.call_args.args[:2],("GET","/data?q=1"))
+            self.assertNotIn("Authorization",request.call_args.kwargs["headers"])
+            response.status=302
+            with self.assertRaises(HTTPError) as cm:
+                r.fetch_public_resource("https://example.com/data",100)
+            self.assertEqual(cm.exception.code,302)
+            self.assertEqual(request.call_count,2)
+        # Exercise the actual connect path without real networking: pinned IP, original hostname for TLS.
+        sock=MagicMock()
+        context=MagicMock()
+        with patch.object(r,"public_ipv4",return_value="8.8.8.8"),patch.object(r.socket,"socket",return_value=sock),patch.object(r.ssl,"create_default_context",return_value=context),patch.object(r.http_client.HTTPSConnection,"request",autospec=True,side_effect=lambda c,*a,**k:c.connect()),patch.object(r.http_client.HTTPSConnection,"getresponse",return_value=response):
+            response.status=403
+            with self.assertRaises(HTTPError):
+                r.fetch_public_resource("https://example.com/data",100)
+            sock.connect.assert_called_once_with(("8.8.8.8",443))
+            context.wrap_socket.assert_called_once_with(sock,server_hostname="example.com")

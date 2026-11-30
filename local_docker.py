@@ -195,12 +195,21 @@ def stage(job,folder,fetch):
         write(code/name,raw)
     return code
 
+def check_market_tree(folder):
+    # Read-only mounts must not accidentally expose linked or nonregular files.
+    check_tree(folder)
+    for current,dirs,files in os.walk(folder,followlinks=False):
+        for n in files:
+            s=under(Path(current)/n).lstat()
+            if not stat.S_ISREG(s.st_mode) or s.st_nlink!=1:
+                raise ValueError("Nonregular or hard-linked market file")
+ 
 def market_mounts():
     mounts=[]
     for rel in MARKET_ROOTS:
         p=under(ROOT/"data"/rel)
         if p.exists():
-            check_tree(p)
+            check_market_tree(p)
             mounts.extend(["--mount","type=bind,source="+str(p)+",target=/market/"+rel+",readonly"])
     return mounts
 
@@ -211,7 +220,7 @@ def work_folder(code):
         raise ValueError("Invalid work identity")
     root=under(ROOT/"data"/WORK_ROOT)
     root.mkdir(exist_ok=True)
-    check_tree(root)
+    check_market_tree(root)
     work=under(root/jid)
     work.mkdir(exist_ok=False)
     return root,work
@@ -224,7 +233,7 @@ def create_args(name,code,image,task="archive_check"):
     args=["create","--name",name,"--pull","never","--network","none",
         "--read-only","--cap-drop","ALL","--security-opt","no-new-privileges",
         "--user","65534:65534","--pids-limit","64","--memory","2g","--memory-swap","2g",
-        "--cpus","2","--log-driver","none","--tmpfs","/tmp:rw,noexec,nosuid,size="+("128m" if task=="unit_tests" else "32m")+",mode=1777",
+        "--cpus","2","--log-driver","none","--tmpfs","/tmp:rw,noexec,nosuid,size="+("256m" if task=="lab_work" else "128m" if task=="unit_tests" else "32m")+",mode=1777",
         "--mount","type=bind,source="+str(under(code))+",target=/app,readonly",
         ]
     if task=="archive_check":
@@ -349,9 +358,11 @@ def run(job,folder,control,fetch,utc):
         result["image_id"]=image
         code=stage(job,folder,fetch)
         name="btc-lab-"+uuid.uuid4().hex
+        phase="prepare_mounts"
+        args=create_args(name,code,image,job["task"])
         phase="create"
         creating=True
-        value=docker(*create_args(name,code,image,job["task"]),timeout=60)
+        value=docker(*args,timeout=60)
         if not re.fullmatch(r"[0-9a-f]{64}",value):
             raise ValueError("Container ID not acknowledged")
         cid=value

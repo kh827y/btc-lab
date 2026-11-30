@@ -171,3 +171,25 @@ class LocalDockerTest(unittest.TestCase):
                     {**good,"research_eligible":True},{**good,"metrics":{"x":float("nan")}}):
             with self.assertRaises(ValueError):
                 d.validate_work_report(bad)
+
+
+    def test_lab_work_rejects_hardlink_and_symlink(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            market=root/"data"/"autonomous_sources"
+            market.mkdir(parents=True)
+            outside=root/"private.txt"
+            outside.write_text("private fixture")
+            link=market/"link"
+            with patch.object(d,"ROOT",root):
+                os.link(outside,link)
+                with self.assertRaises(ValueError):
+                    d.market_mounts()
+                link.unlink()
+                try:
+                    link.symlink_to(outside)
+                except OSError:
+                    self.skipTest("Symlink creation unavailable")
+                with self.assertRaises(ValueError):
+                    d.market_mounts()
