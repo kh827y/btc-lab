@@ -37,6 +37,12 @@ def world(cid, seed):
     return X.make_world(REG[cid], seed)[0]
 
 
+def mds(seed, rows):
+    """A plain VAL-01 world drawn in namespace 126 (never in VAL-01's own)."""
+    with X.namespace(W1):
+        return W1.make("mds", seed, rows)[0]
+
+
 class DecisionRule(unittest.TestCase):
     def test_wilson_is_the_interval_of_the_lab(self):
         for k, n in ((0, 50), (7, 2000), (150, 2000), (2000, 2000)):
@@ -117,14 +123,27 @@ class Registry(unittest.TestCase):
             self.assertLessEqual(X.seed0(c, "dev") + X.CELL_BLOCK - 1, test_hi)
 
     def test_worlds_are_drawn_in_namespace_126_and_the_generators_are_left_alone(self):
+        """No seed of namespace 102 or 103 is drawn: the streams are checked against generators built
+        here from [126, ...], and the constants of the two modules are as found afterwards."""
         a, b = world("B.len400.rho0.995", 3), world("B.len400.rho0.995", 3)
         np.testing.assert_array_equal(a.columns["close"], b.columns["close"])
-        c = REG["B.len400.rho0.995"]
-        theirs = W1.make(c["kind"], 3, c["rows"], **c["params"])[0]
-        self.assertFalse(np.array_equal(a.columns["close"], theirs.columns["close"]))
+        used, original = [], W1._rng
+
+        def spy(kind, seed, component):
+            used.append(W1.NAMESPACE)
+            return original(kind, seed, component)
+        W1._rng = spy
+        try:
+            world("B.len400.rho0.995", 4)
+        finally:
+            W1._rng = original
+        self.assertEqual(set(used), {NAMESPACE})
         self.assertEqual((W1.NAMESPACE, M.NAMESPACE), (102, 103))
         t = world("bench:trap/A/price@700", 3)
-        self.assertFalse(np.array_equal(t.columns["close"], M.make("trap_price", 3, 700)[0].columns["close"]))
+        from lab.markets import traps
+        mine = np.random.default_rng([NAMESPACE, M._STREAM["trap_price"], 3])
+        r = traps.W1.DRIFT + traps.garch_noise(mine, 700)
+        np.testing.assert_allclose(t.columns["close"], 100.0 * np.exp(np.cumsum(r)))
 
 
 class B1PositiveControl(unittest.TestCase):
@@ -209,7 +228,7 @@ class Stat02Adapter(unittest.TestCase):
         self.assertEqual(generic.describe()["icd_h"], {"classify": False, "single_test": True,
                                                        "family_evaluation": True})
         self.assertFalse(generic.describe()["method_id_declared_by_module"])
-        sim = A.Sim(W1.make("mds", 41, 700)[0])
+        sim = A.Sim(mds(41, 700))
         n = H1.rule("f0_raw", 7)
         a, b = generic.single(sim, n), self.s2.single(sim, n)
         for field in ("t", "p_two", "p_upper", "p_lower", "cls", "eligible", "validated", "cell"):
@@ -219,10 +238,33 @@ class Stat02Adapter(unittest.TestCase):
         for field in ("p", "eligible", "validated"):
             np.testing.assert_array_equal(fa[field], fb[field])
 
+    def test_icd_h_module_with_raw_coordinates_and_no_admission_of_its_own(self):
+        """A later candidate (COMMON.md, ICD-H) returns `eligible` and `coords` and never reads a matrix:
+        the harness applies the lookup, and reaches the flags lab.stat02_engine sets for itself."""
+        mod = A.load("validation.val01b.icdh_example", matrix=S.MATRIX_FILE)
+        d = mod.describe()
+        self.assertTrue(d["method_id_declared_by_module"] and all(d["icd_h"].values()))
+        self.assertEqual(d["matrix"]["validated"], {"one_sided": 8, "two_sided": 8})
+        seen = set()
+        for seed in range(50, 58):
+            sim = A.Sim(mds(seed, 700 + 150 * (seed % 5)))
+            for name, h in (("f0_raw", 7), ("f5_raw", 28), ("f3_raw", 28)):
+                a, b = mod.single(sim, H1.rule(name, h)), self.s2.single(sim, H1.rule(name, h))
+                for field in ("t", "p_two", "cls", "eligible", "validated", "cell"):
+                    self.assertEqual(a[field], b[field], (seed, name, field))
+                seen.add(a["validated"])
+        self.assertEqual(seen, {(True, True), (False, False)})
+        self.assertEqual(A.load("validation.val01b.icdh_example").single(sim, H1.rule("f0_raw", 7))["validated"],
+                         (False, False))                       # no matrix given: nothing is validated
+        specs = H1.raw_family("forward_log_return", 1, (7,))
+        fa, fb = mod.family(sim, specs, SIDES(specs)), self.s2.family(sim, specs, SIDES(specs))
+        for field in ("p", "eligible", "validated"):
+            np.testing.assert_array_equal(fa[field], fb[field])
+
     def test_harness_lookup_agrees_with_the_candidate_own_admission(self):
         seen = set()
         for seed in range(50, 62):
-            ds = W1.make("mds", seed, 700 + 150 * (seed % 5))[0]
+            ds = mds(seed, 700 + 150 * (seed % 5))
             sim = A.Sim(ds)
             for name, h in (("f0_raw", 7), ("f5_raw", 28), ("f1_raw", 28), ("f3_raw", 28)):
                 r = self.s2.single(sim, H1.rule(name, h))
@@ -250,7 +292,7 @@ class Stat02Adapter(unittest.TestCase):
     # -- the admission lookup (Part B, class 8) ---------------------------------------------------------
     def _trial(self):
         """An exogenous trial that the declared matrix admits (cell exogenous|h7|bars500|tau16)."""
-        ds = W1.make("mds", 41, 700)[0]
+        ds = mds(41, 700)
         n = H1.rule("f0_raw", 7)
         return n, ds, G.compute(n, ds)
 
@@ -274,7 +316,7 @@ class Stat02Adapter(unittest.TestCase):
     def test_finding_matrix_is_trusted_without_identity_or_method_check(self):
         """An altered file, or a file that says it belongs to another method and code, is used as is."""
         doc = json.loads(S.MATRIX_FILE.read_text(encoding="utf-8"))
-        ds = W1.make("mds", 42, 2500)[0]
+        ds = mds(42, 2500)
         n = H1.rule("f3_raw", 28)                              # slow rule: its cell is not validated
         series = G.compute(n, ds)
         before = S2.single_test(n, ds, series)
