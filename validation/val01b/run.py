@@ -49,7 +49,8 @@ def git(*args):
 def frozen_state():
     """(commit of the protocol, HEAD, files of this task that differ from HEAD)."""
     rel = [f"validation/val01b/{name}" for name in FROZEN]
-    dirty = [line[3:] for line in git("status", "--porcelain", "--", *rel).splitlines() if line.strip()]
+    dirty = [line.split(maxsplit=1)[1] for line in git("status", "--porcelain", "--", *rel).splitlines()
+             if len(line.split(maxsplit=1)) == 2]
     return git("log", "-1", "--format=%H", "--", "validation/val01b/PROTOCOL.md"), git("rev-parse", "HEAD"), dirty
 
 

@@ -129,8 +129,8 @@ def main(argv=None):
     argv = argv or sys.argv[1:]
     doc = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
     if argv[0] == "compact":            # a full tuning document reduced to counts (attacks.compact)
-        from validation.val01b import attacks
-        attacks.write_dense(attacks.compact(doc), argv[2])
+        from validation.val01b import attacks as attack_module
+        attack_module.write_dense(attack_module.compact(doc), argv[2])
         return
     bad = [] if doc.get("compact") else D.check(doc)
     if bad:

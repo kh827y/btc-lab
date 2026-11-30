@@ -376,6 +376,30 @@ class Attacks(unittest.TestCase):
     def setUpClass(cls):
         if not any(c["stage"] == "tune" for c in AT.CELLS.values()):
             AT.tuning()
+        if not any(c["stage"] == "report" for c in AT.CELLS.values()):
+            AT.reporting()
+
+    def test_reporting_cells_are_the_ones_of_the_protocol(self):
+        report = [c for c in AT.CELLS.values() if c["stage"] == "report"]
+        self.assertEqual(len(report), 82)
+        self.assertEqual(sum(c["sims"] for c in report), 234_200)
+        by = {}
+        for c in report:
+            by[c["attack_class"]] = by.get(c["attack_class"], 0) + 1
+        self.assertEqual(by, {1: 9, 2: 3, 3: 6, 4: 31, 5: 13, 6: 4, 7: 10, 9: 6})
+        for c in report:                                      # a null cell reads null columns only
+            if c["attack_class"] == 9:
+                self.assertEqual((c["block"], c["null"]), ("power", None))
+                continue
+            self.assertIn(c["null"], ("N1", "N2"))
+            null = set(AW.make(c["kind"], 0, 400, **{k: v for k, v in c["params"].items()
+                                                     if k != "price_gaps"})[1]["null_columns"])
+            specs = list(c["single"].values()) + [n for f in c["family"].values() for n in f] + c.get("pool", [])
+            for n in specs:
+                for f in n["features"]:
+                    self.assertTrue(f["source"] in null or (f["source"] == "close" and c["null"] == "N1"),
+                                    (c["id"], f["source"]))
+        self.assertEqual(AT.CELLS["r.c6.posthoc"]["class"], "post_hoc_family")
 
     def test_cells_stay_inside_their_declared_seed_blocks(self):
         decl = json.loads((HERE / "seeds.json").read_text(encoding="utf-8"))["blocks"]
