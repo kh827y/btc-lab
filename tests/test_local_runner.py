@@ -177,3 +177,89 @@ class LocalRunnerTest(unittest.TestCase):
                 z.writestr(member,"not a valid CSV")
             with self.assertRaises(ValueError):
                 r.oi_zip(buf.getvalue(),name)
+
+    def test_oi_batch_full_span_cache_and_fixed_limits(self):
+        import hashlib,io,zipfile
+        from datetime import date,timedelta
+        from types import SimpleNamespace
+        from urllib.error import HTTPError
+        job={"id":"oi-batch-1","task":"oi_archive_batch","commit":"a"*40,"start_month":"2025-07"}
+        self.assertEqual(r.validate_job(job),job)
+        self.assertEqual(r.oi_batch_span("2025-07"),(date(2025,7,1),date(2026,4,1)))
+        for bad in ({**job,"start_month":"2025-06"},{**job,"start_month":"2026-04"},
+                    {**job,"start_month":"2025-07/../08"},{**job,"start_month":None},
+                    {**job,"month":"2025-07"},{**job,"end_month":"2027-01"},
+                    {**job,"url":"https://evil.example"},{**job,"limit":999999999}):
+            with self.assertRaises(ValueError):
+                r.validate_job(bad)
+        expected=[(date(2025,7,1)+timedelta(days=i)).isoformat() for i in range(274)]
+        calls=[]
+        cache={}
+        fail_on=[expected[2]]
+        def fetch(url,limit):
+            calls.append(url)
+            self.assertTrue(url.startswith(r.OI_BASE))
+            name=url.removeprefix(r.OI_BASE).removesuffix(".CHECKSUM")
+            label=name.removeprefix("BTCUSDT-metrics-").removesuffix(".zip")
+            self.assertIn(label,expected)
+            self.assertEqual(limit,4096 if url.endswith(".CHECKSUM") else r.OI_LIMIT)
+            if label in fail_on:
+                raise HTTPError(url,429,"limit",{},None)
+            if name not in cache:
+                buf=io.BytesIO()
+                with zipfile.ZipFile(buf,"w") as z:
+                    z.writestr(name[:-4]+".csv","create_time,sum_open_interest,sum_open_interest_value\n"+label+" 00:00:00,1,2\n")
+                cache[name]=buf.getvalue()
+            raw=cache[name]
+            return (hashlib.sha256(raw).hexdigest()+"  "+name+"\n").encode() if url.endswith(".CHECKSUM") else raw
+        reader=lambda _:json.dumps({"sha":job["commit"]}).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            with patch.object(r,"ROOT",root),patch.object(r.shutil,"disk_usage",return_value=SimpleNamespace(free=2**30)):
+                first=r.oi_archive_result(job,fetch,reader,lambda _:None)
+                self.assertEqual(first["status"],"error")
+                self.assertEqual(first["requests"],5)
+                self.assertEqual(first["days"][-1]["http_status"],429)
+                self.assertEqual(len(calls),5)
+                fail_on.clear()
+                calls.clear()
+                second=r.oi_archive_result({**job,"id":"oi-batch-2"},fetch,reader,lambda _:None)
+                self.assertEqual(second["status"],"ok")
+                self.assertEqual(second["expected_days"],274)
+                self.assertEqual([d["date"] for d in second["days"]],expected)
+                self.assertEqual(sum(d["reused"] for d in second["days"]),2)
+                self.assertEqual(second["requests"],544)
+                self.assertEqual(len(calls),544)
+                self.assertEqual(second["charged_bytes"],sum(len(x) for x in cache.values())-sum(len(cache["BTCUSDT-metrics-"+x+".zip"]) for x in expected[:2])+sum(len((hashlib.sha256(cache["BTCUSDT-metrics-"+x+".zip"]).hexdigest()+"  BTCUSDT-metrics-"+x+".zip\n").encode()) for x in expected[2:]))
+                self.assertFalse(second["research_eligible"])
+                self.assertLess(len(r.encoded(second)),r.MAX_REPORT)
+                calls.clear()
+                cached=r.oi_archive_result({**job,"id":"oi-batch-3"},fetch,reader,lambda _:None)
+                self.assertEqual(cached["status"],"ok")
+                self.assertEqual(cached["requests"],0)
+                self.assertTrue(all(d["reused"] for d in cached["days"]))
+                self.assertFalse(calls)
+                first_day=root/"data/acquisition_post2023/binance_derivatives_v1/metrics"/expected[0]
+                (first_day/(cached["days"][0]["sha256"]+".zip")).write_bytes(b"corrupt")
+                corrupt=r.oi_archive_result({**job,"id":"oi-batch-4"},fetch,reader,lambda _:None)
+                self.assertEqual(corrupt["status"],"error")
+                self.assertEqual(corrupt["requests"],0)
+
+    def test_oi_batch_budget_and_deadline_fail_closed(self):
+        from types import SimpleNamespace
+        job={"id":"oi-budget","task":"oi_archive_batch","commit":"a"*40,"start_month":"2025-07"}
+        reader=lambda _:json.dumps({"sha":job["commit"]}).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(r,"ROOT",Path(tmp)),patch.object(r.shutil,"disk_usage",return_value=SimpleNamespace(free=2**30)),patch.object(r,"OI_BATCH_BYTES",4095):
+                def no_fetch(*_):
+                    self.fail("Budget must stop before network")
+                result=r.oi_archive_result(job,no_fetch,reader,lambda _:None)
+                self.assertEqual(result["status"],"error")
+                self.assertEqual(result["requests"],0)
+                with patch.object(r.time,"monotonic",side_effect=[0,3601]):
+                    result=r.oi_archive_result(job,no_fetch,reader,lambda _:None)
+                self.assertEqual(result["status"],"error")
+                self.assertEqual(result["days"][0]["error_type"],"TimeoutError")
+                self.assertEqual(result["requests"],0)
+                with self.assertRaises(ValueError):
+                    r.oi_archive_result(job,no_fetch,lambda _:b'{"sha":"wrong"}',lambda _:None)
