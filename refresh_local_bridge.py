@@ -47,6 +47,7 @@ def main():
                ("controller.py",read_bytes(ROOT/"local_runner.py",128*1024)),
                ("local_docker.py",read_bytes(ROOT/"local_docker.py",128*1024)),
                ("start.bat",START_BAT),
+               ("browser_bridge/manifest.json",read_bytes(ROOT/"browser_bridge"/"manifest.json",128*1024)),
                ("browser_bridge/worker.js",read_bytes(ROOT/"browser_bridge"/"worker.js",128*1024)),
                ("browser_bridge/popup.js",read_bytes(ROOT/"browser_bridge"/"popup.js",128*1024)),
                ("browser_bridge/popup.html",read_bytes(ROOT/"browser_bridge"/"popup.html",128*1024))]
@@ -71,7 +72,14 @@ def main():
             staged.append((tmp,dst))
         for tmp,dst in staged:
             os.replace(safe_path(tmp),safe_path(dst))
+        # Verify the exact installed browser files, not just the repository.
+        for name,raw in files:
+            if name.startswith("browser_bridge/") and read_bytes(CONTROL/name,128*1024)!=raw:
+                raise ValueError("Installed browser file mismatch: "+name)
+        version=json.loads(read_bytes(CONTROL/"browser_bridge"/"manifest.json",128*1024))["version"]
         print("BRIDGE UPDATED. Public read authorization verified; mailbox and Telegram credentials unchanged.")
+        print("Installed browser bridge version:",version)
+        print("Installed browser files verified. After reload, check version and worker build in popup.")
         print("Reload the fixed Brave extension and bind this chat again.")
         print("New local pairing key (do not share):",cfg["relay_key"])
     finally:
