@@ -136,16 +136,17 @@ def _i1(tr, cls):
     return r["t"], r["q"], r["admitted"]
 
 
-def _block(centring, design):
+def _block(centring, design, guard=False):
     def fn(tr, cls):
-        r = S.block_test(tr, cls, centring, design)
+        r = S.block_test(tr, cls, centring, design, guard=guard)
         return r["t"], r["q"], r["eligible"]
     return fn
 
 
 # b1: frozen reference. cbt: causal centring, batches of B1. wb: within-batch centring.
 # i1: STAT-01 as integrated. i1open: STAT-01 without the return-driven screen.
-# s2: causal centring, direct batch design, no screen. s2dual: s2 with full-sample centring for quiet rules.
+# s2: causal centring, direct batch design, no screen. s2g: s2 with the long-scale memory guard.
+# s2dual: s2 with full-sample centring for quiet rules.
 def _rule(corr):
     def fn(tr, cls):
         r = S.block_test(tr, cls, "causal", "direct", ("stress", I.STRESS, corr))
@@ -155,7 +156,8 @@ def _rule(corr):
 
 # s2c20 / s2c05: s2 with batches half / twice as long (the robustness-power frontier).
 METHODS = {"b1": _b1, "cbt": _cbt, "wb": _wb, "i1": _i1, "i1open": _block("causal", "i1"),
-           "s2": _block("causal", "direct"), "s2dual": _block("dual", "direct"),
+           "s2": _block("causal", "direct"), "s2g": _block("causal", "direct", True),
+           "s2dual": _block("dual", "direct"),
            "s2c20": _rule(0.20), "s2c05": _rule(0.05)}
 FIELDS = ("usable", "eligible", "sum_t", "sum_t2", "upper", "lower", "two_sided", "sum_q",
           "upper_any", "lower_any", "sum_t_any")
@@ -242,7 +244,9 @@ def _family_specs(family):
 
 FAMILY_DESIGNS = {
     "b1": None, "i1": None,
-    "tier": {}, "tier_dual": {"centring": "dual"}, "common": {"common": True},
+    "tier": {}, "tier_guard": {"guard": True}, "tier_m15": {"margin": 1.5}, "tier_m2": {"margin": 2.0},
+    "tier_dual": {"centring": "dual"},
+    "common": {"common": True},
     "tier_screen": {"exclude": ("responsive", "price_path")},
     "common_screen": {"common": True, "exclude": ("responsive", "price_path")},
     "b1batch": {"rule": ("kappa", 0.0)},            # causal centring with the batches of B1
@@ -367,7 +371,7 @@ PLAN = [
     ("family_flip", "family", {"source": "stress", "kinds": ("indep", "garch"), "family": "pricemix",
                                "rows": 2500, "designs": ("b1", "i1", "tier", "tier_flip")}, 300, 2000),
 ]
-DESIGNS = {"tune": ("b1", "i1", "tier", "tier_dual", "common", "tier_screen", "common_screen", "b1batch"),
+DESIGNS = {"tune": ("b1", "i1", "tier", "tier_m15", "tier_m2", "tier_screen", "common", "b1batch"),
            "report": ("b1", "i1", "tier")}
 
 
@@ -446,7 +450,8 @@ def run(suite, workers=2, scale=1.0, work="data/stat02/work", sections=None, log
 # -- tournament cells (market-like worlds, scored by lab.tournament) ----------------------------------
 CORE = ("baseline", "i1_candidate", "lab.stat02:pipeline")
 CAUSES = CORE + ("lab.stat02:pipeline_b1batch", "lab.stat02:pipeline_common", "lab.stat02:pipeline_screen",
-                 "lab.stat02:pipeline_common_screen", "lab.stat02:pipeline_dual")
+                 "lab.stat02:pipeline_common_screen", "lab.stat02:pipeline_dual", "lab.stat02:pipeline_m15",
+                 "lab.stat02:pipeline_m2")
 TOUR_FIRST = 200_000              # tournament seeds start this far above the first seed of the suite
 TOUR_STEP = 2_500
 # (cell id prefix, simulations in tune, in report, pipelines)

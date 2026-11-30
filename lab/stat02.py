@@ -48,6 +48,7 @@ _STREAM = {"flip": 0, "family": 1, "worlds": 2}
 Q_MIN, Q_FAMILY = I.Q_MIN, I.Q_FAMILY
 CAP = 40                              # most batches of a test, as in lab.evaluate.batches
 LADDER = 2.0                          # tiers of a family: batch lengths 40, 80, 160, ... bars
+MARGIN = 1.0                          # family members must keep Q_FAMILY batches at MARGIN times their memory
 QUIET = 2.5                           # |response| below QUIET / sqrt(rows) on every input: no response seen
 CLASSES = ("exogenous", "responsive", "price_path")
 
@@ -143,6 +144,34 @@ def batch_design(n_bars, need, kind="direct"):
     return q, (n_bars // q if q else 0)
 
 
+def guard_memory(w, blocks=8):
+    """Half the variance ratio of the weights at the longest scale the sample resolves.
+
+    `lab.inference.memory` sums autocorrelations up to the first non-positive one. A weight with a
+    fast flicker inside a slow envelope (a level rule on a very persistent feature that hovers at
+    its threshold) ends that sum early and looks fast, although its long swings are what meets a
+    drift regime. The variance of the sums of `blocks` equal blocks, over block length times the
+    variance of one weight, estimates the same memory at the scale of an eighth of the sample
+    without that truncation; it is noisy, so only half of it is used, which leaves a weight with
+    one time scale to the autocorrelation sum and catches the slow envelope.
+    """
+    x = np.asarray(w, dtype=float)
+    size = len(x) // blocks
+    if size < 2:
+        return 1.0
+    x = x[:size * blocks] - x[:size * blocks].mean()
+    var = float(x @ x) / len(x)
+    if var <= 0:
+        return 1.0
+    sums = x.reshape(blocks, size).sum(axis=1)
+    return float(0.5 * (sums @ sums) / blocks / (size * var))
+
+
+def design_memory(tr, guard=False):
+    """Bars the weights of a trial remember: the autocorrelation sum, or the long-scale guard if larger."""
+    return max(tr.tau(), guard_memory(tr.weights())) if guard else tr.tau()
+
+
 def path_reasons(tr):
     """Why a trial cannot use the per-bar statistic at all (the reasons of lab.inference, minus the
     return-driven screen)."""
@@ -160,7 +189,7 @@ def bars(tr, centring="causal"):
     return I.causal_bars(tr) if centring == "causal" else I.legacy_bars(tr)
 
 
-def block_test(tr, cls=None, centring="causal", design="direct", rule=None, q_min=None):
+def block_test(tr, cls=None, centring="causal", design="direct", rule=None, q_min=None, guard=False):
     """Batch-means t-test with batches as long as the weights remember.
 
     centring "dual" uses the full-sample centring when `cls` says no input responds to returns
@@ -170,7 +199,7 @@ def block_test(tr, cls=None, centring="causal", design="direct", rule=None, q_mi
     q_min = Q_MIN if q_min is None else q_min
     if centring == "dual":
         centring = "full" if cls and cls["class"] == "exogenous" and cls["quiet"] else "causal"
-    e, tau = bars(tr, centring), tr.tau()
+    e, tau = bars(tr, centring), design_memory(tr, guard)
     need = I.batch_need(tau, rule)
     q, length = batch_design(len(e), need, design)
     reasons = path_reasons(tr)
@@ -280,7 +309,7 @@ def tier_length(need, ladder=LADDER):
 
 def family_test(specs, series, ds=None, reps=1999, seed=0, sides=None, centring="causal", ladder=LADDER,
                 q_family=None, rule=None, trials=None, classes=None, recursive=0, common=False,
-                exclude=()):
+                exclude=(), guard=False, two_sided=("responsive", "price_path"), margin=None):
     """Selection-adjusted p-values of a declared family: {"p_adj", "t", "admitted", "length", ...}.
 
     Every member gets the batch length of its own weights, rounded up to a tier of the ladder.
@@ -289,19 +318,25 @@ def family_test(specs, series, ds=None, reps=1999, seed=0, sides=None, centring=
     they are then multiplied by (admitted members / members of the tier), a Bonferroni split of
     the level by tier size, so the family-wise error is controlled across tiers.
 
-    A member is admitted only if its tier has q_family batches and the member itself is live in
-    q_family of them, which implies that its single test is eligible with those batches.
+    A member is admitted only if its tier has q_family batches, the member itself is live in
+    q_family of them (which implies that its single test is eligible with those batches), and
+    q_family batches would still fit if its weights remembered `margin` times as long. The
+    margin is there because the memory is estimated: among rules near the limit, those that pass
+    are the ones whose memory came out too short, and their batches are then too short as well.
     `common=True` puts all members in the tier of the slowest one (the STAT-01 calendar).
     `exclude` lists classes that take no part (("responsive", "price_path") is the STAT-01 screen).
+    Members of the classes in `two_sided` are tested two-sided whatever `sides` says: the batch
+    statistic of a rule that follows returns is skewed, so its tails are not valid one at a time.
     With `recursive` > 0 and `ds`, price-path members form a tier of their own that is judged by
     recursive sign randomisation with that many paths.
     """
     q_family = Q_FAMILY if q_family is None else q_family
+    margin = MARGIN if margin is None else margin
     k_all = len(specs)
     trials = trials or [I.Trial(n, s) for n, s in zip(specs, series)]
     classes = classes or [classify(n, s, sources(n, ds) if ds is not None else None)
                           for n, s in zip(specs, series)]
-    sides = np.zeros(k_all) if sides is None else np.asarray(sides, dtype=float)
+    sides = np.zeros(k_all) if sides is None else np.array(sides, dtype=float)
     p_adj, t = np.ones(k_all), np.zeros(k_all)
     admitted, length = np.zeros(k_all, dtype=bool), np.zeros(k_all, dtype=int)
     reasons = [None] * k_all
@@ -319,7 +354,9 @@ def family_test(specs, series, ds=None, reps=1999, seed=0, sides=None, centring=
             mode = centring
             if mode == "dual":
                 mode = "full" if classes[k]["class"] == "exogenous" and classes[k]["quiet"] else "causal"
-            cols[k], need[k] = bars(tr, mode), I.batch_need(tr.tau(), rule)
+            cols[k], need[k] = bars(tr, mode), I.batch_need(design_memory(tr, guard), rule)
+            if classes[k]["class"] in two_sided:
+                sides[k] = 0.0
     T, good, sel = None, [], []
     if flip:
         T, usable = recursive_flip([specs[k] for k in flip], ds, recursive, seed)
@@ -353,7 +390,11 @@ def family_test(specs, series, ds=None, reps=1999, seed=0, sides=None, centring=
                 if b > a:
                     D[a:b, j] = cols[k][:b - a]
                 live = int(((D[:, j] != 0).reshape(q, m).sum(axis=1) * 2 >= m).sum())
-                if live >= q_family:
+                spare = rows // max(E.MIN_BATCH_ROWS, int(math.ceil(margin * need[k])))
+                if spare < q_family:
+                    reasons[k] = (f"family: {q_family} batches do not fit if the weights remember {margin:g} times "
+                                  f"the estimated {need[k]:.0f} bars a batch needs")
+                elif live >= q_family:
                     keep.append(j)
                 else:
                     reasons[k] = (f"family: live in {live} of the {q} batches of its tier, "
@@ -415,6 +456,8 @@ VARIANTS = {
     "pipeline_screen": {"exclude": ("responsive", "price_path")},
     "pipeline_common_screen": {"common": True, "exclude": ("responsive", "price_path")},
     "pipeline_b1batch": {"rule": ("kappa", 0.0)},
+    "pipeline_m15": {"margin": 1.5},
+    "pipeline_m2": {"margin": 2.0},
 }
 _BUILT = {}
 
