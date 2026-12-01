@@ -1,0 +1,84 @@
+{
+ "compared_with": "docs/lab/results/stat02/tuning_v1.json",
+ "format": "btc-lab/stat03-baseline/2",
+ "redefined_by_stat02": [
+  "methods.flip.sum_q"
+ ],
+ "reproduced": false,
+ "reproduced_except_redefined": true,
+ "sections": {
+  "flip_lab": {
+   "cells": 21,
+   "cells_committed": 21,
+   "compared": 735,
+   "different": {
+    "methods.flip.sum_q": [
+     21,
+     [
+      "null_garch|dip_rank365|h28|rows2500",
+      0,
+      627396
+     ]
+    ]
+   },
+   "elapsed_s": 200.5,
+   "equal": 714,
+   "only_file": [],
+   "only_run": [],
+   "seeds": [
+    121060000,
+    121060399
+   ],
+   "seeds_committed": [
+    121060000,
+    121060399
+   ],
+   "sims": 400
+  },
+  "map_market": {
+   "cells": 80,
+   "cells_committed": 80,
+   "compared": 8400,
+   "different": {},
+   "elapsed_s": 37.5,
+   "equal": 8400,
+   "only_file": [],
+   "only_run": [
+    "by_class",
+    "methods.s2g"
+   ],
+   "seeds": [
+    121020000,
+    121020599
+   ],
+   "seeds_committed": [
+    121020000,
+    121020599
+   ],
+   "sims": 600
+  },
+  "power": {
+   "cells": 96,
+   "cells_committed": 96,
+   "compared": 10080,
+   "different": {},
+   "elapsed_s": 73.5,
+   "equal": 10080,
+   "only_file": [],
+   "only_run": [
+    "by_class",
+    "methods.s2g"
+   ],
+   "seeds": [
+    121030000,
+    121030999
+   ],
+   "seeds_committed": [
+    121030000,
+    121030999
+   ],
+   "sims": 1000
+  }
+ },
+ "stat02_code_sha256": "4d23cf48353ab7d4b8b30450f4eedd70b500a7ac408aab00f34b4efc99e71647"
+}
