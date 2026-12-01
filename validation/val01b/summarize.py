@@ -180,6 +180,13 @@ def attacks(doc):
     table(["attack class", "records refused", "reasons"],
           [[cls, len(m), reasons(m, 3)] for cls in sorted({cells[r["cell"]]["attack_class"] for r in refused})
            for m in [[r for r in refused if cells[r["cell"]]["attack_class"] == cls]]])
+    loose = [r for r in s2 if cells[r["cell"]]["attack_class"] != 9 and r["status"] != "breaks_admitted"
+             and r["tiers"]["eligible"].get("verdict") == "FAIL"]
+    print(f"### B8. Eligible but not validated: {len(loose)} null records of stat02 fail in the eligible tier "
+          "without breaking an admitted cell\n")
+    table(["record", "nominal", "eligible tier", "admitted tier", "status"],
+          [[r["id"], r["nominal"], pct(r["tiers"]["eligible"]), pct(r["tiers"]["admitted"]), r["status"]]
+           for r in loose])
     errors = [r for r in recs if r["simulations"]["errors"]]
     print(f"Records with exceptions: {len(errors)}"
           + (f" ({counts(errors, lambda r: r['system'] + ' ' + str(r['simulations']['errors']))})" if errors else "")
