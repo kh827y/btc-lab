@@ -1,0 +1,37 @@
+{
+ "task": "VAL-01B",
+ "namespace": 126,
+ "generator": "numpy.random.default_rng([126, stream, seed]) or [126, stream, seed, component]",
+ "declared": "before the first draw from the tuning or the reporting block (commit of this file)",
+ "ranges": {
+  "test_and_development": [0, 999999],
+  "tuning": [1000000, 49999999],
+  "reporting": [50000000, 99999999]
+ },
+ "streams": {
+  "0-5": "worlds of validation.val01.worlds with its NAMESPACE switched to 126 for the call: [126, stream of the kind, seed, component]",
+  "0-16": "worlds of lab.markets (BENCH-01) with its NAMESPACE switched to 126 for the call: [126, stream of the component, seed]; the entropy has three words, so it never equals a four-word VAL-01 stream, and the seed blocks of the two sources are disjoint as well",
+  "100-199": "worlds of validation.val01b.attack_worlds: [126, 100 + number of the kind, seed, component]"
+ },
+ "blocks": {
+  "unit_tests": {"first": 0, "last": 99999, "use": "validation/val01b/test_val01b.py"},
+  "cross_check_dev": {"first": 100000, "last": 599999, "seeds_per_cell": 10000,
+                      "use": "run.py --cross-check --dev: cell i of run.py --list starts at 100000 + 10000 i"},
+  "attacks_dev": {"first": 600000, "last": 999999, "use": "development of the attack worlds and run.py --attacks --dev"},
+  "attacks_tune": {"first": 1000000, "last": 49999999, "seeds_per_cell": 20000,
+                   "use": "run.py --attacks --tune: tuning cell j starts at 1000000 + 20000 j"},
+  "cross_check_report": {"first": 50000000, "last": 50499999, "seeds_per_cell": 10000,
+                         "use": "run.py --cross-check: cell i of run.py --list starts at 50000000 + 10000 i; every system, the present three and any later candidate, is judged on the same worlds"},
+  "attacks_report": {"first": 60000000, "last": 69999999, "seeds_per_cell": 20000,
+                     "use": "run.py --attacks: reporting cell j starts at 60000000 + 20000 j"},
+  "power_report": {"first": 70000000, "last": 79999999, "seeds_per_cell": 20000,
+                   "use": "run.py --attacks, cells with a planted effect (lost power): cell j starts at 70000000 + 20000 j"},
+  "reserve_for_a_second_protocol": {"first": 80000000, "last": 99999999,
+                                    "use": "not drawn; fresh seeds if a reporting run has to be repeated under a new protocol"}
+ },
+ "rules": [
+  "A cell never draws outside its own sub-block; the exact ranges used are written into every result file and into docs/lab/handoffs/VAL-01B.md, where they are marked spent.",
+  "Tuning seeds choose attack parameters and decide nothing. Reporting seeds are evaluated once, by committed code under a committed protocol (run.py refuses otherwise), and are never used for tuning.",
+  "No seed of another namespace is drawn. Namespaces 121 (STAT-02) and 130 (coordinator acceptance) are not touched; the randomisation inside a candidate (lab.stat02 recursive_flip, lab.evaluate sign changes) is the candidate's own and keeps its own streams."
+ ]
+}
