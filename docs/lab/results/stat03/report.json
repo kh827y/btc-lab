@@ -40,14 +40,14 @@
    "vol": true
   }
  },
- "elapsed_s": 11423.2,
+ "elapsed_s": 11656.9,
  "format": "btc-lab/stat03/1",
  "invocations": [
   {
    "git_head": "cd6303cbcc08a51f96e36d17afa8c5abdcbe5d86",
-   "seconds": 11424.7,
+   "seconds": 11658.5,
    "started_utc": "2026-11-30T23:27:58Z",
-   "units_run": 73
+   "units_run": 74
   }
  ],
  "method": "stat03/45b5838ef7e0",
@@ -63,6 +63,7 @@
  "sign_flips": 999,
  "suite": "report",
  "units":{
+"cell|boundary/B/level@rows2500_regime100_drift0.003_rho0.9":{"elapsed_s":233.7,"family":[{"admitted_members":36107,"any_false_05":98,"any_false_10":208,"any_true_05":0,"any_true_10":0,"bars":2500,"class_mix":{"exogenous":35548,"responsive":559},"eligible":2000,"false_members":36107,"family":"level","horizon":90,"method":"tier","seconds":110.599,"seen":2000,"size":48,"true_members":0,"true_null":true,"world":"boundary/B/level@rows2500_regime100_drift0.003_rho0.9"},{"admitted_members":41864,"any_false_05":75,"any_false_10":179,"any_true_05":0,"any_true_10":0,"bars":2500,"class_mix":{"exogenous":41210,"responsive":654},"eligible":2000,"false_members":41864,"family":"level","horizon":90,"method":"s3","seconds":219.748,"seen":2000,"size":48,"true_members":0,"true_null":true,"world":"boundary/B/level@rows2500_regime100_drift0.003_rho0.9"}],"section":"cells","seeds":[52040000,52041999],"sims":2000,"type":"cell","world":"boundary/B/level@rows2500_regime100_drift0.003_rho0.9"},
 "cell|market/null/grid":{"elapsed_s":379.7,"family":[{"admitted_members":176426,"any_false_05":90,"any_false_10":180,"any_true_05":0,"any_true_10":0,"bars":2500,"class_mix":{"exogenous":60672,"responsive":115754},"eligible":2000,"false_members":176426,"family":"market_grid","horizon":28,"method":"tier","seconds":225.801,"seen":2000,"size":102,"true_members":0,"true_null":true,"world":"market/null/grid"},{"admitted_members":145463,"any_false_05":80,"any_false_10":186,"any_true_05":0,"any_true_10":0,"bars":2500,"class_mix":{"exogenous":43377,"responsive":102086},"eligible":1998,"false_members":145463,"family":"market_grid","horizon":28,"method":"s3","seconds":408.587,"seen":2000,"size":102,"true_members":0,"true_null":true,"world":"market/null/grid"}],"section":"cells","seeds":[52000000,52001999],"sims":2000,"type":"cell","world":"market/null/grid"},
 "cell|market/null/level":{"elapsed_s":124.6,"family":[{"admitted_members":76,"any_false_05":8,"any_false_10":16,"any_true_05":0,"any_true_10":0,"bars":2500,"class_mix":{"exogenous":71,"responsive":5},"eligible":73,"false_members":76,"family":"market_level","horizon":90,"method":"tier","seconds":54.852,"seen":2000,"size":24,"true_members":0,"true_null":true,"world":"market/null/level"},{"admitted_members":146,"any_false_05":14,"any_false_10":24,"any_true_05":0,"any_true_10":0,"bars":2500,"class_mix":{"exogenous":106,"responsive":40},"eligible":142,"false_members":146,"family":"market_level","horizon":90,"method":"s3","seconds":118.553,"seen":2000,"size":24,"true_members":0,"true_null":true,"world":"market/null/level"}],"section":"cells","seeds":[52010000,52011999],"sims":2000,"type":"cell","world":"market/null/level"},
 "cell|market/regime/grid_exogenous":{"elapsed_s":407.9,"family":[{"admitted_members":171955,"any_false_05":84,"any_false_10":169,"any_true_05":0,"any_true_10":0,"bars":2500,"class_mix":{"exogenous":119655,"responsive":52300},"eligible":2000,"false_members":171955,"family":"market_grid_exogenous","horizon":28,"method":"tier","seconds":234.291,"seen":2000,"size":102,"true_members":0,"true_null":true,"world":"market/regime/grid_exogenous"},{"admitted_members":146649,"any_false_05":81,"any_false_10":159,"any_true_05":0,"any_true_10":0,"bars":2500,"class_mix":{"exogenous":97291,"responsive":49358},"eligible":1999,"false_members":146649,"family":"market_grid_exogenous","horizon":28,"method":"s3","seconds":458.661,"seen":2000,"size":102,"true_members":0,"true_null":true,"world":"market/regime/grid_exogenous"}],"section":"cells","seeds":[52030000,52031999],"sims":2000,"type":"cell","world":"market/regime/grid_exogenous"},
