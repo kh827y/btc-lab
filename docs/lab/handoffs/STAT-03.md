@@ -19,7 +19,7 @@ nothing below may be read as a validated method.**
 | M2 methods for items 1–3 on tuning seeds | done: experiments e01–e13 and the tuning suite, recorded in `TUNING.md` | `8f9fae0` (work in `56014d8`, `62bc217`, `9adc707`, `66e400e`) |
 | M3 family test and power on tuning seeds | done (`TUNING.md` section 3) | `ccfc578` |
 | M4 candidate frozen: code, `PROTOCOL.md`, reporting plan | done, before any reporting seed | `cd6303c` (`cd6303cbcc08a51f96e36d17afa8c5abdcbe5d86`); `report.json` records it as `protocol_commit` |
-| M5 reporting run, `measurements.json`, assessment | running since 30 Nov 2026 23:28 UTC, one invocation so far; **not complete**: 74 of 148 units at 02:43 UTC on 1 Dec. The partial `report.json` (`complete: false`) is committed as a checkpoint only; it has not been assessed and nothing was read from it but the unit count | checkpoints: `665ac1c` (73 units) and the commit after it (74 units) |
+| M5 reporting run, `measurements.json`, assessment | started 30 Nov 2026 23:28 UTC; **not complete**. First invocation: 78 of 148 units, then killed at 02:56 UTC on 1 Dec when the sandbox was suspended at the end of a session turn (no unit was lost: the unit in progress is computed again from its first seed). Resumed at 07:41 UTC by the same command from the saved units. The partial `report.json` (`complete: false`) is committed as a checkpoint only; it has not been assessed and nothing was read from it but the unit count and the invocations | checkpoints: `665ac1c` (73 units), `b7ed70a` (74), the commit after it (78) |
 | M6 `REPORT.md` checked against the result files | not started (`INTEGRATION.md` is written) | |
 
 ## Acceptance criteria
