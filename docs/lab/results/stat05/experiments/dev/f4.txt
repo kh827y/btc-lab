@@ -1,0 +1,5 @@
+# stress/garch rows=700 sims=800 reps=99 opts={'project': False, 'kendall': 0.5} seed0=0 elapsed=21s
+fb98_raw          el  800 up 3.5/3.5/4.4/3.8 lo 3.1/4.2/4.0/4.0 mt +0.03/+0.01/+0.01/+0.02 sd 0.94 sh 0.37 
+fb995_raw         el  777 up 3.9/3.9/2.7/2.1 lo 3.6/3.9/3.5/3.8 mt +0.05/-0.01/-0.04/-0.04 sd 0.95 sh 0.37 {'no usable rows': 98, 'rule: usable on too fe': 8}
+x995_raw          el  783 up 5.0/4.7/5.2/5.6 lo 5.2/5.3/4.9/4.9 mt +0.01/+0.03/+0.04/+0.07 sd 1.01 sh 0.96 {'no usable rows': 94}
+x999_raw          el  512 up 4.1/6.0/6.4/5.1 lo 5.5/5.4/5.0/4.9 mt -0.03/-0.02/-0.02/-0.05 sd 0.99 sh 0.96 {'no usable rows': 1144, 'rule: usable on too fe': 57}
